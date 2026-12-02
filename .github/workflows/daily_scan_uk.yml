@@ -12,6 +12,7 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         market:
           - { name: 'FTSE100', script: 'runFTSE100.py' }

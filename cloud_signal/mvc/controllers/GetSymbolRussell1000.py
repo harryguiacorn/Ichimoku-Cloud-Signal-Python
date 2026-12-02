@@ -43,6 +43,40 @@ class Model(object):
             logger.info(f"Reading symbols from source: {self.url}")
             logger.info(f"Total symbols: {len(self.df_list)}")
             return self.df_list
+        except requests.HTTPError as e:
+            if e.response is None or e.response.status_code != 429:
+                logger.info(f"Error reading HTML: {e}")
+                raise
+
+            try:
+                cached_symbols = pd.read_csv(self.fileNameCSV)
+            except FileNotFoundError:
+                raise RuntimeError(
+                    "Wikipedia rate-limited the Russell 1000 request and "
+                    f"no cached symbol list exists at {self.fileNameCSV}"
+                ) from e
+
+            required_columns = {"symbol", "name"}
+            if not required_columns.issubset(cached_symbols.columns):
+                raise RuntimeError(
+                    "Cached Russell 1000 symbol list must contain "
+                    "'symbol' and 'name' columns"
+                ) from e
+            if cached_symbols.empty:
+                raise RuntimeError(
+                    "Cached Russell 1000 symbol list is empty"
+                ) from e
+
+            self.df_list = cached_symbols.rename(
+                columns={"name": "Company", "symbol": "Symbol"}
+            )
+            logger.warning(
+                "Wikipedia rate-limited the request; using cached symbols "
+                "from %s (%s symbols)",
+                self.fileNameCSV,
+                len(self.df_list),
+            )
+            return self.df_list
         except Exception as e:
             logger.info(f"Error reading HTML: {e}")
             raise

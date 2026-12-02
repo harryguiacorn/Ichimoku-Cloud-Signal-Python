@@ -12,6 +12,7 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         market:
           - { name: 'DJ30', script: 'runDJ30.py' }

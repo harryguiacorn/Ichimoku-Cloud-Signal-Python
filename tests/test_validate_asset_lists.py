@@ -1,5 +1,61 @@
 from pathlib import Path
+
+import pytest
+import requests
+
 from cloud_signal.runners.validate_asset_lists import validate_asset_list
+
+
+def test_russell1000_reader_uses_cached_symbols_on_rate_limit(
+    tmp_path: Path, monkeypatch
+):
+    from cloud_signal.mvc.controllers.GetSymbolRussell1000 import Model
+
+    cache_path = tmp_path / "Russell1000.csv"
+    cache_path.write_text("symbol,name\nABC.B,Alpha Inc.\n")
+    response = requests.Response()
+    response.status_code = 429
+    error = requests.HTTPError("rate limited", response=response)
+
+    def rate_limited_get(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(
+        "cloud_signal.mvc.controllers.GetSymbolRussell1000.requests.get",
+        rate_limited_get,
+    )
+    model = Model("https://example.com", str(cache_path), "Company")
+
+    model.readHtml()
+    model.cleanData()
+
+    assert model.df[["symbol", "name"]].to_dict("records") == [
+        {"symbol": "ABC-B", "name": "Alpha Inc."}
+    ]
+
+
+def test_russell1000_reader_reports_rate_limit_without_cache(
+    tmp_path: Path, monkeypatch
+):
+    from cloud_signal.mvc.controllers.GetSymbolRussell1000 import Model
+
+    response = requests.Response()
+    response.status_code = 429
+    error = requests.HTTPError("rate limited", response=response)
+
+    def rate_limited_get(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(
+        "cloud_signal.mvc.controllers.GetSymbolRussell1000.requests.get",
+        rate_limited_get,
+    )
+    model = Model(
+        "https://example.com", str(tmp_path / "missing.csv"), "Company"
+    )
+
+    with pytest.raises(RuntimeError, match="no cached symbol list"):
+        model.readHtml()
 
 
 def test_validate_asset_list_valid(tmp_path: Path):
