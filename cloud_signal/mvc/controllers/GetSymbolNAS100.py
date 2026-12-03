@@ -1,7 +1,7 @@
 import pandas as pd
-import requests
-import io
 import logging
+
+from cloud_signal.mvc.controllers._wikipedia import read_wikipedia_tables
 
 logger = logging.getLogger(__name__)
 
@@ -13,6 +13,7 @@ class Model(object):
         self.readHtmlMatch = __readHtmlMatch
         self.df_list = None
         self.df = pd.DataFrame
+        self._using_cached_symbols = False
 
     @property
     def df_list(self):
@@ -23,18 +24,14 @@ class Model(object):
         self.__df_list = __df_list
 
     def readHtml(self):
-        logger.info(f"Reading symbols from source: {self.url}")
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
-        }
         try:
-            # Use requests to get the HTML content with a timeout
-            response = requests.get(self.url, headers=headers, timeout=10)
-            response.raise_for_status()  # Raise an error for bad status codes
+            frames, self._using_cached_symbols = read_wikipedia_tables(
+                self.url, self.fileNameCSV, self.readHtmlMatch
+            )
 
-            # Corrected line: Wrap the response text in StringIO
-            html_string_io = io.StringIO(response.text)
-            frames = pd.read_html(html_string_io)
+            if self._using_cached_symbols:
+                self.df_list = frames[0]
+                return self.df_list
 
             # Find the table containing both the 'Ticker' and 'Company' columns
             self.df_list = None
@@ -51,13 +48,15 @@ class Model(object):
             logger.info(f"Reading symbols from source: {self.url}")
             logger.info(f"Total symbols: {len(self.df_list)}")
             return self.df_list
-        except requests.exceptions.RequestException as e:
-            logger.info(f"An error occurred while fetching the URL: {e}")
         except Exception as e:
             logger.info(f"Error reading HTML: {e}")
             raise
 
     def cleanData(self):
+        if self._using_cached_symbols:
+            self.df = self.df_list.copy()
+            return
+
         __df_list = self.df_list
         self.df = __df_list
         self.df.rename(

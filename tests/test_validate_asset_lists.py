@@ -21,7 +21,7 @@ def test_russell1000_reader_uses_cached_symbols_on_rate_limit(
         raise error
 
     monkeypatch.setattr(
-        "cloud_signal.mvc.controllers.GetSymbolRussell1000.requests.get",
+        "cloud_signal.mvc.controllers._wikipedia.requests.get",
         rate_limited_get,
     )
     model = Model("https://example.com", str(cache_path), "Company")
@@ -30,7 +30,37 @@ def test_russell1000_reader_uses_cached_symbols_on_rate_limit(
     model.cleanData()
 
     assert model.df[["symbol", "name"]].to_dict("records") == [
-        {"symbol": "ABC-B", "name": "Alpha Inc."}
+        {"symbol": "ABC.B", "name": "Alpha Inc."}
+    ]
+
+
+def test_hsi_reader_uses_cached_symbols_on_rate_limit(
+    tmp_path: Path, monkeypatch
+):
+    from cloud_signal.mvc.controllers.GetSymbolHSI import Model
+
+    cache_path = tmp_path / "HSI.csv"
+    cache_path.write_text("symbol,name\n0005.HK,HSBC Holdings plc\n")
+    response = requests.Response()
+    response.status_code = 429
+    error = requests.HTTPError("rate limited", response=response)
+
+    def rate_limited_get(url, headers, timeout):
+        assert headers["User-Agent"].startswith("CloudSignal/")
+        assert timeout == 10
+        raise error
+
+    monkeypatch.setattr(
+        "cloud_signal.mvc.controllers._wikipedia.requests.get",
+        rate_limited_get,
+    )
+    model = Model("https://example.com", str(cache_path), "Ticker")
+
+    model.readHtml()
+    model.cleanData()
+
+    assert model.df[["symbol", "name"]].to_dict("records") == [
+        {"symbol": "0005.HK", "name": "HSBC Holdings plc"}
     ]
 
 
@@ -47,7 +77,7 @@ def test_russell1000_reader_reports_rate_limit_without_cache(
         raise error
 
     monkeypatch.setattr(
-        "cloud_signal.mvc.controllers.GetSymbolRussell1000.requests.get",
+        "cloud_signal.mvc.controllers._wikipedia.requests.get",
         rate_limited_get,
     )
     model = Model(
@@ -149,7 +179,7 @@ def test_dow_jones_reader_does_not_depend_on_wikipedia_table_caption(
 
     monkeypatch.setattr(
         "src.mvc.controllers.GetSymbolDowJones30.requests.get",
-        lambda url, headers: Response(),
+        lambda url, headers, timeout: Response(),
     )
     monkeypatch.setattr(
         "src.mvc.controllers.GetSymbolDowJones30.pd.read_html",

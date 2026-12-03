@@ -1,7 +1,8 @@
 import logging
 import pandas as pd
 import requests
-import io
+
+from cloud_signal.mvc.controllers._wikipedia import read_wikipedia_tables
 
 
 class Model(object):
@@ -11,6 +12,7 @@ class Model(object):
         self.readHtmlMatch = __readHtmlMatch
         self.df_list = None
         self.df = pd.DataFrame()
+        self._using_cached_symbols = False
         self.logger = logging.getLogger(__name__)
 
     @property
@@ -23,16 +25,14 @@ class Model(object):
 
     def readHtml(self):
         self.logger.debug("Reading symbols from source: %s", self.url)
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
-        }
         try:
-            response = requests.get(self.url, headers=headers)
-            response.raise_for_status()  # Raise an error for bad status codes
+            tables, self._using_cached_symbols = read_wikipedia_tables(
+                self.url, self.fileNameCSV, self.readHtmlMatch
+            )
+            if self._using_cached_symbols:
+                self.df_list = tables[0]
+                return self.df_list
 
-            # Read HTML tables from response text; wrap literal HTML in StringIO
-            html_string_io = io.StringIO(response.text)
-            tables = pd.read_html(html_string_io, match=self.readHtmlMatch)
             # print(f"Total symbols: {len(tables )}")
             # print("Columns found:", self.df_list.columns.tolist())
             # print(f"Symbols: {tables}")
@@ -88,6 +88,10 @@ class Model(object):
             raise
 
     def cleanData(self):
+        if self._using_cached_symbols:
+            self.df = self.df_list.copy()
+            return
+
         __df_list = self.df_list
         self.df = __df_list
         self.logger.debug(
