@@ -53,9 +53,6 @@ jobs:
           path: .cache/cloud_signal
           key: cloud-signal-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.market.script }}
 
-      - name: Pull latest changes
-        run: git pull origin master
-
       - name: Commit and Push changes
         run: |
           git config --global user.name "github-actions[bot]"
@@ -76,7 +73,7 @@ jobs:
               exit 0
             else
               echo "Push failed, retrying..."
-              git pull --rebase origin master
+              git pull --rebase -X theirs origin master
               sleep 5
             fi
           done

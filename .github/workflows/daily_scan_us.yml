@@ -64,9 +64,6 @@ jobs:
         path: .cache/cloud_signal
         key: cloud-signal-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.market.script }}
 
-    - name: Pull latest changes
-      run: git pull origin master
-
     - name: Commit and Push changes
       run: |
         git config --global user.name "github-actions[bot]"
@@ -80,7 +77,7 @@ jobs:
 
         git commit -m "Daily updates Github Action - ${{ matrix.market.name }}"
 
-        # Retry with pull if push fails
+        # Rebase if another scan pushed while this job was running.
         MAX_RETRIES=3
         for i in $(seq 1 $MAX_RETRIES); do
           if git push origin HEAD:master; then
@@ -88,7 +85,7 @@ jobs:
             exit 0
           else
             echo "Push failed, retrying..."
-            git pull --rebase origin master
+            git pull --rebase -X theirs origin master
             sleep 5
           fi
         done
