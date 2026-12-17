@@ -1,6 +1,6 @@
 import pandas as pd
 from cloud_signal.mvc import Util
-from cloud_signal.mvc.html_creator import TableGenerator
+from cloud_signal.mvc.html_creator import generate_cloud_and_tk_cross_pages
 import logging
 
 logger = logging.getLogger(__name__)
@@ -150,11 +150,8 @@ class View(object):
         pass
 
     def generate_html(self, csv_file_path: str, html_title: str):
-        table_generator = TableGenerator(csv_file_path)
-        html_table = table_generator.generate_html_table(html_title)
         logger.info(f"generate_html {csv_file_path}")
-        table_generator.save_html_table(html_table, csv_file_path + ".html")
-        # table_generator.display_html_table_jupyter(csv_file_path + ".html")
+        generate_cloud_and_tk_cross_pages(csv_file_path, html_title)
 
 
 if __name__ == "__main__":

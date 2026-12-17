@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XLK - Technology TK Cross Scan</title>
+  <link rel="stylesheet" href="../../css/html_creator.css">
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
+  <style>
+    body { background: #eef2f4; color: #17212b; }
+    .tabulator-page { max-width: 100%; margin: 0 auto; padding: 24px; }
+    .search-help-dialog { max-width: 440px; border: 2px solid #344955; padding: 20px; color: #17212b; }
+    .search-help-dialog::backdrop { background: rgba(23, 33, 43, .45); }
+    .search-help-dialog h2 { margin-top: 0; font-size: 1.25rem; }
+    .tabulator { border: 2px solid #344955; background: #ffffff; box-shadow: 0 8px 20px rgba(23, 33, 43, .14); }
+    .tabulator .tabulator-header, .tabulator .tabulator-header .tabulator-col { background: #17212b; color: #ffffff; }
+    .tabulator .tabulator-header .tabulator-col { border-right: 1px solid #657782; }
+    .tabulator .tabulator-header-filter input { background: #ffffff; color: #17212b; border: 2px solid #8ba3af; border-radius: 3px; }
+    .tabulator-row { border-bottom: 1px solid #c4d0d6; }
+    .tabulator-row:nth-child(even) { background: #e8f0f2; }
+    .tabulator-row:hover { background: #b9dfe0 !important; }
+    .tabulator .tabulator-cell { border-right: 1px solid #d0dbe0; white-space: normal !important; word-break: break-word; line-height: 1.4; }
+    .tabulator .tabulator-header .tabulator-col { height: 80px !important; min-height: 80px !important; box-sizing: border-box; line-height: 1.25 !important; text-align: center !important; }
+    .tabulator .tabulator-col-title { display: flex; align-items: center; justify-content: center; min-height: 28px; white-space: normal !important; word-break: break-word; line-height: 1.4; text-align: center; }
+    .highlight-positive { background-color: #d1f2d1 !important; color: #0b6e3d !important; font-weight: 600; }
+    .highlight-negative { background-color: #f8d7da !important; color: #8b1e2d !important; font-weight: 600; }
+    .highlight-neutral { background-color: #e6e7e8 !important; color: #4a4a4a !important; }
+  </style>
+</head>
+<body>
+  <main class="tabulator-page">
+    <nav class="scan-navigation" aria-label="Page navigation">
+      <a href="../../index.html">Home</a>
+      <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
+    </nav>
+    <h1>XLK - Technology TK Cross Scan</h1>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </dialog>
+    <div id="dataTableTabulator"></div>
+    <footer><p>Last updated: 2026-12-17 21:50:22 [UK]</p></footer>
+  </main>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+  <script>
+    const tableData = [{"Symbol":"CDNS","Name":"Cadence Design Systems","Close":322.25,"1H TK Cross Score":23,"1D TK Cross Score":-38,"1W TK Cross Score":-16,"1M TK Cross Score":196,"TK Cross Score Sum":165},{"Symbol":"PANW","Name":"Palo Alto Networks","Close":466.06,"1H TK Cross Score":12,"1D TK Cross Score":13,"1W TK Cross Score":32,"1M TK Cross Score":73,"TK Cross Score Sum":130},{"Symbol":"VRSN","Name":"Verisign","Close":323.95,"1H TK Cross Score":5,"1D TK Cross Score":48,"1W TK Cross Score":37,"1M TK Cross Score":23,"TK Cross Score Sum":113},{"Symbol":"ANET","Name":"Arista Networks","Close":219.71,"1H TK Cross Score":14,"1D TK Cross Score":7,"1W TK Cross Score":-2,"1M TK Cross Score":72,"TK Cross Score Sum":91},{"Symbol":"JBL","Name":"Jabil","Close":308.27,"1H TK Cross Score":26,"1D TK Cross Score":7,"1W TK Cross Score":-16,"1M TK Cross Score":73,"TK Cross Score Sum":90},{"Symbol":"HPE","Name":"Hewlett Packard Enterprise","Close":47.17,"1H TK Cross Score":13,"1D TK Cross Score":6,"1W TK Cross Score":-2,"1M TK Cross Score":70,"TK Cross Score Sum":87},{"Symbol":"CRWD","Name":"CrowdStrike","Close":241.19,"1H TK Cross Score":12,"1D TK Cross Score":7,"1W TK Cross Score":32,"1M TK Cross Score":36,"TK Cross Score Sum":87},{"Symbol":"IBM","Name":"IBM","Close":270.87,"1H TK Cross Score":1,"1D TK Cross Score":11,"1W TK Cross Score":2,"1M TK Cross Score":70,"TK Cross Score Sum":84},{"Symbol":"AVGO","Name":"Broadcom","Close":389.05,"1H TK Cross Score":44,"1D TK Cross Score":5,"1W TK Cross Score":-17,"1M TK Cross Score":46,"TK Cross Score Sum":78},{"Symbol":"AAPL","Name":"Apple Inc.","Close":328.7,"1H TK Cross Score":-40,"1D TK Cross Score":-5,"1W TK Cross Score":34,"1M TK Cross Score":87,"TK Cross Score Sum":76},{"Symbol":"PTC","Name":"PTC Inc.","Close":196.74,"1H TK Cross Score":16,"1D TK Cross Score":53,"1W TK Cross Score":15,"1M TK Cross Score":-9,"TK Cross Score Sum":75},{"Symbol":"PLTR","Name":"Palantir Technologies","Close":194.74,"1H TK Cross Score":13,"1D TK Cross Score":9,"1W TK Cross Score":17,"1M TK Cross Score":36,"TK Cross Score Sum":75},{"Symbol":"MSI","Name":"Motorola Solutions","Close":553.1,"1H TK Cross Score":3,"1D TK Cross Score":39,"1W TK Cross Score":20,"1M TK Cross Score":4,"TK Cross Score Sum":66},{"Symbol":"MU","Name":"Micron Technology","Close":862.47,"1H TK Cross Score":45,"1D TK Cross Score":6,"1W TK Cross Score":-7,"1M TK Cross Score":16,"TK Cross Score Sum":60},{"Symbol":"CDW","Name":"CDW Corporation","Close":180.45,"1H TK Cross Score":12,"1D TK Cross Score":46,"1W TK Cross Score":23,"1M TK Cross Score":-24,"TK Cross Score Sum":57},{"Symbol":"STX","Name":"Seagate Technology","Close":631.39,"1H TK Cross Score":25,"1D TK Cross Score":7,"1W TK Cross Score":-10,"1M TK Cross Score":34,"TK Cross Score Sum":56},{"Symbol":"FFIV","Name":"F5, Inc.","Close":441.86,"1H TK Cross Score":14,"1D TK Cross Score":10,"1W TK Cross Score":-2,"1M TK Cross Score":33,"TK Cross Score Sum":55},{"Symbol":"KEYS","Name":"Keysight Technologies","Close":330.7,"1H TK Cross Score":26,"1D TK Cross Score":7,"1W TK Cross Score":-3,"1M TK Cross Score":21,"TK Cross Score Sum":51},{"Symbol":"CSCO","Name":"Cisco","Close":125.26,"1H TK Cross Score":7,"1D TK Cross Score":10,"1W TK Cross Score":-7,"1M TK Cross Score":41,"TK Cross Score Sum":51},{"Symbol":"FTNT","Name":"Fortinet","Close":179.51,"1H TK Cross Score":7,"1D TK Cross Score":10,"1W TK Cross Score":-2,"1M TK Cross Score":29,"TK Cross Score Sum":44},{"Symbol":"APH","Name":"Amphenol","Close":77.46,"1H TK Cross Score":6,"1D TK Cross Score":-2,"1W TK Cross Score":-4,"1M TK Cross Score":43,"TK Cross Score Sum":43},{"Symbol":"TEL","Name":"TE Connectivity","Close":209.5,"1H TK Cross Score":4,"1D TK Cross Score":-6,"1W TK Cross Score":9,"1M TK Cross Score":34,"TK Cross Score Sum":41},{"Symbol":"HPQ","Name":"HP Inc.","Close":28.99,"1H TK Cross Score":8,"1D TK Cross Score":-1,"1W TK Cross Score":31,"1M TK Cross Score":2,"TK Cross Score Sum":40},{"Symbol":"TDY","Name":"Teledyne Technologies","Close":658.51,"1H TK Cross Score":3,"1D TK Cross Score":12,"1W TK Cross Score":-10,"1M TK Cross Score":31,"TK Cross Score Sum":36},{"Symbol":"WDC","Name":"Western Digital","Close":380.09,"1H TK Cross Score":26,"1D TK Cross Score":7,"1W TK Cross Score":-16,"1M TK Cross Score":19,"TK Cross Score Sum":36},{"Symbol":"TXN","Name":"Texas Instruments","Close":291.11,"1H TK Cross Score":6,"1D TK Cross Score":-4,"1W TK Cross Score":-4,"1M TK Cross Score":32,"TK Cross Score Sum":30},{"Symbol":"NTAP","Name":"NetApp","Close":190.82,"1H TK Cross Score":14,"1D TK Cross Score":6,"1W TK Cross Score":-2,"1M TK Cross Score":12,"TK Cross Score Sum":30},{"Symbol":"KLAC","Name":"KLA Corporation","Close":151.37,"1H TK Cross Score":6,"1D TK Cross Score":-2,"1W TK Cross Score":-16,"1M TK Cross Score":42,"TK Cross Score Sum":30},{"Symbol":"DELL","Name":"Dell Technologies","Close":349.69,"1H TK Cross Score":10,"1D TK Cross Score":7,"1W TK Cross Score":-5,"1M TK Cross Score":12,"TK Cross Score Sum":24},{"Symbol":"TER","Name":"Teradyne","Close":255.33,"1H TK Cross Score":26,"1D TK Cross Score":1,"1W TK Cross Score":-16,"1M TK Cross Score":12,"TK Cross Score Sum":23},{"Symbol":"SNPS","Name":"Synopsys","Close":474.33,"1H TK Cross Score":19,"1D TK Cross Score":7,"1W TK Cross Score":5,"1M TK Cross Score":-9,"TK Cross Score Sum":22},{"Symbol":"AKAM","Name":"Akamai Technologies","Close":112.46,"1H TK Cross Score":12,"1D TK Cross Score":18,"1W TK Cross Score":-19,"1M TK Cross Score":9,"TK Cross Score Sum":20},{"Symbol":"GLW","Name":"Corning Inc.","Close":112.0,"1H TK Cross Score":7,"1D TK Cross Score":-2,"1W TK Cross Score":-16,"1M TK Cross Score":30,"TK Cross Score Sum":19},{"Symbol":"ZBRA","Name":"Zebra Technologies","Close":323.12,"1H TK Cross Score":5,"1D TK Cross Score":7,"1W TK Cross Score":21,"1M TK Cross Score":-15,"TK Cross Score Sum":18},{"Symbol":"MPWR","Name":"Monolithic Power Systems","Close":1540.77,"1H TK Cross Score":6,"1D TK Cross Score":7,"1W TK Cross Score":-12,"1M TK Cross Score":16,"TK Cross Score Sum":17},{"Symbol":"ADI","Name":"Analog Devices","Close":363.12,"1H TK Cross Score":6,"1D TK Cross Score":-24,"1W TK Cross Score":-11,"1M TK Cross Score":42,"TK Cross Score Sum":13},{"Symbol":"MCHP","Name":"Microchip Technology","Close":63.69,"1H TK Cross Score":13,"1D TK Cross Score":4,"1W TK Cross Score":-17,"1M TK Cross Score":11,"TK Cross Score Sum":11},{"Symbol":"TRMB","Name":"Trimble Inc.","Close":56.37,"1H TK Cross Score":6,"1D TK Cross Score":2,"1W TK Cross Score":9,"1M TK Cross Score":-7,"TK Cross Score Sum":10},{"Symbol":"NXPI","Name":"NXP Semiconductors","Close":273.03,"1H TK Cross Score":7,"1D TK Cross Score":7,"1W TK Cross Score":-17,"1M TK Cross Score":11,"TK Cross Score Sum":8},{"Symbol":"SWKS","Name":"Skyworks Solutions","Close":78.73,"1H TK Cross Score":6,"1D TK Cross Score":-16,"1W TK Cross Score":15,"1M TK Cross Score":2,"TK Cross Score Sum":7},{"Symbol":"INTC","Name":"Intel","Close":58.6,"1H TK Cross Score":6,"1D TK Cross Score":-2,"1W TK Cross Score":-9,"1M TK Cross Score":12,"TK Cross Score Sum":7},{"Symbol":"AMD","Name":"Advanced Micro Devices","Close":507.27,"1H TK Cross Score":14,"1D TK Cross Score":-16,"1W TK Cross Score":-3,"1M TK Cross Score":12,"TK Cross Score Sum":7},{"Symbol":"TYL","Name":"Tyler Technologies","Close":399.92,"1H TK Cross Score":1,"1D TK Cross Score":-1,"1W TK Cross Score":17,"1M TK Cross Score":-12,"TK Cross Score Sum":5},{"Symbol":"MSFT","Name":"Microsoft","Close":439.51,"1H TK Cross Score":4,"1D TK Cross Score":-22,"1W TK Cross Score":17,"1M TK Cross Score":3,"TK Cross Score Sum":2},{"Symbol":"ROP","Name":"Roper Technologies","Close":445.54,"1H TK Cross Score":-50,"1D TK Cross Score":42,"1W TK Cross Score":21,"1M TK Cross Score":-13,"TK Cross Score Sum":0},{"Symbol":"NVDA","Name":"Nvidia","Close":137.97,"1H TK Cross Score":4,"1D TK Cross Score":-43,"1W TK Cross Score":-3,"1M TK Cross Score":42,"TK Cross Score Sum":0},{"Symbol":"ON","Name":"ON Semiconductor","Close":70.79,"1H TK Cross Score":6,"1D TK Cross Score":-2,"1W TK Cross Score":-17,"1M TK Cross Score":10,"TK Cross Score Sum":-3},{"Symbol":"GEN","Name":"Gen Digital","Close":30.86,"1H TK Cross Score":-36,"1D TK Cross Score":36,"1W TK Cross Score":3,"1M TK Cross Score":-8,"TK Cross Score Sum":-5},{"Symbol":"QCOM","Name":"Qualcomm","Close":168.14,"1H TK Cross Score":6,"1D TK Cross Score":-5,"1W TK Cross Score":-20,"1M TK Cross Score":8,"TK Cross Score Sum":-11},{"Symbol":"NOW","Name":"ServiceNow","Close":79.14,"1H TK Cross Score":2,"1D TK Cross Score":-30,"1W TK Cross Score":18,"1M TK Cross Score":-13,"TK Cross Score Sum":-23},{"Symbol":"INTU","Name":"Intuit","Close":274.17,"1H TK Cross Score":1,"1D TK Cross Score":-21,"1W TK Cross Score":5,"1M TK Cross Score":-9,"TK Cross Score Sum":-24},{"Symbol":"FSLR","Name":"First Solar","Close":148.21,"1H TK Cross Score":3,"1D TK Cross Score":-22,"1W TK Cross Score":-20,"1M TK Cross Score":10,"TK Cross Score Sum":-29},{"Symbol":"GDDY","Name":"GoDaddy","Close":98.85,"1H TK Cross Score":-15,"1D TK Cross Score":-21,"1W TK Cross Score":19,"1M TK Cross Score":-12,"TK Cross Score Sum":-29},{"Symbol":"FICO","Name":"Fair Isaac","Close":633.18,"1H TK Cross Score":14,"1D TK Cross Score":-29,"1W TK Cross Score":-12,"1M TK Cross Score":-11,"TK Cross Score Sum":-38},{"Symbol":"AMAT","Name":"Applied Materials","Close":326.57,"1H TK Cross Score":7,"1D TK Cross Score":-44,"1W TK Cross Score":-15,"1M TK Cross Score":12,"TK Cross Score Sum":-40},{"Symbol":"CTSH","Name":"Cognizant","Close":58.17,"1H TK Cross Score":-54,"1D TK Cross Score":10,"1W TK Cross Score":16,"1M TK Cross Score":-12,"TK Cross Score Sum":-40},{"Symbol":"LRCX","Name":"Lam Research","Close":199.79,"1H TK Cross Score":6,"1D TK Cross Score":-45,"1W TK Cross Score":-16,"1M TK Cross Score":12,"TK Cross Score Sum":-43},{"Symbol":"IT","Name":"Gartner","Close":169.25,"1H TK Cross Score":-46,"1D TK Cross Score":-3,"1W TK Cross Score":17,"1M TK Cross Score":-14,"TK Cross Score Sum":-46},{"Symbol":"ACN","Name":"Accenture","Close":214.26,"1H TK Cross Score":-51,"1D TK Cross Score":-1,"1W TK Cross Score":15,"1M TK Cross Score":-14,"TK Cross Score Sum":-51},{"Symbol":"ORCL","Name":"Oracle Corporation","Close":120.08,"1H TK Cross Score":26,"1D TK Cross Score":-63,"1W TK Cross Score":-20,"1M TK Cross Score":-6,"TK Cross Score Sum":-63},{"Symbol":"SMCI","Name":"Supermicro","Close":25.44,"1H TK Cross Score":10,"1D TK Cross Score":-42,"1W TK Cross Score":-7,"1M TK Cross Score":-25,"TK Cross Score Sum":-64},{"Symbol":"ADBE","Name":"Adobe Inc.","Close":202.36,"1H TK Cross Score":-19,"1D TK Cross Score":-29,"1W TK Cross Score":-2,"1M TK Cross Score":-21,"TK Cross Score Sum":-71},{"Symbol":"ADSK","Name":"Autodesk","Close":218.46,"1H TK Cross Score":-73,"1D TK Cross Score":-19,"1W TK Cross Score":17,"1M TK Cross Score":-7,"TK Cross Score Sum":-82},{"Symbol":"CRM","Name":"Salesforce","Close":159.29,"1H TK Cross Score":-49,"1D TK Cross Score":-31,"1W TK Cross Score":-1,"1M TK Cross Score":-14,"TK Cross Score Sum":-95}];
+    const tableColumns = [{"title": "Symbol<br>&nbsp;", "field": "Symbol", "headerFilter": "input"}, {"title": "Name<br>&nbsp;", "field": "Name", "headerFilter": "input"}, {"title": "Close<br>&nbsp;", "field": "Close", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1H<br>TK Cross Score", "field": "1H TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1D<br>TK Cross Score", "field": "1D TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1W<br>TK Cross Score", "field": "1W TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1M<br>TK Cross Score", "field": "1M TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "TK<br>Cross Score Sum", "field": "TK Cross Score Sum", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}];
+    const spdrSectorPageSuffix = null;
+    const spdrSectorSymbols = new Set(["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]);
+    const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
+    document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
+    searchHelpDialog.addEventListener('click', (event) => {
+      if (event.target !== searchHelpDialog) return;
+      const bounds = searchHelpDialog.getBoundingClientRect();
+      if (
+        event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom
+      ) {
+        searchHelpDialog.close();
+      }
+    });
+    const textHeaderFilter = (headerValue, rowValue) =>
+      String(rowValue ?? "").toLowerCase().includes(String(headerValue ?? "").trim().toLowerCase());
+    const numericHeaderFilter = (headerValue, rowValue) => {
+      const query = String(headerValue ?? "").trim();
+      const value = Number(String(rowValue ?? "").replace(/,/g, ""));
+      if (!query) return true;
+      if (!Number.isFinite(value)) return false;
+
+      const rangeMatch = query.match(/^([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *- *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+))$/);
+      if (rangeMatch) {
+        const lowerBound = Number(rangeMatch[1].replace(/,/g, ""));
+        const upperBound = Number(rangeMatch[2].replace(/,/g, ""));
+        return Number.isFinite(lowerBound) && Number.isFinite(upperBound)
+          && value >= lowerBound && value <= upperBound;
+      }
+
+      const match = query.match(/^(>=|<=|>|<|=)? *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *([+-]?)$/);
+      if (!match) return false;
+
+      const [, operator, thresholdText, suffix] = match;
+      const threshold = Number(thresholdText.replace(/,/g, ""));
+      if (!Number.isFinite(threshold)) return false;
+      if (suffix) {
+        if (operator) return false;
+        return suffix === "+" ? value > threshold : value < threshold;
+      }
+
+      switch (operator || "=") {
+        case ">": return value > threshold;
+        case ">=": return value >= threshold;
+        case "<": return value < threshold;
+        case "<=": return value <= threshold;
+        default: return value === threshold;
+      }
+    };
+    tableColumns.forEach(column => {
+      column.headerFilterFunc = column.sorter === "number"
+        ? numericHeaderFilter
+        : textHeaderFilter;
+    });
+    const closeColumn = tableColumns.find(column => column.field === "Close");
+    if (closeColumn) {
+      closeColumn.formatter = cell => {
+        const value = cell.getValue();
+        if (typeof value !== "number" || !Number.isFinite(value)) return value;
+        const roundedValue = Number(value.toFixed(2));
+        return roundedValue === value ? value : value.toFixed(2);
+      };
+    }
+    const symbolColumn = tableColumns.find(column => column.field === "Symbol");
+    if (symbolColumn && spdrSectorPageSuffix) {
+      symbolColumn.formatter = cell => {
+        const symbol = String(cell.getValue() ?? "").trim();
+        if (!spdrSectorSymbols.has(symbol)) return cell.getValue();
+        const link = document.createElement("a");
+        link.href = `SPDR_ETF-${symbol}-${spdrSectorPageSuffix}.csv.tabulator.html`;
+        link.textContent = symbol;
+        return link;
+      };
+    }
+    const tabulatorTable = new Tabulator("#dataTableTabulator", {
+      data: tableData,
+      columns: tableColumns,
+      layout: "fitDataTable",
+      responsiveLayout: false,
+      pagination: true,
+      paginationSize: 50,
+      paginationSizeSelector: [25, 50, 100, true],
+      initialSort: [{column: tableColumns[tableColumns.length - 1].field, dir: "desc"}],
+      placeholder: "No matching rows"
+    });
+
+    const applyNumericHighlights = () => {
+      const rows = tabulatorTable.getRows();
+      rows.forEach(row => {
+        row.getCells().forEach(cell => {
+          const rawValue = String(cell.getValue() ?? '').trim();
+          const element = cell.getElement();
+          element.classList.remove('highlight-positive', 'highlight-negative', 'highlight-neutral');
+
+          const normalized = rawValue.toLowerCase();
+          const field = String(cell.getColumn().getField() ?? '').toLowerCase();
+          if (field.includes('close')) return;
+          if (field.includes('state')) {
+            if (normalized.startsWith('above')) element.classList.add('highlight-positive');
+            else if (normalized.startsWith('below')) element.classList.add('highlight-negative');
+            return;
+          }
+
+          const numericText = rawValue.replace(/,/g, '');
+          if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(numericText)) {
+            const value = Number(numericText);
+            if (value > 0) element.classList.add('highlight-positive');
+            else if (value < 0) element.classList.add('highlight-negative');
+            else element.classList.add('highlight-neutral');
+          }
+        });
+      });
+    };
+
+    tabulatorTable.on("renderComplete", applyNumericHighlights);
+    tabulatorTable.on("dataLoaded", applyNumericHighlights);
+  tabulatorTable.on("pageLoaded", applyNumericHighlights);
+  </script>
+</body>
+</html>

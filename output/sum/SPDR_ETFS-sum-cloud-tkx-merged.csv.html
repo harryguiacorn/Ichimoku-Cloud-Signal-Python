@@ -42,12 +42,6 @@
       <th>1W<br>Cloud Score</th>
       <th>1M<br>Cloud Score</th>
       <th>Cloud<br>Score Sum</th>
-      <th>1H<br>TKx Score</th>
-      <th>1D<br>TKx Score</th>
-      <th>1W<br>TKx Score</th>
-      <th>1M<br>TKx Score</th>
-      <th>TKx<br>Score Sum</th>
-      <th>Total<br>Score Sum</th>
     </tr>
   </thead>
   <tbody>
@@ -60,12 +54,6 @@
       <td>62</td>
       <td>193</td>
       <td>209</td>
-      <td>3</td>
-      <td>-17</td>
-      <td>25</td>
-      <td>14</td>
-      <td>25</td>
-      <td>234</td>
     </tr>
     <tr>
       <td><a href="SPDR_ETF-XLP-sum-cloud-tkx-merged.csv.html">XLP</a></td>
@@ -76,12 +64,6 @@
       <td>11</td>
       <td>210</td>
       <td>173</td>
-      <td>-51</td>
-      <td>-1</td>
-      <td>3</td>
-      <td>34</td>
-      <td>-15</td>
-      <td>158</td>
     </tr>
     <tr>
       <td><a href="SPDR_ETF-XLK-sum-cloud-tkx-merged.csv.html">XLK</a></td>
@@ -92,12 +74,6 @@
       <td>0</td>
       <td>196</td>
       <td>169</td>
-      <td>6</td>
-      <td>-43</td>
-      <td>-3</td>
-      <td>8</td>
-      <td>-32</td>
-      <td>137</td>
     </tr>
     <tr>
       <td><a href="SPDR_ETF-XLRE-sum-cloud-tkx-merged.csv.html">XLRE</a></td>
@@ -108,12 +84,6 @@
       <td>11</td>
       <td>30</td>
       <td>64</td>
-      <td>5</td>
-      <td>8</td>
-      <td>2</td>
-      <td>29</td>
-      <td>44</td>
-      <td>108</td>
     </tr>
     <tr>
       <td><a href="SPDR_ETF-XLF-sum-cloud-tkx-merged.csv.html">XLF</a></td>
@@ -124,12 +94,6 @@
       <td>29</td>
       <td>74</td>
       <td>52</td>
-      <td>4</td>
-      <td>-20</td>
-      <td>28</td>
-      <td>36</td>
-      <td>48</td>
-      <td>100</td>
     </tr>
     <tr>
       <td><a href="SPDR_ETF-XLC-sum-cloud-tkx-merged.csv.html">XLC</a></td>
@@ -140,12 +104,6 @@
       <td>0</td>
       <td>26</td>
       <td>41</td>
-      <td>3</td>
-      <td>15</td>
-      <td>-9</td>
-      <td>37</td>
-      <td>46</td>
-      <td>87</td>
     </tr>
     <tr>
       <td><a href="SPDR_ETF-XLI-sum-cloud-tkx-merged.csv.html">XLI</a></td>
@@ -156,12 +114,6 @@
       <td>0</td>
       <td>80</td>
       <td>32</td>
-      <td>3</td>
-      <td>-1</td>
-      <td>-11</td>
-      <td>43</td>
-      <td>34</td>
-      <td>66</td>
     </tr>
     <tr>
       <td><a href="SPDR_ETF-XLU-sum-cloud-tkx-merged.csv.html">XLU</a></td>
@@ -172,12 +124,6 @@
       <td>-2</td>
       <td>-2</td>
       <td>-4</td>
-      <td>4</td>
-      <td>-1</td>
-      <td>3</td>
-      <td>2</td>
-      <td>8</td>
-      <td>4</td>
     </tr>
     <tr>
       <td><a href="SPDR_ETF-XLE-sum-cloud-tkx-merged.csv.html">XLE</a></td>
@@ -188,12 +134,6 @@
       <td>42</td>
       <td>0</td>
       <td>-18</td>
-      <td>2</td>
-      <td>-5</td>
-      <td>16</td>
-      <td>2</td>
-      <td>15</td>
-      <td>-3</td>
     </tr>
     <tr>
       <td><a href="SPDR_ETF-XLY-sum-cloud-tkx-merged.csv.html">XLY</a></td>
@@ -204,12 +144,6 @@
       <td>0</td>
       <td>-1</td>
       <td>-52</td>
-      <td>-12</td>
-      <td>-2</td>
-      <td>3</td>
-      <td>2</td>
-      <td>-9</td>
-      <td>-61</td>
     </tr>
     <tr>
       <td><a href="SPDR_ETF-XLB-sum-cloud-tkx-merged.csv.html">XLB</a></td>
@@ -220,12 +154,6 @@
       <td>0</td>
       <td>-2</td>
       <td>-50</td>
-      <td>-56</td>
-      <td>-3</td>
-      <td>3</td>
-      <td>2</td>
-      <td>-54</td>
-      <td>-104</td>
     </tr>
   </tbody>
 </table>
@@ -270,7 +198,7 @@
               if (/^(1H|4H|1D|1W|1M|3M|6M|1Y)/.test(parts[0])) {
                 return `${parts[0]}<br>${parts.slice(1).join(' ')}`;
               }
-              if (['Cloud', 'Chikou', 'TKx', 'Total', 'Score', 'Signal', 'Count', 'State', 'Direction'].includes(parts[0])) {
+              if (['Cloud', 'Chikou', 'TKx', 'TK', 'Total', 'Score', 'Signal', 'Count', 'State', 'Direction'].includes(parts[0])) {
                 return `${parts[0]}<br>${parts.slice(1).join(' ')}`;
               }
             }
@@ -332,7 +260,7 @@
         </table>
         
         <footer>
-          <p>Last updated: 2026-12-17 21:32:43 [UK]<br></p>
+          <p>Last updated: 2026-12-17 21:50:22 [UK]<br></p>
         </footer>
         </body>
         </html>

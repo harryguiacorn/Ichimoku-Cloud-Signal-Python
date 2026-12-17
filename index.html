@@ -116,7 +116,24 @@
         }
 
         .scan-table-scroll > .tabulator {
-            min-width: 600px;
+            min-width: 760px;
+        }
+
+        .scan-guide {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px 20px;
+            margin: 18px 0 4px;
+            padding: 0;
+            list-style: none;
+            font-family: "Trebuchet MS", sans-serif;
+            font-size: .88rem;
+            color: var(--muted);
+        }
+
+        .scan-guide strong {
+            display: block;
+            color: var(--ink);
         }
 
         .scan-scroll-cue {
@@ -227,27 +244,33 @@
             </nav>
         </header>
 
+        <ul class="scan-guide" aria-label="What each scan shows">
+            <li><strong>Cloud Scan</strong>Where price sits against the Ichimoku cloud, from 1H to 1M.</li>
+            <li><strong>TK Cross Scan</strong>Tenkan-sen / Kijun-sen crossovers: the fast and slow line momentum signal, from 1H to 1M.</li>
+            <li><strong>Chikou Scan</strong>The lagging line (Chikou span) against past price.</li>
+        </ul>
+
         <div class="scan-section-heading">
             <h2>Market Scans</h2>
-            <p class="scan-scroll-cue">Swipe for Chikou <span aria-hidden="true">→</span></p>
+            <p class="scan-scroll-cue">Swipe for more scans <span aria-hidden="true">→</span></p>
         </div>
-        <div class="scan-table-scroll" role="region" aria-label="Market scans, scroll horizontally to see Chikou Scan" tabindex="0">
+        <div class="scan-table-scroll" role="region" aria-label="Market scans, scroll horizontally to see TK Cross and Chikou Scans" tabindex="0">
             <div id="market-scans"></div>
         </div>
 
         <div class="scan-section-heading">
             <h2>Sector Scans</h2>
-            <p class="scan-scroll-cue">Swipe for Chikou <span aria-hidden="true">→</span></p>
+            <p class="scan-scroll-cue">Swipe for more scans <span aria-hidden="true">→</span></p>
         </div>
-        <div class="scan-table-scroll" role="region" aria-label="Sector scans, scroll horizontally to see Chikou Scan" tabindex="0">
+        <div class="scan-table-scroll" role="region" aria-label="Sector scans, scroll horizontally to see TK Cross and Chikou Scans" tabindex="0">
             <div id="sector-scans"></div>
         </div>
 
         <div class="scan-section-heading">
             <h2>Major ETFs</h2>
-            <p class="scan-scroll-cue">Swipe for Chikou <span aria-hidden="true">→</span></p>
+            <p class="scan-scroll-cue">Swipe for more scans <span aria-hidden="true">→</span></p>
         </div>
-        <div class="scan-table-scroll" role="region" aria-label="Major ETF scans, scroll horizontally to see Chikou Scan" tabindex="0">
+        <div class="scan-table-scroll" role="region" aria-label="Major ETF scans, scroll horizontally to see TK Cross and Chikou Scans" tabindex="0">
             <div id="major-etf-scans"></div>
         </div>
 
@@ -296,6 +319,11 @@
             }
         ];
 
+        const tkCrossPath = cloudPath => cloudPath.replace("-sum-cloud-tkx-merged.", "-tk-cross-merged.");
+        [marketRows, sectorRows, majorEtfRows].forEach(rows => rows.forEach(row => {
+            row.tkCross = tkCrossPath(row.cloud);
+        }));
+
         const linkFormatter = cell => `<a href="${cell.getValue()}">Open</a>`;
         const makeTable = (selector, data, firstColumn) => new Tabulator(selector, {
             data,
@@ -305,6 +333,7 @@
             columns: [
                 { title: firstColumn, field: firstColumn.toLowerCase(), headerSort: false, resizable: false, minWidth: 220, widthGrow: 2 },
                 { title: "Cloud Scan", field: "cloud", formatter: linkFormatter, headerSort: false, resizable: false, minWidth: 150, widthGrow: 1 },
+                { title: "TK Cross Scan", field: "tkCross", headerTooltip: "Tenkan-sen / Kijun-sen crossover scores", formatter: linkFormatter, headerSort: false, resizable: false, minWidth: 150, widthGrow: 1 },
                 { title: "Chikou Scan", field: "chikou", formatter: linkFormatter, headerSort: false, resizable: false, minWidth: 150, widthGrow: 1 }
             ]
         });
