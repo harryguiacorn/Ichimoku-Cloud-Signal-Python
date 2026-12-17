@@ -437,7 +437,7 @@ class TableGenerator:
   <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
   <style>
     body {{ background: #eef2f4; color: #17212b; }}
-    .tabulator-page {{ max-width: 100%; margin: 0 auto; padding: 24px; }}
+    .tabulator-page {{ box-sizing: border-box; width: fit-content; max-width: 100%; margin: 0 auto; padding: 24px; }}
     .search-help-dialog {{ max-width: 440px; border: 2px solid #344955; padding: 20px; color: #17212b; }}
     .search-help-dialog::backdrop {{ background: rgba(23, 33, 43, .45); }}
     .search-help-dialog h2 {{ margin-top: 0; font-size: 1.25rem; }}
