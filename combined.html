@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Combined Scan | Apex Investor System</title>
+  <link rel="stylesheet" href="css/html_creator.css">
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+  <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
+  <style>
+    body { background: #eef2f4; color: #17212b; }
+    .tabulator-page { max-width: 100%; margin: 0 auto; padding: 24px; }
+    .combine-controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+      margin: 0 0 14px; font-family: "Trebuchet MS", sans-serif; font-size: .95rem;
+    }
+    .combine-controls fieldset { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; border: 0; }
+    .combine-controls legend { float: left; margin-right: 10px; font-weight: 700; }
+    .combine-controls label { cursor: pointer; white-space: nowrap; }
+    .combine-controls .control-button {
+      border: 1px solid #8ba3af; border-radius: 4px; background: #ffffff; color: #0b4f71;
+      padding: 4px 10px; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .combine-note { margin: 0 0 14px; color: #5b6875; font-family: "Trebuchet MS", sans-serif; font-size: .9rem; }
+    .combine-status { margin: 12px 0; color: #8b1e2d; font-family: "Trebuchet MS", sans-serif; }
+    .search-help-dialog { max-width: 440px; border: 2px solid #344955; padding: 20px; color: #17212b; }
+    .search-help-dialog::backdrop { background: rgba(23, 33, 43, .45); }
+    .search-help-dialog h2 { margin-top: 0; font-size: 1.25rem; }
+    .tabulator { border: 2px solid #344955; background: #ffffff; box-shadow: 0 8px 20px rgba(23, 33, 43, .14); }
+    .tabulator .tabulator-header, .tabulator .tabulator-header .tabulator-col { background: #17212b; color: #ffffff; }
+    .tabulator .tabulator-header .tabulator-col { border-right: 1px solid #657782; }
+    .tabulator .tabulator-header .tabulator-col.tabulator-col-group .tabulator-col-group-cols { border-top: 1px solid #657782; }
+    .tabulator .tabulator-header-filter input { background: #ffffff; color: #17212b; border: 2px solid #8ba3af; border-radius: 3px; }
+    .tabulator-row { border-bottom: 1px solid #c4d0d6; }
+    .tabulator-row:nth-child(even) { background: #e8f0f2; }
+    .tabulator-row:hover { background: #b9dfe0 !important; }
+    .tabulator .tabulator-cell { border-right: 1px solid #d0dbe0; }
+    .tabulator .tabulator-header .tabulator-col { height: auto !important; min-height: 0 !important; }
+    .tabulator .tabulator-col-title { min-width: 0; min-height: 0; white-space: normal !important; text-align: center; line-height: 1.3; }
+    .tabulator .tabulator-cell.combined-cell { font-weight: 700; }
+    .tf-toggle {
+      margin-left: 6px; border: 1px solid #8ba3af; border-radius: 4px; background: #24323e; color: #ffffff;
+      padding: 1px 7px; font: inherit; font-size: .8rem; cursor: pointer;
+    }
+    .tf-toggle:hover, .tf-toggle:focus { background: #0b4f71; }
+    .highlight-positive { background-color: #d1f2d1 !important; color: #0b6e3d !important; font-weight: 600; }
+    .highlight-negative { background-color: #f8d7da !important; color: #8b1e2d !important; font-weight: 600; }
+    .highlight-neutral { background-color: #e6e7e8 !important; color: #4a4a4a !important; }
+  </style>
+</head>
+<body>
+  <main class="tabulator-page">
+    <nav class="scan-navigation" aria-label="Page navigation">
+      <a href="index.html">Home</a>
+      <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
+    </nav>
+    <h1 id="page-title">Combined Scan</h1>
+    <form class="combine-controls" id="combine-controls">
+      <fieldset>
+        <legend>Combine:</legend>
+        <label><input type="checkbox" name="scan" value="cloud"> Cloud</label>
+        <label><input type="checkbox" name="scan" value="tk"> TK Cross</label>
+        <label><input type="checkbox" name="scan" value="chikou"> Chikou</label>
+      </fieldset>
+      <button type="button" class="control-button" data-expand-all>Show all timeframes</button>
+      <button type="button" class="control-button" data-collapse-all>Hide all timeframes</button>
+    </form>
+    <p class="combine-note">Combined Score Sum adds up the Score Sum of each chosen scan. Use the <strong>+</strong> button in a scan's header to show its 1H&ndash;1M columns.</p>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </dialog>
+    <p class="combine-status" id="combine-status" hidden></p>
+    <div id="combinedTable"></div>
+  </main>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+  <script>
+    const SCANS = {
+      cloud: { label: "Cloud", param: "cloud", file: stem => `output/sum/${stem}-sum-cloud-tkx-merged.csv`, tfPattern: /^(\w+) Cloud Score$/, sum: "Cloud Score Sum" },
+      tk: { label: "TK Cross", param: "cloud", file: stem => `output/sum/${stem}-tk-cross-merged.csv`, tfPattern: /^(\w+) TK Cross Score$/, sum: "TK Cross Score Sum" },
+      chikou: { label: "Chikou", param: "chikou", file: stem => `output/sum/${stem}-chikou-merged.csv`, tfPattern: /^(\w+) Chikou Count$/, sum: "Chikou Score Sum" }
+    };
+    const SCAN_ORDER = ["cloud", "tk", "chikou"];
+    const COMBINED_FIELD = "combined_sum";
+    const STEM_PATTERN = /^[A-Za-z0-9_-]+$/;
+
+    const params = new URLSearchParams(location.search);
+    const stems = { cloud: params.get("cloud"), chikou: params.get("chikou") || params.get("cloud") };
+    const marketName = params.get("name") || stems.cloud || "";
+    let selected = (params.get("scans") || "cloud,tk").split(",").filter(key => key in SCANS);
+    selected = SCAN_ORDER.filter(key => selected.includes(key));
+    const expanded = new Set();
+    const csvCache = new Map();
+    let table = null;
+
+    const statusElement = document.getElementById("combine-status");
+    const showStatus = message => {
+      statusElement.textContent = message;
+      statusElement.hidden = !message;
+    };
+
+    document.getElementById("page-title").textContent = `${marketName} Combined Scan`.trim();
+    document.title = `${marketName} Combined Scan | Apex Investor System`.trim();
+
+    const parseCsv = text => {
+      const rows = [];
+      let row = [], field = "", quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        if (quoted) {
+          if (char === '"' && text[i + 1] === '"') { field += '"'; i++; }
+          else if (char === '"') quoted = false;
+          else field += char;
+        } else if (char === '"') quoted = true;
+        else if (char === ",") { row.push(field); field = ""; }
+        else if (char === "\n" || char === "\r") {
+          if (char === "\r" && text[i + 1] === "\n") i++;
+          row.push(field); rows.push(row); row = []; field = "";
+        } else field += char;
+      }
+      if (field || row.length) { row.push(field); rows.push(row); }
+      const [header = [], ...body] = rows.filter(r => r.some(cell => cell !== ""));
+      return {
+        columns: header,
+        records: body.map(values => Object.fromEntries(header.map((name, index) => {
+          const raw = (values[index] ?? "").trim();
+          const number = raw === "" ? NaN : Number(raw);
+          return [name, raw === "" ? null : (Number.isFinite(number) ? number : raw)];
+        })))
+      };
+    };
+
+    const loadCsv = async path => {
+      if (!csvCache.has(path)) {
+        csvCache.set(path, fetch(path, { cache: "no-cache" }).then(response => {
+          if (!response.ok) throw new Error(`${path} (${response.status})`);
+          return response.text();
+        }).then(parseCsv));
+      }
+      return csvCache.get(path);
+    };
+
+    const textHeaderFilter = (headerValue, rowValue) =>
+      String(rowValue ?? "").toLowerCase().includes(String(headerValue ?? "").trim().toLowerCase());
+    const numericHeaderFilter = (headerValue, rowValue) => {
+      const query = String(headerValue ?? "").trim();
+      const value = Number(String(rowValue ?? "").replace(/,/g, ""));
+      if (!query) return true;
+      if (rowValue === null || rowValue === "" || !Number.isFinite(value)) return false;
+      const rangeMatch = query.match(/^([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *- *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+))$/);
+      if (rangeMatch) return value >= Number(rangeMatch[1]) && value <= Number(rangeMatch[2]);
+      const match = query.match(/^(>=|<=|>|<|=)? *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *([+-]?)$/);
+      if (!match) return false;
+      const [, operator, thresholdText, suffix] = match;
+      const threshold = Number(thresholdText);
+      if (suffix) {
+        if (operator) return false;
+        return suffix === "+" ? value > threshold : value < threshold;
+      }
+      switch (operator || "=") {
+        case ">": return value > threshold;
+        case ">=": return value >= threshold;
+        case "<": return value < threshold;
+        case "<=": return value <= threshold;
+        default: return value === threshold;
+      }
+    };
+
+    const scoreFormatter = cell => {
+      const value = cell.getValue();
+      const element = cell.getElement();
+      element.classList.remove("highlight-positive", "highlight-negative", "highlight-neutral");
+      if (typeof value !== "number") return value ?? "";
+      element.classList.add(value > 0 ? "highlight-positive" : value < 0 ? "highlight-negative" : "highlight-neutral");
+      return value;
+    };
+    const closeFormatter = cell => {
+      const value = cell.getValue();
+      if (typeof value !== "number") return value ?? "";
+      if (Math.abs(value) > 0 && Math.abs(value) < 1) return Number(value.toPrecision(4));
+      return Number(value.toFixed(2)) === value ? value : value.toFixed(2);
+    };
+
+    const numberColumn = (title, field, extra = {}) => ({
+      title, field, sorter: "number", hozAlign: "right", headerFilter: "input",
+      headerFilterFunc: numericHeaderFilter, formatter: scoreFormatter, minWidth: 70, ...extra
+    });
+
+    const buildTable = async () => {
+      showStatus("");
+      if (!stems.cloud || !STEM_PATTERN.test(stems.cloud) || !STEM_PATTERN.test(stems.chikou)) {
+        showStatus("No market chosen. Open a Combined Scan link from the home page.");
+        return;
+      }
+      if (selected.length === 0) {
+        showStatus("Choose at least one scan to combine.");
+        if (table) { table.destroy(); table = null; }
+        return;
+      }
+
+      let datasets;
+      try {
+        datasets = await Promise.all(selected.map(async key => ({
+          key, ...(await loadCsv(SCANS[key].file(stems[SCANS[key].param])))
+        })));
+      } catch (error) {
+        showStatus(`Could not load scan data: ${error.message}`);
+        return;
+      }
+
+      const rowsBySymbol = new Map();
+      const groups = [];
+      datasets.forEach(({ key, columns, records }) => {
+        const scan = SCANS[key];
+        const timeframeColumns = columns
+          .map(name => ({ name, match: name.match(scan.tfPattern) }))
+          .filter(item => item.match);
+        records.forEach(record => {
+          const symbol = record.Symbol;
+          if (symbol === null || symbol === undefined) return;
+          if (!rowsBySymbol.has(symbol)) {
+            rowsBySymbol.set(symbol, { Symbol: symbol, Name: record.Name, Close: record.Close });
+          }
+          const row = rowsBySymbol.get(symbol);
+          if (row.Name == null) row.Name = record.Name;
+          if ((row.Close == null || row.Close === 0) && typeof record.Close === "number") row.Close = record.Close;
+          timeframeColumns.forEach(({ name, match }) => { row[`${key}_${match[1]}`] = record[name]; });
+          row[`${key}_sum`] = record[scan.sum];
+        });
+        groups.push({
+          title: `${scan.label} <button type="button" class="tf-toggle" data-scan="${key}" aria-expanded="${expanded.has(key)}" title="Show or hide ${scan.label} 1H–1M columns">${expanded.has(key) ? "−" : "+"}</button>`,
+          headerHozAlign: "center",
+          columns: [
+            ...timeframeColumns.map(({ match }) => numberColumn(match[1], `${key}_${match[1]}`, { visible: expanded.has(key) })),
+            numberColumn("Score Sum", `${key}_sum`, { minWidth: 90 })
+          ]
+        });
+      });
+
+      const data = [...rowsBySymbol.values()].map(row => {
+        const parts = selected.map(key => row[`${key}_sum`]).filter(value => typeof value === "number");
+        row[COMBINED_FIELD] = parts.length ? parts.reduce((total, value) => total + value, 0) : null;
+        return row;
+      });
+
+      const columns = [
+        { title: "Symbol", field: "Symbol", frozen: true, headerFilter: "input", headerFilterFunc: textHeaderFilter, minWidth: 90 },
+        { title: "Name", field: "Name", headerFilter: "input", headerFilterFunc: textHeaderFilter, minWidth: 160, formatter: "plaintext" },
+        { title: "Close", field: "Close", sorter: "number", hozAlign: "right", headerFilter: "input", headerFilterFunc: numericHeaderFilter, formatter: closeFormatter, minWidth: 80 },
+        ...groups,
+        numberColumn(selected.length > 1 ? "Combined<br>Score Sum" : "Score Sum", COMBINED_FIELD, { cssClass: "combined-cell", minWidth: 110 })
+      ];
+
+      if (table) table.destroy();
+      table = new Tabulator("#combinedTable", {
+        data,
+        columns,
+        layout: "fitDataTable",
+        responsiveLayout: false,
+        pagination: true,
+        paginationSize: 50,
+        paginationSizeSelector: [25, 50, 100, true],
+        initialSort: [{ column: COMBINED_FIELD, dir: "desc" }],
+        placeholder: "No matching rows"
+      });
+    };
+
+    const setExpanded = (key, isExpanded) => {
+      if (isExpanded) expanded.add(key); else expanded.delete(key);
+      if (!table) return;
+      table.getColumns(true).forEach(group => {
+        const definition = group.getDefinition();
+        if (!definition.columns) return;
+        group.getSubColumns().forEach(column => {
+          const field = column.getField();
+          if (!field.startsWith(`${key}_`) || field === `${key}_sum`) return;
+          isExpanded ? column.show() : column.hide();
+        });
+      });
+      document.querySelectorAll(`.tf-toggle[data-scan="${key}"]`).forEach(button => {
+        button.textContent = isExpanded ? "−" : "+";
+        button.setAttribute("aria-expanded", String(isExpanded));
+      });
+    };
+
+    document.getElementById("combinedTable").addEventListener("click", event => {
+      const button = event.target.closest(".tf-toggle");
+      if (!button) return;
+      event.stopPropagation();
+      const key = button.dataset.scan;
+      setExpanded(key, !expanded.has(key));
+    });
+    document.querySelector("[data-expand-all]").addEventListener("click", () => selected.forEach(key => setExpanded(key, true)));
+    document.querySelector("[data-collapse-all]").addEventListener("click", () => selected.forEach(key => setExpanded(key, false)));
+
+    const controls = document.getElementById("combine-controls");
+    controls.querySelectorAll('input[name="scan"]').forEach(input => { input.checked = selected.includes(input.value); });
+    controls.addEventListener("change", () => {
+      selected = [...controls.querySelectorAll('input[name="scan"]:checked')].map(input => input.value);
+      params.set("scans", selected.join(","));
+      history.replaceState(null, "", `${location.pathname}?${params}`);
+      buildTable();
+    });
+
+    const searchHelpDialog = document.querySelector("[data-search-help-dialog]");
+    document.querySelector("[data-search-help-open]").addEventListener("click", () => searchHelpDialog.showModal());
+    searchHelpDialog.addEventListener("click", event => {
+      if (event.target !== searchHelpDialog) return;
+      const bounds = searchHelpDialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+        searchHelpDialog.close();
+      }
+    });
+
+    buildTable();
+  </script>
+</body>
+</html>

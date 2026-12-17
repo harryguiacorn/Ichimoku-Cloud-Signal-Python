@@ -116,7 +116,7 @@
         }
 
         .scan-table-scroll > .tabulator {
-            min-width: 760px;
+            min-width: 900px;
         }
 
         .scan-guide {
@@ -129,6 +129,44 @@
             font-family: "Trebuchet MS", sans-serif;
             font-size: .88rem;
             color: var(--muted);
+        }
+
+        .combine-picker {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 16px;
+            margin: 18px 0 0;
+            padding: 12px 16px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface);
+            font-family: "Trebuchet MS", sans-serif;
+            font-size: .9rem;
+        }
+
+        .combine-picker legend {
+            float: left;
+            margin-right: 6px;
+            padding: 0;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .combine-picker label {
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .combine-picker .combine-hint {
+            margin: 0;
+            flex-basis: 100%;
+            font-size: .82rem;
+        }
+
+        .combine-disabled {
+            color: var(--muted);
+            font-style: italic;
         }
 
         .scan-guide strong {
@@ -248,13 +286,22 @@
             <li><strong>Cloud Scan</strong>Where price sits against the Ichimoku cloud, from 1H to 1M.</li>
             <li><strong>TK Cross Scan</strong>Tenkan-sen / Kijun-sen crossovers: the fast and slow line momentum signal, from 1H to 1M.</li>
             <li><strong>Chikou Scan</strong>The lagging line (Chikou span) against past price.</li>
+            <li><strong>Combined Scan</strong>Adds up the Score Sums of the scans you pick below, in one table.</li>
         </ul>
+
+        <fieldset class="combine-picker" id="combine-picker">
+            <legend>Combined Scan uses:</legend>
+            <label><input type="checkbox" name="combine-scan" value="cloud" checked> Cloud</label>
+            <label><input type="checkbox" name="combine-scan" value="tk" checked> TK Cross</label>
+            <label><input type="checkbox" name="combine-scan" value="chikou"> Chikou</label>
+            <p class="combine-hint">Pick two or more. The 1H&ndash;1M columns start collapsed; expand any scan on the Combined page.</p>
+        </fieldset>
 
         <div class="scan-section-heading">
             <h2>Market Scans</h2>
             <p class="scan-scroll-cue">Swipe for more scans <span aria-hidden="true">→</span></p>
         </div>
-        <div class="scan-table-scroll" role="region" aria-label="Market scans, scroll horizontally to see TK Cross and Chikou Scans" tabindex="0">
+        <div class="scan-table-scroll" role="region" aria-label="Market scans, scroll horizontally to see TK Cross, Chikou and Combined Scans" tabindex="0">
             <div id="market-scans"></div>
         </div>
 
@@ -262,7 +309,7 @@
             <h2>Sector Scans</h2>
             <p class="scan-scroll-cue">Swipe for more scans <span aria-hidden="true">→</span></p>
         </div>
-        <div class="scan-table-scroll" role="region" aria-label="Sector scans, scroll horizontally to see TK Cross and Chikou Scans" tabindex="0">
+        <div class="scan-table-scroll" role="region" aria-label="Sector scans, scroll horizontally to see TK Cross, Chikou and Combined Scans" tabindex="0">
             <div id="sector-scans"></div>
         </div>
 
@@ -270,7 +317,7 @@
             <h2>Major ETFs</h2>
             <p class="scan-scroll-cue">Swipe for more scans <span aria-hidden="true">→</span></p>
         </div>
-        <div class="scan-table-scroll" role="region" aria-label="Major ETF scans, scroll horizontally to see TK Cross and Chikou Scans" tabindex="0">
+        <div class="scan-table-scroll" role="region" aria-label="Major ETF scans, scroll horizontally to see TK Cross, Chikou and Combined Scans" tabindex="0">
             <div id="major-etf-scans"></div>
         </div>
 
@@ -324,6 +371,28 @@
             row.tkCross = tkCrossPath(row.cloud);
         }));
 
+        const COMBINE_STORAGE_KEY = "combinedScanSelection";
+        const combinePicker = document.getElementById("combine-picker");
+        const combineInputs = [...combinePicker.querySelectorAll('input[name="combine-scan"]')];
+        try {
+            const saved = JSON.parse(localStorage.getItem(COMBINE_STORAGE_KEY) || "null");
+            if (Array.isArray(saved)) combineInputs.forEach(input => { input.checked = saved.includes(input.value); });
+        } catch (error) { /* ignore unreadable saved selection */ }
+        const selectedScans = () => combineInputs.filter(input => input.checked).map(input => input.value);
+        const stemOf = (path, suffix) => path.split("/").pop().replace(suffix, "");
+        const combinedHref = row => {
+            const params = new URLSearchParams({
+                cloud: stemOf(row.cloud, "-sum-cloud-tkx-merged.csv.tabulator.html"),
+                chikou: stemOf(row.chikou, "-chikou-merged.csv.tabulator.html"),
+                name: row.market || row.sector || row.universe,
+                scans: selectedScans().join(",")
+            });
+            return `combined.html?${params}`;
+        };
+        const combinedFormatter = cell => selectedScans().length >= 2
+            ? `<a href="${combinedHref(cell.getRow().getData()).replace(/&/g, "&amp;")}">Open</a>`
+            : '<span class="combine-disabled">Pick 2+ scans</span>';
+
         const linkFormatter = cell => `<a href="${cell.getValue()}">Open</a>`;
         const makeTable = (selector, data, firstColumn) => new Tabulator(selector, {
             data,
@@ -334,12 +403,19 @@
                 { title: firstColumn, field: firstColumn.toLowerCase(), headerSort: false, resizable: false, minWidth: 220, widthGrow: 2 },
                 { title: "Cloud Scan", field: "cloud", formatter: linkFormatter, headerSort: false, resizable: false, minWidth: 150, widthGrow: 1 },
                 { title: "TK Cross Scan", field: "tkCross", headerTooltip: "Tenkan-sen / Kijun-sen crossover scores", formatter: linkFormatter, headerSort: false, resizable: false, minWidth: 150, widthGrow: 1 },
-                { title: "Chikou Scan", field: "chikou", formatter: linkFormatter, headerSort: false, resizable: false, minWidth: 150, widthGrow: 1 }
+                { title: "Chikou Scan", field: "chikou", formatter: linkFormatter, headerSort: false, resizable: false, minWidth: 150, widthGrow: 1 },
+                { title: "Combined Scan", field: "combined", formatter: combinedFormatter, headerSort: false, resizable: false, minWidth: 150, widthGrow: 1 }
             ]
         });
-        makeTable("#market-scans", marketRows, "Market");
-        makeTable("#sector-scans", sectorRows, "Sector");
-        makeTable("#major-etf-scans", majorEtfRows, "Universe");
+        const scanTables = [
+            makeTable("#market-scans", marketRows, "Market"),
+            makeTable("#sector-scans", sectorRows, "Sector"),
+            makeTable("#major-etf-scans", majorEtfRows, "Universe")
+        ];
+        combinePicker.addEventListener("change", () => {
+            try { localStorage.setItem(COMBINE_STORAGE_KEY, JSON.stringify(selectedScans())); } catch (error) { /* storage unavailable */ }
+            scanTables.forEach(table => table.getRows().forEach(row => row.reformat()));
+        });
     </script>
     <script>
         (() => {
