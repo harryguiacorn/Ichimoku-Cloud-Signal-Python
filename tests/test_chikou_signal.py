@@ -341,3 +341,55 @@ def test_spdr_sector_symbols_link_to_matching_cloud_and_chikou_scans(tmp_path):
     )
     assert '"chikou-merged"' in chikou_tabulator_html
     assert "SPDR_ETF-${symbol}-${spdrSectorPageSuffix}.csv.tabulator.html" in chikou_tabulator_html
+
+
+def test_cloud_scan_excludes_tkx_and_tk_cross_scan_gets_own_page(tmp_path):
+    from cloud_signal.mvc.html_creator import (
+        generate_cloud_and_tk_cross_pages,
+    )
+
+    sum_csv = tmp_path / "SPDR_ETFS-sum-cloud-tkx-merged.csv"
+    pd.DataFrame(
+        [
+            ["XLV", "Health Care", 10.0, 3, 3, 1, 1, 4],
+            ["AAPL", "Apple", 20.0, 4, 4, 9, 9, 13],
+        ],
+        columns=[
+            "Symbol",
+            "Name",
+            "Close",
+            "1D Cloud Score",
+            "Cloud Score Sum",
+            "1D TKx Score",
+            "TKx Score Sum",
+            "Total Score Sum",
+        ],
+    ).to_csv(sum_csv, index=False)
+
+    generate_cloud_and_tk_cross_pages(str(sum_csv), "SPDR ETFs Cloud Scan")
+
+    cloud_page = (tmp_path / "SPDR_ETFS-sum-cloud-tkx-merged.csv.tabulator.html").read_text(
+        encoding="utf-8"
+    )
+    assert "TKx" not in cloud_page
+    assert "Total Score Sum" not in cloud_page
+    assert '"field": "Cloud Score Sum"' in cloud_page
+
+    tk_csv = tmp_path / "SPDR_ETFS-tk-cross-merged.csv"
+    df_tk = pd.read_csv(tk_csv)
+    assert list(df_tk.columns) == [
+        "Symbol",
+        "Name",
+        "Close",
+        "1D TK Cross Score",
+        "TK Cross Score Sum",
+    ]
+    assert df_tk["Symbol"].tolist() == ["AAPL", "XLV"]
+
+    tk_page = (tmp_path / "SPDR_ETFS-tk-cross-merged.csv.tabulator.html").read_text(
+        encoding="utf-8"
+    )
+    assert "<title>SPDR ETFs TK Cross Scan</title>" in tk_page
+    assert '"tk-cross-merged"' in tk_page
+    assert "Cloud Score" not in tk_page
+    assert (tmp_path / "SPDR_ETFS-tk-cross-merged.csv.html").exists()

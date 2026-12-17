@@ -32,6 +32,7 @@ SPDR_SECTOR_SYMBOLS = {
 def _spdr_sector_scan_suffix(csv_file_path: str):
   return {
     "SPDR_ETFS-sum-cloud-tkx-merged.csv": "sum-cloud-tkx-merged",
+    "SPDR_ETFS-tk-cross-merged.csv": "tk-cross-merged",
     "SPDR_ETFs-chikou-merged.csv": "chikou-merged",
   }.get(Path(csv_file_path).name)
 
@@ -99,6 +100,7 @@ def _wrap_header_label(label: str, column_index: int, is_chikou: bool) -> str:
                 "cloud",
                 "chikou",
                 "tkx",
+                "tk",
                 "total",
                 "score",
                 "signal",
@@ -110,6 +112,79 @@ def _wrap_header_label(label: str, column_index: int, is_chikou: bool) -> str:
             if parts[0].isdigit() and len(parts) > 1:
                 return f"{parts[0]}<br>{' '.join(parts[1:])}"
     return f"{cleaned}<br>&nbsp;"
+
+
+TK_CROSS_LABEL = "TK Cross"
+SUM_CLOUD_TKX_SUFFIX = "sum-cloud-tkx-merged"
+TK_CROSS_SUFFIX = "tk-cross-merged"
+
+
+def _is_tk_cross_column(column) -> bool:
+    return "TKx" in str(column)
+
+
+def _is_combined_total_column(column) -> bool:
+    return str(column).startswith("Total ")
+
+
+def tk_cross_csv_path(sum_csv_path: str) -> str:
+    """Return the TK Cross CSV path that sits next to a sum-cloud-tkx CSV."""
+    path = Path(sum_csv_path)
+    if SUM_CLOUD_TKX_SUFFIX in path.name:
+        name = path.name.replace(SUM_CLOUD_TKX_SUFFIX, TK_CROSS_SUFFIX)
+    else:
+        name = f"{path.stem}-{TK_CROSS_SUFFIX}{path.suffix}"
+    return str(path.with_name(name))
+
+
+def tk_cross_title(cloud_title: str) -> str:
+    title = str(cloud_title).strip()
+    if title.endswith("Cloud Scan"):
+        return title[: -len("Cloud Scan")] + f"{TK_CROSS_LABEL} Scan"
+    return f"{title} {TK_CROSS_LABEL} Scan"
+
+
+def generate_cloud_and_tk_cross_pages(sum_csv_path: str, cloud_title: str):
+    """Write the Cloud Scan pages (without TKx columns) and a separate
+    TK Cross Scan CSV and pages from a combined sum-cloud-tkx CSV."""
+    if Util.file_exists(sum_csv_path) is False:
+        return
+
+    df = pd.read_csv(sum_csv_path)
+
+    cloud_hidden = [
+        column
+        for column in df.columns
+        if _is_tk_cross_column(column) or _is_combined_total_column(column)
+    ]
+    cloud_generator = TableGenerator(sum_csv_path)
+    cloud_html = cloud_generator.generate_html_table(
+        cloud_title, hidden_columns=cloud_hidden
+    )
+    cloud_generator.save_html_table(cloud_html, sum_csv_path + ".html")
+
+    tk_columns = [column for column in df.columns if _is_tk_cross_column(column)]
+    if not tk_columns:
+        return
+    id_columns = [
+        column for column in ("Symbol", "Name", "Close") if column in df.columns
+    ]
+    df_tk = df[id_columns + tk_columns].rename(
+        columns={
+            column: column.replace("TKx", TK_CROSS_LABEL)
+            for column in tk_columns
+        }
+    )
+    tk_sum_column = f"{TK_CROSS_LABEL} Score Sum"
+    if tk_sum_column in df_tk.columns:
+        df_tk = df_tk.sort_values(by=tk_sum_column, ascending=False)
+
+    tk_csv_path = tk_cross_csv_path(sum_csv_path)
+    df_tk.to_csv(tk_csv_path, index=False)
+    tk_generator = TableGenerator(tk_csv_path)
+    tk_html = tk_generator.generate_html_table(tk_cross_title(cloud_title))
+    tk_generator.save_html_table(tk_html, tk_csv_path + ".html")
+    logger.info("TK Cross scan saved at %s", tk_csv_path)
 
 
 class TableGenerator:
@@ -237,7 +312,7 @@ class TableGenerator:
               if (/^(1H|4H|1D|1W|1M|3M|6M|1Y)/.test(parts[0])) {
                 return `${parts[0]}<br>${parts.slice(1).join(' ')}`;
               }
-              if (['Cloud', 'Chikou', 'TKx', 'Total', 'Score', 'Signal', 'Count', 'State', 'Direction'].includes(parts[0])) {
+              if (['Cloud', 'Chikou', 'TKx', 'TK', 'Total', 'Score', 'Signal', 'Count', 'State', 'Direction'].includes(parts[0])) {
                 return `${parts[0]}<br>${parts.slice(1).join(' ')}`;
               }
             }

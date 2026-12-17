@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XLRE - Real Estate TK Cross Scan</title>
+  <link rel="stylesheet" href="../../css/html_creator.css">
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
+  <style>
+    body { background: #eef2f4; color: #17212b; }
+    .tabulator-page { max-width: 100%; margin: 0 auto; padding: 24px; }
+    .search-help-dialog { max-width: 440px; border: 2px solid #344955; padding: 20px; color: #17212b; }
+    .search-help-dialog::backdrop { background: rgba(23, 33, 43, .45); }
+    .search-help-dialog h2 { margin-top: 0; font-size: 1.25rem; }
+    .tabulator { border: 2px solid #344955; background: #ffffff; box-shadow: 0 8px 20px rgba(23, 33, 43, .14); }
+    .tabulator .tabulator-header, .tabulator .tabulator-header .tabulator-col { background: #17212b; color: #ffffff; }
+    .tabulator .tabulator-header .tabulator-col { border-right: 1px solid #657782; }
+    .tabulator .tabulator-header-filter input { background: #ffffff; color: #17212b; border: 2px solid #8ba3af; border-radius: 3px; }
+    .tabulator-row { border-bottom: 1px solid #c4d0d6; }
+    .tabulator-row:nth-child(even) { background: #e8f0f2; }
+    .tabulator-row:hover { background: #b9dfe0 !important; }
+    .tabulator .tabulator-cell { border-right: 1px solid #d0dbe0; white-space: normal !important; word-break: break-word; line-height: 1.4; }
+    .tabulator .tabulator-header .tabulator-col { height: 80px !important; min-height: 80px !important; box-sizing: border-box; line-height: 1.25 !important; text-align: center !important; }
+    .tabulator .tabulator-col-title { display: flex; align-items: center; justify-content: center; min-height: 28px; white-space: normal !important; word-break: break-word; line-height: 1.4; text-align: center; }
+    .highlight-positive { background-color: #d1f2d1 !important; color: #0b6e3d !important; font-weight: 600; }
+    .highlight-negative { background-color: #f8d7da !important; color: #8b1e2d !important; font-weight: 600; }
+    .highlight-neutral { background-color: #e6e7e8 !important; color: #4a4a4a !important; }
+  </style>
+</head>
+<body>
+  <main class="tabulator-page">
+    <nav class="scan-navigation" aria-label="Page navigation">
+      <a href="../../index.html">Home</a>
+      <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
+    </nav>
+    <h1>XLRE - Real Estate TK Cross Scan</h1>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </dialog>
+    <div id="dataTableTabulator"></div>
+    <footer><p>Last updated: 2026-12-17 21:57:55 [UK]</p></footer>
+  </main>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+  <script>
+    const tableData = [{"Symbol":"WELL","Name":"Welltower","Close":254.43,"1H TK Cross Score":-12,"1D TK Cross Score":41,"1W TK Cross Score":203,"1M TK Cross Score":40,"TK Cross Score Sum":272},{"Symbol":"VTR","Name":"Ventas","Close":89.64,"1H TK Cross Score":5,"1D TK Cross Score":40,"1W TK Cross Score":-12,"1M TK Cross Score":31,"TK Cross Score Sum":64},{"Symbol":"HST","Name":"Host Hotels & Resorts","Close":24.01,"1H TK Cross Score":-40,"1D TK Cross Score":10,"1W TK Cross Score":78,"1M TK Cross Score":12,"TK Cross Score Sum":60},{"Symbol":"AMT","Name":"American Tower","Close":196.15,"1H TK Cross Score":40,"1D TK Cross Score":4,"1W TK Cross Score":9,"1M TK Cross Score":-9,"TK Cross Score Sum":44},{"Symbol":"O","Name":"Realty Income","Close":58.62,"1H TK Cross Score":-12,"1D TK Cross Score":40,"1W TK Cross Score":-14,"1M TK Cross Score":29,"TK Cross Score Sum":43},{"Symbol":"DLR","Name":"Digital Realty","Close":172.15,"1H TK Cross Score":15,"1D TK Cross Score":-17,"1W TK Cross Score":-12,"1M TK Cross Score":35,"TK Cross Score Sum":21},{"Symbol":"EQIX","Name":"Equinix","Close":1049.57,"1H TK Cross Score":17,"1D TK Cross Score":1,"1W TK Cross Score":-11,"1M TK Cross Score":11,"TK Cross Score Sum":18},{"Symbol":"SPG","Name":"Simon Property Group","Close":221.98,"1H TK Cross Score":-24,"1D TK Cross Score":-5,"1W TK Cross Score":2,"1M TK Cross Score":37,"TK Cross Score Sum":10},{"Symbol":"DOC","Name":"Healthpeak Properties","Close":19.93,"1H TK Cross Score":-18,"1D TK Cross Score":31,"1W TK Cross Score":-7,"1M TK Cross Score":4,"TK Cross Score Sum":10},{"Symbol":"SBAC","Name":"SBA Communications","Close":184.03,"1H TK Cross Score":12,"1D TK Cross Score":1,"1W TK Cross Score":3,"1M TK Cross Score":-13,"TK Cross Score Sum":3},{"Symbol":"EXR","Name":"Extra Space Storage","Close":155.26,"1H TK Cross Score":5,"1D TK Cross Score":-7,"1W TK Cross Score":2,"1M TK Cross Score":2,"TK Cross Score Sum":2},{"Symbol":"CBRE","Name":"CBRE Group","Close":134.51,"1H TK Cross Score":2,"1D TK Cross Score":8,"1W TK Cross Score":-9,"1M TK Cross Score":-2,"TK Cross Score Sum":-1},{"Symbol":"IRM","Name":"Iron Mountain","Close":111.39,"1H TK Cross Score":16,"1D TK Cross Score":-19,"1W TK Cross Score":-11,"1M TK Cross Score":12,"TK Cross Score Sum":-2},{"Symbol":"UDR","Name":"UDR, Inc.","Close":37.22,"1H TK Cross Score":5,"1D TK Cross Score":10,"1W TK Cross Score":-14,"1M TK Cross Score":-11,"TK Cross Score Sum":-10},{"Symbol":"CCI","Name":"Crown Castle","Close":88.13,"1H TK Cross Score":12,"1D TK Cross Score":-14,"1W TK Cross Score":3,"1M TK Cross Score":-11,"TK Cross Score Sum":-10},{"Symbol":"MAA","Name":"Mid-America Apartment Communities","Close":117.89,"1H TK Cross Score":5,"1D TK Cross Score":4,"1W TK Cross Score":-14,"1M TK Cross Score":-11,"TK Cross Score Sum":-16},{"Symbol":"ESS","Name":"Essex Property Trust","Close":270.57,"1H TK Cross Score":-12,"1D TK Cross Score":-6,"1W TK Cross Score":-8,"1M TK Cross Score":7,"TK Cross Score Sum":-19},{"Symbol":"KIM","Name":"Kimco Realty","Close":24.54,"1H TK Cross Score":-25,"1D TK Cross Score":-9,"1W TK Cross Score":2,"1M TK Cross Score":12,"TK Cross Score Sum":-20},{"Symbol":"INVH","Name":"Invitation Homes","Close":27.14,"1H TK Cross Score":-12,"1D TK Cross Score":11,"1W TK Cross Score":-10,"1M TK Cross Score":-15,"TK Cross Score Sum":-26},{"Symbol":"CSGP","Name":"CoStar Group","Close":30.42,"1H TK Cross Score":-40,"1D TK Cross Score":16,"1W TK Cross Score":8,"1M TK Cross Score":-25,"TK Cross Score Sum":-41},{"Symbol":"REG","Name":"Regency Centers","Close":73.03,"1H TK Cross Score":-48,"1D TK Cross Score":-18,"1W TK Cross Score":-14,"1M TK Cross Score":35,"TK Cross Score Sum":-45},{"Symbol":"CPT","Name":"Camden Property Trust","Close":97.52,"1H TK Cross Score":-12,"1D TK Cross Score":-21,"1W TK Cross Score":-13,"1M TK Cross Score":-6,"TK Cross Score Sum":-52},{"Symbol":"BXP","Name":"BXP, Inc.","Close":62.84,"1H TK Cross Score":-19,"1D TK Cross Score":-14,"1W TK Cross Score":-9,"1M TK Cross Score":-11,"TK Cross Score Sum":-53},{"Symbol":"PSA","Name":"Public Storage","Close":323.37,"1H TK Cross Score":-50,"1D TK Cross Score":-9,"1W TK Cross Score":3,"1M TK Cross Score":3,"TK Cross Score Sum":-53},{"Symbol":"FRT","Name":"Federal Realty Investment Trust","Close":108.92,"1H TK Cross Score":-54,"1D TK Cross Score":-7,"1W TK Cross Score":-12,"1M TK Cross Score":12,"TK Cross Score Sum":-61},{"Symbol":"WY","Name":"Weyerhaeuser","Close":19.13,"1H TK Cross Score":-23,"1D TK Cross Score":-20,"1W TK Cross Score":-11,"1M TK Cross Score":-25,"TK Cross Score Sum":-79},{"Symbol":"ARE","Name":"Alexandria Real Estate Equities","Close":38.49,"1H TK Cross Score":-7,"1D TK Cross Score":-19,"1W TK Cross Score":-5,"1M TK Cross Score":-52,"TK Cross Score Sum":-83},{"Symbol":"PLD","Name":"Prologis","Close":129.06,"1H TK Cross Score":-12,"1D TK Cross Score":-96,"1W TK Cross Score":-12,"1M TK Cross Score":12,"TK Cross Score Sum":-108},{"Symbol":"VICI","Name":"Vici Properties","Close":23.6,"1H TK Cross Score":-54,"1D TK Cross Score":-11,"1W TK Cross Score":-60,"1M TK Cross Score":-6,"TK Cross Score Sum":-131}];
+    const tableColumns = [{"title": "Symbol<br>&nbsp;", "field": "Symbol", "headerFilter": "input"}, {"title": "Name<br>&nbsp;", "field": "Name", "headerFilter": "input"}, {"title": "Close<br>&nbsp;", "field": "Close", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1H<br>TK Cross Score", "field": "1H TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1D<br>TK Cross Score", "field": "1D TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1W<br>TK Cross Score", "field": "1W TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1M<br>TK Cross Score", "field": "1M TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "TK<br>Cross Score Sum", "field": "TK Cross Score Sum", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}];
+    const spdrSectorPageSuffix = null;
+    const spdrSectorSymbols = new Set(["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]);
+    const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
+    document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
+    searchHelpDialog.addEventListener('click', (event) => {
+      if (event.target !== searchHelpDialog) return;
+      const bounds = searchHelpDialog.getBoundingClientRect();
+      if (
+        event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom
+      ) {
+        searchHelpDialog.close();
+      }
+    });
+    const textHeaderFilter = (headerValue, rowValue) =>
+      String(rowValue ?? "").toLowerCase().includes(String(headerValue ?? "").trim().toLowerCase());
+    const numericHeaderFilter = (headerValue, rowValue) => {
+      const query = String(headerValue ?? "").trim();
+      const value = Number(String(rowValue ?? "").replace(/,/g, ""));
+      if (!query) return true;
+      if (!Number.isFinite(value)) return false;
+
+      const rangeMatch = query.match(/^([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *- *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+))$/);
+      if (rangeMatch) {
+        const lowerBound = Number(rangeMatch[1].replace(/,/g, ""));
+        const upperBound = Number(rangeMatch[2].replace(/,/g, ""));
+        return Number.isFinite(lowerBound) && Number.isFinite(upperBound)
+          && value >= lowerBound && value <= upperBound;
+      }
+
+      const match = query.match(/^(>=|<=|>|<|=)? *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *([+-]?)$/);
+      if (!match) return false;
+
+      const [, operator, thresholdText, suffix] = match;
+      const threshold = Number(thresholdText.replace(/,/g, ""));
+      if (!Number.isFinite(threshold)) return false;
+      if (suffix) {
+        if (operator) return false;
+        return suffix === "+" ? value > threshold : value < threshold;
+      }
+
+      switch (operator || "=") {
+        case ">": return value > threshold;
+        case ">=": return value >= threshold;
+        case "<": return value < threshold;
+        case "<=": return value <= threshold;
+        default: return value === threshold;
+      }
+    };
+    tableColumns.forEach(column => {
+      column.headerFilterFunc = column.sorter === "number"
+        ? numericHeaderFilter
+        : textHeaderFilter;
+    });
+    const closeColumn = tableColumns.find(column => column.field === "Close");
+    if (closeColumn) {
+      closeColumn.formatter = cell => {
+        const value = cell.getValue();
+        if (typeof value !== "number" || !Number.isFinite(value)) return value;
+        const roundedValue = Number(value.toFixed(2));
+        return roundedValue === value ? value : value.toFixed(2);
+      };
+    }
+    const symbolColumn = tableColumns.find(column => column.field === "Symbol");
+    if (symbolColumn && spdrSectorPageSuffix) {
+      symbolColumn.formatter = cell => {
+        const symbol = String(cell.getValue() ?? "").trim();
+        if (!spdrSectorSymbols.has(symbol)) return cell.getValue();
+        const link = document.createElement("a");
+        link.href = `SPDR_ETF-${symbol}-${spdrSectorPageSuffix}.csv.tabulator.html`;
+        link.textContent = symbol;
+        return link;
+      };
+    }
+    const tabulatorTable = new Tabulator("#dataTableTabulator", {
+      data: tableData,
+      columns: tableColumns,
+      layout: "fitDataTable",
+      responsiveLayout: false,
+      pagination: true,
+      paginationSize: 50,
+      paginationSizeSelector: [25, 50, 100, true],
+      initialSort: [{column: tableColumns[tableColumns.length - 1].field, dir: "desc"}],
+      placeholder: "No matching rows"
+    });
+
+    const applyNumericHighlights = () => {
+      const rows = tabulatorTable.getRows();
+      rows.forEach(row => {
+        row.getCells().forEach(cell => {
+          const rawValue = String(cell.getValue() ?? '').trim();
+          const element = cell.getElement();
+          element.classList.remove('highlight-positive', 'highlight-negative', 'highlight-neutral');
+
+          const normalized = rawValue.toLowerCase();
+          const field = String(cell.getColumn().getField() ?? '').toLowerCase();
+          if (field.includes('close')) return;
+          if (field.includes('state')) {
+            if (normalized.startsWith('above')) element.classList.add('highlight-positive');
+            else if (normalized.startsWith('below')) element.classList.add('highlight-negative');
+            return;
+          }
+
+          const numericText = rawValue.replace(/,/g, '');
+          if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(numericText)) {
+            const value = Number(numericText);
+            if (value > 0) element.classList.add('highlight-positive');
+            else if (value < 0) element.classList.add('highlight-negative');
+            else element.classList.add('highlight-neutral');
+          }
+        });
+      });
+    };
+
+    tabulatorTable.on("renderComplete", applyNumericHighlights);
+    tabulatorTable.on("dataLoaded", applyNumericHighlights);
+  tabulatorTable.on("pageLoaded", applyNumericHighlights);
+  </script>
+</body>
+</html>
