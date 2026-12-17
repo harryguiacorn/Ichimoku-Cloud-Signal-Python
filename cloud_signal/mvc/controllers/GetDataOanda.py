@@ -29,7 +29,7 @@ def main(
             "data/oanda/4h/",
             "asset_list/Oanda.csv",
             "H4",
-            "10",  # "300",
+            "300",
             True,
         )
         _control = Control(_model, View())
