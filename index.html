@@ -5,16 +5,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Apex Investor System | Tabulator</title>
-    <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+    <meta name="description" content="Daily Ichimoku Cloud, TK Cross and Chikou scans across global markets, sectors and ETFs.">
     <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
     <style>
         :root {
-            --ink: #17212b;
-            --muted: #5b6875;
-            --line: #d5dee5;
+            --ink: #111a22;
+            --ink-2: #33414d;
+            --muted: #66737f;
+            --line: #e1e6ea;
+            --line-strong: #cfd7dd;
             --accent: #006d77;
-            --paper: #f4f7f8;
+            --accent-soft: #e6f2f3;
+            --paper: #f5f7f8;
             --surface: #ffffff;
+            --radius: 10px;
+            --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         }
 
         * {
@@ -25,305 +30,453 @@
             margin: 0;
             color: var(--ink);
             background: var(--paper);
-            font-family: Georgia, "Times New Roman", serif;
+            font: 15px/1.5 var(--font);
+            -webkit-font-smoothing: antialiased;
         }
 
-        main {
-            width: min(1120px, calc(100% - 48px));
+        a {
+            color: var(--accent);
+        }
+
+        .wrap {
+            width: min(1080px, calc(100% - 40px));
             margin: 0 auto;
-            padding: 36px 0 52px;
         }
 
-        header {
+        /* Masthead */
+        .masthead {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .masthead .wrap {
             display: flex;
-            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px 24px;
-            margin-bottom: 12px;
+            gap: 16px;
+            min-height: 60px;
         }
 
-        header > div {
-            flex: 1 1 300px;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.02rem;
+            letter-spacing: .01em;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            width: 26px;
+            height: 26px;
+            flex: none;
+        }
+
+        .masthead nav {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: .875rem;
+        }
+
+        .masthead .quiet-link {
+            color: #b8c4cc;
+            text-decoration: none;
+        }
+
+        .masthead .quiet-link:hover,
+        .masthead .quiet-link:focus-visible {
+            color: #fff;
+        }
+
+        .subscribe-link {
+            padding: 7px 14px;
+            border-radius: 6px;
+            background: #2a9d8f;
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .subscribe-link:hover,
+        .subscribe-link:focus-visible {
+            background: #33b3a3;
+        }
+
+        /* Intro */
+        .intro {
+            padding: 36px 0 20px;
         }
 
         h1 {
             margin: 0;
-            font-size: clamp(2rem, 5vw, 2.875rem);
-            line-height: .95;
-            letter-spacing: 0;
+            font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+            line-height: 1.15;
+            letter-spacing: -.015em;
         }
 
-        h2 {
-            margin: 24px 0 12px;
-            font-size: 1.4rem;
-            letter-spacing: 0;
-        }
-
-        .scan-section-heading {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .scan-section-heading h2 {
-            margin-bottom: 8px;
-        }
-
-        p {
+        .lede {
+            max-width: 720px;
+            margin: 8px 0 0;
             color: var(--muted);
-            margin: 6px 0 0;
-            font-family: "Trebuchet MS", sans-serif;
+            font-size: 1rem;
         }
 
-        .back-link {
-            color: var(--accent);
-            font-family: "Trebuchet MS", sans-serif;
-            font-size: .9rem;
-        }
-
-        .header-links {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px 20px;
-            margin-left: auto;
-            font-family: "Trebuchet MS", sans-serif;
-            font-size: .9rem;
-        }
-
-        .subscribe-link {
-            color: var(--accent);
-            font-weight: bold;
-        }
-
-        .tabulator {
-            width: 100%;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            overflow: hidden;
-            background: var(--surface);
-            font-family: "Trebuchet MS", sans-serif;
-            box-shadow: 0 8px 24px rgba(23, 33, 43, .08);
-        }
-
-        .scan-table-scroll {
-            max-width: 100%;
-            overflow-x: auto;
-            overscroll-behavior-x: contain;
-            scrollbar-width: thin;
-        }
-
-        .scan-table-scroll > .tabulator {
-            min-width: 900px;
-        }
-
-        .scan-guide {
+        /* Scan legend */
+        .legend {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 10px 20px;
-            margin: 18px 0 4px;
+            grid-template-columns: repeat(4, 1fr);
+            margin: 0;
             padding: 0;
             list-style: none;
-            font-family: "Trebuchet MS", sans-serif;
-            font-size: .88rem;
-            color: var(--muted);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
         }
 
+        .legend li {
+            padding: 14px 18px;
+            border-left: 1px solid var(--line);
+            font-size: .84rem;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .legend li:first-child {
+            border-left: 0;
+        }
+
+        .legend strong {
+            display: block;
+            margin-bottom: 2px;
+            color: var(--ink);
+            font-size: .875rem;
+        }
+
+        /* Combined picker */
         .combine-picker {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 8px 16px;
-            margin: 18px 0 0;
-            padding: 12px 16px;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            background: var(--surface);
-            font-family: "Trebuchet MS", sans-serif;
-            font-size: .9rem;
+            gap: 8px 10px;
+            margin: 14px 0 0;
+            padding: 0;
+            border: 0;
         }
 
         .combine-picker legend {
             float: left;
-            margin-right: 6px;
+            margin-right: 4px;
             padding: 0;
-            font-weight: 700;
-            color: var(--ink);
+            color: var(--ink-2);
+            font-size: .875rem;
+            font-weight: 600;
         }
 
-        .combine-picker label {
+        .chip {
+            position: relative;
             cursor: pointer;
+        }
+
+        .chip input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .chip span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border: 1px solid var(--line-strong);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--ink-2);
+            font-size: .84rem;
+            font-weight: 500;
+            transition: background .15s, border-color .15s, color .15s;
+        }
+
+        .chip span::before {
+            content: "";
+            width: 12px;
+            height: 12px;
+            border: 1.5px solid var(--line-strong);
+            border-radius: 3px;
+            background: var(--surface) center / 9px no-repeat;
+        }
+
+        .chip input:checked + span {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .chip input:checked + span::before {
+            border-color: var(--accent);
+            background-color: var(--accent);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        }
+
+        .chip input:focus-visible + span {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .combine-hint {
+            margin: 0;
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+        /* Scan tables */
+        .scan-section {
+            margin-top: 32px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 1.05rem;
+            letter-spacing: -.005em;
+        }
+
+        .count {
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+        .table-card {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+            box-shadow: 0 1px 2px rgba(17, 26, 34, .04);
+            scrollbar-width: thin;
+        }
+
+        table {
+            width: 100%;
+            min-width: 640px;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: .9rem;
+        }
+
+        th,
+        td {
+            padding: 8px 16px;
+            text-align: left;
             white-space: nowrap;
         }
 
-        .combine-picker .combine-hint {
-            margin: 0;
-            flex-basis: 100%;
-            font-size: .82rem;
-        }
-
-        .combine-disabled {
+        thead th {
+            border-bottom: 1px solid var(--line);
+            background: #fafbfc;
             color: var(--muted);
-            font-style: italic;
-        }
-
-        .scan-guide strong {
-            display: block;
-            color: var(--ink);
-        }
-
-        .scan-scroll-cue {
-            display: none;
-        }
-
-        .tabulator .tabulator-header {
-            background: var(--ink);
-            color: white;
-            border-bottom: 0;
-        }
-
-        .tabulator .tabulator-header .tabulator-col {
-            background: var(--ink);
-            border-right: 1px solid #40505d;
-        }
-
-        .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
-            padding: 14px 16px;
-            font-size: .82rem;
-            font-weight: 700;
-            letter-spacing: .035em;
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: .06em;
             text-transform: uppercase;
         }
 
-        .tabulator .tabulator-header-filter input {
-            width: calc(100% - 12px);
-            margin: 4px 6px 8px;
-            padding: 6px;
-            border: 1px solid #8aa0ad;
+        thead th:not(:first-child),
+        tbody td:not(:first-child) {
+            width: 15%;
+            text-align: center;
         }
 
-        .tabulator-row .tabulator-cell {
-            padding: 13px 16px;
-            border-right: 1px solid #e7edf0;
+        tbody tr + tr td {
+            border-top: 1px solid #eef1f3;
         }
 
-        .tabulator-row:nth-child(even) {
-            background: #f8fafb;
+        tbody tr:hover td {
+            background: #f7fafb;
         }
 
-        .tabulator-row:hover {
-            background: #e8f4f3 !important;
+        tbody td:first-child {
+            position: sticky;
+            left: 0;
+            background: var(--surface);
+            color: var(--ink);
+            font-weight: 500;
         }
 
-        .tabulator a {
+        .ticker {
+            display: inline-block;
+            min-width: 44px;
+            margin-right: 8px;
+            color: var(--muted);
+            font-size: .78rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .open-link {
+            display: inline-block;
+            padding: 2px 10px;
+            border: 1px solid transparent;
+            border-radius: 6px;
             color: var(--accent);
-            font-weight: bold;
+            font-size: .84rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .open-link::after {
+            content: " \2192";
+        }
+
+        .open-link:hover,
+        .open-link:focus-visible {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .combine-disabled {
+            color: #9aa5ae;
+            font-size: .8rem;
         }
 
         footer {
-            margin-top: 34px;
+            margin: 40px 0 32px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
             color: var(--muted);
-            font: .8rem "Trebuchet MS", sans-serif;
+            font-size: .78rem;
         }
 
-        @media (max-width: 650px) {
-            main {
-                width: min(1120px, calc(100% - 24px));
+        @media (max-width: 820px) {
+            .legend {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .legend li:nth-child(3) {
+                border-left: 0;
+            }
+
+            .legend li:nth-child(n+3) {
+                border-top: 1px solid var(--line);
+            }
+        }
+
+        @media (max-width: 560px) {
+            .wrap {
+                width: calc(100% - 24px);
+            }
+
+            .masthead .quiet-link {
+                display: none;
+            }
+
+            .brand {
+                font-size: .95rem;
+            }
+
+            .intro {
                 padding-top: 24px;
             }
 
-            header {
-                align-items: flex-start;
+            .legend {
+                grid-template-columns: 1fr;
             }
 
-            .header-links {
-                width: 100%;
-                justify-content: flex-start;
-                margin: 4px 0 0;
+            .legend li {
+                border-left: 0;
             }
 
-            h2 {
-                margin-top: 22px;
+            .legend li + li {
+                border-top: 1px solid var(--line);
             }
 
-            .tabulator .tabulator-header .tabulator-col .tabulator-col-title,
-            .tabulator-row .tabulator-cell {
-                padding-right: 10px;
-                padding-left: 10px;
-            }
-
-            .scan-scroll-cue {
-                display: block;
-                flex: 0 0 auto;
-                margin: 0 2px 8px 0;
-                color: var(--accent);
-                font-size: .72rem;
-                font-weight: 700;
-                white-space: nowrap;
+            th,
+            td {
+                padding: 9px 12px;
             }
         }
     </style>
 </head>
 
 <body>
-    <main>
-        <header>
-            <div>
-                <h1>Apex Investor System</h1>
-                <p>Market scan reports</p>
-            </div>
-            <nav class="header-links" aria-label="Site links">
-                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822" data-formkit-toggle="fdcdb5aa03">
-                    Subscribe to email digest
-                </a>
-                <a class="back-link" href="index_legacy.html">Legacy index</a>
+    <header class="masthead">
+        <div class="wrap">
+            <a class="brand" href="index.html">
+                <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
+                    <rect width="26" height="26" rx="6" fill="#2a9d8f" />
+                    <path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Apex Investor System
+            </a>
+            <nav aria-label="Site links">
+                <a class="quiet-link" href="index_legacy.html">Legacy index</a>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822" data-formkit-toggle="fdcdb5aa03">Subscribe</a>
             </nav>
-        </header>
+        </div>
+    </header>
 
-        <ul class="scan-guide" aria-label="What each scan shows">
-            <li><strong>Cloud Scan</strong>Where price sits against the Ichimoku cloud, from 1H to 1M.</li>
-            <li><strong>TK Cross Scan</strong>Tenkan-sen / Kijun-sen crossovers: the fast and slow line momentum signal, from 1H to 1M.</li>
-            <li><strong>Chikou Scan</strong>The lagging line (Chikou span) against past price.</li>
-            <li><strong>Combined Scan</strong>Adds up the Score Sums of the scans you pick below, in one table.</li>
+    <main class="wrap">
+        <section class="intro">
+            <h1>Ichimoku market scans</h1>
+            <p class="lede">Cloud, TK Cross and Chikou signals for global markets, sectors and ETFs, from 1H to 1M.</p>
+        </section>
+
+        <ul class="legend" aria-label="What each scan shows">
+            <li><strong>Cloud</strong>Price relative to the Ichimoku cloud.</li>
+            <li><strong>TK Cross</strong>Tenkan-sen / Kijun-sen crossover momentum.</li>
+            <li><strong>Chikou</strong>The lagging line against past price.</li>
+            <li><strong>Combined</strong>Score Sums of the scans you choose, in one table.</li>
         </ul>
 
         <fieldset class="combine-picker" id="combine-picker">
-            <legend>Combined Scan uses:</legend>
-            <label><input type="checkbox" name="combine-scan" value="cloud" checked> Cloud</label>
-            <label><input type="checkbox" name="combine-scan" value="tk" checked> TK Cross</label>
-            <label><input type="checkbox" name="combine-scan" value="chikou"> Chikou</label>
-            <p class="combine-hint">Pick two or more. The 1H&ndash;1M columns start collapsed; expand any scan on the Combined page.</p>
+            <legend>Combined Scan includes</legend>
+            <label class="chip"><input type="checkbox" name="combine-scan" value="cloud" checked><span>Cloud</span></label>
+            <label class="chip"><input type="checkbox" name="combine-scan" value="tk" checked><span>TK Cross</span></label>
+            <label class="chip"><input type="checkbox" name="combine-scan" value="chikou"><span>Chikou</span></label>
+            <p class="combine-hint">Pick two or more.</p>
         </fieldset>
 
-        <div class="scan-section-heading">
-            <h2>Market Scans</h2>
-            <p class="scan-scroll-cue">Swipe for more scans <span aria-hidden="true">→</span></p>
-        </div>
-        <div class="scan-table-scroll" role="region" aria-label="Market scans, scroll horizontally to see TK Cross, Chikou and Combined Scans" tabindex="0">
-            <div id="market-scans"></div>
-        </div>
+        <section class="scan-section" aria-labelledby="markets-heading">
+            <div class="section-head">
+                <h2 id="markets-heading">Markets</h2>
+                <span class="count" id="market-scans-count"></span>
+            </div>
+            <div class="table-card" role="region" aria-labelledby="markets-heading" tabindex="0">
+                <table id="market-scans"></table>
+            </div>
+        </section>
 
-        <div class="scan-section-heading">
-            <h2>Sector Scans</h2>
-            <p class="scan-scroll-cue">Swipe for more scans <span aria-hidden="true">→</span></p>
-        </div>
-        <div class="scan-table-scroll" role="region" aria-label="Sector scans, scroll horizontally to see TK Cross, Chikou and Combined Scans" tabindex="0">
-            <div id="sector-scans"></div>
-        </div>
+        <section class="scan-section" aria-labelledby="sectors-heading">
+            <div class="section-head">
+                <h2 id="sectors-heading">Sectors</h2>
+                <span class="count" id="sector-scans-count"></span>
+            </div>
+            <div class="table-card" role="region" aria-labelledby="sectors-heading" tabindex="0">
+                <table id="sector-scans"></table>
+            </div>
+        </section>
 
-        <div class="scan-section-heading">
-            <h2>Major ETFs</h2>
-            <p class="scan-scroll-cue">Swipe for more scans <span aria-hidden="true">→</span></p>
-        </div>
-        <div class="scan-table-scroll" role="region" aria-label="Major ETF scans, scroll horizontally to see TK Cross, Chikou and Combined Scans" tabindex="0">
-            <div id="major-etf-scans"></div>
-        </div>
+        <section class="scan-section" aria-labelledby="etfs-heading">
+            <div class="section-head">
+                <h2 id="etfs-heading">Major ETFs</h2>
+                <span class="count" id="major-etf-scans-count"></span>
+            </div>
+            <div class="table-card" role="region" aria-labelledby="etfs-heading" tabindex="0">
+                <table id="major-etf-scans"></table>
+            </div>
+        </section>
 
-        <footer></footer>
+        <footer>Scans refresh daily. For research only, not investment advice.</footer>
     </main>
-    <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
     <script>
         const marketRows = [
             ["S&P 500", "output/sum/SPX500-sum-cloud-tkx-merged.csv.tabulator.html", "output/sum/SPX500-chikou-merged.csv.tabulator.html"],
@@ -380,41 +533,82 @@
         } catch (error) { /* ignore unreadable saved selection */ }
         const selectedScans = () => combineInputs.filter(input => input.checked).map(input => input.value);
         const stemOf = (path, suffix) => path.split("/").pop().replace(suffix, "");
+        const rowName = row => row.market || row.sector || row.universe;
         const combinedHref = row => {
             const params = new URLSearchParams({
                 cloud: stemOf(row.cloud, "-sum-cloud-tkx-merged.csv.tabulator.html"),
                 chikou: stemOf(row.chikou, "-chikou-merged.csv.tabulator.html"),
-                name: row.market || row.sector || row.universe,
+                name: rowName(row),
                 scans: selectedScans().join(",")
             });
             return `combined.html?${params}`;
         };
-        const combinedFormatter = cell => selectedScans().length >= 2
-            ? `<a href="${combinedHref(cell.getRow().getData()).replace(/&/g, "&amp;")}">Open</a>`
-            : '<span class="combine-disabled">Pick 2+ scans</span>';
 
-        const linkFormatter = cell => `<a href="${cell.getValue()}">Open</a>`;
-        const makeTable = (selector, data, firstColumn) => new Tabulator(selector, {
-            data,
-            layout: "fitColumns",
-            responsiveLayout: false,
-            resizableColumn: false,
-            columns: [
-                { title: firstColumn, field: firstColumn.toLowerCase(), headerSort: false, resizable: false, minWidth: 220, widthGrow: 2 },
-                { title: "Cloud Scan", field: "cloud", formatter: linkFormatter, headerSort: false, resizable: false, minWidth: 150, widthGrow: 1 },
-                { title: "TK Cross Scan", field: "tkCross", headerTooltip: "Tenkan-sen / Kijun-sen crossover scores", formatter: linkFormatter, headerSort: false, resizable: false, minWidth: 150, widthGrow: 1 },
-                { title: "Chikou Scan", field: "chikou", formatter: linkFormatter, headerSort: false, resizable: false, minWidth: 150, widthGrow: 1 },
-                { title: "Combined Scan", field: "combined", formatter: combinedFormatter, headerSort: false, resizable: false, minWidth: 150, widthGrow: 1 }
-            ]
-        });
-        const scanTables = [
-            makeTable("#market-scans", marketRows, "Market"),
-            makeTable("#sector-scans", sectorRows, "Sector"),
-            makeTable("#major-etf-scans", majorEtfRows, "Universe")
+        const el = (tag, props = {}, children = []) => {
+            const node = Object.assign(document.createElement(tag), props);
+            node.append(...children);
+            return node;
+        };
+        const openLink = (href, label) => {
+            const link = el("a", { className: "open-link", href, textContent: "Open" });
+            link.setAttribute("aria-label", `Open ${label}`);
+            return link;
+        };
+
+        const SCAN_COLUMNS = [
+            { title: "Cloud", field: "cloud" },
+            { title: "TK Cross", field: "tkCross" },
+            { title: "Chikou", field: "chikou" },
+            { title: "Combined", field: "combined" }
         ];
+        const combinedCells = [];
+        const fillCombinedCell = (cell, row) => {
+            cell.replaceChildren(selectedScans().length >= 2
+                ? openLink(combinedHref(row), `${rowName(row)} Combined Scan`)
+                : el("span", { className: "combine-disabled", textContent: "Pick 2+ scans" }));
+        };
+
+        const nameCell = name => {
+            // "XLK - Technology" -> ticker badge + label
+            const match = name.match(/^([A-Z]{2,5}) - (.+)$/);
+            return match
+                ? [el("span", { className: "ticker", textContent: match[1] }), match[2]]
+                : [name];
+        };
+
+        const renderTable = (id, rows, firstColumn) => {
+            const table = document.getElementById(id);
+            table.append(el("thead", {}, [el("tr", {}, [
+                el("th", { scope: "col", textContent: firstColumn }),
+                ...SCAN_COLUMNS.map(column => el("th", { scope: "col", textContent: column.title }))
+            ])]));
+            table.append(el("tbody", {}, rows.map(row => {
+                const name = rowName(row);
+                return el("tr", {}, [
+                    el("td", {}, nameCell(name)),
+                    ...SCAN_COLUMNS.map(column => {
+                        const cell = el("td");
+                        if (column.field === "combined") {
+                            combinedCells.push([cell, row]);
+                            fillCombinedCell(cell, row);
+                        } else {
+                            cell.append(openLink(row[column.field], `${name} ${column.title} Scan`));
+                        }
+                        return cell;
+                    })
+                ]);
+            })));
+            const count = document.getElementById(`${id}-count`);
+            if (count && rows.length > 1) count.textContent = `${rows.length}`;
+        };
+
+        renderTable("market-scans", marketRows, "Market");
+        renderTable("sector-scans", sectorRows, "Sector");
+        renderTable("major-etf-scans", majorEtfRows, "Universe");
+
         combinePicker.addEventListener("change", () => {
             try { localStorage.setItem(COMBINE_STORAGE_KEY, JSON.stringify(selectedScans())); } catch (error) { /* storage unavailable */ }
-            scanTables.forEach(table => table.getRows().forEach(row => row.reformat()));
+            combinedCells.forEach(([cell, row]) => fillCombinedCell(cell, row));
         });
     </script>
     <script>
