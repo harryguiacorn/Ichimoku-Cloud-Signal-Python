@@ -333,14 +333,14 @@ def test_spdr_sector_symbols_link_to_matching_cloud_and_chikou_scans(tmp_path):
     )
     assert "AAPL</a>" not in cloud_html
     assert 'const spdrSectorPageScan = "cloud";' in cloud_tabulator_html
-    assert "../${symbol.toLowerCase()}/${spdrSectorPageScan}" in cloud_tabulator_html
+    assert "../${symbol.toLowerCase()}/${spdrSectorPageScan}${location.protocol" in cloud_tabulator_html
 
     assert (
         '<a href="SPDR_ETF-XLV-chikou-merged.csv.html">XLV</a>'
         in chikou_html
     )
     assert 'const spdrSectorPageScan = "chikou";' in chikou_tabulator_html
-    assert "../${symbol.toLowerCase()}/${spdrSectorPageScan}" in chikou_tabulator_html
+    assert "../${symbol.toLowerCase()}/${spdrSectorPageScan}${location.protocol" in chikou_tabulator_html
 
 
 def test_cloud_scan_excludes_tkx_and_tk_cross_scan_gets_own_page(tmp_path):

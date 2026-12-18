@@ -563,7 +563,7 @@ class TableGenerator:
         const symbol = String(cell.getValue() ?? "").trim();
         if (!spdrSectorSymbols.has(symbol)) return cell.getValue();
         const link = document.createElement("a");
-        link.href = `../${{symbol.toLowerCase()}}/${{spdrSectorPageScan}}`;
+        link.href = `../${{symbol.toLowerCase()}}/${{spdrSectorPageScan}}${{location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname) ? ".html" : ""}}`;
         link.textContent = symbol;
         return link;
       }};

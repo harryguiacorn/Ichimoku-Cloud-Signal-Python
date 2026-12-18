@@ -458,8 +458,11 @@
             if (Array.isArray(saved)) combineInputs.forEach(input => { input.checked = saved.includes(input.value); });
         } catch (error) { /* ignore unreadable saved selection */ }
         const selectedScans = () => combineInputs.filter(input => input.checked).map(input => input.value);
-        const scanHref = (row, scan) => `scans/${row.slug}/${scan}`;
-        const combinedHref = row => `combined?${new URLSearchParams({ market: row.slug, scans: selectedScans().join(",") })}`;
+        // The live site serves clean URLs; opened from disk or a local server, pages need .html.
+        const IS_LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+        const PAGE_EXT = IS_LOCAL ? ".html" : "";
+        const scanHref = (row, scan) => `scans/${row.slug}/${scan}${PAGE_EXT}`;
+        const combinedHref = row => `combined${PAGE_EXT}?${new URLSearchParams({ market: row.slug, scans: selectedScans().join(",") })}`;
 
         const el = (tag, props = {}, children = []) => {
             const node = Object.assign(document.createElement(tag), props);
@@ -536,7 +539,9 @@
             })
             .then(({ groups }) => scanGroups.replaceChildren(...groups.map(renderGroup)))
             .catch(() => {
-                scanGroups.replaceChildren(el("p", { className: "lede", textContent: "The scan list could not be loaded. Please refresh the page." }));
+                scanGroups.replaceChildren(el("p", { className: "lede", textContent: location.protocol === "file:"
+                    ? "This browser blocks pages opened from disk from reading scans/markets.json. Preview the site with `python -m http.server` and open http://localhost:8000."
+                    : "The scan list could not be loaded. Please refresh the page." }));
             });
 
         combinePicker.addEventListener("change", () => {
