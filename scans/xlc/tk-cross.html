@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XLC - Communication Services TK Cross Scan</title>
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+  <link rel="stylesheet" href="../../css/scan-page.css">
+  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> Apex Investor System</a>
+      <nav class="scan-navigation" aria-label="Page navigation">
+        <a href="../../index.html">Home</a>
+        <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
+      </nav>
+    </div>
+  </header>
+  <main class="scan-page">
+    <div class="page-head">
+      <h1>XLC - Communication Services TK Cross Scan</h1>
+      <p class="page-meta"><span>17 symbols</span><span>Last updated: 2026-12-18 00:52:00 [UK]</span></p>
+    </div>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
+      <form method="dialog"><button type="submit" class="button">Close</button></form>
+    </dialog>
+    <div id="dataTableTabulator"></div>
+  </main>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+  <script>
+    const tableData = [{"Symbol":"DIS","Name":"Walt Disney Company (The)","Close":126.39,"1H TK Cross Score":-12,"1D TK Cross Score":46,"1W TK Cross Score":18,"1M TK Cross Score":19,"TK Cross Score Sum":71},{"Symbol":"LYV","Name":"Live Nation Entertainment","Close":188.12,"1H TK Cross Score":-23,"1D TK Cross Score":17,"1W TK Cross Score":44,"1M TK Cross Score":32,"TK Cross Score Sum":70},{"Symbol":"VZ","Name":"Verizon","Close":48.47,"1H TK Cross Score":1,"1D TK Cross Score":34,"1W TK Cross Score":3,"1M TK Cross Score":30,"TK Cross Score Sum":68},{"Symbol":"META","Name":"Meta Platforms","Close":703.84,"1H TK Cross Score":7,"1D TK Cross Score":10,"1W TK Cross Score":-4,"1M TK Cross Score":39,"TK Cross Score Sum":52},{"Symbol":"NWSA","Name":"News Corp (Class A)","Close":25.8,"1H TK Cross Score":2,"1D TK Cross Score":4,"1W TK Cross Score":35,"1M TK Cross Score":2,"TK Cross Score Sum":43},{"Symbol":"OMC","Name":"Omnicom Group","Close":85.7,"1H TK Cross Score":-40,"1D TK Cross Score":45,"1W TK Cross Score":24,"1M TK Cross Score":1,"TK Cross Score Sum":30},{"Symbol":"GOOGL","Name":"Alphabet Inc. (Class A)","Close":279.85,"1H TK Cross Score":4,"1D TK Cross Score":-5,"1W TK Cross Score":-11,"1M TK Cross Score":37,"TK Cross Score Sum":25},{"Symbol":"GOOG","Name":"Alphabet Inc. (Class C)","Close":275.36,"1H TK Cross Score":4,"1D TK Cross Score":-5,"1W TK Cross Score":-11,"1M TK Cross Score":37,"TK Cross Score Sum":25},{"Symbol":"FOX","Name":"Fox Corporation (Class B)","Close":60.99,"1H TK Cross Score":-33,"1D TK Cross Score":10,"1W TK Cross Score":17,"1M TK Cross Score":30,"TK Cross Score Sum":24},{"Symbol":"FOXA","Name":"Fox Corporation (Class A)","Close":68.5,"1H TK Cross Score":-33,"1D TK Cross Score":9,"1W TK Cross Score":17,"1M TK Cross Score":30,"TK Cross Score Sum":23},{"Symbol":"T","Name":"AT&T","Close":22.78,"1H TK Cross Score":2,"1D TK Cross Score":18,"1W TK Cross Score":-2,"1M TK Cross Score":-1,"TK Cross Score Sum":17},{"Symbol":"TTWO","Name":"Take-Two Interactive","Close":205.42,"1H TK Cross Score":-40,"1D TK Cross Score":25,"1W TK Cross Score":-12,"1M TK Cross Score":36,"TK Cross Score Sum":9},{"Symbol":"CMCSA","Name":"Comcast","Close":25.54,"1H TK Cross Score":-31,"1D TK Cross Score":39,"1W TK Cross Score":2,"1M TK Cross Score":-23,"TK Cross Score Sum":-13},{"Symbol":"NWS","Name":"News Corp (Class B)","Close":29.12,"1H TK Cross Score":-40,"1D TK Cross Score":4,"1W TK Cross Score":-7,"1M TK Cross Score":2,"TK Cross Score Sum":-41},{"Symbol":"CHTR","Name":"Charter Communications","Close":173.21,"1H TK Cross Score":-30,"1D TK Cross Score":29,"1W TK Cross Score":-26,"1M TK Cross Score":-17,"TK Cross Score Sum":-44},{"Symbol":"NFLX","Name":"Netflix","Close":60.49,"1H TK Cross Score":2,"1D TK Cross Score":-64,"1W TK Cross Score":-27,"1M TK Cross Score":-6,"TK Cross Score Sum":-95},{"Symbol":"TMUS","Name":"T-Mobile US","Close":156.27,"1H TK Cross Score":-64,"1D TK Cross Score":-3,"1W TK Cross Score":-34,"1M TK Cross Score":-7,"TK Cross Score Sum":-108}];
+    const tableColumns = [{"title": "Symbol<br>&nbsp;", "field": "Symbol", "headerFilter": "input"}, {"title": "Name<br>&nbsp;", "field": "Name", "headerFilter": "input"}, {"title": "Close<br>&nbsp;", "field": "Close", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1H<br>TK Cross Score", "field": "1H TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1D<br>TK Cross Score", "field": "1D TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1W<br>TK Cross Score", "field": "1W TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1M<br>TK Cross Score", "field": "1M TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "TK<br>Cross Score Sum", "field": "TK Cross Score Sum", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}];
+    const spdrSectorPageScan = null;
+    const spdrSectorSymbols = new Set(["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]);
+    const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
+    document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
+    searchHelpDialog.addEventListener('click', (event) => {
+      if (event.target !== searchHelpDialog) return;
+      const bounds = searchHelpDialog.getBoundingClientRect();
+      if (
+        event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom
+      ) {
+        searchHelpDialog.close();
+      }
+    });
+    const textHeaderFilter = (headerValue, rowValue) =>
+      String(rowValue ?? "").toLowerCase().includes(String(headerValue ?? "").trim().toLowerCase());
+    const numericHeaderFilter = (headerValue, rowValue) => {
+      const query = String(headerValue ?? "").trim();
+      const value = Number(String(rowValue ?? "").replace(/,/g, ""));
+      if (!query) return true;
+      if (!Number.isFinite(value)) return false;
+
+      const rangeMatch = query.match(/^([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *- *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+))$/);
+      if (rangeMatch) {
+        const lowerBound = Number(rangeMatch[1].replace(/,/g, ""));
+        const upperBound = Number(rangeMatch[2].replace(/,/g, ""));
+        return Number.isFinite(lowerBound) && Number.isFinite(upperBound)
+          && value >= lowerBound && value <= upperBound;
+      }
+
+      const match = query.match(/^(>=|<=|>|<|=)? *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *([+-]?)$/);
+      if (!match) return false;
+
+      const [, operator, thresholdText, suffix] = match;
+      const threshold = Number(thresholdText.replace(/,/g, ""));
+      if (!Number.isFinite(threshold)) return false;
+      if (suffix) {
+        if (operator) return false;
+        return suffix === "+" ? value > threshold : value < threshold;
+      }
+
+      switch (operator || "=") {
+        case ">": return value > threshold;
+        case ">=": return value >= threshold;
+        case "<": return value < threshold;
+        case "<=": return value <= threshold;
+        default: return value === threshold;
+      }
+    };
+    tableColumns.forEach(column => {
+      column.headerFilterFunc = column.sorter === "number"
+        ? numericHeaderFilter
+        : textHeaderFilter;
+    });
+    const closeColumn = tableColumns.find(column => column.field === "Close");
+    if (closeColumn) {
+      closeColumn.formatter = cell => {
+        const value = cell.getValue();
+        if (typeof value !== "number" || !Number.isFinite(value)) return value;
+        const roundedValue = Number(value.toFixed(2));
+        return roundedValue === value ? value : value.toFixed(2);
+      };
+    }
+    const symbolColumn = tableColumns.find(column => column.field === "Symbol");
+    if (symbolColumn && spdrSectorPageScan) {
+      symbolColumn.formatter = cell => {
+        const symbol = String(cell.getValue() ?? "").trim();
+        if (!spdrSectorSymbols.has(symbol)) return cell.getValue();
+        const link = document.createElement("a");
+        link.href = `../${symbol.toLowerCase()}/${spdrSectorPageScan}`;
+        link.textContent = symbol;
+        return link;
+      };
+    }
+    const tabulatorTable = new Tabulator("#dataTableTabulator", {
+      data: tableData,
+      columns: tableColumns,
+      layout: "fitDataTable",
+      responsiveLayout: false,
+      pagination: true,
+      paginationSize: 50,
+      paginationSizeSelector: [25, 50, 100, true],
+      initialSort: [{column: tableColumns[tableColumns.length - 1].field, dir: "desc"}],
+      placeholder: "No matching rows"
+    });
+
+    const applyNumericHighlights = () => {
+      const rows = tabulatorTable.getRows();
+      rows.forEach(row => {
+        row.getCells().forEach(cell => {
+          const rawValue = String(cell.getValue() ?? '').trim();
+          const element = cell.getElement();
+          element.classList.remove('highlight-positive', 'highlight-negative', 'highlight-neutral');
+
+          const normalized = rawValue.toLowerCase();
+          const field = String(cell.getColumn().getField() ?? '').toLowerCase();
+          if (field.includes('close')) return;
+          if (field.includes('state')) {
+            if (normalized.startsWith('above')) element.classList.add('highlight-positive');
+            else if (normalized.startsWith('below')) element.classList.add('highlight-negative');
+            return;
+          }
+
+          const numericText = rawValue.replace(/,/g, '');
+          if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(numericText)) {
+            const value = Number(numericText);
+            if (value > 0) element.classList.add('highlight-positive');
+            else if (value < 0) element.classList.add('highlight-negative');
+            else element.classList.add('highlight-neutral');
+          }
+        });
+      });
+    };
+
+    tabulatorTable.on("renderComplete", applyNumericHighlights);
+    tabulatorTable.on("dataLoaded", applyNumericHighlights);
+  tabulatorTable.on("pageLoaded", applyNumericHighlights);
+  </script>
+</body>
+</html>

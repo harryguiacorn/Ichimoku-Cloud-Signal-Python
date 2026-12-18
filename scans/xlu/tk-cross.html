@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XLU - Utilities TK Cross Scan</title>
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+  <link rel="stylesheet" href="../../css/scan-page.css">
+  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> Apex Investor System</a>
+      <nav class="scan-navigation" aria-label="Page navigation">
+        <a href="../../index.html">Home</a>
+        <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
+      </nav>
+    </div>
+  </header>
+  <main class="scan-page">
+    <div class="page-head">
+      <h1>XLU - Utilities TK Cross Scan</h1>
+      <p class="page-meta"><span>30 symbols</span><span>Last updated: 2026-12-18 00:52:00 [UK]</span></p>
+    </div>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
+      <form method="dialog"><button type="submit" class="button">Close</button></form>
+    </dialog>
+    <div id="dataTableTabulator"></div>
+  </main>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+  <script>
+    const tableData = [{"Symbol":"ED","Name":"Consolidated Edison","Close":113.88,"1H TK Cross Score":-51,"1D TK Cross Score":46,"1W TK Cross Score":4,"1M TK Cross Score":61,"TK Cross Score Sum":60},{"Symbol":"AWK","Name":"American Water Works","Close":153.6,"1H TK Cross Score":-18,"1D TK Cross Score":40,"1W TK Cross Score":21,"1M TK Cross Score":3,"TK Cross Score Sum":46},{"Symbol":"PNW","Name":"Pinnacle West Capital","Close":98.79,"1H TK Cross Score":12,"1D TK Cross Score":-16,"1W TK Cross Score":4,"1M TK Cross Score":42,"TK Cross Score Sum":42},{"Symbol":"EIX","Name":"Edison International","Close":63.36,"1H TK Cross Score":-3,"1D TK Cross Score":44,"1W TK Cross Score":-12,"1M TK Cross Score":8,"TK Cross Score Sum":37},{"Symbol":"NEE","Name":"NextEra Energy","Close":81.33,"1H TK Cross Score":5,"1D TK Cross Score":-6,"1W TK Cross Score":3,"1M TK Cross Score":29,"TK Cross Score Sum":31},{"Symbol":"PCG","Name":"PG&E Corporation","Close":14.76,"1H TK Cross Score":20,"1D TK Cross Score":44,"1W TK Cross Score":-17,"1M TK Cross Score":-17,"TK Cross Score Sum":30},{"Symbol":"AEE","Name":"Ameren","Close":106.76,"1H TK Cross Score":3,"1D TK Cross Score":-7,"1W TK Cross Score":7,"1M TK Cross Score":26,"TK Cross Score Sum":29},{"Symbol":"ETR","Name":"Entergy","Close":103.62,"1H TK Cross Score":5,"1D TK Cross Score":-6,"1W TK Cross Score":-1,"1M TK Cross Score":30,"TK Cross Score Sum":28},{"Symbol":"EVRG","Name":"Evergy","Close":81.96,"1H TK Cross Score":4,"1D TK Cross Score":-6,"1W TK Cross Score":4,"1M TK Cross Score":26,"TK Cross Score Sum":28},{"Symbol":"NI","Name":"NiSource","Close":42.56,"1H TK Cross Score":5,"1D TK Cross Score":-10,"1W TK Cross Score":2,"1M TK Cross Score":30,"TK Cross Score Sum":27},{"Symbol":"D","Name":"Dominion Energy","Close":64.58,"1H TK Cross Score":5,"1D TK Cross Score":-6,"1W TK Cross Score":2,"1M TK Cross Score":26,"TK Cross Score Sum":27},{"Symbol":"DUK","Name":"Duke Energy","Close":125.29,"1H TK Cross Score":-54,"1D TK Cross Score":45,"1W TK Cross Score":4,"1M TK Cross Score":32,"TK Cross Score Sum":27},{"Symbol":"XEL","Name":"Xcel Energy","Close":77.56,"1H TK Cross Score":-2,"1D TK Cross Score":-1,"1W TK Cross Score":4,"1M TK Cross Score":25,"TK Cross Score Sum":26},{"Symbol":"AEP","Name":"American Electric Power","Close":123.54,"1H TK Cross Score":6,"1D TK Cross Score":-1,"1W TK Cross Score":-15,"1M TK Cross Score":30,"TK Cross Score Sum":20},{"Symbol":"SO","Name":"Southern Company","Close":91.71,"1H TK Cross Score":-58,"1D TK Cross Score":-1,"1W TK Cross Score":3,"1M TK Cross Score":73,"TK Cross Score Sum":17},{"Symbol":"PPL","Name":"PPL Corporation","Close":32.8,"1H TK Cross Score":2,"1D TK Cross Score":-16,"1W TK Cross Score":-1,"1M TK Cross Score":30,"TK Cross Score Sum":15},{"Symbol":"VST","Name":"Vistra Corp.","Close":135.54,"1H TK Cross Score":9,"1D TK Cross Score":7,"1W TK Cross Score":-7,"1M TK Cross Score":-2,"TK Cross Score Sum":7},{"Symbol":"NRG","Name":"NRG Energy","Close":106.1,"1H TK Cross Score":21,"1D TK Cross Score":20,"1W TK Cross Score":-34,"1M TK Cross Score":-2,"TK Cross Score Sum":5},{"Symbol":"ES","Name":"Eversource Energy","Close":69.06,"1H TK Cross Score":3,"1D TK Cross Score":-6,"1W TK Cross Score":-12,"1M TK Cross Score":18,"TK Cross Score Sum":3},{"Symbol":"PEG","Name":"Public Service Enterprise Group","Close":72.75,"1H TK Cross Score":2,"1D TK Cross Score":-1,"1W TK Cross Score":5,"1M TK Cross Score":-5,"TK Cross Score Sum":1},{"Symbol":"CEG","Name":"Constellation Energy","Close":268.02,"1H TK Cross Score":20,"1D TK Cross Score":-15,"1W TK Cross Score":-2,"1M TK Cross Score":-3,"TK Cross Score Sum":0},{"Symbol":"SRE","Name":"Sempra","Close":78.74,"1H TK Cross Score":7,"1D TK Cross Score":4,"1W TK Cross Score":-27,"1M TK Cross Score":15,"TK Cross Score Sum":-1},{"Symbol":"CNP","Name":"CenterPoint Energy","Close":39.39,"1H TK Cross Score":-54,"1D TK Cross Score":9,"1W TK Cross Score":2,"1M TK Cross Score":31,"TK Cross Score Sum":-12},{"Symbol":"ATO","Name":"Atmos Energy","Close":162.71,"1H TK Cross Score":-61,"1D TK Cross Score":-20,"1W TK Cross Score":3,"1M TK Cross Score":61,"TK Cross Score Sum":-17},{"Symbol":"WEC","Name":"WEC Energy Group","Close":114.18,"1H TK Cross Score":-59,"1D TK Cross Score":-1,"1W TK Cross Score":3,"1M TK Cross Score":27,"TK Cross Score Sum":-30},{"Symbol":"LNT","Name":"Alliant Energy","Close":69.49,"1H TK Cross Score":-60,"1D TK Cross Score":-5,"1W TK Cross Score":2,"1M TK Cross Score":29,"TK Cross Score Sum":-34},{"Symbol":"FE","Name":"FirstEnergy","Close":44.49,"1H TK Cross Score":-60,"1D TK Cross Score":-6,"1W TK Cross Score":-1,"1M TK Cross Score":30,"TK Cross Score Sum":-37},{"Symbol":"CMS","Name":"CMS Energy","Close":68.73,"1H TK Cross Score":-49,"1D TK Cross Score":-3,"1W TK Cross Score":-19,"1M TK Cross Score":30,"TK Cross Score Sum":-41},{"Symbol":"EXC","Name":"Exelon","Close":43.26,"1H TK Cross Score":-59,"1D TK Cross Score":-11,"1W TK Cross Score":2,"1M TK Cross Score":26,"TK Cross Score Sum":-42},{"Symbol":"DTE","Name":"DTE Energy","Close":133.88,"1H TK Cross Score":-61,"1D TK Cross Score":-3,"1W TK Cross Score":-15,"1M TK Cross Score":29,"TK Cross Score Sum":-50}];
+    const tableColumns = [{"title": "Symbol<br>&nbsp;", "field": "Symbol", "headerFilter": "input"}, {"title": "Name<br>&nbsp;", "field": "Name", "headerFilter": "input"}, {"title": "Close<br>&nbsp;", "field": "Close", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1H<br>TK Cross Score", "field": "1H TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1D<br>TK Cross Score", "field": "1D TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1W<br>TK Cross Score", "field": "1W TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1M<br>TK Cross Score", "field": "1M TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "TK<br>Cross Score Sum", "field": "TK Cross Score Sum", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}];
+    const spdrSectorPageScan = null;
+    const spdrSectorSymbols = new Set(["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]);
+    const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
+    document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
+    searchHelpDialog.addEventListener('click', (event) => {
+      if (event.target !== searchHelpDialog) return;
+      const bounds = searchHelpDialog.getBoundingClientRect();
+      if (
+        event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom
+      ) {
+        searchHelpDialog.close();
+      }
+    });
+    const textHeaderFilter = (headerValue, rowValue) =>
+      String(rowValue ?? "").toLowerCase().includes(String(headerValue ?? "").trim().toLowerCase());
+    const numericHeaderFilter = (headerValue, rowValue) => {
+      const query = String(headerValue ?? "").trim();
+      const value = Number(String(rowValue ?? "").replace(/,/g, ""));
+      if (!query) return true;
+      if (!Number.isFinite(value)) return false;
+
+      const rangeMatch = query.match(/^([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *- *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+))$/);
+      if (rangeMatch) {
+        const lowerBound = Number(rangeMatch[1].replace(/,/g, ""));
+        const upperBound = Number(rangeMatch[2].replace(/,/g, ""));
+        return Number.isFinite(lowerBound) && Number.isFinite(upperBound)
+          && value >= lowerBound && value <= upperBound;
+      }
+
+      const match = query.match(/^(>=|<=|>|<|=)? *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *([+-]?)$/);
+      if (!match) return false;
+
+      const [, operator, thresholdText, suffix] = match;
+      const threshold = Number(thresholdText.replace(/,/g, ""));
+      if (!Number.isFinite(threshold)) return false;
+      if (suffix) {
+        if (operator) return false;
+        return suffix === "+" ? value > threshold : value < threshold;
+      }
+
+      switch (operator || "=") {
+        case ">": return value > threshold;
+        case ">=": return value >= threshold;
+        case "<": return value < threshold;
+        case "<=": return value <= threshold;
+        default: return value === threshold;
+      }
+    };
+    tableColumns.forEach(column => {
+      column.headerFilterFunc = column.sorter === "number"
+        ? numericHeaderFilter
+        : textHeaderFilter;
+    });
+    const closeColumn = tableColumns.find(column => column.field === "Close");
+    if (closeColumn) {
+      closeColumn.formatter = cell => {
+        const value = cell.getValue();
+        if (typeof value !== "number" || !Number.isFinite(value)) return value;
+        const roundedValue = Number(value.toFixed(2));
+        return roundedValue === value ? value : value.toFixed(2);
+      };
+    }
+    const symbolColumn = tableColumns.find(column => column.field === "Symbol");
+    if (symbolColumn && spdrSectorPageScan) {
+      symbolColumn.formatter = cell => {
+        const symbol = String(cell.getValue() ?? "").trim();
+        if (!spdrSectorSymbols.has(symbol)) return cell.getValue();
+        const link = document.createElement("a");
+        link.href = `../${symbol.toLowerCase()}/${spdrSectorPageScan}`;
+        link.textContent = symbol;
+        return link;
+      };
+    }
+    const tabulatorTable = new Tabulator("#dataTableTabulator", {
+      data: tableData,
+      columns: tableColumns,
+      layout: "fitDataTable",
+      responsiveLayout: false,
+      pagination: true,
+      paginationSize: 50,
+      paginationSizeSelector: [25, 50, 100, true],
+      initialSort: [{column: tableColumns[tableColumns.length - 1].field, dir: "desc"}],
+      placeholder: "No matching rows"
+    });
+
+    const applyNumericHighlights = () => {
+      const rows = tabulatorTable.getRows();
+      rows.forEach(row => {
+        row.getCells().forEach(cell => {
+          const rawValue = String(cell.getValue() ?? '').trim();
+          const element = cell.getElement();
+          element.classList.remove('highlight-positive', 'highlight-negative', 'highlight-neutral');
+
+          const normalized = rawValue.toLowerCase();
+          const field = String(cell.getColumn().getField() ?? '').toLowerCase();
+          if (field.includes('close')) return;
+          if (field.includes('state')) {
+            if (normalized.startsWith('above')) element.classList.add('highlight-positive');
+            else if (normalized.startsWith('below')) element.classList.add('highlight-negative');
+            return;
+          }
+
+          const numericText = rawValue.replace(/,/g, '');
+          if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(numericText)) {
+            const value = Number(numericText);
+            if (value > 0) element.classList.add('highlight-positive');
+            else if (value < 0) element.classList.add('highlight-negative');
+            else element.classList.add('highlight-neutral');
+          }
+        });
+      });
+    };
+
+    tabulatorTable.on("renderComplete", applyNumericHighlights);
+    tabulatorTable.on("dataLoaded", applyNumericHighlights);
+  tabulatorTable.on("pageLoaded", applyNumericHighlights);
+  </script>
+</body>
+</html>

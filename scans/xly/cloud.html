@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XLY - Consumer Discretionary Cloud Scan</title>
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+  <link rel="stylesheet" href="../../css/scan-page.css">
+  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> Apex Investor System</a>
+      <nav class="scan-navigation" aria-label="Page navigation">
+        <a href="../../index.html">Home</a>
+        <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
+      </nav>
+    </div>
+  </header>
+  <main class="scan-page">
+    <div class="page-head">
+      <h1>XLY - Consumer Discretionary Cloud Scan</h1>
+      <p class="page-meta"><span>44 symbols</span><span>Last updated: 2026-12-18 00:52:00 [UK]</span></p>
+    </div>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
+      <form method="dialog"><button type="submit" class="button">Close</button></form>
+    </dialog>
+    <div id="dataTableTabulator"></div>
+  </main>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+  <script>
+    const tableData = [{"Symbol":"AMZN","Name":"Amazon","Close":259.6,"1H Cloud Score":6,"1D Cloud Score":1,"1W Cloud Score":21,"1M Cloud Score":37,"Cloud Score Sum":65},{"Symbol":"TSLA","Name":"Tesla, Inc.","Close":376.1,"1H Cloud Score":0,"1D Cloud Score":-9,"1W Cloud Score":-2,"1M Cloud Score":26,"Cloud Score Sum":15},{"Symbol":"HD","Name":"Home Depot (The)","Close":330.19,"1H Cloud Score":-46,"1D Cloud Score":0,"1W Cloud Score":0,"1M Cloud Score":0,"Cloud Score Sum":-46},{"Symbol":"MCD","Name":"McDonald's","Close":279.76,"1H Cloud Score":-8,"1D Cloud Score":35,"1W Cloud Score":-34,"1M Cloud Score":3,"Cloud Score Sum":-4},{"Symbol":"LOW","Name":"Lowe's","Close":215.71,"1H Cloud Score":-42,"1D Cloud Score":35,"1W Cloud Score":-2,"1M Cloud Score":0,"Cloud Score Sum":-9},{"Symbol":"BKNG","Name":"Booking Holdings","Close":148.27,"1H Cloud Score":-22,"1D Cloud Score":-71,"1W Cloud Score":-15,"1M Cloud Score":51,"Cloud Score Sum":-57},{"Symbol":"TJX","Name":"TJX Companies","Close":138.8,"1H Cloud Score":14,"1D Cloud Score":0,"1W Cloud Score":-3,"1M Cloud Score":214,"Cloud Score Sum":225},{"Symbol":"SBUX","Name":"Starbucks","Close":102.78,"1H Cloud Score":-48,"1D Cloud Score":1,"1W Cloud Score":10,"1M Cloud Score":9,"Cloud Score Sum":-28},{"Symbol":"NKE","Name":"Nike, Inc.","Close":34.06,"1H Cloud Score":-23,"1D Cloud Score":-13,"1W Cloud Score":-53,"1M Cloud Score":-37,"Cloud Score Sum":-126},{"Symbol":"CMG","Name":"Chipotle Mexican Grill","Close":34.6,"1H Cloud Score":-28,"1D Cloud Score":28,"1W Cloud Score":0,"1M Cloud Score":-5,"Cloud Score Sum":-5},{"Symbol":"ORLY","Name":"O'Reilly Automotive","Close":87.15,"1H Cloud Score":-34,"1D Cloud Score":-3,"1W Cloud Score":-3,"1M Cloud Score":215,"Cloud Score Sum":175},{"Symbol":"MAR","Name":"Marriott International","Close":398.22,"1H Cloud Score":-30,"1D Cloud Score":0,"1W Cloud Score":64,"1M Cloud Score":74,"Cloud Score Sum":108},{"Symbol":"ABNB","Name":"Airbnb","Close":182.43,"1H Cloud Score":-19,"1D Cloud Score":18,"1W Cloud Score":36,"1M Cloud Score":0,"Cloud Score Sum":35},{"Symbol":"GM","Name":"General Motors","Close":83.4,"1H Cloud Score":0,"1D Cloud Score":-6,"1W Cloud Score":8,"1M Cloud Score":27,"Cloud Score Sum":29},{"Symbol":"HLT","Name":"Hilton Worldwide","Close":350.62,"1H Cloud Score":-30,"1D Cloud Score":0,"1W Cloud Score":86,"1M Cloud Score":80,"Cloud Score Sum":136},{"Symbol":"AZO","Name":"AutoZone","Close":2962.77,"1H Cloud Score":-30,"1D Cloud Score":-3,"1W Cloud Score":-3,"1M Cloud Score":102,"Cloud Score Sum":66},{"Symbol":"DHI","Name":"D. R. Horton","Close":132.38,"1H Cloud Score":-63,"1D Cloud Score":-5,"1W Cloud Score":-3,"1M Cloud Score":0,"Cloud Score Sum":-71},{"Symbol":"ROST","Name":"Ross Stores","Close":198.2,"1H Cloud Score":0,"1D Cloud Score":-23,"1W Cloud Score":0,"1M Cloud Score":51,"Cloud Score Sum":28},{"Symbol":"RCL","Name":"Royal Caribbean Group","Close":307.14,"1H Cloud Score":-26,"1D Cloud Score":0,"1W Cloud Score":8,"1M Cloud Score":44,"Cloud Score Sum":26},{"Symbol":"F","Name":"Ford Motor Company","Close":11.62,"1H Cloud Score":-2,"1D Cloud Score":-8,"1W Cloud Score":-6,"1M Cloud Score":0,"Cloud Score Sum":-16},{"Symbol":"LEN","Name":"Lennar","Close":66.1,"1H Cloud Score":-91,"1D Cloud Score":-11,"1W Cloud Score":-44,"1M Cloud Score":-8,"Cloud Score Sum":-154},{"Symbol":"YUM","Name":"Yum! Brands","Close":163.96,"1H Cloud Score":-14,"1D Cloud Score":36,"1W Cloud Score":8,"1M Cloud Score":275,"Cloud Score Sum":305},{"Symbol":"LULU","Name":"Lululemon Athletica","Close":92.42,"1H Cloud Score":-98,"1D Cloud Score":-9,"1W Cloud Score":-81,"1M Cloud Score":-19,"Cloud Score Sum":-207},{"Symbol":"EBAY","Name":"eBay Inc.","Close":99.63,"1H Cloud Score":-138,"1D Cloud Score":-14,"1W Cloud Score":0,"1M Cloud Score":30,"Cloud Score Sum":-122},{"Symbol":"TSCO","Name":"Tractor Supply","Close":35.72,"1H Cloud Score":0,"1D Cloud Score":35,"1W Cloud Score":-3,"1M Cloud Score":-1,"Cloud Score Sum":31},{"Symbol":"NVR","Name":"NVR, Inc.","Close":5023.28,"1H Cloud Score":-69,"1D Cloud Score":-14,"1W Cloud Score":-43,"1M Cloud Score":-3,"Cloud Score Sum":-129},{"Symbol":"PHM","Name":"PulteGroup","Close":115.12,"1H Cloud Score":-58,"1D Cloud Score":-4,"1W Cloud Score":-1,"1M Cloud Score":81,"Cloud Score Sum":18},{"Symbol":"DECK","Name":"Deckers Brands","Close":74.42,"1H Cloud Score":-78,"1D Cloud Score":-14,"1W Cloud Score":-22,"1M Cloud Score":-6,"Cloud Score Sum":-120},{"Symbol":"GRMN","Name":"Garmin","Close":273.27,"1H Cloud Score":-42,"1D Cloud Score":-6,"1W Cloud Score":45,"1M Cloud Score":35,"Cloud Score Sum":32},{"Symbol":"CCL","Name":"Carnival Corporation","Close":29.34,"1H Cloud Score":-26,"1D Cloud Score":1,"1W Cloud Score":4,"1M Cloud Score":7,"Cloud Score Sum":-14},{"Symbol":"EXPE","Name":"Expedia Group","Close":233.67,"1H Cloud Score":-28,"1D Cloud Score":-30,"1W Cloud Score":0,"1M Cloud Score":27,"Cloud Score Sum":-31},{"Symbol":"DRI","Name":"Darden Restaurants","Close":232.02,"1H Cloud Score":-46,"1D Cloud Score":37,"1W Cloud Score":33,"1M Cloud Score":77,"Cloud Score Sum":101},{"Symbol":"LVS","Name":"Las Vegas Sands","Close":35.47,"1H Cloud Score":-18,"1D Cloud Score":-5,"1W Cloud Score":-27,"1M Cloud Score":-5,"Cloud Score Sum":-55},{"Symbol":"APTV","Name":"Aptiv","Close":36.19,"1H Cloud Score":-46,"1D Cloud Score":-115,"1W Cloud Score":-27,"1M Cloud Score":-40,"Cloud Score Sum":-228},{"Symbol":"BBY","Name":"Best Buy","Close":93.44,"1H Cloud Score":-45,"1D Cloud Score":0,"1W Cloud Score":28,"1M Cloud Score":8,"Cloud Score Sum":-9},{"Symbol":"ULTA","Name":"Ulta Beauty","Close":620.39,"1H Cloud Score":-42,"1D Cloud Score":0,"1W Cloud Score":9,"1M Cloud Score":6,"Cloud Score Sum":-27},{"Symbol":"GPC","Name":"Genuine Parts Company","Close":115.75,"1H Cloud Score":-29,"1D Cloud Score":-6,"1W Cloud Score":0,"1M Cloud Score":-1,"Cloud Score Sum":-36},{"Symbol":"DPZ","Name":"Domino's","Close":361.47,"1H Cloud Score":0,"1D Cloud Score":31,"1W Cloud Score":0,"1M Cloud Score":-10,"Cloud Score Sum":21},{"Symbol":"TPR","Name":"Tapestry, Inc.","Close":118.82,"1H Cloud Score":-63,"1D Cloud Score":-4,"1W Cloud Score":-1,"1M Cloud Score":37,"Cloud Score Sum":-31},{"Symbol":"NCLH","Name":"Norwegian Cruise Line Holdings","Close":18.24,"1H Cloud Score":-22,"1D Cloud Score":17,"1W Cloud Score":-42,"1M Cloud Score":-1,"Cloud Score Sum":-48},{"Symbol":"MGM","Name":"MGM Resorts","Close":34.13,"1H Cloud Score":7,"1D Cloud Score":0,"1W Cloud Score":-13,"1M Cloud Score":0,"Cloud Score Sum":-6},{"Symbol":"WYNN","Name":"Wynn Resorts","Close":82.16,"1H Cloud Score":-23,"1D Cloud Score":0,"1W Cloud Score":-17,"1M Cloud Score":-1,"Cloud Score Sum":-41},{"Symbol":"HAS","Name":"Hasbro","Close":115.22,"1H Cloud Score":-4,"1D Cloud Score":48,"1W Cloud Score":11,"1M Cloud Score":19,"Cloud Score Sum":74},{"Symbol":"RL","Name":"Ralph Lauren Corporation","Close":376.0,"1H Cloud Score":-11,"1D Cloud Score":0,"1W Cloud Score":13,"1M Cloud Score":50,"Cloud Score Sum":52}];
+    const tableColumns = [{"title": "Symbol<br>&nbsp;", "field": "Symbol", "headerFilter": "input"}, {"title": "Name<br>&nbsp;", "field": "Name", "headerFilter": "input"}, {"title": "Close<br>&nbsp;", "field": "Close", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1H<br>Cloud Score", "field": "1H Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1D<br>Cloud Score", "field": "1D Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1W<br>Cloud Score", "field": "1W Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1M<br>Cloud Score", "field": "1M Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "Cloud<br>Score Sum", "field": "Cloud Score Sum", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}];
+    const spdrSectorPageScan = null;
+    const spdrSectorSymbols = new Set(["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]);
+    const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
+    document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
+    searchHelpDialog.addEventListener('click', (event) => {
+      if (event.target !== searchHelpDialog) return;
+      const bounds = searchHelpDialog.getBoundingClientRect();
+      if (
+        event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom
+      ) {
+        searchHelpDialog.close();
+      }
+    });
+    const textHeaderFilter = (headerValue, rowValue) =>
+      String(rowValue ?? "").toLowerCase().includes(String(headerValue ?? "").trim().toLowerCase());
+    const numericHeaderFilter = (headerValue, rowValue) => {
+      const query = String(headerValue ?? "").trim();
+      const value = Number(String(rowValue ?? "").replace(/,/g, ""));
+      if (!query) return true;
+      if (!Number.isFinite(value)) return false;
+
+      const rangeMatch = query.match(/^([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *- *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+))$/);
+      if (rangeMatch) {
+        const lowerBound = Number(rangeMatch[1].replace(/,/g, ""));
+        const upperBound = Number(rangeMatch[2].replace(/,/g, ""));
+        return Number.isFinite(lowerBound) && Number.isFinite(upperBound)
+          && value >= lowerBound && value <= upperBound;
+      }
+
+      const match = query.match(/^(>=|<=|>|<|=)? *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *([+-]?)$/);
+      if (!match) return false;
+
+      const [, operator, thresholdText, suffix] = match;
+      const threshold = Number(thresholdText.replace(/,/g, ""));
+      if (!Number.isFinite(threshold)) return false;
+      if (suffix) {
+        if (operator) return false;
+        return suffix === "+" ? value > threshold : value < threshold;
+      }
+
+      switch (operator || "=") {
+        case ">": return value > threshold;
+        case ">=": return value >= threshold;
+        case "<": return value < threshold;
+        case "<=": return value <= threshold;
+        default: return value === threshold;
+      }
+    };
+    tableColumns.forEach(column => {
+      column.headerFilterFunc = column.sorter === "number"
+        ? numericHeaderFilter
+        : textHeaderFilter;
+    });
+    const closeColumn = tableColumns.find(column => column.field === "Close");
+    if (closeColumn) {
+      closeColumn.formatter = cell => {
+        const value = cell.getValue();
+        if (typeof value !== "number" || !Number.isFinite(value)) return value;
+        const roundedValue = Number(value.toFixed(2));
+        return roundedValue === value ? value : value.toFixed(2);
+      };
+    }
+    const symbolColumn = tableColumns.find(column => column.field === "Symbol");
+    if (symbolColumn && spdrSectorPageScan) {
+      symbolColumn.formatter = cell => {
+        const symbol = String(cell.getValue() ?? "").trim();
+        if (!spdrSectorSymbols.has(symbol)) return cell.getValue();
+        const link = document.createElement("a");
+        link.href = `../${symbol.toLowerCase()}/${spdrSectorPageScan}`;
+        link.textContent = symbol;
+        return link;
+      };
+    }
+    const tabulatorTable = new Tabulator("#dataTableTabulator", {
+      data: tableData,
+      columns: tableColumns,
+      layout: "fitDataTable",
+      responsiveLayout: false,
+      pagination: true,
+      paginationSize: 50,
+      paginationSizeSelector: [25, 50, 100, true],
+      initialSort: [{column: tableColumns[tableColumns.length - 1].field, dir: "desc"}],
+      placeholder: "No matching rows"
+    });
+
+    const applyNumericHighlights = () => {
+      const rows = tabulatorTable.getRows();
+      rows.forEach(row => {
+        row.getCells().forEach(cell => {
+          const rawValue = String(cell.getValue() ?? '').trim();
+          const element = cell.getElement();
+          element.classList.remove('highlight-positive', 'highlight-negative', 'highlight-neutral');
+
+          const normalized = rawValue.toLowerCase();
+          const field = String(cell.getColumn().getField() ?? '').toLowerCase();
+          if (field.includes('close')) return;
+          if (field.includes('state')) {
+            if (normalized.startsWith('above')) element.classList.add('highlight-positive');
+            else if (normalized.startsWith('below')) element.classList.add('highlight-negative');
+            return;
+          }
+
+          const numericText = rawValue.replace(/,/g, '');
+          if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(numericText)) {
+            const value = Number(numericText);
+            if (value > 0) element.classList.add('highlight-positive');
+            else if (value < 0) element.classList.add('highlight-negative');
+            else element.classList.add('highlight-neutral');
+          }
+        });
+      });
+    };
+
+    tabulatorTable.on("renderComplete", applyNumericHighlights);
+    tabulatorTable.on("dataLoaded", applyNumericHighlights);
+  tabulatorTable.on("pageLoaded", applyNumericHighlights);
+  </script>
+</body>
+</html>

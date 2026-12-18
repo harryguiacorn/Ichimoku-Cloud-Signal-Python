@@ -39,3 +39,10 @@ Notes
 - The dispatcher accepts `--timeframes` to run a subset, for example `python -m cloud_signal.runners.run_market --market SPX500 --timeframes 1h d`. A partial run disables the multi-timeframe merger so it does not consume stale files from skipped timeframes; only per-timeframe outputs are refreshed. Major ETFs uses the same option and logs its stage timings.
 - The Flask-based `scripts/index_flask.py` is deprecated and intentionally ignored by smoke tests.
 - If you prefer to preserve original git history for a given entrypoint, use `git mv` to relocate that single file out of `scripts/` instead of adding a shim.
+
+## Site pages
+
+- Each market's scan pages are written to `scans/<slug>/cloud.html`, `tk-cross.html` and `chikou.html`, and served as `/scans/<slug>/<scan>`, for example `/scans/sp500/cloud`. The Combined Scan is `/combined?market=<slug>&scans=cloud,tk`.
+- Markets, their slugs and display names are listed once in [`scans/markets.json`](scans/markets.json). The generator, the home page and the Combined Scan page all read it. To add a market to the site, add it there.
+- `_redirects` sends the old `/output/sum/*.csv.tabulator` URLs to the new ones on Cloudflare Pages. After changing `scans/markets.json`, regenerate it with `python -m cloud_signal.site_pages`.
+- Pages for CSVs outside `output/sum`, or not listed in `scans/markets.json`, are still written next to the CSV as `*.csv.tabulator.html`.

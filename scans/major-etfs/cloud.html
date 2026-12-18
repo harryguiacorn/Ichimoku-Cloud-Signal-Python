@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Major ETFs Cloud Scan</title>
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+  <link rel="stylesheet" href="../../css/scan-page.css">
+  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> Apex Investor System</a>
+      <nav class="scan-navigation" aria-label="Page navigation">
+        <a href="../../index.html">Home</a>
+        <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
+      </nav>
+    </div>
+  </header>
+  <main class="scan-page">
+    <div class="page-head">
+      <h1>Major ETFs Cloud Scan</h1>
+      <p class="page-meta"><span>37 symbols</span><span>Last updated: 2026-12-18 00:54:07 [UK]</span></p>
+    </div>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
+      <form method="dialog"><button type="submit" class="button">Close</button></form>
+    </dialog>
+    <div id="dataTableTabulator"></div>
+  </main>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+  <script>
+    const tableData = [{"Symbol":"SGOV","Name":"iShares 0-3 Month Treasury Bond ETF","Close":100.58,"1H Cloud Score":15,"1D Cloud Score":1216,"1W Cloud Score":265,"1M Cloud Score":2,"Cloud Score Sum":1498},{"Symbol":"BKLN","Name":"Invesco Senior Loan ETF","Close":20.53,"1H Cloud Score":20,"1D Cloud Score":32,"1W Cloud Score":215,"1M Cloud Score":113,"Cloud Score Sum":380},{"Symbol":"SHY","Name":"iShares 1-3 Year Treasury Bond ETF","Close":81.34,"1H Cloud Score":0,"1D Cloud Score":40,"1W Cloud Score":180,"1M Cloud Score":37,"Cloud Score Sum":257},{"Symbol":"UUP","Name":"Invesco DB US Dollar Index Bullish Fund","Close":30.35,"1H Cloud Score":42,"1D Cloud Score":66,"1W Cloud Score":32,"1M Cloud Score":67,"Cloud Score Sum":207},{"Symbol":"^IRX","Name":"13 Week Treasury Bill Yield","Close":4.28,"1H Cloud Score":122,"1D Cloud Score":78,"1W Cloud Score":15,"1M Cloud Score":0,"Cloud Score Sum":215},{"Symbol":"SPY","Name":"SPDR S&P 500 ETF Trust","Close":719.09,"1H Cloud Score":0,"1D Cloud Score":-24,"1W Cloud Score":87,"1M Cloud Score":193,"Cloud Score Sum":256},{"Symbol":"RSP","Name":"Invesco S&P 500 Equal Weight ETF","Close":212.63,"1H Cloud Score":-42,"1D Cloud Score":-6,"1W Cloud Score":81,"1M Cloud Score":81,"Cloud Score Sum":114},{"Symbol":"QQQ","Name":"Invesco QQQ Trust","Close":667.55,"1H Cloud Score":7,"1D Cloud Score":-34,"1W Cloud Score":0,"1M Cloud Score":196,"Cloud Score Sum":169},{"Symbol":"^TYX","Name":"30 Year Treasury Bond Yield","Close":5.36,"1H Cloud Score":7,"1D Cloud Score":-21,"1W Cloud Score":41,"1M Cloud Score":57,"Cloud Score Sum":84},{"Symbol":"SMH","Name":"VanEck Semiconductor ETF","Close":468.1,"1H Cloud Score":7,"1D Cloud Score":-34,"1W Cloud Score":0,"1M Cloud Score":193,"Cloud Score Sum":166},{"Symbol":"VNQ","Name":"Vanguard Real Estate ETF","Close":95.89,"1H Cloud Score":0,"1D Cloud Score":18,"1W Cloud Score":71,"1M Cloud Score":30,"Cloud Score Sum":119},{"Symbol":"^OEX","Name":"S&P 100 Index (OEX)","Close":3516.1,"1H Cloud Score":0,"1D Cloud Score":-30,"1W Cloud Score":0,"1M Cloud Score":183,"Cloud Score Sum":153},{"Symbol":"DIA","Name":"SPDR Dow Jones Industrial Average ETF Trust","Close":490.31,"1H Cloud Score":-42,"1D Cloud Score":-23,"1W Cloud Score":0,"1M Cloud Score":193,"Cloud Score Sum":128},{"Symbol":"^TNX","Name":"10 Year Treasury Note Yield","Close":4.97,"1H Cloud Score":0,"1D Cloud Score":-7,"1W Cloud Score":34,"1M Cloud Score":58,"Cloud Score Sum":85},{"Symbol":"JNK","Name":"SPDR Bloomberg High Yield Bond ETF","Close":91.29,"1H Cloud Score":0,"1D Cloud Score":-23,"1W Cloud Score":0,"1M Cloud Score":152,"Cloud Score Sum":129},{"Symbol":"DBC","Name":"Invesco DB Commodity Index Tracking Fund","Close":29.19,"1H Cloud Score":0,"1D Cloud Score":-28,"1W Cloud Score":81,"1M Cloud Score":19,"Cloud Score Sum":72},{"Symbol":"HYG","Name":"iShares iBoxx High Yield Corporate Bond ETF","Close":76.24,"1H Cloud Score":5,"1D Cloud Score":-64,"1W Cloud Score":0,"1M Cloud Score":160,"Cloud Score Sum":101},{"Symbol":"^FVX","Name":"5 Year Treasury Note Yield","Close":4.8,"1H Cloud Score":0,"1D Cloud Score":1,"1W Cloud Score":32,"1M Cloud Score":10,"Cloud Score Sum":43},{"Symbol":"AGG","Name":"iShares Core U.S. Aggregate Bond ETF","Close":95.79,"1H Cloud Score":0,"1D Cloud Score":22,"1W Cloud Score":0,"1M Cloud Score":26,"Cloud Score Sum":48},{"Symbol":"MBB","Name":"iShares MBS ETF","Close":91.24,"1H Cloud Score":0,"1D Cloud Score":22,"1W Cloud Score":0,"1M Cloud Score":26,"Cloud Score Sum":48},{"Symbol":"IEI","Name":"iShares 3-7 Year Treasury Bond ETF","Close":114.64,"1H Cloud Score":0,"1D Cloud Score":22,"1W Cloud Score":0,"1M Cloud Score":29,"Cloud Score Sum":51},{"Symbol":"BND","Name":"Vanguard Total Bond Market ETF","Close":70.8,"1H Cloud Score":-7,"1D Cloud Score":22,"1W Cloud Score":0,"1M Cloud Score":26,"Cloud Score Sum":41},{"Symbol":"GOVT","Name":"iShares U.S. Treasury Bond ETF","Close":22.16,"1H Cloud Score":-1,"1D Cloud Score":23,"1W Cloud Score":0,"1M Cloud Score":3,"Cloud Score Sum":25},{"Symbol":"USO","Name":"United States Oil Fund","Close":136.01,"1H Cloud Score":0,"1D Cloud Score":-18,"1W Cloud Score":48,"1M Cloud Score":12,"Cloud Score Sum":42},{"Symbol":"VCIT","Name":"Vanguard Intermediate-Term Corporate Bond ETF","Close":78.64,"1H Cloud Score":-7,"1D Cloud Score":0,"1W Cloud Score":-1,"1M Cloud Score":31,"Cloud Score Sum":23},{"Symbol":"TIP","Name":"iShares TIPS Bond ETF","Close":104.53,"1H Cloud Score":-1,"1D Cloud Score":-1,"1W Cloud Score":-1,"1M Cloud Score":24,"Cloud Score Sum":21},{"Symbol":"LQD","Name":"iShares iBoxx Investment Grade Corporate Bond ETF","Close":103.43,"1H Cloud Score":-2,"1D Cloud Score":-1,"1W Cloud Score":-6,"1M Cloud Score":26,"Cloud Score Sum":17},{"Symbol":"EEM","Name":"iShares MSCI Emerging Markets ETF","Close":57.54,"1H Cloud Score":0,"1D Cloud Score":-46,"1W Cloud Score":-2,"1M Cloud Score":31,"Cloud Score Sum":-17},{"Symbol":"IWM","Name":"iShares Russell 2000 ETF","Close":264.89,"1H Cloud Score":-42,"1D Cloud Score":-25,"1W Cloud Score":0,"1M Cloud Score":37,"Cloud Score Sum":-30},{"Symbol":"IEF","Name":"iShares 7-10 Year Treasury Bond ETF","Close":91.15,"1H Cloud Score":-1,"1D Cloud Score":10,"1W Cloud Score":-15,"1M Cloud Score":0,"Cloud Score Sum":-6},{"Symbol":"GLD","Name":"SPDR Gold Shares","Close":339.14,"1H Cloud Score":-17,"1D Cloud Score":-58,"1W Cloud Score":-12,"1M Cloud Score":50,"Cloud Score Sum":-37},{"Symbol":"MUB","Name":"iShares National Muni Bond ETF","Close":102.52,"1H Cloud Score":-91,"1D Cloud Score":0,"1W Cloud Score":0,"1M Cloud Score":38,"Cloud Score Sum":-53},{"Symbol":"EMB","Name":"iShares J.P. Morgan USD Emerging Markets Bond ETF","Close":89.97,"1H Cloud Score":-22,"1D Cloud Score":-14,"1W Cloud Score":0,"1M Cloud Score":32,"Cloud Score Sum":-4},{"Symbol":"EFA","Name":"iShares MSCI EAFE ETF","Close":97.35,"1H Cloud Score":-41,"1D Cloud Score":-30,"1W Cloud Score":0,"1M Cloud Score":74,"Cloud Score Sum":3},{"Symbol":"^VIX","Name":"CBOE Volatility Index","Close":20.39,"1H Cloud Score":-18,"1D Cloud Score":-1,"1W Cloud Score":-1,"1M Cloud Score":-9,"Cloud Score Sum":-29},{"Symbol":"TLT","Name":"iShares 20+ Year Treasury Bond ETF","Close":80.57,"1H Cloud Score":-7,"1D Cloud Score":10,"1W Cloud Score":-22,"1M Cloud Score":-57,"Cloud Score Sum":-76},{"Symbol":"SLV","Name":"iShares Silver Trust","Close":39.29,"1H Cloud Score":-28,"1D Cloud Score":-58,"1W Cloud Score":-23,"1M Cloud Score":34,"Cloud Score Sum":-75}];
+    const tableColumns = [{"title": "Symbol<br>&nbsp;", "field": "Symbol", "headerFilter": "input"}, {"title": "Name<br>&nbsp;", "field": "Name", "headerFilter": "input"}, {"title": "Close<br>&nbsp;", "field": "Close", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1H<br>Cloud Score", "field": "1H Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1D<br>Cloud Score", "field": "1D Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1W<br>Cloud Score", "field": "1W Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1M<br>Cloud Score", "field": "1M Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "Cloud<br>Score Sum", "field": "Cloud Score Sum", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}];
+    const spdrSectorPageScan = null;
+    const spdrSectorSymbols = new Set(["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]);
+    const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
+    document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
+    searchHelpDialog.addEventListener('click', (event) => {
+      if (event.target !== searchHelpDialog) return;
+      const bounds = searchHelpDialog.getBoundingClientRect();
+      if (
+        event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom
+      ) {
+        searchHelpDialog.close();
+      }
+    });
+    const textHeaderFilter = (headerValue, rowValue) =>
+      String(rowValue ?? "").toLowerCase().includes(String(headerValue ?? "").trim().toLowerCase());
+    const numericHeaderFilter = (headerValue, rowValue) => {
+      const query = String(headerValue ?? "").trim();
+      const value = Number(String(rowValue ?? "").replace(/,/g, ""));
+      if (!query) return true;
+      if (!Number.isFinite(value)) return false;
+
+      const rangeMatch = query.match(/^([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *- *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+))$/);
+      if (rangeMatch) {
+        const lowerBound = Number(rangeMatch[1].replace(/,/g, ""));
+        const upperBound = Number(rangeMatch[2].replace(/,/g, ""));
+        return Number.isFinite(lowerBound) && Number.isFinite(upperBound)
+          && value >= lowerBound && value <= upperBound;
+      }
+
+      const match = query.match(/^(>=|<=|>|<|=)? *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *([+-]?)$/);
+      if (!match) return false;
+
+      const [, operator, thresholdText, suffix] = match;
+      const threshold = Number(thresholdText.replace(/,/g, ""));
+      if (!Number.isFinite(threshold)) return false;
+      if (suffix) {
+        if (operator) return false;
+        return suffix === "+" ? value > threshold : value < threshold;
+      }
+
+      switch (operator || "=") {
+        case ">": return value > threshold;
+        case ">=": return value >= threshold;
+        case "<": return value < threshold;
+        case "<=": return value <= threshold;
+        default: return value === threshold;
+      }
+    };
+    tableColumns.forEach(column => {
+      column.headerFilterFunc = column.sorter === "number"
+        ? numericHeaderFilter
+        : textHeaderFilter;
+    });
+    const closeColumn = tableColumns.find(column => column.field === "Close");
+    if (closeColumn) {
+      closeColumn.formatter = cell => {
+        const value = cell.getValue();
+        if (typeof value !== "number" || !Number.isFinite(value)) return value;
+        const roundedValue = Number(value.toFixed(2));
+        return roundedValue === value ? value : value.toFixed(2);
+      };
+    }
+    const symbolColumn = tableColumns.find(column => column.field === "Symbol");
+    if (symbolColumn && spdrSectorPageScan) {
+      symbolColumn.formatter = cell => {
+        const symbol = String(cell.getValue() ?? "").trim();
+        if (!spdrSectorSymbols.has(symbol)) return cell.getValue();
+        const link = document.createElement("a");
+        link.href = `../${symbol.toLowerCase()}/${spdrSectorPageScan}`;
+        link.textContent = symbol;
+        return link;
+      };
+    }
+    const tabulatorTable = new Tabulator("#dataTableTabulator", {
+      data: tableData,
+      columns: tableColumns,
+      layout: "fitDataTable",
+      responsiveLayout: false,
+      pagination: true,
+      paginationSize: 50,
+      paginationSizeSelector: [25, 50, 100, true],
+      initialSort: [{column: tableColumns[tableColumns.length - 1].field, dir: "desc"}],
+      placeholder: "No matching rows"
+    });
+
+    const applyNumericHighlights = () => {
+      const rows = tabulatorTable.getRows();
+      rows.forEach(row => {
+        row.getCells().forEach(cell => {
+          const rawValue = String(cell.getValue() ?? '').trim();
+          const element = cell.getElement();
+          element.classList.remove('highlight-positive', 'highlight-negative', 'highlight-neutral');
+
+          const normalized = rawValue.toLowerCase();
+          const field = String(cell.getColumn().getField() ?? '').toLowerCase();
+          if (field.includes('close')) return;
+          if (field.includes('state')) {
+            if (normalized.startsWith('above')) element.classList.add('highlight-positive');
+            else if (normalized.startsWith('below')) element.classList.add('highlight-negative');
+            return;
+          }
+
+          const numericText = rawValue.replace(/,/g, '');
+          if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(numericText)) {
+            const value = Number(numericText);
+            if (value > 0) element.classList.add('highlight-positive');
+            else if (value < 0) element.classList.add('highlight-negative');
+            else element.classList.add('highlight-neutral');
+          }
+        });
+      });
+    };
+
+    tabulatorTable.on("renderComplete", applyNumericHighlights);
+    tabulatorTable.on("dataLoaded", applyNumericHighlights);
+  tabulatorTable.on("pageLoaded", applyNumericHighlights);
+  </script>
+</body>
+</html>
