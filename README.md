@@ -7,6 +7,31 @@
 </a>
 
 
+## Status Update [2026.12.17] ##
+A redesign of the whole site, and a new **Combined Scan** that lets you choose which scans make up the total score. See it live at [ichimoku-cloud-signal-python.pages.dev](https://ichimoku-cloud-signal-python.pages.dev/).
+
+### Combined Scan: build your own total score
+Previously the total score was a fixed mix of scans. Now you choose the mix:
+
+- Tick any two or more of **Cloud**, **TK Cross** and **Chikou** on the home page, then open a market's Combined Scan. Your choice is remembered next time.
+- On the Combined Scan page you can change the mix at any time. The **Combined Score Sum** is recalculated straight away and the table re-sorts by it.
+- Each scan shows its Score Sum. Press **+** in a scan's header to show its 1H, 1D, 1W and 1M scores, or use **Show all timeframes** / **Hide all timeframes**.
+- Every column can be sorted and filtered, e.g. `>100`, `0+` or `50-200` (see **Filter guide**).
+
+![Combined Scan with Cloud, TK Cross and Chikou](docs/screenshots/combined-scan.png)
+
+![Combined Scan with the Cloud timeframes expanded](docs/screenshots/combined-scan-timeframes.png)
+
+### A cleaner, more consistent look
+- **Home page:** a short intro, a one-line explanation of each scan, and compact tables of Markets, Sectors and Major ETFs with a link to every scan.
+- **Scan pages:** the same header as the home page, with the symbol count and last update time under the title. Scores are tinted green or red, and the page is centred.
+- **Phones:** tables scroll sideways inside their box. The market name stays in view on the home page, and the Symbol column does on the Combined Scan.
+
+![Home page](docs/screenshots/home.png)
+
+![S&P 500 Cloud Scan](docs/screenshots/cloud-scan.png)
+
+
 ## Status Update [2026.08.29] ## 
 Overall facelift and added scans, which includes Cloud, Tenkan-sen and Kijun-sen, and Chikou span counts.
 <img width="1217" height="693" alt="image" src="https://github.com/user-attachments/assets/7c8311d3-f36e-41d6-82c2-1d803260b543" />
