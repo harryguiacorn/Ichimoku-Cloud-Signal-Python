@@ -332,15 +332,15 @@ def test_spdr_sector_symbols_link_to_matching_cloud_and_chikou_scans(tmp_path):
         in cloud_html
     )
     assert "AAPL</a>" not in cloud_html
-    assert '"sum-cloud-tkx-merged"' in cloud_tabulator_html
-    assert "SPDR_ETF-${symbol}-${spdrSectorPageSuffix}.csv.tabulator.html" in cloud_tabulator_html
+    assert 'const spdrSectorPageScan = "cloud";' in cloud_tabulator_html
+    assert "../${symbol.toLowerCase()}/${spdrSectorPageScan}" in cloud_tabulator_html
 
     assert (
         '<a href="SPDR_ETF-XLV-chikou-merged.csv.html">XLV</a>'
         in chikou_html
     )
-    assert '"chikou-merged"' in chikou_tabulator_html
-    assert "SPDR_ETF-${symbol}-${spdrSectorPageSuffix}.csv.tabulator.html" in chikou_tabulator_html
+    assert 'const spdrSectorPageScan = "chikou";' in chikou_tabulator_html
+    assert "../${symbol.toLowerCase()}/${spdrSectorPageScan}" in chikou_tabulator_html
 
 
 def test_cloud_scan_excludes_tkx_and_tk_cross_scan_gets_own_page(tmp_path):
@@ -390,6 +390,6 @@ def test_cloud_scan_excludes_tkx_and_tk_cross_scan_gets_own_page(tmp_path):
         encoding="utf-8"
     )
     assert "<title>SPDR ETFs TK Cross Scan</title>" in tk_page
-    assert '"tk-cross-merged"' in tk_page
+    assert 'const spdrSectorPageScan = "tk-cross";' in tk_page
     assert "Cloud Score" not in tk_page
     assert (tmp_path / "SPDR_ETFS-tk-cross-merged.csv.html").exists()

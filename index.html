@@ -445,85 +445,11 @@
             <p class="combine-hint">Pick two or more.</p>
         </fieldset>
 
-        <section class="scan-section" aria-labelledby="markets-heading">
-            <div class="section-head">
-                <h2 id="markets-heading">Markets</h2>
-                <span class="count" id="market-scans-count"></span>
-            </div>
-            <div class="table-card" role="region" aria-labelledby="markets-heading" tabindex="0">
-                <table id="market-scans"></table>
-            </div>
-        </section>
-
-        <section class="scan-section" aria-labelledby="sectors-heading">
-            <div class="section-head">
-                <h2 id="sectors-heading">Sectors</h2>
-                <span class="count" id="sector-scans-count"></span>
-            </div>
-            <div class="table-card" role="region" aria-labelledby="sectors-heading" tabindex="0">
-                <table id="sector-scans"></table>
-            </div>
-        </section>
-
-        <section class="scan-section" aria-labelledby="etfs-heading">
-            <div class="section-head">
-                <h2 id="etfs-heading">Major ETFs</h2>
-                <span class="count" id="major-etf-scans-count"></span>
-            </div>
-            <div class="table-card" role="region" aria-labelledby="etfs-heading" tabindex="0">
-                <table id="major-etf-scans"></table>
-            </div>
-        </section>
+        <div id="scan-groups"></div>
 
         <footer>Scans refresh daily. For research only, not investment advice.</footer>
     </main>
     <script>
-        const marketRows = [
-            ["S&P 500", "output/sum/SPX500-sum-cloud-tkx-merged.csv.tabulator.html", "output/sum/SPX500-chikou-merged.csv.tabulator.html"],
-            ["Nasdaq 100", "output/sum/Nasdaq100-sum-cloud-tkx-merged.csv.tabulator.html", "output/sum/Nasdaq100-chikou-merged.csv.tabulator.html"],
-            ["Dow Jones 30", "output/sum/DowJones30-sum-cloud-tkx-merged.csv.tabulator.html", "output/sum/DowJones30-chikou-merged.csv.tabulator.html"],
-            ["Russell 1000", "output/sum/Russell1000-sum-cloud-tkx-merged.csv.tabulator.html", "output/sum/Russell1000-chikou-merged.csv.tabulator.html"],
-            ["Oanda", "output/sum/Oanda-sum-cloud-tkx-merged.csv.tabulator.html", "output/sum/Oanda-chikou-merged.csv.tabulator.html"],
-            ["Kraken Cryptocurrency", "output/sum/Kraken-sum-cloud-tkx-merged.csv.tabulator.html", "output/sum/Kraken-chikou-merged.csv.tabulator.html"],
-            ["FTSE 100", "output/sum/FTSE100-sum-cloud-tkx-merged.csv.tabulator.html", "output/sum/FTSE100-chikou-merged.csv.tabulator.html"],
-            ["FTSE 250", "output/sum/FTSE250-sum-cloud-tkx-merged.csv.tabulator.html", "output/sum/FTSE250-chikou-merged.csv.tabulator.html"],
-            ["Futures", "output/sum/Futures-sum-cloud-tkx-merged.csv.tabulator.html", "output/sum/Futures-chikou-merged.csv.tabulator.html"],
-            ["Futures Currency", "output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv.tabulator.html", "output/sum/FuturesCurrency-chikou-merged.csv.tabulator.html"],
-            ["Hang Seng Index", "output/sum/HSI-sum-cloud-tkx-merged.csv.tabulator.html", "output/sum/HSI-chikou-merged.csv.tabulator.html"]
-        ].map(([market, cloud, chikou]) => ({ market, cloud, chikou }));
-
-        const sectorRows = [
-            ["All sectors", "SPDR_ETFS", "SPDR_ETFs"],
-            ["XLC - Communication Services", "SPDR_ETF-XLC", "SPDR_ETF-XLC"],
-            ["XLY - Consumer Discretionary", "SPDR_ETF-XLY", "SPDR_ETF-XLY"],
-            ["XLP - Consumer Staples", "SPDR_ETF-XLP", "SPDR_ETF-XLP"],
-            ["XLE - Energy", "SPDR_ETF-XLE", "SPDR_ETF-XLE"],
-            ["XLF - Financials", "SPDR_ETF-XLF", "SPDR_ETF-XLF"],
-            ["XLV - Health Care", "SPDR_ETF-XLV", "SPDR_ETF-XLV"],
-            ["XLI - Industrials", "SPDR_ETF-XLI", "SPDR_ETF-XLI"],
-            ["XLB - Materials", "SPDR_ETF-XLB", "SPDR_ETF-XLB"],
-            ["XLRE - Real Estate", "SPDR_ETF-XLRE", "SPDR_ETF-XLRE"],
-            ["XLK - Technology", "SPDR_ETF-XLK", "SPDR_ETF-XLK"],
-            ["XLU - Utilities", "SPDR_ETF-XLU", "SPDR_ETF-XLU"]
-        ].map(([sector, cloud, chikou]) => ({
-            sector,
-            cloud: `output/sum/${cloud}-sum-cloud-tkx-merged.csv.tabulator.html`,
-            chikou: `output/sum/${chikou}-chikou-merged.csv.tabulator.html`
-        }));
-
-        const majorEtfRows = [
-            {
-                universe: "Institutional ETF & Index Basket",
-                cloud: "output/sum/MajorETFs-sum-cloud-tkx-merged.csv.tabulator.html",
-                chikou: "output/sum/MajorETFs-chikou-merged.csv.tabulator.html"
-            }
-        ];
-
-        const tkCrossPath = cloudPath => cloudPath.replace("-sum-cloud-tkx-merged.", "-tk-cross-merged.");
-        [marketRows, sectorRows, majorEtfRows].forEach(rows => rows.forEach(row => {
-            row.tkCross = tkCrossPath(row.cloud);
-        }));
-
         const COMBINE_STORAGE_KEY = "combinedScanSelection";
         const combinePicker = document.getElementById("combine-picker");
         const combineInputs = [...combinePicker.querySelectorAll('input[name="combine-scan"]')];
@@ -532,17 +458,8 @@
             if (Array.isArray(saved)) combineInputs.forEach(input => { input.checked = saved.includes(input.value); });
         } catch (error) { /* ignore unreadable saved selection */ }
         const selectedScans = () => combineInputs.filter(input => input.checked).map(input => input.value);
-        const stemOf = (path, suffix) => path.split("/").pop().replace(suffix, "");
-        const rowName = row => row.market || row.sector || row.universe;
-        const combinedHref = row => {
-            const params = new URLSearchParams({
-                cloud: stemOf(row.cloud, "-sum-cloud-tkx-merged.csv.tabulator.html"),
-                chikou: stemOf(row.chikou, "-chikou-merged.csv.tabulator.html"),
-                name: rowName(row),
-                scans: selectedScans().join(",")
-            });
-            return `combined.html?${params}`;
-        };
+        const scanHref = (row, scan) => `scans/${row.slug}/${scan}`;
+        const combinedHref = row => `combined?${new URLSearchParams({ market: row.slug, scans: selectedScans().join(",") })}`;
 
         const el = (tag, props = {}, children = []) => {
             const node = Object.assign(document.createElement(tag), props);
@@ -556,15 +473,15 @@
         };
 
         const SCAN_COLUMNS = [
-            { title: "Cloud", field: "cloud" },
-            { title: "TK Cross", field: "tkCross" },
-            { title: "Chikou", field: "chikou" },
-            { title: "Combined", field: "combined" }
+            { title: "Cloud", scan: "cloud" },
+            { title: "TK Cross", scan: "tk-cross" },
+            { title: "Chikou", scan: "chikou" },
+            { title: "Combined", scan: "combined" }
         ];
         const combinedCells = [];
         const fillCombinedCell = (cell, row) => {
             cell.replaceChildren(selectedScans().length >= 2
-                ? openLink(combinedHref(row), `${rowName(row)} Combined Scan`)
+                ? openLink(combinedHref(row), `${row.name} Combined Scan`)
                 : el("span", { className: "combine-disabled", textContent: "Pick 2+ scans" }));
         };
 
@@ -576,35 +493,51 @@
                 : [name];
         };
 
-        const renderTable = (id, rows, firstColumn) => {
-            const table = document.getElementById(id);
+        const renderGroup = (group, index) => {
+            const headingId = `scan-group-${index}`;
+            const rows = group.items;
+            const table = el("table");
             table.append(el("thead", {}, [el("tr", {}, [
-                el("th", { scope: "col", textContent: firstColumn }),
+                el("th", { scope: "col", textContent: group.column }),
                 ...SCAN_COLUMNS.map(column => el("th", { scope: "col", textContent: column.title }))
             ])]));
-            table.append(el("tbody", {}, rows.map(row => {
-                const name = rowName(row);
-                return el("tr", {}, [
-                    el("td", {}, nameCell(name)),
-                    ...SCAN_COLUMNS.map(column => {
-                        const cell = el("td");
-                        if (column.field === "combined") {
-                            combinedCells.push([cell, row]);
-                            fillCombinedCell(cell, row);
-                        } else {
-                            cell.append(openLink(row[column.field], `${name} ${column.title} Scan`));
-                        }
-                        return cell;
-                    })
-                ]);
-            })));
-            const count = document.getElementById(`${id}-count`);
-            if (count && rows.length > 1) count.textContent = `${rows.length}`;
+            table.append(el("tbody", {}, rows.map(row => el("tr", {}, [
+                el("td", {}, nameCell(row.name)),
+                ...SCAN_COLUMNS.map(column => {
+                    const cell = el("td");
+                    if (column.scan === "combined") {
+                        combinedCells.push([cell, row]);
+                        fillCombinedCell(cell, row);
+                    } else {
+                        cell.append(openLink(scanHref(row, column.scan), `${row.name} ${column.title} Scan`));
+                    }
+                    return cell;
+                })
+            ]))));
+            const card = el("div", { className: "table-card", tabIndex: 0 }, [table]);
+            card.setAttribute("role", "region");
+            card.setAttribute("aria-labelledby", headingId);
+            const section = el("section", { className: "scan-section" }, [
+                el("div", { className: "section-head" }, [
+                    el("h2", { id: headingId, textContent: group.title }),
+                    el("span", { className: "count", textContent: rows.length > 1 ? `${rows.length}` : "" })
+                ]),
+                card
+            ]);
+            section.setAttribute("aria-labelledby", headingId);
+            return section;
         };
 
-        renderTable("market-scans", marketRows, "Market");
-        renderTable("sector-scans", sectorRows, "Sector");
-        renderTable("major-etf-scans", majorEtfRows, "Universe");
+        const scanGroups = document.getElementById("scan-groups");
+        fetch("scans/markets.json")
+            .then(response => {
+                if (!response.ok) throw new Error(response.status);
+                return response.json();
+            })
+            .then(({ groups }) => scanGroups.replaceChildren(...groups.map(renderGroup)))
+            .catch(() => {
+                scanGroups.replaceChildren(el("p", { className: "lede", textContent: "The scan list could not be loaded. Please refresh the page." }));
+            });
 
         combinePicker.addEventListener("change", () => {
             try { localStorage.setItem(COMBINE_STORAGE_KEY, JSON.stringify(selectedScans())); } catch (error) { /* storage unavailable */ }

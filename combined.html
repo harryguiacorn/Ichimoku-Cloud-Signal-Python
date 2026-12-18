@@ -63,8 +63,9 @@
     const STEM_PATTERN = /^[A-Za-z0-9_-]+$/;
 
     const params = new URLSearchParams(location.search);
-    const stems = { cloud: params.get("cloud"), chikou: params.get("chikou") || params.get("cloud") };
-    const marketName = params.get("name") || stems.cloud || "";
+    // ?market=sp500 (slug from scans/markets.json); ?cloud=&chikou=&name= still works for old links.
+    let stems = { cloud: params.get("cloud"), chikou: params.get("chikou") || params.get("cloud") };
+    let marketName = params.get("name") || stems.cloud || "";
     let selected = (params.get("scans") || "cloud,tk").split(",").filter(key => key in SCANS);
     selected = SCAN_ORDER.filter(key => selected.includes(key));
     const expanded = new Set();
@@ -77,8 +78,25 @@
       statusElement.hidden = !message;
     };
 
-    document.getElementById("page-title").textContent = `${marketName} Combined Scan`.trim();
-    document.title = `${marketName} Combined Scan | Apex Investor System`.trim();
+    const setTitle = () => {
+      document.getElementById("page-title").textContent = `${marketName} Combined Scan`.trim();
+      document.title = `${marketName} Combined Scan | Apex Investor System`.trim();
+    };
+
+    const loadMarket = async () => {
+      const slug = params.get("market");
+      if (!slug) return;
+      try {
+        const response = await fetch("scans/markets.json");
+        if (!response.ok) throw new Error(response.status);
+        const { groups } = await response.json();
+        const market = groups.flatMap(group => group.items).find(item => item.slug === slug);
+        if (market) {
+          stems = { cloud: market.cloud, chikou: market.chikou };
+          marketName = market.name;
+        }
+      } catch (error) { /* falls through to "No market chosen" */ }
+    };
 
     const parseCsv = text => {
       const rows = [];
@@ -291,7 +309,7 @@
       }
     });
 
-    buildTable();
+    loadMarket().then(() => { setTitle(); buildTable(); });
   </script>
 </body>
 </html>

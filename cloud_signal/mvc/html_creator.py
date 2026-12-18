@@ -11,6 +11,7 @@ from pytz import timezone
 
 # from IPython.display import HTML
 from cloud_signal.mvc import Util
+from cloud_signal.site_pages import scan_page_path
 
 logger = logging.getLogger(__name__)
 
@@ -476,7 +477,11 @@ class TableGenerator:
         data_json = df.to_json(orient="records", date_format="iso")
         data_json = data_json.replace("<", "\\u003c")
         columns_json = json.dumps(columns)
-        spdr_sector_suffix = _spdr_sector_scan_suffix(self.csv_file_path)
+        spdr_sector_scan = {
+            "sum-cloud-tkx-merged": "cloud",
+            "tk-cross-merged": "tk-cross",
+            "chikou-merged": "chikou",
+        }.get(_spdr_sector_scan_suffix(self.csv_file_path))
         spdr_sector_symbols_json = json.dumps(sorted(SPDR_SECTOR_SYMBOLS))
         london_tz_finish = timezone("Europe/London")
         time_finish = datetime.now(london_tz_finish)
@@ -489,7 +494,7 @@ class TableGenerator:
   <script>
     const tableData = {data_json};
     const tableColumns = {columns_json};
-    const spdrSectorPageSuffix = {json.dumps(spdr_sector_suffix)};
+    const spdrSectorPageScan = {json.dumps(spdr_sector_scan)};
     const spdrSectorSymbols = new Set({spdr_sector_symbols_json});
     const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
     document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
@@ -553,12 +558,12 @@ class TableGenerator:
       }};
     }}
     const symbolColumn = tableColumns.find(column => column.field === "Symbol");
-    if (symbolColumn && spdrSectorPageSuffix) {{
+    if (symbolColumn && spdrSectorPageScan) {{
       symbolColumn.formatter = cell => {{
         const symbol = String(cell.getValue() ?? "").trim();
         if (!spdrSectorSymbols.has(symbol)) return cell.getValue();
         const link = document.createElement("a");
-        link.href = `SPDR_ETF-${{symbol}}-${{spdrSectorPageSuffix}}.csv.tabulator.html`;
+        link.href = `../${{symbol.toLowerCase()}}/${{spdrSectorPageScan}}`;
         link.textContent = symbol;
         return link;
       }};
@@ -627,9 +632,10 @@ class TableGenerator:
             self._title, hidden_columns=self._hidden_columns
         )
         if tabulator_html is not None:
-            tabulator_filename = (
+            tabulator_filename = scan_page_path(self.csv_file_path) or (
                 filename.removesuffix(".html") + ".tabulator.html"
             )
+            Path(tabulator_filename).parent.mkdir(parents=True, exist_ok=True)
             with open(tabulator_filename, "w", encoding="utf-8") as f:
                 f.write(tabulator_html)
             logger.info("Tabulator data table saved at %s", tabulator_filename)
