@@ -4,68 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Combined Scan | Apex Investor System</title>
-  <link rel="stylesheet" href="css/html_creator.css">
   <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+  <link rel="stylesheet" href="css/scan-page.css">
   <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
-  <style>
-    body { background: #eef2f4; color: #17212b; }
-    .tabulator-page { box-sizing: border-box; width: fit-content; max-width: 100%; margin: 0 auto; padding: 24px; }
-    .combine-controls {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
-      margin: 0 0 14px; font-family: "Trebuchet MS", sans-serif; font-size: .95rem;
-    }
-    .combine-controls fieldset { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; border: 0; }
-    .combine-controls legend { float: left; margin-right: 10px; font-weight: 700; }
-    .combine-controls label { cursor: pointer; white-space: nowrap; }
-    .combine-controls .control-button {
-      border: 1px solid #8ba3af; border-radius: 4px; background: #ffffff; color: #0b4f71;
-      padding: 4px 10px; font: inherit; font-weight: 700; cursor: pointer;
-    }
-    .combine-note { margin: 0 0 14px; color: #5b6875; font-family: "Trebuchet MS", sans-serif; font-size: .9rem; }
-    .combine-status { margin: 12px 0; color: #8b1e2d; font-family: "Trebuchet MS", sans-serif; }
-    .search-help-dialog { max-width: 440px; border: 2px solid #344955; padding: 20px; color: #17212b; }
-    .search-help-dialog::backdrop { background: rgba(23, 33, 43, .45); }
-    .search-help-dialog h2 { margin-top: 0; font-size: 1.25rem; }
-    .tabulator { border: 2px solid #344955; background: #ffffff; box-shadow: 0 8px 20px rgba(23, 33, 43, .14); }
-    .tabulator .tabulator-header, .tabulator .tabulator-header .tabulator-col { background: #17212b; color: #ffffff; }
-    .tabulator .tabulator-header .tabulator-col { border-right: 1px solid #657782; }
-    .tabulator .tabulator-header .tabulator-col.tabulator-col-group .tabulator-col-group-cols { border-top: 1px solid #657782; }
-    .tabulator .tabulator-header-filter input { background: #ffffff; color: #17212b; border: 2px solid #8ba3af; border-radius: 3px; }
-    .tabulator-row { border-bottom: 1px solid #c4d0d6; }
-    .tabulator-row:nth-child(even) { background: #e8f0f2; }
-    .tabulator-row:hover { background: #b9dfe0 !important; }
-    .tabulator .tabulator-cell { border-right: 1px solid #d0dbe0; }
-    .tabulator .tabulator-header .tabulator-col { height: auto !important; min-height: 0 !important; }
-    .tabulator .tabulator-col-title { min-width: 0; min-height: 0; white-space: normal !important; text-align: center; line-height: 1.3; }
-    .tabulator .tabulator-cell.combined-cell { font-weight: 700; }
-    .tf-toggle {
-      margin-left: 6px; border: 1px solid #8ba3af; border-radius: 4px; background: #24323e; color: #ffffff;
-      padding: 1px 7px; font: inherit; font-size: .8rem; cursor: pointer;
-    }
-    .tf-toggle:hover, .tf-toggle:focus { background: #0b4f71; }
-    .highlight-positive { background-color: #d1f2d1 !important; color: #0b6e3d !important; font-weight: 600; }
-    .highlight-negative { background-color: #f8d7da !important; color: #8b1e2d !important; font-weight: 600; }
-    .highlight-neutral { background-color: #e6e7e8 !important; color: #4a4a4a !important; }
-  </style>
 </head>
 <body>
-  <main class="tabulator-page">
-    <nav class="scan-navigation" aria-label="Page navigation">
-      <a href="index.html">Home</a>
-      <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
-    </nav>
-    <h1 id="page-title">Combined Scan</h1>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> Apex Investor System</a>
+      <nav class="scan-navigation" aria-label="Page navigation">
+        <a href="index.html">Home</a>
+        <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
+      </nav>
+    </div>
+  </header>
+  <main class="scan-page">
+    <div class="page-head">
+      <h1 id="page-title">Combined Scan</h1>
+      <p class="page-meta" id="page-meta"></p>
+    </div>
     <form class="combine-controls" id="combine-controls">
       <fieldset>
-        <legend>Combine:</legend>
-        <label><input type="checkbox" name="scan" value="cloud"> Cloud</label>
-        <label><input type="checkbox" name="scan" value="tk"> TK Cross</label>
-        <label><input type="checkbox" name="scan" value="chikou"> Chikou</label>
+        <legend>Combine</legend>
+        <label class="chip"><input type="checkbox" name="scan" value="cloud"><span>Cloud</span></label>
+        <label class="chip"><input type="checkbox" name="scan" value="tk"><span>TK Cross</span></label>
+        <label class="chip"><input type="checkbox" name="scan" value="chikou"><span>Chikou</span></label>
       </fieldset>
-      <button type="button" class="control-button" data-expand-all>Show all timeframes</button>
-      <button type="button" class="control-button" data-collapse-all>Hide all timeframes</button>
+      <div class="combine-actions">
+        <button type="button" class="button" data-expand-all>Show all timeframes</button>
+        <button type="button" class="button" data-collapse-all>Hide all timeframes</button>
+      </div>
     </form>
-    <p class="combine-note">Combined Score Sum adds up the Score Sum of each chosen scan. Use the <strong>+</strong> button in a scan's header to show its 1H&ndash;1M columns.</p>
+    <p class="combine-note">Combined Score Sum adds up the Score Sum of each chosen scan. Use <strong>+</strong> in a scan&rsquo;s header to show its 1H&ndash;1M columns.</p>
     <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
       <h2 id="search-help-title">Filter guide</h2>
       <p>For numeric columns:</p>
@@ -76,7 +46,7 @@
         <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
       </ul>
       <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
-      <form method="dialog"><button type="submit">Close</button></form>
+      <form method="dialog"><button type="submit" class="button">Close</button></form>
     </dialog>
     <p class="combine-status" id="combine-status" hidden></p>
     <div id="combinedTable"></div>
@@ -259,6 +229,7 @@
         numberColumn(selected.length > 1 ? "Combined<br>Score Sum" : "Score Sum", COMBINED_FIELD, { cssClass: "combined-cell", minWidth: 110 })
       ];
 
+      document.getElementById("page-meta").textContent = `${data.length.toLocaleString()} symbol${data.length === 1 ? "" : "s"}`;
       if (table) table.destroy();
       table = new Tabulator("#combinedTable", {
         data,

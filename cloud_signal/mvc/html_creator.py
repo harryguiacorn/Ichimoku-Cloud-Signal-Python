@@ -29,6 +29,63 @@ SPDR_SECTOR_SYMBOLS = {
 }
 
 
+BRAND_MARK_SVG = (
+    '<svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">'
+    '<rect width="26" height="26" rx="6" fill="#2a9d8f" />'
+    '<path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" '
+    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />'
+    "</svg>"
+)
+
+SEARCH_HELP_DIALOG = """    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
+      <form method="dialog"><button type="submit" class="button">Close</button></form>
+    </dialog>
+"""
+
+
+def tabulator_page_shell(title: str, row_count: int, updated: str) -> str:
+    """Markup of a Tabulator scan page, from the doctype to the table."""
+    safe_title = html.escape(str(title), quote=True)
+    symbols = f"{row_count:,} symbol{'' if row_count == 1 else 's'}"
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{safe_title}</title>
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+  <link rel="stylesheet" href="../../css/scan-page.css">
+  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../../index.html">{BRAND_MARK_SVG} Apex Investor System</a>
+      <nav class="scan-navigation" aria-label="Page navigation">
+        <a href="../../index.html">Home</a>
+        <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
+      </nav>
+    </div>
+  </header>
+  <main class="scan-page">
+    <div class="page-head">
+      <h1>{safe_title}</h1>
+      <p class="page-meta"><span>{symbols}</span><span>Last updated: {html.escape(updated)} [UK]</span></p>
+    </div>
+{SEARCH_HELP_DIALOG}    <div id="dataTableTabulator"></div>
+  </main>
+"""
+
+
 def _spdr_sector_scan_suffix(csv_file_path: str):
   return {
     "SPDR_ETFS-sum-cloud-tkx-merged.csv": "sum-cloud-tkx-merged",
@@ -421,64 +478,14 @@ class TableGenerator:
         columns_json = json.dumps(columns)
         spdr_sector_suffix = _spdr_sector_scan_suffix(self.csv_file_path)
         spdr_sector_symbols_json = json.dumps(sorted(SPDR_SECTOR_SYMBOLS))
-        safe_title = html.escape(str_title, quote=True)
         london_tz_finish = timezone("Europe/London")
         time_finish = datetime.now(london_tz_finish)
         time_finish_formatted = time_finish.strftime("%Y-%m-%d %H:%M:%S")
 
-        return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{safe_title}</title>
-  <link rel="stylesheet" href="../../css/html_creator.css">
-  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
-  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
-  <style>
-    body {{ background: #eef2f4; color: #17212b; }}
-    .tabulator-page {{ box-sizing: border-box; width: fit-content; max-width: 100%; margin: 0 auto; padding: 24px; }}
-    .search-help-dialog {{ max-width: 440px; border: 2px solid #344955; padding: 20px; color: #17212b; }}
-    .search-help-dialog::backdrop {{ background: rgba(23, 33, 43, .45); }}
-    .search-help-dialog h2 {{ margin-top: 0; font-size: 1.25rem; }}
-    .tabulator {{ border: 2px solid #344955; background: #ffffff; box-shadow: 0 8px 20px rgba(23, 33, 43, .14); }}
-    .tabulator .tabulator-header, .tabulator .tabulator-header .tabulator-col {{ background: #17212b; color: #ffffff; }}
-    .tabulator .tabulator-header .tabulator-col {{ border-right: 1px solid #657782; }}
-    .tabulator .tabulator-header-filter input {{ background: #ffffff; color: #17212b; border: 2px solid #8ba3af; border-radius: 3px; }}
-    .tabulator-row {{ border-bottom: 1px solid #c4d0d6; }}
-    .tabulator-row:nth-child(even) {{ background: #e8f0f2; }}
-    .tabulator-row:hover {{ background: #b9dfe0 !important; }}
-    .tabulator .tabulator-cell {{ border-right: 1px solid #d0dbe0; white-space: normal !important; word-break: break-word; line-height: 1.4; }}
-    .tabulator .tabulator-header .tabulator-col {{ height: 80px !important; min-height: 80px !important; box-sizing: border-box; line-height: 1.25 !important; text-align: center !important; }}
-    .tabulator .tabulator-col-title {{ display: flex; align-items: center; justify-content: center; min-height: 28px; white-space: normal !important; word-break: break-word; line-height: 1.4; text-align: center; }}
-    .highlight-positive {{ background-color: #d1f2d1 !important; color: #0b6e3d !important; font-weight: 600; }}
-    .highlight-negative {{ background-color: #f8d7da !important; color: #8b1e2d !important; font-weight: 600; }}
-    .highlight-neutral {{ background-color: #e6e7e8 !important; color: #4a4a4a !important; }}
-  </style>
-</head>
-<body>
-  <main class="tabulator-page">
-    <nav class="scan-navigation" aria-label="Page navigation">
-      <a href="../../index.html">Home</a>
-      <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
-    </nav>
-    <h1>{safe_title}</h1>
-    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
-      <h2 id="search-help-title">Filter guide</h2>
-      <p>For numeric columns:</p>
-      <ul>
-        <li><code>1</code> matches exactly 1</li>
-        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
-        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
-        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
-      </ul>
-      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
-      <form method="dialog"><button type="submit">Close</button></form>
-    </dialog>
-    <div id="dataTableTabulator"></div>
-    <footer><p>Last updated: {time_finish_formatted} [UK]</p></footer>
-  </main>
-  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+        page_shell = tabulator_page_shell(
+            str_title, len(df), time_finish_formatted
+        )
+        return page_shell + f"""  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
   <script>
     const tableData = {data_json};
     const tableColumns = {columns_json};

@@ -1,0 +1,493 @@
+/* Shared look for the Tabulator scan pages and the Combined Scan page.
+   Matches the front page (index.html). */
+
+:root {
+    --ink: #111a22;
+    --ink-2: #33414d;
+    --muted: #66737f;
+    --line: #e1e6ea;
+    --line-soft: #eef1f3;
+    --line-strong: #cfd7dd;
+    --accent: #006d77;
+    --accent-soft: #e6f2f3;
+    --paper: #f5f7f8;
+    --surface: #ffffff;
+    --head: #fafbfc;
+    --radius: 10px;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font: 14px/1.45 var(--font);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Masthead */
+.masthead {
+    background: var(--ink);
+    color: #fff;
+}
+
+.masthead-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 56px;
+    padding: 0 24px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+    text-decoration: none;
+}
+
+.brand-mark {
+    width: 24px;
+    height: 24px;
+    flex: none;
+}
+
+.masthead nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.masthead nav a,
+.masthead nav button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #b8c4cc;
+    font: 500 .875rem var(--font);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.masthead nav a:hover,
+.masthead nav a:focus-visible,
+.masthead nav button:hover,
+.masthead nav button:focus-visible {
+    color: #fff;
+}
+
+/* Page */
+.scan-page {
+    width: fit-content;
+    min-width: min(720px, 100%);
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 28px 24px 40px;
+}
+
+.page-head {
+    margin-bottom: 16px;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(1.4rem, 3vw, 1.75rem);
+    line-height: 1.2;
+    letter-spacing: -.015em;
+}
+
+.page-meta {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: .84rem;
+}
+
+.page-meta span + span::before {
+    content: "·";
+    margin: 0 8px;
+    color: var(--line-strong);
+}
+
+.button {
+    padding: 6px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font: 600 .84rem var(--font);
+    cursor: pointer;
+}
+
+.button:hover,
+.button:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Filter guide dialog */
+.search-help-dialog {
+    max-width: 440px;
+    padding: 22px 24px;
+    border: 0;
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: .9rem;
+    box-shadow: 0 20px 50px rgba(17, 26, 34, .25);
+}
+
+.search-help-dialog::backdrop {
+    background: rgba(17, 26, 34, .45);
+}
+
+.search-help-dialog h2 {
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+}
+
+.search-help-dialog p {
+    color: var(--ink-2);
+}
+
+.search-help-dialog ul {
+    padding-left: 1.2rem;
+    color: var(--ink-2);
+}
+
+.search-help-dialog code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #f1f4f6;
+    color: var(--ink);
+    font-size: .85em;
+}
+
+.search-help-dialog form {
+    margin-top: 16px;
+    text-align: right;
+}
+
+/* Table */
+.tabulator {
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: .875rem;
+    box-shadow: 0 1px 2px rgba(17, 26, 34, .04);
+}
+
+.tabulator .tabulator-header {
+    border-bottom: 1px solid var(--line);
+    background: var(--head);
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.tabulator .tabulator-header .tabulator-col {
+    border-right: 1px solid var(--line-soft);
+    background: var(--head);
+}
+
+.tabulator .tabulator-header .tabulator-col .tabulator-col-content {
+    padding: 10px 10px 8px;
+}
+
+.tabulator .tabulator-header .tabulator-col.tabulator-col-group .tabulator-col-group-cols {
+    border-top: 1px solid var(--line-soft);
+}
+
+.tabulator .tabulator-col-title {
+    color: var(--muted);
+    font-size: .72rem;
+    letter-spacing: .05em;
+    line-height: 1.35;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: normal !important;
+}
+
+.tabulator .tabulator-col[aria-sort="ascending"] .tabulator-col-title,
+.tabulator .tabulator-col[aria-sort="descending"] .tabulator-col-title {
+    color: var(--accent);
+}
+
+.tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+    border-bottom-color: #c3ccd3;
+}
+
+.tabulator .tabulator-header .tabulator-col[aria-sort="ascending"] .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+    border-bottom-color: var(--accent);
+}
+
+.tabulator .tabulator-header .tabulator-col[aria-sort="descending"] .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+    border-top-color: var(--accent);
+}
+
+.tabulator .tabulator-header-filter input {
+    margin-top: 6px;
+    padding: 4px 7px !important;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font: .8rem var(--font);
+}
+
+.tabulator .tabulator-header-filter input:focus {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent-soft);
+}
+
+.tabulator-row,
+.tabulator-row.tabulator-row-even {
+    border-bottom: 1px solid var(--line-soft);
+    background: var(--surface);
+}
+
+.tabulator-row.tabulator-selectable:hover,
+.tabulator-row:hover {
+    background: #f3f8f8;
+}
+
+.tabulator-row .tabulator-cell {
+    padding: 7px 10px;
+    border-right: 1px solid #f3f5f6;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.tabulator-row .tabulator-cell[tabulator-field="Symbol"] {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.tabulator-row .tabulator-cell.tabulator-frozen {
+    background: inherit;
+}
+
+.tabulator .tabulator-header .tabulator-frozen.tabulator-frozen-left,
+.tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-left {
+    border-right: 1px solid var(--line);
+}
+
+.tabulator a {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tabulator a:hover {
+    text-decoration: underline;
+}
+
+.tabulator .tabulator-placeholder .tabulator-placeholder-contents {
+    color: var(--muted);
+    font-size: .9rem;
+    font-weight: 500;
+}
+
+/* Score colours */
+.highlight-positive {
+    background-color: #e8f6ee !important;
+    color: #11713f !important;
+    font-weight: 600;
+}
+
+.highlight-negative {
+    background-color: #fcecee !important;
+    color: #b0222f !important;
+    font-weight: 600;
+}
+
+.highlight-neutral {
+    color: #8a96a0 !important;
+}
+
+/* Pagination */
+.tabulator .tabulator-footer {
+    border-top: 1px solid var(--line);
+    background: var(--head);
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 500;
+}
+
+.tabulator .tabulator-footer .tabulator-footer-contents {
+    padding: 8px 12px;
+}
+
+.tabulator .tabulator-footer .tabulator-page-size,
+.tabulator .tabulator-footer .tabulator-paginator .tabulator-page {
+    margin: 0 2px;
+    padding: 3px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font: 500 .8rem var(--font);
+}
+
+.tabulator .tabulator-footer .tabulator-paginator .tabulator-page.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+
+.tabulator .tabulator-footer .tabulator-paginator .tabulator-page:not(:disabled):not(.active):hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.tabulator .tabulator-footer .tabulator-paginator label {
+    font-weight: 500;
+}
+
+/* Combined Scan page */
+.combine-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin: 0 0 8px;
+}
+
+.combine-controls fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.combine-controls legend {
+    float: left;
+    margin-right: 4px;
+    padding: 0;
+    color: var(--ink-2);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.combine-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.chip {
+    position: relative;
+    cursor: pointer;
+}
+
+.chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.chip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: .84rem;
+    font-weight: 500;
+    transition: background .15s, border-color .15s, color .15s;
+}
+
+.chip span::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--surface) center / 9px no-repeat;
+}
+
+.chip input:checked + span {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.chip input:checked + span::before {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.chip input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.combine-note {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: .82rem;
+}
+
+.combine-status {
+    margin: 12px 0;
+    padding: 10px 14px;
+    border: 1px solid #f1c9ce;
+    border-radius: 8px;
+    background: #fdf3f4;
+    color: #b0222f;
+}
+
+.tabulator .tabulator-cell.combined-cell {
+    font-weight: 700;
+}
+
+.tf-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-left: 6px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--accent);
+    font: 700 .8rem/1 var(--font);
+    vertical-align: 1px;
+    cursor: pointer;
+}
+
+.tf-toggle:hover,
+.tf-toggle:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+@media (max-width: 560px) {
+    .masthead-inner {
+        padding: 0 12px;
+    }
+
+    .scan-page {
+        padding: 20px 12px 32px;
+    }
+
+    .combine-actions {
+        margin-left: 0;
+    }
+}
