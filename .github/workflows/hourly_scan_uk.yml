@@ -1,0 +1,28 @@
+name: Hourly Ichimoku Scans - UK Markets
+
+# Refreshes only the 1H timeframe and rebuilds the pages with the last daily,
+# weekly and monthly tables (kept in the data cache by the daily scans).
+#
+# LSE hourly bars start at the 08:00 London open and close on the hour, with
+# a last half bar to 16:30. Cron is UTC, so these times cover both GMT and
+# BST; a run with no new bar commits nothing. Minute 7 avoids the busiest
+# cron minutes, when GitHub delays or drops scheduled runs.
+
+on:
+  schedule:
+    - cron: '7 8-16 * * 1-5'
+    - cron: '37 16 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    uses: ./.github/workflows/scan.yml
+    secrets: inherit
+    with:
+      markets: FTSE100 FTSE250 Futures CurrencyFutures Oanda Kraken
+      cache_scope: uk
+      timeframes: 1h
+      commit_message: Hourly updates Github Action - UK markets

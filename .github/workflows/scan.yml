@@ -2,7 +2,12 @@ name: Market scan
 
 # One job runs a list of markets in a single process, so markets that share
 # symbols (Russell 1000, S&P 500, Dow, Nasdaq 100) reuse each other's bars.
-# Called by the regional schedules below; also runnable by hand for one market.
+# Called by the regional daily and hourly schedules; also runnable by hand for
+# one market.
+#
+# With `timeframes` (the hourly runs pass "1h") only those timeframes are
+# downloaded and scanned; the merged tables and pages reuse the other
+# timeframes' last tables, which the data cache keeps.
 
 on:
   workflow_call:
@@ -18,6 +23,10 @@ on:
       commit_message:
         type: string
         required: true
+      timeframes:
+        description: Optional timeframe subset, e.g. "1h"
+        type: string
+        default: ""
   workflow_dispatch:
     inputs:
       market:
@@ -39,7 +48,7 @@ on:
           - Oanda
           - Kraken
       timeframes:
-        description: Optional timeframe subset, e.g. "1h d" (skips the merged tables)
+        description: Optional timeframe subset, e.g. "1h"; the other timeframes keep their last tables
         type: string
         default: ""
 
@@ -96,8 +105,8 @@ jobs:
           TIMEFRAMES: ${{ inputs.timeframes }}
         run: |
           if [ -n "$TIMEFRAMES" ]; then
-            poetry run python -m cloud_signal.runners.run_market \
-              --market "$MARKETS" --timeframes $TIMEFRAMES
+            poetry run python -m cloud_signal.runners.main \
+              --markets $MARKETS --timeframes $TIMEFRAMES --no-symbol-refresh
           else
             poetry run python -m cloud_signal.runners.main --markets $MARKETS
           fi

@@ -9,6 +9,10 @@ For every timeframe of a market:
 
 then merge the timeframes into the multi-timeframe score tables and pages,
 and run any market-specific extra steps.
+
+Each timeframe's tables are also kept in the data cache, so an hourly run can
+refresh only the 1H timeframe and merge it with the other timeframes' last
+tables (``run(spec, ["1h"], merge=True)``).
 """
 
 from __future__ import annotations
@@ -16,6 +20,8 @@ from __future__ import annotations
 import importlib
 import logging
 import os
+import shutil
+import time
 import tomllib
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -24,6 +30,7 @@ from pathlib import Path
 import pandas as pd
 
 from cloud_signal.cache import (
+    cache_root,
     frame_fingerprint,
     get_cached_dataframe,
     record_metric,
@@ -303,6 +310,7 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
         len(symbols),
     )
     _aggregate(spec, timeframe, date_column == "Datetime")
+    store_tables(spec, timeframe)
     return TimeframeResult(timeframe, len(symbols), processed, date_column)
 
 
@@ -332,6 +340,61 @@ def _aggregate(spec: MarketSpec, timeframe: Timeframe, use_datetime: bool):
             spec.chikou_title,
         )
     ).main()
+
+
+# ------------------------------------------------------------------ tables
+
+
+def table_paths(spec: MarketSpec, timeframe: Timeframe) -> list[Path]:
+    """The timeframe's Cloud, TK Cross and Chikou tables, read by the merges."""
+    return [
+        Path(f"output/cloud/{spec.file_prefix}-cloud-{timeframe.suffix}.csv"),
+        Path(f"output/tkx/{spec.file_prefix}-tkx-{timeframe.suffix}.csv"),
+        Path(f"output/chikou/{spec.chikou_name}-chikou-{timeframe.suffix}.csv"),
+    ]
+
+
+def _stored_table(path: Path) -> Path:
+    # output/cloud/X.csv -> <cache>/tables/cloud/X.csv
+    return cache_root() / "tables" / path.parent.name / path.name
+
+
+def store_tables(spec: MarketSpec, timeframe: Timeframe) -> None:
+    """Keep a copy of the timeframe's tables in the data cache.
+
+    ``output/{cloud,tkx,chikou}`` is not committed, so in CI the copies in the
+    cache are what a later run that skips this timeframe merges with.
+    """
+    for path in table_paths(spec, timeframe):
+        if path.is_file():
+            stored = _stored_table(path)
+            stored.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, stored)
+
+
+def restore_tables(spec: MarketSpec, timeframe: Timeframe) -> bool:
+    """Make the timeframe's last tables available for the merges.
+
+    Returns False when a table is in neither ``output/`` nor the cache, in
+    which case the timeframe has to be scanned.
+    """
+    for path in table_paths(spec, timeframe):
+        stored = _stored_table(path)
+        if stored.is_file() and (
+            not path.is_file() or stored.stat().st_mtime > path.stat().st_mtime
+        ):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(stored, path)
+        if not path.is_file():
+            return False
+    age_hours = (time.time() - table_paths(spec, timeframe)[0].stat().st_mtime) / 3600
+    logger.info(
+        "%s %s: reusing the last tables (%.1f hours old)",
+        spec.name,
+        timeframe.label,
+        age_hours,
+    )
+    return True
 
 
 # ------------------------------------------------------------------ merges
@@ -402,11 +465,36 @@ def run(
     timeframes: Iterable[str] | None = None,
     *,
     update_symbols: bool = True,
+    merge: bool = False,
 ) -> list[TimeframeResult]:
-    """Run a market scan. A partial timeframe selection skips the merges."""
+    """Run a market scan.
+
+    A partial timeframe selection skips the merges, unless ``merge`` is set:
+    then the other timeframes' last tables are reused, and only a timeframe
+    without stored tables is scanned as well. This is how the hourly runs
+    refresh the 1H column without downloading daily, weekly or monthly bars.
+    """
     from cloud_signal.runners._bootstrap import timed_stage
 
     selected = spec.select(timeframes)
+    if merge and len(selected) < len(spec.timeframes):
+        missing = [
+            t
+            for t in spec.timeframes
+            if t not in selected and not restore_tables(spec, t)
+        ]
+        if missing:
+            logger.info(
+                "%s: no stored tables for %s; scanning them too",
+                spec.name,
+                ", ".join(t.label for t in missing),
+            )
+        selected = tuple(
+            t for t in spec.timeframes if t in selected or t in missing
+        )
+        complete = True
+    else:
+        complete = len(selected) == len(spec.timeframes)
     if update_symbols:
         with timed_stage(logger, f"{spec.name} symbol refresh"):
             refresh_symbols(spec)
@@ -416,7 +504,7 @@ def run(
         with timed_stage(logger, f"{spec.name} {timeframe.label} scan"):
             results.append(run_timeframe(spec, timeframe))
 
-    if len(selected) == len(spec.timeframes):
+    if complete:
         with timed_stage(logger, f"{spec.name} multi-timeframe merge"):
             merge_timeframes(spec)
         for extra in spec.extras:
