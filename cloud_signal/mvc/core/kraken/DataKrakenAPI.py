@@ -13,6 +13,25 @@ RAW_CACHE_TTL_SECONDS = 300
 RAW_CACHE_VERSION = "kraken-v1"
 
 
+class KrakenAPIError(RuntimeError):
+    """Kraken answered with an error, e.g. ``EQuery:Unknown asset pair``."""
+
+
+def candles_from_response(body: dict, instrument: str) -> list:
+    """The candle rows of an OHLC response, or KrakenAPIError with Kraken's reason."""
+    errors = body.get("error") or []
+    if errors:
+        raise KrakenAPIError(f"Kraken rejected {instrument}: {'; '.join(map(str, errors))}")
+    result = body.get("result") or {}
+    if instrument in result:
+        return result[instrument]
+    # Kraken may key the rows by its own pair name (e.g. XXBTZUSD).
+    pairs = [key for key in result if key != "last"]
+    if len(pairs) == 1:
+        return result[pairs[0]]
+    raise KrakenAPIError(f"Kraken returned no candles for {instrument}")
+
+
 # Define the Model class
 class Model:
 
@@ -128,7 +147,7 @@ class Model:
 
             # Extend the data list with the candles
             # self.data.extend(candles)
-            refreshed = candles["result"][self.instrument]
+            refreshed = candles_from_response(candles, self.instrument)
             if merge_cached_rows and cached is not None:
                 by_timestamp = {
                     row[0]: row
@@ -161,8 +180,10 @@ class Model:
         else:
             # Return False if the data is not fetched successfully
             logger.warning(
-                "fetch_data failed with status_code=%s",
+                "fetch_data failed for %s with status_code=%s: %s",
+                self.instrument,
                 self.response.status_code,
+                self.response.text[:200],
             )
             return False
 

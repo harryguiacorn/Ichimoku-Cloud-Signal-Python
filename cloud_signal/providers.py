@@ -15,6 +15,7 @@ import pandas as pd
 from cloud_signal.mvc.core._csv_utils import debug_files_enabled
 from cloud_signal.mvc.core.DataPandasMVC import Model as YahooModel
 from cloud_signal.mvc.core.kraken.DataKrakenAPI import Controller as KrakenController
+from cloud_signal.mvc.core.kraken.DataKrakenAPI import KrakenAPIError
 from cloud_signal.mvc.core.kraken.DataKrakenAPI import Model as KrakenModel
 from cloud_signal.mvc.core.kraken.DataKrakenAPI import View as KrakenView
 from cloud_signal.mvc.core.oanda.DataOandaAPI import DataOandaAPI
@@ -59,6 +60,10 @@ def fetch_kraken(symbols, interval, lookback, data_path):
             )
             KrakenController(model, KrakenView()).run()
             frame = model.get_data()
+        except KrakenAPIError as error:
+            # Kraken's own reason, e.g. "Unknown asset pair"; no traceback.
+            logger.error("Kraken download failed for %s: %s", symbol, error)
+            continue
         except Exception:
             logger.exception("Kraken download failed for %s", symbol)
             continue
