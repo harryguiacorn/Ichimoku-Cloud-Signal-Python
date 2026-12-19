@@ -37,6 +37,12 @@ def _record_stage_time(stage: str, elapsed: float) -> None:
         _stage_timings[stage] = calls + 1, total + elapsed
 
 
+def stage_timings() -> dict[str, tuple[int, float]]:
+    """Copy of the stage timings so far: {stage: (calls, total seconds)}."""
+    with _stage_timings_lock:
+        return dict(_stage_timings)
+
+
 def record_runner_time(runner: str, elapsed: float) -> None:
     with _runner_timings_lock:
         calls, total = _runner_timings.get(runner, (0, 0.0))

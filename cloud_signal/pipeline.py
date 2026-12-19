@@ -520,8 +520,10 @@ def run(
         details = ", ".join(
             f"{r.timeframe.label} {r.processed}/{r.symbols}" for r in incomplete
         )
-        raise IncompleteScanError(
+        error = IncompleteScanError(
             f"{spec.name}: too few symbols processed ({details}); "
             f"minimum coverage is {spec.min_coverage:.0%}"
         )
+        error.results = results  # the site status page shows the coverage
+        raise error
     return results

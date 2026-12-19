@@ -100,15 +100,18 @@ jobs:
             cloud-signal-${{ runner.os }}-
 
       - name: Scan ${{ env.MARKETS }}
+        id: scan
         env:
           OANDA_ACCESS_TOKEN: ${{ secrets.OANDA_ACCESS_TOKEN }}
           TIMEFRAMES: ${{ inputs.timeframes }}
         run: |
           if [ -n "$TIMEFRAMES" ]; then
             poetry run python -m cloud_signal.runners.main \
-              --markets $MARKETS --timeframes $TIMEFRAMES --no-symbol-refresh
+              --markets $MARKETS --timeframes $TIMEFRAMES --no-symbol-refresh \
+              --record-status
           else
-            poetry run python -m cloud_signal.runners.main --markets $MARKETS
+            poetry run python -m cloud_signal.runners.main --markets $MARKETS \
+              --record-status
           fi
 
       # The steps below also run when a market fails its coverage check, so
@@ -120,15 +123,22 @@ jobs:
           path: .cache/cloud_signal
           key: cloud-signal-v2-${{ runner.os }}-${{ env.CACHE_SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}
 
+      # status/runs.json (the site status page) changes on every run. A run
+      # that changed nothing else is committed only when it failed, so quiet
+      # hourly runs still add no commits but a failure always shows.
       - name: Commit and push scan outputs
         if: ${{ !cancelled() }}
+        env:
+          SCAN_OUTCOME: ${{ steps.scan.outcome }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add --all
-          if git diff --staged --quiet; then
-            echo "No output changes to commit"
-            exit 0
+          if git diff --staged --quiet -- . ':(exclude)status'; then
+            if [ "$SCAN_OUTCOME" = "success" ] || git diff --staged --quiet; then
+              echo "No output changes to commit"
+              exit 0
+            fi
           fi
           git commit -m "$COMMIT_MESSAGE"
           for attempt in 1 2 3; do

@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site status | Apex Investor System</title>
+    <meta name="description" content="When each Ichimoku scan last ran, how long it took, and whether every market page is up to date.">
+    <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
+    <style>
+        :root {
+            --ink: #111a22;
+            --ink-2: #33414d;
+            --muted: #66737f;
+            --line: #e1e6ea;
+            --line-soft: #eef1f3;
+            --accent: #006d77;
+            --accent-soft: #e6f2f3;
+            --paper: #f5f7f8;
+            --surface: #ffffff;
+            --good: #1d7f48;
+            --good-soft: #e5f4ea;
+            --warning: #9a6200;
+            --warning-soft: #fbf1dc;
+            --critical: #b8322a;
+            --critical-soft: #fbe9e7;
+            --radius: 10px;
+            --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--paper);
+            font: 15px/1.5 var(--font);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent); }
+
+        .wrap {
+            width: min(1080px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        /* Masthead (same as the home page) */
+        .masthead { background: var(--ink); color: #fff; }
+
+        .masthead .wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 60px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.02rem;
+            letter-spacing: .01em;
+            text-decoration: none;
+        }
+
+        .brand-mark { width: 26px; height: 26px; flex: none; }
+
+        .masthead nav {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: .875rem;
+        }
+
+        .masthead .quiet-link { color: #b8c4cc; text-decoration: none; }
+
+        .masthead .quiet-link:hover,
+        .masthead .quiet-link:focus-visible { color: #fff; }
+
+        .masthead .quiet-link[aria-current="page"] { color: #fff; }
+
+        /* Intro */
+        .intro { padding: 32px 0 18px; }
+
+        .back { margin: 0 0 10px; font-size: .84rem; }
+
+        .back a { text-decoration: none; }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+            line-height: 1.15;
+            letter-spacing: -.015em;
+        }
+
+        .lede {
+            max-width: 720px;
+            margin: 8px 0 0;
+            color: var(--muted);
+        }
+
+        /* Overall state */
+        .overall {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 18px;
+            padding: 14px 18px;
+            border: 1px solid var(--line);
+            border-left-width: 4px;
+            border-radius: var(--radius);
+            background: var(--surface);
+        }
+
+        .overall[data-state="good"] { border-left-color: var(--good); }
+        .overall[data-state="warning"] { border-left-color: var(--warning); }
+        .overall[data-state="critical"] { border-left-color: var(--critical); }
+
+        .overall strong { display: block; font-size: 1rem; }
+
+        .overall span { color: var(--muted); font-size: .86rem; }
+
+        .state-icon {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            flex: none;
+            border-radius: 50%;
+            color: #fff;
+            font-weight: 700;
+            font-size: .9rem;
+            background: var(--muted);
+        }
+
+        [data-state="good"] .state-icon { background: var(--good); }
+        [data-state="warning"] .state-icon { background: var(--warning); }
+        [data-state="critical"] .state-icon { background: var(--critical); }
+
+        /* Stat tiles */
+        .tiles {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 16px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .tile {
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+        }
+
+        .tile .label {
+            color: var(--muted);
+            font-size: .74rem;
+            font-weight: 600;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+        }
+
+        .tile .value {
+            margin-top: 2px;
+            font-size: 1.5rem;
+            font-weight: 650;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -.01em;
+        }
+
+        .tile .note { color: var(--muted); font-size: .8rem; }
+
+        /* Sections */
+        section.block { margin-top: 34px; }
+
+        .section-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 6px 14px;
+            margin-bottom: 10px;
+        }
+
+        h2 { margin: 0; font-size: 1.05rem; letter-spacing: -.005em; }
+
+        .section-note { margin: 0; color: var(--muted); font-size: .82rem; }
+
+        .card {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+            box-shadow: 0 1px 2px rgba(17, 26, 34, .04);
+            scrollbar-width: thin;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: .88rem;
+        }
+
+        th, td {
+            padding: 8px 14px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        thead th {
+            border-bottom: 1px solid var(--line);
+            background: #fafbfc;
+            color: var(--muted);
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        tbody tr + tr td { border-top: 1px solid var(--line-soft); }
+
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+        .sub { color: var(--muted); font-size: .8rem; }
+
+        /* Status badges: always icon + word, never colour alone */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 1px 9px 1px 7px;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 600;
+            background: var(--line-soft);
+            color: var(--ink-2);
+        }
+
+        .badge::before { font-size: .72rem; }
+        .badge.good { background: var(--good-soft); color: var(--good); }
+        .badge.good::before { content: "\2713"; }
+        .badge.warning { background: var(--warning-soft); color: var(--warning); }
+        .badge.warning::before { content: "!"; font-weight: 800; }
+        .badge.critical { background: var(--critical-soft); color: var(--critical); }
+        .badge.critical::before { content: "\2715"; }
+
+        .kind {
+            display: inline-block;
+            min-width: 38px;
+            padding: 0 7px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            color: var(--ink-2);
+            font-size: .74rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Inline duration bars */
+        .bar-cell { min-width: 210px; }
+
+        .bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bar .track { flex: 1; min-width: 80px; height: 8px; }
+
+        .bar .fill {
+            height: 100%;
+            min-width: 2px;
+            border-radius: 0 4px 4px 0;
+            background: var(--accent);
+        }
+
+        .bar .time {
+            width: 64px;
+            flex: none;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Trend chart */
+        .chart-card { padding: 14px 16px 10px; }
+
+        .filters { display: flex; gap: 6px; }
+
+        .filters button {
+            padding: 4px 11px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--ink-2);
+            font: inherit;
+            font-size: .8rem;
+            cursor: pointer;
+        }
+
+        .filters button[aria-pressed="true"] {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .chart-wrap { position: relative; }
+
+        .chart-wrap svg { display: block; max-width: 100%; overflow: visible; }
+
+        .chart-wrap .axis text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+        .chart-wrap .grid line { stroke: var(--line-soft); }
+
+        .chart-wrap .column { fill: var(--accent); }
+
+        .chart-wrap .column.failed { fill: var(--critical); }
+
+        .chart-wrap .hit { fill: transparent; cursor: default; }
+
+        .chart-wrap .hit:hover + .column,
+        .chart-wrap .column.active { opacity: .75; }
+
+        .chart-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+        .chart-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin-right: 5px;
+            border-radius: 2px;
+            vertical-align: -1px;
+            background: var(--accent);
+        }
+
+        .chart-legend i.failed { background: var(--critical); }
+
+        .tooltip {
+            position: absolute;
+            z-index: 2;
+            min-width: 170px;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            box-shadow: 0 4px 14px rgba(17, 26, 34, .12);
+            font-size: .8rem;
+            pointer-events: none;
+        }
+
+        .tooltip strong { display: block; }
+
+        /* Run log */
+        .runs { display: grid; gap: 8px; }
+
+        details.run {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+        }
+
+        details.run > summary {
+            display: grid;
+            grid-template-columns: 150px 1fr auto 80px 110px;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            cursor: pointer;
+            list-style: none;
+            font-size: .88rem;
+        }
+
+        details.run > summary::-webkit-details-marker { display: none; }
+
+        details.run > summary:hover { background: #f7fafb; }
+
+        details.run[open] > summary { border-bottom: 1px solid var(--line); }
+
+        .run-when { font-variant-numeric: tabular-nums; }
+
+        .run-what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .run-time { text-align: right; font-variant-numeric: tabular-nums; }
+
+        .run-body { padding: 4px 0 12px; }
+
+        .run-body table { font-size: .84rem; }
+
+        .run-body .stage { font-family: var(--mono); font-size: .8rem; color: var(--ink-2); }
+
+        .run-body tr.market-row td { border-top: 1px solid var(--line); font-weight: 600; }
+
+        .run-body tr.market-row:first-child td { border-top: 0; }
+
+        .run-body tr.stage-row td { border-top: 0; padding-top: 3px; padding-bottom: 3px; }
+
+        .run-body tr.stage-row td:first-child { padding-left: 28px; }
+
+        .run-body .error {
+            margin: 2px 0 0;
+            color: var(--critical);
+            font-weight: 500;
+            white-space: normal;
+        }
+
+        .run-links { padding: 8px 14px 0; font-size: .82rem; color: var(--muted); }
+
+        .more {
+            justify-self: start;
+            padding: 6px 14px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--surface);
+            color: var(--accent);
+            font: inherit;
+            font-size: .84rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .empty {
+            padding: 18px;
+            border: 1px dashed var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        footer {
+            margin: 40px 0 32px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+        @media (max-width: 820px) {
+            .tiles { grid-template-columns: repeat(2, 1fr); }
+
+            details.run > summary { grid-template-columns: 1fr auto; }
+
+            details.run > summary .run-what { grid-column: 1 / -1; grid-row: 2; }
+
+            details.run > summary .run-kind,
+            details.run > summary .run-time { display: none; }
+        }
+
+        @media (max-width: 560px) {
+            .wrap { width: calc(100% - 24px); }
+
+            .masthead .quiet-link { display: none; }
+
+            .brand { font-size: .95rem; }
+
+            th, td { padding: 8px 10px; }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="masthead">
+        <div class="wrap">
+            <a class="brand" href="index.html">
+                <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
+                    <rect width="26" height="26" rx="6" fill="#2a9d8f" />
+                    <path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Apex Investor System
+            </a>
+            <nav aria-label="Site links">
+                <a class="quiet-link" href="index.html">Market scans</a>
+                <a class="quiet-link" href="breadth.html">Market breadth</a>
+                <a class="quiet-link" href="lab/">Lab</a>
+                <a class="quiet-link" href="status.html" aria-current="page">Status</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="intro">
+            <p class="back"><a href="index.html">&larr; Market scans</a></p>
+            <h1>Site status</h1>
+            <p class="lede">When each scan last ran, how long every market and stage took, and whether each market's pages are up to date.</p>
+            <div class="overall" id="overall" data-state="unknown" role="status">
+                <span class="state-icon" aria-hidden="true">&hellip;</span>
+                <div><strong>Loading status&hellip;</strong></div>
+            </div>
+            <ul class="tiles" id="tiles" aria-label="Key figures"></ul>
+        </section>
+
+        <section class="block" aria-labelledby="markets-heading">
+            <div class="section-head">
+                <h2 id="markets-heading">Scan time by market</h2>
+                <p class="section-note">From each market's latest full scan (1H to 1M) and latest 1H refresh.</p>
+            </div>
+            <div id="markets"></div>
+        </section>
+
+        <section class="block" aria-labelledby="trend-heading">
+            <div class="section-head">
+                <h2 id="trend-heading">Scan time per run</h2>
+                <div class="filters" id="trend-filters" role="group" aria-label="Runs shown">
+                    <button type="button" data-kind="all" aria-pressed="true">All runs</button>
+                    <button type="button" data-kind="full" aria-pressed="false">Full scans</button>
+                    <button type="button" data-kind="hourly" aria-pressed="false">1H refreshes</button>
+                </div>
+            </div>
+            <div id="trend"></div>
+        </section>
+
+        <section class="block" aria-labelledby="runs-heading">
+            <div class="section-head">
+                <h2 id="runs-heading">Recent runs</h2>
+                <p class="section-note">Open a run to see each market's stages, symbol coverage and errors.</p>
+            </div>
+            <div class="runs" id="runs"></div>
+        </section>
+
+        <section class="block" aria-labelledby="fresh-heading">
+            <div class="section-head">
+                <h2 id="fresh-heading">Page freshness</h2>
+                <p class="section-note">When each scan page was last rebuilt. Pages older than 3 days are out of date.</p>
+            </div>
+            <div id="freshness"></div>
+        </section>
+
+        <footer>Scan times are measured inside the scan job and leave out GitHub Actions setup. Times are in your time zone. For research only, not investment advice.</footer>
+    </main>
+
+    <script>
+        // The live site serves clean URLs; opened from disk or a local server, pages need .html.
+        const IS_LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+        const PAGE_EXT = IS_LOCAL ? ".html" : "";
+        const STALE_HOURS = 72;
+        const RUNS_SHOWN = 25;
+        const HOUR = 3600e3;
+        const SCANS = [["cloud", "Cloud"], ["tk-cross", "TK Cross"], ["chikou", "Chikou"]];
+
+        const el = (tag, props = {}, children = []) => {
+            const node = Object.assign(document.createElement(tag), props);
+            node.append(...children);
+            return node;
+        };
+        const svgEl = (tag, attrs = {}) => {
+            const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+            for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+            return node;
+        };
+        const badge = (state, text) => el("span", { className: `badge ${state}`, textContent: text });
+
+        const getJson = url => fetch(url, { cache: "no-cache" }).then(response => {
+            if (!response.ok) throw new Error(`${url}: ${response.status}`);
+            return response.json();
+        });
+
+        // ---- formatting
+        const duration = seconds => {
+            if (!Number.isFinite(seconds)) return "–";
+            if (seconds < 10) return `${seconds.toFixed(2)}s`;
+            if (seconds < 60) return `${seconds.toFixed(1)}s`;
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}m ${String(Math.round(seconds % 60)).padStart(2, "0")}s`;
+            return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
+        };
+        const ago = when => {
+            const minutes = Math.round((Date.now() - when) / 60e3);
+            if (minutes < 1) return "just now";
+            if (minutes < 60) return `${minutes} min ago`;
+            const hours = minutes / 60;
+            if (hours < 36) return `${Math.round(hours)} h ago`;
+            return `${Math.round(hours / 24)} days ago`;
+        };
+        const stamp = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+        const fullStamp = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "long" });
+        const timeCell = (when, extra = "") => {
+            const cell = el("td", {}, [ago(when)]);
+            cell.title = fullStamp.format(when) + extra;
+            return cell;
+        };
+
+        // ---- runs
+        const isHourly = run => Array.isArray(run.timeframes) && run.timeframes.length > 0;
+        const kindLabel = run => isHourly(run) ? run.timeframes.map(t => t.toUpperCase()).join(" ") : "Full";
+        const runState = run => {
+            const statuses = (run.markets || []).map(m => m.status);
+            if (statuses.includes("failed")) return ["critical", "Failed"];
+            if (statuses.includes("incomplete")) return ["warning", "Incomplete"];
+            if (!statuses.length) return ["", "No markets"];
+            return ["good", "OK"];
+        };
+        // "Hourly Ichimoku Scans - UK Markets" -> "Hourly · UK Markets"
+        const workflowName = run => {
+            const name = String(run.workflow || "Scan");
+            const match = name.match(/^(Hourly|Daily)\s+Ichimoku\s+Scans?\s+-\s+(.+)$/i);
+            return match ? `${match[1]} · ${match[2]}` : name;
+        };
+        const safeRunUrl = url => typeof url === "string" && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+$/.test(url) ? url : null;
+
+        // ---- overall + tiles
+        function renderOverall(runs, staleCount) {
+            const box = document.getElementById("overall");
+            const latest = runs[0];
+            let state, headline;
+            if (!latest) {
+                [state, headline] = ["unknown", "No scan runs recorded yet"];
+            } else if (runState(latest)[0] === "critical") {
+                [state, headline] = ["critical", "The last scan run failed for some markets"];
+            } else if (runState(latest)[0] === "warning" || staleCount) {
+                [state, headline] = ["warning", staleCount ? `${staleCount} scan page${staleCount > 1 ? "s are" : " is"} out of date` : "The last scan run was incomplete"];
+            } else {
+                [state, headline] = ["good", "All scans are running normally"];
+            }
+            box.dataset.state = state;
+            const icon = { good: "\u2713", warning: "!", critical: "\u2715" }[state] || "?";
+            const detail = latest
+                ? `Last scan finished ${ago(Date.parse(latest.finished))} · ${workflowName(latest)} · ${duration(latest.seconds)}`
+                : "Runs appear here after the next scheduled scan.";
+            box.replaceChildren(
+                el("span", { className: "state-icon", textContent: icon }),
+                el("div", {}, [el("strong", { textContent: headline }), el("span", { textContent: detail })])
+            );
+        }
+
+        function renderTiles(runs) {
+            const now = Date.now();
+            const latest = runs[0];
+            const day = runs.filter(run => now - Date.parse(run.finished) < 24 * HOUR);
+            const week = runs.filter(run => now - Date.parse(run.finished) < 7 * 24 * HOUR);
+            const weekOk = week.filter(run => run.ok).length;
+            const full = runs.find(run => !isHourly(run));
+            const tile = (label, value, note) => el("li", { className: "tile" }, [
+                el("div", { className: "label", textContent: label }),
+                el("div", { className: "value", textContent: value }),
+                el("div", { className: "note", textContent: note })
+            ]);
+            document.getElementById("tiles").replaceChildren(
+                tile("Last scan", latest ? ago(Date.parse(latest.finished)) : "–", latest ? workflowName(latest) : "No runs yet"),
+                tile("Last full scan", full ? duration(full.seconds) : "–", full ? `${(full.markets || []).length} markets · ${ago(Date.parse(full.finished))}` : "None recorded"),
+                tile("Runs in 24 hours", String(day.length), `${day.filter(run => !run.ok).length} with problems`),
+                tile("Success rate, 7 days", week.length ? `${Math.round(100 * weekOk / week.length)}%` : "–", `${weekOk} of ${week.length} runs OK`)
+            );
+        }
+
+        // ---- scan time by market
+        function renderMarkets(runs) {
+            const target = document.getElementById("markets");
+            const latest = new Map();  // name -> {title, full, hourly}
+            for (const run of runs) {
+                for (const market of run.markets || []) {
+                    const entry = latest.get(market.name) || { title: market.title || market.name };
+                    const key = isHourly(run) ? "hourly" : "full";
+                    if (!entry[key]) entry[key] = { market, run };
+                    latest.set(market.name, entry);
+                }
+            }
+            if (!latest.size) {
+                target.replaceChildren(el("p", { className: "empty", textContent: "No market timings recorded yet." }));
+                return;
+            }
+            const rows = [...latest.values()].sort((a, b) =>
+                ((b.full || b.hourly).market.seconds || 0) - ((a.full || a.hourly).market.seconds || 0));
+            const longest = Math.max(...rows.flatMap(row => [row.full, row.hourly].filter(Boolean).map(x => x.market.seconds || 0)), 1);
+            const barCell = item => {
+                if (!item) return el("td", { className: "bar-cell sub", textContent: "Not run yet" });
+                const fill = el("div", { className: "fill" });
+                fill.style.width = `${100 * (item.market.seconds || 0) / longest}%`;
+                const cell = el("td", { className: "bar-cell" }, [el("div", { className: "bar" }, [
+                    el("div", { className: "track" }, [fill]),
+                    el("span", { className: "time", textContent: duration(item.market.seconds) })
+                ])]);
+                cell.title = `${item.market.stages.map(([stage, s]) => `${stage}: ${duration(s)}`).join("\n")}\n${stamp.format(Date.parse(item.run.finished))}`;
+                return cell;
+            };
+            const coverage = item => {
+                const frames = item?.market.timeframes || [];
+                if (!frames.length) return el("td", { className: "num sub", textContent: "–" });
+                // The timeframe with the lowest coverage speaks for the market.
+                const worst = frames.reduce((a, b) => b.processed / (b.symbols || 1) < a.processed / (a.symbols || 1) ? b : a);
+                const cell = el("td", { className: "num", textContent: `${worst.processed.toLocaleString()} / ${worst.symbols.toLocaleString()}` });
+                cell.title = frames.map(f => `${f.label}: ${f.processed} of ${f.symbols} symbols`).join("\n");
+                return cell;
+            };
+            const resultCell = row => {
+                const last = [row.full, row.hourly].filter(Boolean).sort((a, b) => Date.parse(b.run.finished) - Date.parse(a.run.finished))[0];
+                const status = last.market.status;
+                const cell = el("td", {}, [status === "ok" ? badge("good", "OK") : badge(status === "failed" ? "critical" : "warning", status === "failed" ? "Failed" : "Incomplete")]);
+                if (last.market.error) cell.title = last.market.error;
+                return cell;
+            };
+            const table = el("table", {}, [
+                el("thead", {}, [el("tr", {}, [
+                    el("th", { scope: "col", textContent: "Market" }),
+                    el("th", { scope: "col", textContent: "Full scan" }),
+                    el("th", { scope: "col", textContent: "1H refresh" }),
+                    el("th", { scope: "col", className: "num", textContent: "Symbols scanned" }),
+                    el("th", { scope: "col", textContent: "Last result" })
+                ])]),
+                el("tbody", {}, rows.map(row => el("tr", {}, [
+                    el("td", { textContent: row.title }),
+                    barCell(row.full),
+                    barCell(row.hourly),
+                    coverage(row.full || row.hourly),
+                    resultCell(row)
+                ])))
+            ]);
+            target.replaceChildren(el("div", { className: "card" }, [table]));
+        }
+
+        // ---- trend chart
+        let trendKind = "all";
+        function renderTrend(runs) {
+            const target = document.getElementById("trend");
+            const shown = runs
+                .filter(run => trendKind === "all" || (trendKind === "hourly") === isHourly(run))
+                .slice(0, 60)
+                .reverse();
+            if (!shown.length) {
+                target.replaceChildren(el("p", { className: "empty", textContent: "No runs of this kind recorded yet." }));
+                return;
+            }
+            const width = Math.max(300, (target.clientWidth || 1000) - 34), height = 220, left = 44, bottom = 22, top = 8;
+            const max = Math.max(...shown.map(run => run.seconds || 0), 1);
+            const step = niceStep(max / 4);
+            const yMax = Math.ceil(max / step) * step;
+            const y = value => top + (height - top - bottom) * (1 - value / yMax);
+            const slot = (width - left) / shown.length;
+            const barWidth = Math.max(2, Math.min(22, slot - 2));
+            const svg = svgEl("svg", { viewBox: `0 0 ${width} ${height}`, width, height, role: "img" });
+            svg.setAttribute("aria-label", `Scan time of the last ${shown.length} runs, longest ${duration(max)}`);
+            const grid = svgEl("g", { class: "grid" });
+            const axis = svgEl("g", { class: "axis" });
+            for (let value = 0; value <= yMax + 1e-9; value += step) {
+                grid.append(svgEl("line", { x1: left, x2: width, y1: y(value), y2: y(value) }));
+                const label = svgEl("text", { x: left - 6, y: y(value) + 4, "text-anchor": "end" });
+                label.textContent = axisLabel(value);
+                axis.append(label);
+            }
+            svg.append(grid, axis);
+            const wrap = el("div", { className: "chart-wrap" }, [svg]);
+            const tooltip = el("div", { className: "tooltip", hidden: true });
+            wrap.append(tooltip);
+            shown.forEach((run, index) => {
+                const x = left + index * slot + (slot - barWidth) / 2;
+                const barTop = y(run.seconds || 0);
+                const barHeight = Math.max(1, y(0) - barTop);
+                const r = Math.min(4, barWidth / 2, barHeight);
+                // Rounded at the data end, square at the baseline.
+                const column = svgEl("path", {
+                    class: `column${run.ok ? "" : " failed"}`,
+                    d: `M${x},${y(0)} V${barTop + r} Q${x},${barTop} ${x + r},${barTop} H${x + barWidth - r} Q${x + barWidth},${barTop} ${x + barWidth},${barTop + r} V${y(0)} Z`
+                });
+                const hit = svgEl("rect", { class: "hit", x: left + index * slot, y: top, width: slot, height: height - top - bottom });
+                const show = () => {
+                    const [state, label] = runState(run);
+                    tooltip.replaceChildren(
+                        el("strong", { textContent: `${duration(run.seconds)} · ${kindLabel(run)}` }),
+                        el("div", { textContent: workflowName(run) }),
+                        el("div", { className: "sub", textContent: `${stamp.format(Date.parse(run.finished))} · ${(run.markets || []).length} markets · ${label}` })
+                    );
+                    tooltip.hidden = false;
+                    const px = x + barWidth / 2;
+                    tooltip.style.left = `${Math.min(Math.max(0, px - 90), width - 190)}px`;
+                    tooltip.style.top = `${Math.max(0, barTop - 78)}px`;
+                    column.classList.add("active");
+                };
+                const hide = () => { tooltip.hidden = true; column.classList.remove("active"); };
+                hit.addEventListener("mouseenter", show);
+                hit.addEventListener("mouseleave", hide);
+                svg.append(hit, column);
+            });
+            const first = svgEl("text", { x: left, y: height - 4 });
+            first.textContent = stamp.format(Date.parse(shown[0].finished));
+            const last = svgEl("text", { x: width, y: height - 4, "text-anchor": "end" });
+            last.textContent = stamp.format(Date.parse(shown.at(-1).finished));
+            axis.append(first, last);
+            const legend = el("div", { className: "chart-legend" }, [
+                el("span", {}, [el("i"), "Run OK"]),
+                el("span", {}, [el("i", { className: "failed" }), "Run with a failed or incomplete market"])
+            ]);
+            target.replaceChildren(el("div", { className: "card chart-card" }, [wrap, legend]));
+        }
+        function axisLabel(seconds) {
+            if (seconds < 60) return `${seconds}s`;
+            if (seconds < 3600) return seconds % 60 ? duration(seconds) : `${seconds / 60}m`;
+            return seconds % 3600 ? duration(seconds) : `${seconds / 3600}h`;
+        }
+        function niceStep(raw) {
+            const steps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200];
+            return steps.find(s => s >= raw) || Math.ceil(raw / 3600) * 3600;
+        }
+        let resizeTimer;
+        addEventListener("resize", () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => renderTrend(window.statusRuns || []), 150);
+        });
+        document.getElementById("trend-filters").addEventListener("click", event => {
+            const button = event.target.closest("button[data-kind]");
+            if (!button) return;
+            trendKind = button.dataset.kind;
+            for (const other of event.currentTarget.querySelectorAll("button")) {
+                other.setAttribute("aria-pressed", String(other === button));
+            }
+            renderTrend(window.statusRuns || []);
+        });
+
+        // ---- run log
+        function runDetails(run) {
+            const [state, label] = runState(run);
+            const summary = el("summary", {}, [
+                el("span", { className: "run-when", textContent: stamp.format(Date.parse(run.started)) }),
+                el("span", { className: "run-what", textContent: `${workflowName(run)} · ${(run.markets || []).map(m => m.title || m.name).join(", ")}` }),
+                el("span", { className: "run-kind" }, [el("span", { className: "kind", textContent: kindLabel(run) })]),
+                el("span", { className: "run-time", textContent: duration(run.seconds) }),
+                el("span", {}, [badge(state, label)])
+            ]);
+            const body = el("tbody");
+            for (const market of run.markets || []) {
+                const frames = market.timeframes || [];
+                const covered = frames.length
+                    ? frames.map(f => `${f.label} ${f.processed}/${f.symbols}`).join(" · ")
+                    : "";
+                const nameCell = el("td", {}, [market.title || market.name]);
+                if (market.error) nameCell.append(el("p", { className: "error", textContent: market.error }));
+                body.append(el("tr", { className: "market-row" }, [
+                    nameCell,
+                    el("td", { className: "sub", textContent: covered }),
+                    el("td", {}, [market.status === "ok" ? badge("good", "OK") : badge(market.status === "failed" ? "critical" : "warning", market.status === "failed" ? "Failed" : "Incomplete")]),
+                    el("td", { className: "num", textContent: duration(market.seconds) })
+                ]));
+                for (const [stage, seconds] of [...(market.stages || [])].sort((a, b) => b[1] - a[1])) {
+                    body.append(el("tr", { className: "stage-row" }, [
+                        el("td", { className: "stage", colSpan: 3, textContent: stage }),
+                        el("td", { className: "num sub", textContent: duration(seconds) })
+                    ]));
+                }
+            }
+            const table = el("table", {}, [
+                el("thead", {}, [el("tr", {}, [
+                    el("th", { scope: "col", textContent: "Market / stage" }),
+                    el("th", { scope: "col", textContent: "Symbols scanned" }),
+                    el("th", { scope: "col", textContent: "Result" }),
+                    el("th", { scope: "col", className: "num", textContent: "Time" })
+                ])]),
+                body
+            ]);
+            const links = el("div", { className: "run-links" }, [
+                `Started ${fullStamp.format(Date.parse(run.started))} · finished ${fullStamp.format(Date.parse(run.finished))} · ${run.event || "run"}`
+            ]);
+            const url = safeRunUrl(run.url);
+            if (url) links.append(" · ", el("a", { href: url, textContent: "GitHub Actions log", rel: "noopener" }));
+            const details = el("details", { className: "run" }, [summary, el("div", { className: "run-body" }, [el("div", { className: "card", style: "border:0;box-shadow:none" }, [table]), links])]);
+            return details;
+        }
+
+        function renderRuns(runs) {
+            const target = document.getElementById("runs");
+            if (!runs.length) {
+                target.replaceChildren(el("p", { className: "empty", textContent: "No scan runs recorded yet. Each scheduled scan adds a run here." }));
+                return;
+            }
+            let shown = 0;
+            const more = el("button", { type: "button", className: "more" });
+            const showMore = () => {
+                const next = runs.slice(shown, shown + RUNS_SHOWN).map(runDetails);
+                shown += next.length;
+                more.before(...next);
+                more.textContent = `Show more runs (${runs.length - shown} left)`;
+                more.hidden = shown >= runs.length;
+            };
+            more.addEventListener("click", showMore);
+            target.replaceChildren(more);
+            showMore();
+            target.querySelector("details.run")?.setAttribute("open", "");
+        }
+
+        // ---- page freshness
+        async function loadFreshness() {
+            const { groups } = await getJson("scans/markets.json");
+            const items = groups.flatMap(group => group.items.map(item => ({ ...item, group: group.title })));
+            const stamps = await Promise.all(items.map(item =>
+                getJson(`scans/${encodeURIComponent(item.slug)}/updated.json`).catch(() => ({}))));
+            return items.map((item, index) => ({ ...item, updated: stamps[index] || {} }));
+        }
+
+        function renderFreshness(markets) {
+            const now = Date.now();
+            let stale = 0;
+            const rows = markets.map(market => {
+                const times = SCANS.map(([scan]) => Date.parse(market.updated[scan] || ""));
+                const known = times.filter(Number.isFinite);
+                const oldest = known.length === SCANS.length ? Math.min(...known) : NaN;
+                const isStale = !Number.isFinite(oldest) || now - oldest > STALE_HOURS * HOUR;
+                if (isStale) stale += 1;
+                const nameLink = el("a", { href: `scans/${market.slug}/cloud${PAGE_EXT}`, textContent: market.name });
+                return el("tr", {}, [
+                    el("td", {}, [nameLink, el("div", { className: "sub", textContent: market.group })]),
+                    ...times.map(when => Number.isFinite(when) ? timeCell(when) : el("td", { className: "sub", textContent: "Never" })),
+                    el("td", {}, [isStale ? badge("warning", "Out of date") : badge("good", "Current")])
+                ]);
+            });
+            const table = el("table", {}, [
+                el("thead", {}, [el("tr", {}, [
+                    el("th", { scope: "col", textContent: "Market" }),
+                    ...SCANS.map(([, title]) => el("th", { scope: "col", textContent: title })),
+                    el("th", { scope: "col", textContent: "State" })
+                ])]),
+                el("tbody", {}, rows)
+            ]);
+            document.getElementById("freshness").replaceChildren(el("div", { className: "card" }, [table]));
+            return stale;
+        }
+
+        // ---- load
+        const failMessage = location.protocol === "file:"
+            ? "This browser blocks pages opened from disk from reading the status files. Preview the site with `python -m http.server` and open http://localhost:8000/status.html."
+            : "The status could not be loaded. Please refresh the page.";
+        Promise.all([
+            getJson("status/runs.json").then(data => Array.isArray(data.runs) ? data.runs : []).catch(error => {
+                if (location.protocol === "file:") throw error;
+                return [];  // no runs recorded yet
+            }),
+            loadFreshness()
+        ]).then(([runs, markets]) => {
+            runs = runs.filter(run => run && Date.parse(run.finished) && Date.parse(run.started))
+                .sort((a, b) => Date.parse(b.finished) - Date.parse(a.finished));
+            window.statusRuns = runs;
+            const stale = renderFreshness(markets);
+            renderOverall(runs, stale);
+            renderTiles(runs);
+            renderMarkets(runs);
+            renderTrend(runs);
+            renderRuns(runs);
+        }).catch(() => {
+            document.getElementById("overall").replaceChildren(el("div", {}, [el("strong", { textContent: failMessage })]));
+        });
+    </script>
+</body>
+
+</html>

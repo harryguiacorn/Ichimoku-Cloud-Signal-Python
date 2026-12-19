@@ -106,6 +106,75 @@
             background: #33b3a3;
         }
 
+        /* Site status strip */
+        .status-strip {
+            border-bottom: 1px solid var(--line);
+            background: var(--surface);
+            font-size: .84rem;
+        }
+
+        .status-strip[hidden] {
+            display: none;
+        }
+
+        .status-strip a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 40px;
+            color: var(--ink-2);
+            text-decoration: none;
+        }
+
+        .status-strip a:hover .status-more,
+        .status-strip a:focus-visible .status-more {
+            text-decoration: underline;
+        }
+
+        .status-dot {
+            display: grid;
+            place-items: center;
+            width: 18px;
+            height: 18px;
+            flex: none;
+            border-radius: 50%;
+            background: #9aa5ae;
+            color: #fff;
+            font-size: .66rem;
+            font-weight: 800;
+        }
+
+        .status-strip[data-state="good"] .status-dot {
+            background: #1d7f48;
+        }
+
+        .status-strip[data-state="warning"] .status-dot {
+            background: #9a6200;
+        }
+
+        .status-strip[data-state="critical"] .status-dot {
+            background: #b8322a;
+        }
+
+        .status-text strong {
+            color: var(--ink);
+        }
+
+        .status-detail {
+            color: var(--muted);
+        }
+
+        .status-more {
+            margin-left: auto;
+            color: var(--accent);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-more::after {
+            content: " \2192";
+        }
+
         /* Intro */
         .intro {
             padding: 36px 0 20px;
@@ -424,6 +493,10 @@
                 font-size: .95rem;
             }
 
+            .status-detail {
+                display: none;
+            }
+
             .intro {
                 padding-top: 24px;
             }
@@ -462,10 +535,19 @@
                 <a class="quiet-link" href="breadth.html">Market breadth</a>
                 <a class="quiet-link lab-link" href="lab/">Lab</a>
                 <a class="quiet-link" href="index_legacy.html">Legacy index</a>
+                <a class="quiet-link" href="status.html">Status</a>
                 <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822" data-formkit-toggle="fdcdb5aa03">Subscribe</a>
             </nav>
         </div>
     </header>
+
+    <div class="status-strip" id="status-strip" data-state="unknown" hidden>
+        <a class="wrap" href="status.html">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text"></span>
+            <span class="status-more">Site status</span>
+        </a>
+    </div>
 
     <main class="wrap">
         <section class="intro">
@@ -596,6 +678,39 @@
                     ? "This browser blocks pages opened from disk from reading scans/markets.json. Preview the site with `python -m http.server` and open http://localhost:8000."
                     : "The scan list could not be loaded. Please refresh the page." }));
             });
+
+        // Site status strip: the latest scan run, from status/latest.json.
+        (() => {
+            const strip = document.getElementById("status-strip");
+            const ago = when => {
+                const minutes = Math.round((Date.now() - when) / 60e3);
+                if (minutes < 1) return "just now";
+                if (minutes < 60) return `${minutes} min ago`;
+                const hours = minutes / 60;
+                return hours < 36 ? `${Math.round(hours)} h ago` : `${Math.round(hours / 24)} days ago`;
+            };
+            fetch("status/latest.json", { cache: "no-cache" })
+                .then(response => response.ok ? response.json() : Promise.reject(response.status))
+                .then(latest => {
+                    if (!latest || !Date.parse(latest.finished)) return;
+                    const statuses = Object.values(latest.markets || {});
+                    const [state, icon, headline] = statuses.includes("failed")
+                        ? ["critical", "\u2715", "Last scan had failures"]
+                        : statuses.includes("incomplete")
+                            ? ["warning", "!", "Last scan was incomplete"]
+                            : ["good", "\u2713", "Scans running normally"];
+                    const finished = Date.parse(latest.finished);
+                    strip.dataset.state = state;
+                    strip.querySelector(".status-dot").textContent = icon;
+                    strip.querySelector(".status-text").replaceChildren(
+                        el("strong", { textContent: headline }),
+                        el("span", { className: "status-detail", textContent: ` · last updated ${ago(finished)}` })
+                    );
+                    strip.querySelector("a").title = `Last scan finished ${new Date(finished).toLocaleString()}`;
+                    strip.hidden = false;
+                })
+                .catch(() => { /* no status yet: keep the strip hidden */ });
+        })();
 
         combinePicker.addEventListener("change", () => {
             try { localStorage.setItem(COMBINE_STORAGE_KEY, JSON.stringify(selectedScans())); } catch (error) { /* storage unavailable */ }
