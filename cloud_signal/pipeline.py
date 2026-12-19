@@ -82,7 +82,14 @@ DEFAULT_MIN_COVERAGE = 0.8
 
 
 class IncompleteScanError(RuntimeError):
-    """Raised after a market run in which too few symbols were processed."""
+    """Raised after a market run in which too few symbols were processed.
+
+    ``results`` holds the run's timeframe results, for the site status page.
+    """
+
+    def __init__(self, message: str, results: list[TimeframeResult] | None = None):
+        super().__init__(message)
+        self.results = results or []
 
 
 @dataclass(frozen=True)
@@ -520,10 +527,9 @@ def run(
         details = ", ".join(
             f"{r.timeframe.label} {r.processed}/{r.symbols}" for r in incomplete
         )
-        error = IncompleteScanError(
+        raise IncompleteScanError(
             f"{spec.name}: too few symbols processed ({details}); "
-            f"minimum coverage is {spec.min_coverage:.0%}"
+            f"minimum coverage is {spec.min_coverage:.0%}",
+            results,
         )
-        error.results = results  # the site status page shows the coverage
-        raise error
     return results
