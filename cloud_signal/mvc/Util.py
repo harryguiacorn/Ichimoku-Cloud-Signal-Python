@@ -1,6 +1,6 @@
-from genericpath import isdir
-import os
 import logging
+import os
+from genericpath import isdir
 
 logger = logging.getLogger(__name__)
 

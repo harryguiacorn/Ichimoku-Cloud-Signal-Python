@@ -1,13 +1,14 @@
-import pandas as pd
-from cloud_signal.mvc import Util
-from typing import Dict
 import logging
+
+import pandas as pd
+
+from cloud_signal.mvc import Util
 from cloud_signal.mvc.core._csv_utils import latest_csv_path
 
 logger = logging.getLogger(__name__)
 
 
-class Model(object):
+class Model:
     def __init__(
         self,
         __csvPath="data/",
@@ -41,7 +42,7 @@ class Model(object):
         self.__resultDataFrame = __df
 
     def readLocalCsvData(self, symbols, __csvPath, __suffix):
-        __dict_df: Dict[str, pd.DataFrame] = {}
+        __dict_df: dict[str, pd.DataFrame] = {}
 
         for __symbol in symbols:
             try:
@@ -162,7 +163,7 @@ class Model(object):
 
     def exportResult(self, list_result):
         df_result = pd.DataFrame(list_result, columns=self.getColumns())
-        df_result.sort_values(by=["Count"], inplace=True)
+        df_result = df_result.sort_values(by=["Count"])
         Util.create_folder(self.outputPath)
         # print(
         #     "csv path: ",
@@ -179,9 +180,9 @@ class Model(object):
 
     def exportResultXML(self, list_result):
         df_result = pd.DataFrame(list_result, columns=self.getColumns())
-        df_result.sort_values(by=["Count"], inplace=True)
+        df_result = df_result.sort_values(by=["Count"])
         Util.create_folder(self.outputPath)
-        df_result_xml = df_result.to_xml(
+        df_result.to_xml(
             self.outputPath + self.assetClassName.replace(" ", "") + ".xml",
             index=False,
         )
@@ -189,9 +190,9 @@ class Model(object):
 
     def exportResultJSON(self, list_result):
         df_result = pd.DataFrame(list_result, columns=self.getColumns())
-        df_result.sort_values(by=["Count"], inplace=True)
+        df_result = df_result.sort_values(by=["Count"])
         Util.create_folder(self.outputPath)
-        df_result_xml = df_result.to_json(
+        df_result.to_json(
             self.outputPath + self.assetClassName.replace(" ", "") + ".json",
             index=False,
             orient="table",
@@ -199,7 +200,7 @@ class Model(object):
         return df_result
 
 
-class Control(object):
+class Control:
     def __init__(self, model, view):
         self.model = model
         self.view = view
@@ -227,7 +228,7 @@ class Control(object):
         logger.info("----------- Creating Kijun Signal Aggregator -----------")
         list_result = self.getData()
         # print(list_result)
-        df_result = self.exportResult(list_result)
+        self.exportResult(list_result)
 
         # self.exportResultXML(list_result)
         # self.exportResultJSON(list_result)
@@ -241,7 +242,7 @@ class Control(object):
         )
 
 
-class View(object):
+class View:
     @staticmethod
     def showResultKCount(__df):
         # print("showResultKCount", __df)

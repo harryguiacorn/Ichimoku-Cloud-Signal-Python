@@ -1,25 +1,7 @@
-"""Packaged market-data runner modules.
+"""Command-line entry points.
 
-Run with `python -m cloud_signal.runners.main` or call specific modules like
-`python -m cloud_signal.runners.runBitfinex`.
+* ``python -m cloud_signal.runners.run_market --market SPX500``: one market
+* ``python -m cloud_signal.runners.main``: every enabled market
+* ``python -m cloud_signal.runners.runDJ30_source_russell``: Dow from Russell
+* ``python -m cloud_signal.runners.send_email_digest``: the email digest
 """
-
-__all__ = [
-    "runBitfinex",
-    "runSPX500",
-    "runSPDR_ETFs",
-    "runMajorETFs",
-    "runRussell1000",
-    "runOanda",
-    "runNas100",
-    "runKraken",
-    "runHSI",
-    "runFutures",
-    "runFTSE250",
-    "runFTSE100",
-    "runDJ30",
-    "runDJ30_source_russell",
-    "runCurrencyFutures",
-    "run_market",
-    "market_registry",
-]

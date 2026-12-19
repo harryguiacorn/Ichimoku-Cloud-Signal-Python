@@ -2,16 +2,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from cloud_signal.mvc.core.DataChikouSignalAggregatorMVC import (
-    Control as AggregatorControl,
-    Model as AggregatorModel,
-    View as AggregatorView,
-)
-from cloud_signal.mvc.core.DataChikouSignalMultiTimeframeMerger import (
-    Control as MergerControl,
-    Model as MergerModel,
-    View as MergerView,
-)
+from cloud_signal.mvc.core.DataChikouSignalAggregatorMVC import Control as AggregatorControl
+from cloud_signal.mvc.core.DataChikouSignalAggregatorMVC import Model as AggregatorModel
+from cloud_signal.mvc.core.DataChikouSignalAggregatorMVC import View as AggregatorView
+from cloud_signal.mvc.core.DataChikouSignalMultiTimeframeMerger import Control as MergerControl
+from cloud_signal.mvc.core.DataChikouSignalMultiTimeframeMerger import Model as MergerModel
+from cloud_signal.mvc.core.DataChikouSignalMultiTimeframeMerger import View as MergerView
 from cloud_signal.mvc.core.DataChikouSignalMVC import DataChikouSignal
 from cloud_signal.mvc.html_creator import TableGenerator
 
@@ -57,23 +53,25 @@ def test_chikou_bearish_direction_has_negative_count():
     assert states == ["below chikou"]
 
 
-def test_chikou_reads_yfinance_multiindex_csv_headers(tmp_path):
-    csv_path = tmp_path / "TEST_ichimokuTapy.csv"
-    csv_path.write_text(
-        "Price,Close,High,Low\n"
-        "Ticker,TEST,TEST,TEST\n"
-        "Date,,,\n"
-        "2026-01-01,10,12,5\n"
-        "2026-01-02,11,13,6\n",
-        encoding="utf-8",
+def test_chikou_detects_datetime_column_for_intraday_only_providers(
+    tmp_path, monkeypatch
+):
+    # Kraken frames only carry "Datetime", even for daily bars.
+    monkeypatch.setenv("CLOUD_SIGNAL_CACHE_DIR", str(tmp_path / "cache"))
+    data = pd.DataFrame(
+        {
+            "Datetime": pd.date_range("2026-01-01", periods=30, freq="D"),
+            "Close": range(30),
+            "High": range(1, 31),
+            "Low": range(-1, 29),
+        }
     )
 
-    data = DataChikouSignal("TEST", str(tmp_path) + "/").check_yfinance_format(
-        str(csv_path), "Date"
-    )
+    result = DataChikouSignal("TEST", tmp_path).process_dataframe(data)
 
-    assert list(data.columns) == ["Date", "Close", "High", "Low"]
-    assert data["Date"].tolist() == ["2026-01-01", "2026-01-02"]
+    assert result.index.name == "Datetime"
+    assert result["Chikou Signal"].iloc[-1] == 1
+    assert result["Chikou State"].iloc[-1] == "above chikou"
 
 
 def test_chikou_aggregator_and_merger_write_csv_and_html(tmp_path):
@@ -250,7 +248,7 @@ def test_scan_html_styles_wrap_headers_and_highlight_numeric_values(tmp_path):
         < html.index("<th>Close<br>&nbsp;</th>")
         < html.index("<th>Cloud<br>Score</th>")
     )
-    assert "<td>7.70</td>" in html
+    assert "<td>7.705</td>" in html
     assert "<td>7.705000</td>" not in html
     tabulator_html = TableGenerator(
         str(csv_path)
@@ -268,7 +266,7 @@ def test_scan_html_styles_wrap_headers_and_highlight_numeric_values(tmp_path):
     assert "value >= lowerBound && value <= upperBound" in tabulator_html
     assert "closeColumn.formatter = cell =>" in tabulator_html
     assert (
-        "return roundedValue === value ? value : value.toFixed(2);"
+        "if (Math.abs(value) >= 100) return value.toFixed(2);"
         in tabulator_html
     )
     assert '"Close":7.7049999237' in tabulator_html

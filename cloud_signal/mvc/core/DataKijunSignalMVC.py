@@ -1,7 +1,8 @@
-import pandas as pd
-import numpy as np
-from abc import abstractclassmethod, ABC
 import logging
+from abc import ABC, abstractmethod
+
+import numpy as np
+import pandas as pd
 
 from cloud_signal.mvc.core._csv_utils import write_latest_row
 
@@ -9,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 class DataOHLC(ABC):
-    @abstractclassmethod
+    @abstractmethod
     def readLocalCsvData(self, symbols, __csvPath):
         pass
 
@@ -50,7 +51,7 @@ class DataKijunSignal(DataOHLC):
 
                 # drop chikou_span because it creates na values
                 # for 26 periods from last date
-                __data.drop("chikou_span", axis=1, inplace=True)
+                __data = __data.drop("chikou_span", axis=1)
                 __data = __data.dropna()
 
                 # convert float64 to int64
@@ -93,7 +94,7 @@ class DataKijunSignal(DataOHLC):
 
                 # drop chikou_span because it creates na values
                 # for 26 periods from last date
-                __data.drop("chikou_span", axis=1, inplace=True)
+                __data = __data.drop("chikou_span", axis=1)
                 __data = __data.dropna()
 
                 # convert float64 to int64
@@ -111,23 +112,55 @@ class DataKijunSignal(DataOHLC):
             logger.info(f"Error: {__path} not found")
 
     def getKijunSignalCount(self, __kijunDirectionList):
-        __newList = []
-        __kijunDirectionCount = None
-        __curKijunDirection = None
-        for __i in range(len(__kijunDirectionList)):
-            if pd.isna(__kijunDirectionList.iloc[__i]):
-                __kijunDirectionCount = __kijunDirectionList.iloc[__i]
-            elif __curKijunDirection is None:
-                __curKijunDirection = __kijunDirectionList.iloc[__i]
-                __kijunDirectionCount = 1
-            elif not __kijunDirectionList.iloc[__i] == __curKijunDirection:
-                __curKijunDirection = -__curKijunDirection
-                __kijunDirectionCount = 1
-            else:
-                __kijunDirectionCount += 1
+        """Consecutive bars in the same Kijun direction.
 
-            __newList.append(__kijunDirectionCount)
-        return __newList
+        A NaN bar leaves the direction unchanged but makes the rest of that
+        run's counts NaN. Directions are +1/-1; anything else falls back to
+        the reference loop.
+        """
+        values = pd.Series(__kijunDirectionList).to_numpy(dtype=float)
+        valid = ~np.isnan(values)
+        if not np.isin(values[valid], (1.0, -1.0)).all():
+            return self._kijun_signal_count_loop(pd.Series(values))
+
+        counts = np.full(len(values), np.nan)
+        positions = np.flatnonzero(valid)
+        if positions.size == 0:
+            return counts.tolist()
+        directions = values[valid]
+        compact = np.arange(directions.size)
+        breaks = np.ones(directions.size, dtype=bool)
+        breaks[1:] = directions[1:] != directions[:-1]
+        starts = np.maximum.accumulate(np.where(breaks, compact, 0))
+        gaps = np.zeros(directions.size, dtype=bool)
+        gaps[1:] = ~breaks[1:] & (np.diff(positions) > 1)
+        cumulative_gaps = np.cumsum(gaps)
+        gaps_at_start = np.maximum.accumulate(
+            np.where(breaks, cumulative_gaps, 0)
+        )
+        counts[positions] = np.where(
+            cumulative_gaps > gaps_at_start, np.nan, compact - starts + 1
+        )
+        return counts.tolist()
+
+    @staticmethod
+    def _kijun_signal_count_loop(directions):
+        result = []
+        count = None
+        current = None
+        for value in directions:
+            if pd.isna(value):
+                count = value
+            elif current is None:
+                current = value
+                count = 1
+            elif value != current:
+                current = -current
+                count = 1
+            else:
+                count += 1
+            result.append(count)
+        return result
 
     def getKijunDirection(self, __curKijun, __preKijun):
         current = __curKijun.to_numpy()
@@ -179,7 +212,7 @@ class DataKijunSignal(DataOHLC):
             )  # _ichimokuPlotly _ichimokuTapy _ichimokuFinta
 
 
-class Model(object):
+class Model:
     def __init__(
         self, __csvPath, __assetListPath, __use_datetime_format=False
     ):
@@ -257,7 +290,7 @@ class Model(object):
         logger.info("Kijun count csv files are created\n")
 
 
-class Control(object):
+class Control:
     def __init__(self, model, view):
         self.model = model
         self.view = view
@@ -285,7 +318,7 @@ class Control(object):
         self.getIndividualSymbolData()
 
 
-class View(object):
+class View:
     def __init__(self):
         pass
 

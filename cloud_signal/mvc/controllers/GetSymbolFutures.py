@@ -1,7 +1,8 @@
-import pandas as pd
-import requests
 import io
 import logging
+
+import pandas as pd
+import requests
 
 logger = logging.getLogger(__name__)
 
@@ -11,7 +12,7 @@ class SymbolScraper:
         self.url = url
 
 
-class Model(object):
+class Model:
     def __init__(self, __url, __fileNameCSV) -> None:
         self.url = __url
         self.fileNameCSV = __fileNameCSV
@@ -35,7 +36,7 @@ class Model(object):
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36"
         }
-        response = requests.get(self.url, headers=headers)
+        response = requests.get(self.url, headers=headers, timeout=30)
 
         logger.info(f"response.status_code:{response.status_code}")
 
@@ -60,12 +61,11 @@ class Model(object):
         # __df_list = self.df_lgetLatestDataFromYahooByYFinanceist
         self.df = __df_list
 
-        self.df.rename(
+        self.df = self.df.rename(
             columns={
                 "Symbol": "symbol",
                 "Name": "name",
             },
-            inplace=True,
         )
         # # If Yahoo Finance removes "Name", Split the "Symbol" column at the first space
         # self.df[['symbol', 'name']] = self.df['Symbol'].str.split(n=1, expand=True)
@@ -90,11 +90,11 @@ class Model(object):
         return self.df[__columns]
 
 
-class View(object):
+class View:
     pass
 
 
-class Control(object):
+class Control:
     def __init__(self, model, view) -> None:
         self.model = model
         self.view = view

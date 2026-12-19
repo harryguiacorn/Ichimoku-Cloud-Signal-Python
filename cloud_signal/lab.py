@@ -29,7 +29,7 @@ import logging
 import math
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -70,8 +70,8 @@ SESSION_SHIFT = timedelta(hours=6)
 def session_date(when: datetime) -> str:
     """The trading session a scan finished at `when` belongs to (YYYY-MM-DD)."""
     if when.tzinfo is None:
-        when = when.replace(tzinfo=timezone.utc)
-    return (when.astimezone(timezone.utc) - SESSION_SHIFT).date().isoformat()
+        when = when.replace(tzinfo=UTC)
+    return (when.astimezone(UTC) - SESSION_SHIFT).date().isoformat()
 
 
 def csv_paths(market: dict, root: Path) -> dict:
@@ -340,10 +340,10 @@ def update_market(slug: str, root: Path = REPO_ROOT, when: datetime | None = Non
         tracked = tracked_symbols(slug, load_config(root))
     except (FileNotFoundError, ValueError, KeyError):
         tracked = []
-    date = session_date(when or datetime.now(timezone.utc))
+    date = session_date(when or datetime.now(UTC))
     history = read_history(slug, root)
     prices = add_session(history, read_prices(slug, root), date, cloud, chikou, tracked)
-    history["updated"] = (when or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat(timespec="seconds")
+    history["updated"] = (when or datetime.now(UTC)).astimezone(UTC).isoformat(timespec="seconds")
     write_prices(slug, prices, root)
     return write_history(history, root)
 
@@ -425,7 +425,7 @@ def backfill_market(market: dict, root: Path = REPO_ROOT, config: dict | None = 
                                  frame(chikou_commit, paths["chikou"]), tracked)
     finally:
         blobs.close()
-    history["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    history["updated"] = datetime.now(UTC).isoformat(timespec="seconds")
     write_prices(market["slug"], prices, root)
     return write_history(history, root)
 

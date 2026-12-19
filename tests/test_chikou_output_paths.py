@@ -1,83 +1,11 @@
-import importlib
-
 import pandas as pd
 
-
-def test_generic_chikou_merger_targets_sum_directory(monkeypatch):
-    merger = importlib.import_module(
-        "cloud_signal.mvc.controllers.GetIchimokuChikouDataMultiTFMerger"
-    )
-    captured = {}
-
-    class FakeModel:
-        def __init__(
-            self,
-            input_paths,
-            output_path,
-            direction_count_names,
-            score_names,
-            title,
-        ):
-            captured["output_path"] = output_path
-
-    class FakeControl:
-        def __init__(self, model, view):
-            pass
-
-        def main(self):
-            pass
-
-    monkeypatch.setattr(merger, "Model", FakeModel)
-    monkeypatch.setattr(merger, "Control", FakeControl)
-
-    merger.main(
-        "SPX500",
-        [(True, "data/spx500/d/", False, "SPX500-chikou-D", "1D")],
-    )
-
-    assert captured["output_path"] == "output/sum/SPX500-chikou-merged.csv"
-
-
-def test_dow_jones_chikou_merger_targets_sum_directory(monkeypatch):
-    merger = importlib.import_module(
-        "cloud_signal.mvc.controllers.GetIchimokuChikouDataDJ30MultiTFMerger"
-    )
-    captured = {}
-
-    class FakeModel:
-        def __init__(
-            self,
-            input_paths,
-            output_path,
-            direction_count_names,
-            score_names,
-        ):
-            captured["output_path"] = output_path
-
-    class FakeControl:
-        def __init__(self, model, view):
-            pass
-
-        def main(self):
-            pass
-
-    monkeypatch.setattr(merger, "Model", FakeModel)
-    monkeypatch.setattr(merger, "Control", FakeControl)
-
-    merger.main()
-
-    assert (
-        captured["output_path"]
-        == "output/sum/DowJones30-chikou-merged.csv"
-    )
+from cloud_signal import sector_pages
 
 
 def test_spdr_sector_chikou_pages_read_and_write_sum_directory(
     tmp_path, monkeypatch
 ):
-    scanner = importlib.import_module(
-        "cloud_signal.mvc.controllers.GetIchimokuChikouDataMatchSPX500_SPDR_ETFs"
-    )
     monkeypatch.chdir(tmp_path)
     holdings_dir = tmp_path / "asset_list" / "SPDR_ETF"
     sum_dir = tmp_path / "output" / "sum"
@@ -95,9 +23,34 @@ def test_spdr_sector_chikou_pages_read_and_write_sum_directory(
         }
     ).to_csv(sum_dir / "SPX500-chikou-merged.csv", index=False)
 
-    scanner.main()
+    sector_pages.spdr_sector_pages()
 
     sector_output = sum_dir / "SPDR_ETF-XLC-chikou-merged.csv"
     assert sector_output.exists()
     assert pd.read_csv(sector_output)["Symbol"].tolist() == ["TEST"]
     assert (sum_dir / f"{sector_output.name}.html").exists()
+    # No other holdings lists exist, so no other sector pages are written.
+    assert sorted(p.name for p in sum_dir.glob("SPDR_ETF-*.csv")) == [
+        sector_output.name
+    ]
+
+
+def test_filtered_scan_keeps_list_order_and_skips_missing(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    source = tmp_path / "source.csv"
+    pd.DataFrame(
+        {"Symbol": ["A", "B", "C"], "Total Score Sum": [1, 2, 3]}
+    ).to_csv(source, index=False)
+    pages = []
+    monkeypatch.setattr(
+        sector_pages,
+        "generate_cloud_and_tk_cross_pages",
+        lambda path, title: pages.append((path, title)),
+    )
+
+    result = sector_pages.filtered_scan(
+        ["C", "Z", "A"], source, tmp_path / "out" / "x.csv", "Title"
+    )
+
+    assert result["Symbol"].tolist() == ["C", "A"]
+    assert pages == [(tmp_path / "out" / "x.csv", "Title")]

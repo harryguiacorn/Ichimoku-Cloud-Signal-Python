@@ -1,15 +1,14 @@
-from genericpath import isdir
-import os
-import pandas as pd
-from typing import Dict
-from cloud_signal.mvc import Util
 import logging
+
+import pandas as pd
+
+from cloud_signal.mvc import Util
 from cloud_signal.mvc.core._csv_utils import latest_csv_path
 
 logger = logging.getLogger(__name__)
 
 
-class Model(object):
+class Model:
     def __init__(
         self,
         __csvPath="data/",
@@ -41,7 +40,7 @@ class Model(object):
         self.__resultDataFrame = __df
 
     def readLocalCsvData(self, symbols, __csvPath, __suffix):
-        __dict_df: Dict[str, pd.DataFrame] = {}
+        __dict_df: dict[str, pd.DataFrame] = {}
 
         for __symbol in symbols:
             try:
@@ -121,7 +120,7 @@ class Model(object):
         df_result = pd.DataFrame(
             list_result, columns=["Date", "Symbol", "Name", "Kicker"]
         )
-        df_result.sort_values(by=["Date"], inplace=True)
+        df_result = df_result.sort_values(by=["Date"])
         Util.create_folder(self.outputPath)
         df_result.to_csv(
             self.outputPath + self.assetClassName.replace(" ", "") + ".csv",
@@ -131,7 +130,7 @@ class Model(object):
         return df_result
 
 
-class Control(object):
+class Control:
     def __init__(self, model, view):
         self.model = model
         self.view = view
@@ -147,7 +146,7 @@ class Control(object):
         list_result = self.getData()
 
         # print(list_result)
-        df_result = self.exportResult(list_result)
+        self.exportResult(list_result)
 
         # print(df_result)
         # return df_result
@@ -156,7 +155,7 @@ class Control(object):
         logger.info(f"Aggregator {self.model.assetClassName}.csv is created\n")
 
 
-class View(object):
+class View:
     @staticmethod
     def showResultKCount(__df):
         # print(__df)

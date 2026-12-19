@@ -173,8 +173,9 @@
     const closeFormatter = cell => {
       const value = cell.getValue();
       if (typeof value !== "number") return value ?? "";
-      if (Math.abs(value) > 0 && Math.abs(value) < 1) return Number(value.toPrecision(4));
-      return Number(value.toFixed(2)) === value ? value : value.toFixed(2);
+      if (!Number.isFinite(value) || Number(value.toFixed(2)) === value) return value;
+      if (Math.abs(value) >= 100) return value.toFixed(2);
+      return Number(value.toPrecision(5));
     };
 
     const numberColumn = (title, field, extra = {}) => ({

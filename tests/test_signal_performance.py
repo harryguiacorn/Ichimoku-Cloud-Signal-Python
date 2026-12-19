@@ -5,26 +5,18 @@ import pandas as pd
 import pytest
 
 from cloud_signal.cache import save_cached_dataframe
-from cloud_signal.mvc.core.DataChikouSignalMVC import (
-    Control as ChikouSignalControl,
-    Model as ChikouSignalModel,
-    View as ChikouSignalView,
-)
-from cloud_signal.mvc.core.DataCloudSignalMVC import (
-    Control as CloudSignalControl,
-    Model as CloudSignalModel,
-    View as CloudSignalView,
-)
-from cloud_signal.mvc.core.DataPandasMVC import (
-    Control as MarketDataControl,
-    Model as MarketDataModel,
-    View as MarketDataView,
-)
-from cloud_signal.mvc.core.DataTKxSignalMVC import (
-    Control as TKxSignalControl,
-    Model as TKxSignalModel,
-    View as TKxSignalView,
-)
+from cloud_signal.mvc.core.DataChikouSignalMVC import Control as ChikouSignalControl
+from cloud_signal.mvc.core.DataChikouSignalMVC import Model as ChikouSignalModel
+from cloud_signal.mvc.core.DataChikouSignalMVC import View as ChikouSignalView
+from cloud_signal.mvc.core.DataCloudSignalMVC import Control as CloudSignalControl
+from cloud_signal.mvc.core.DataCloudSignalMVC import Model as CloudSignalModel
+from cloud_signal.mvc.core.DataCloudSignalMVC import View as CloudSignalView
+from cloud_signal.mvc.core.DataPandasMVC import Control as MarketDataControl
+from cloud_signal.mvc.core.DataPandasMVC import Model as MarketDataModel
+from cloud_signal.mvc.core.DataPandasMVC import View as MarketDataView
+from cloud_signal.mvc.core.DataTKxSignalMVC import Control as TKxSignalControl
+from cloud_signal.mvc.core.DataTKxSignalMVC import Model as TKxSignalModel
+from cloud_signal.mvc.core.DataTKxSignalMVC import View as TKxSignalView
 
 
 @pytest.fixture(autouse=True)
@@ -32,6 +24,13 @@ def isolate_shared_cache(tmp_path, monkeypatch):
     monkeypatch.setenv(
         "CLOUD_SIGNAL_CACHE_DIR", str(tmp_path / "shared-cache")
     )
+    monkeypatch.delenv("CLOUD_SIGNAL_WRITE_DEBUG_FILES", raising=False)
+
+
+@pytest.fixture
+def debug_files(monkeypatch):
+    """Per-symbol CSVs are written only when debug output is enabled."""
+    monkeypatch.setenv("CLOUD_SIGNAL_WRITE_DEBUG_FILES", "1")
 
 
 def test_yahoo_download_refreshes_and_merges_local_cache(tmp_path, monkeypatch):
@@ -68,7 +67,7 @@ def test_yahoo_download_refreshes_and_merges_local_cache(tmp_path, monkeypatch):
 
 
 def test_yahoo_download_batches_symbols_and_saves_each_cache(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, debug_files
 ):
     dates = pd.date_range("2025-01-01", periods=2, freq="D")
     columns = pd.MultiIndex.from_product(
@@ -157,7 +156,7 @@ def test_market_data_controller_returns_calculated_and_saved_frame(
 
 
 def test_market_data_controller_exposes_named_datetime_index_for_handoff(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, debug_files
 ):
     model = MarketDataModel(str(tmp_path), "assets.csv")
     raw_data = pd.DataFrame({"Close": [1.0]})
@@ -246,8 +245,13 @@ def test_market_data_cache_does_not_warn_for_mixed_datetime_formats(
 
 
 def test_yahoo_data_is_shared_between_market_directories(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, debug_files
 ):
+    # Two markets in one run (cloud_signal.runners.main sets the start time).
+    monkeypatch.setenv(
+        "CLOUD_SIGNAL_RUN_STARTED_AT",
+        (pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=1)).isoformat(),
+    )
     dates = pd.date_range("2025-01-01", periods=2, freq="D", tz="UTC")
     downloaded = pd.DataFrame(
         {"Close": [10.0, 11.0]}, index=dates
@@ -373,7 +377,9 @@ def test_incremental_ichimoku_matches_full_calculation(
     )
 
 
-def test_ichimoku_result_is_reused_for_matching_source(tmp_path, monkeypatch):
+def test_ichimoku_result_is_reused_for_matching_source(
+    tmp_path, monkeypatch, debug_files
+):
     source = pd.DataFrame(
         {"Close": [10.0, 11.0]},
         index=pd.date_range("2025-01-01", periods=2, tz="UTC"),
@@ -438,8 +444,8 @@ def test_signal_vector_calculations_keep_expected_values(tmp_path):
 def test_kijun_and_kicker_vector_calculations_keep_loop_semantics(tmp_path):
     import numpy as np
 
-    from cloud_signal.mvc.core.DataKijunSignalMVC import DataKijunSignal
     from cloud_signal.mvc.core.DataKickerSignalMVC import DataKickerSignal
+    from cloud_signal.mvc.core.DataKijunSignalMVC import DataKijunSignal
 
     kijun = DataKijunSignal("TEST", str(tmp_path) + "/")
     direction = kijun.getKijunDirection(
@@ -463,7 +469,7 @@ def test_kijun_and_kicker_vector_calculations_keep_loop_semantics(tmp_path):
 
 
 def test_signal_writer_keeps_full_history_and_writes_latest_sidecar(
-    tmp_path,
+    tmp_path, debug_files
 ):
     from cloud_signal.mvc.core._csv_utils import latest_csv_path
     from cloud_signal.mvc.core.DataCloudSignalMVC import DataCloudSignal
@@ -515,28 +521,13 @@ def _signal_controllers(data_path, asset_list_path):
     )
 
 
-def test_in_memory_controller_pipeline_matches_standalone_file_pipeline(
+def test_in_memory_signals_read_no_files_and_cache_hits_match(
     tmp_path, monkeypatch
 ):
-    in_memory_path = tmp_path / "in_memory"
-    standalone_path = tmp_path / "standalone"
-    in_memory_path.mkdir()
-    standalone_path.mkdir()
-    asset_list_path = tmp_path / "assets.csv"
-    pd.DataFrame(
-        {"symbol": ["TEST"], "name": ["Test Asset"]}
-    ).to_csv(asset_list_path, index=False)
+    from cloud_signal.mvc.core._csv_utils import read_latest_signal_data
 
+    data_path = str(tmp_path) + "/"
     data = _sample_ichimoku_data()
-    for data_path in (in_memory_path, standalone_path):
-        data.to_csv(data_path / "TEST_ichimokuTapy.csv", index=False)
-        pd.DataFrame({"Close": [1]}).to_csv(
-            data_path / "TEST.csv", index=False
-        )
-
-    in_memory_controllers = _signal_controllers(
-        str(in_memory_path) + "/", str(asset_list_path)
-    )
     read_csv = pd.read_csv
     csv_reads = []
 
@@ -546,25 +537,22 @@ def test_in_memory_controller_pipeline_matches_standalone_file_pipeline(
 
     with monkeypatch.context() as patch:
         patch.setattr(pd, "read_csv", tracking_read_csv)
-        for controller in in_memory_controllers:
+        first = [
             controller.process_dataframe("TEST", data)
+            for controller in _signal_controllers(data_path, None)
+        ]
+        # The second pass is served from the signal cache.
+        second = [
+            controller.process_dataframe("TEST", data)
+            for controller in _signal_controllers(data_path, None)
+        ]
 
     assert csv_reads == []
+    for computed, cached in zip(first, second):
+        pd.testing.assert_frame_equal(computed, cached)
+    assert first[0]["Cloud Signal"].tolist() == [1, -1, 0]
+    assert first[1]["TKx Signal"].tolist() == [1, -1, -1]
+    assert not list(tmp_path.glob("TEST_*.csv"))
 
-    standalone_controllers = _signal_controllers(
-        str(standalone_path) + "/", str(asset_list_path)
-    )
-    for controller in standalone_controllers:
-        controller.main()
-
-    for suffix in ("cloudCount", "tkxCount", "chikouCount"):
-        actual = pd.read_csv(in_memory_path / f"TEST_{suffix}.csv")
-        expected = pd.read_csv(standalone_path / f"TEST_{suffix}.csv")
-        pd.testing.assert_frame_equal(actual, expected)
-
-    assert pd.read_csv(in_memory_path / "TEST_cloudCount.csv")[
-        "Cloud Signal"
-    ].tolist() == [1, -1, 0]
-    assert pd.read_csv(in_memory_path / "TEST_tkxCount.csv")[
-        "TKx Signal"
-    ].tolist() == [1, -1, -1]
+    latest = read_latest_signal_data(["TEST"], data_path, "_tkxCount", "tkx")
+    assert latest["TEST"]["TKx Signal"].tolist() == [-1]

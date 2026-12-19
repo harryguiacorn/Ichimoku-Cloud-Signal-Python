@@ -101,8 +101,8 @@ poetry run python -m cloud_signal.runners.run_market --market MajorETFs --timefr
 Market names, asset lists, output locations, and timeframes are configured in
 [`config/markets.toml`](config/markets.toml). See
 [`RUNNERS.md`](RUNNERS.md) for all runner options and output details. Running
-`poetry run python main.py` starts every enabled market scan and the email
-digest; use it only when that full workflow is intended.
+`poetry run python -m cloud_signal.runners.main` starts every enabled market
+scan and the email digest; use it only when that full workflow is intended.
 
 The Yahoo Finance runners need no API credentials. For OANDA, copy
 `.env.example` to `.env` and set `OANDA_ACCESS_TOKEN`; set `OANDA_ACCOUNT_ID`
@@ -113,10 +113,12 @@ when using the account instruments endpoint. The live API
 GitHub Actions workflows that run OANDA require a repository Actions secret
 named `OANDA_ACCESS_TOKEN` (Settings → Secrets and variables → Actions).
 
-Run the test suite with:
+Run the tests, linter and type checker with:
 
 ```bash
 poetry run python -m pytest -q
+poetry run ruff check cloud_signal tests
+poetry run mypy
 ```
 
 Scans that fetch large markets such as the S&P 500 can take a while because
@@ -127,14 +129,17 @@ they download and process historical data for many symbols.
 Yahoo OHLC data is cached in `.cache/cloud_signal`, independently of market
 directories. Cache entries are keyed by provider, normalized ticker, interval,
 adjustment basis, and lookback, so a market can run on its own and still reuse
-data from a prior scan. The default cache freshness is 15 minutes for hourly
-bars and 6 hours for other intervals. Override it with
-`CLOUD_SIGNAL_RAW_CACHE_TTL_SECONDS`; set `CLOUD_SIGNAL_CACHE_DIR` to use a
-different local cache directory.
+data from a prior scan. Every run still asks Yahoo for newer bars, requesting
+only a short overlap window after the cached data. Within one run of
+`cloud_signal.runners.main`, bars another market already downloaded are reused
+(hourly bars only within 15 minutes), so the S&P 500 uses the Russell 1000's
+fresh download. Set `CLOUD_SIGNAL_RAW_CACHE_TTL_SECONDS` to skip refreshes
+during development, and `CLOUD_SIGNAL_CACHE_DIR` to use a different local cache
+directory.
 
-OANDA, Kraken, and Bitfinex responses use the same shared cache location, keyed
+OANDA and Kraken responses use the same shared cache location, keyed
 by provider, instrument, interval, and lookback. OANDA entries are fresh for
-15 minutes; Kraken and Bitfinex entries are fresh for 5 minutes. On expiration,
+15 minutes; Kraken entries are fresh for 5 minutes. On expiration,
 the clients request candles from the last cached bar when the cached range can
 cover the gap, merge overlapping candles by timestamp, and fall back to a
 full-lookback request for larger gaps. API requests remain sequential and
@@ -144,27 +149,26 @@ Ichimoku results are keyed by their source-data fingerprint and calculation
 version. When source bars change, the runner recalculates from a 104-bar
 warm-up before the earliest changed row; the retained prefix is unaffected by
 the update. Regression tests compare this incremental result with full-history
-recalculation for corrected and appended bars. Market-specific CSV outputs are
-still written for existing downstream workflows.
+recalculation for corrected and appended bars.
 
-Cloud, TKx, and Chikou signals are also fingerprint-cached. Unchanged signal
-inputs reuse the derived columns across market directories and avoid rewriting
-existing full-history signal CSVs. Latest signal rows are indexed in a hidden
-`.latest_signals.sqlite3` file per data directory so aggregators can load rows
-in bulk; legacy per-symbol sidecars remain available and are used to populate
-the index when it is absent or incomplete.
+Cloud, TKx, and Chikou signals are also fingerprint-cached, so unchanged inputs
+reuse the derived columns across markets and timeframes. Cache entries are
+stored as Parquet (older CSV entries are still read). Each symbol's latest
+signal row is kept in a hidden `.latest_signals.sqlite3` file per data
+directory, which the aggregators read in bulk. Per-symbol CSVs are only written
+with `CLOUD_SIGNAL_WRITE_DEBUG_FILES=1`.
 
-The scheduled workflows are `daily_scan_hk.yml`, `daily_scan_uk.yml`, and
-`daily_scan_us.yml`. Each matrix job restores the latest shared cache snapshot,
-runs one market, and saves a new uniquely keyed snapshot. The matrices are
-intentionally sequential (`max-parallel: 1`): each job gets its own temporary
-runner, so parallel jobs would restore the same starting snapshot and would
-not see one another's newly fetched data. Sequential jobs let the next market
-restore the prior market's additions, and later regional workflows can reuse
-the latest snapshot.
+The scheduled workflows `daily_scan_hk.yml`, `daily_scan_uk.yml`, and
+`daily_scan_us.yml` each call the reusable [`scan.yml`](.github/workflows/scan.yml),
+which runs the region's markets in one job and one process, so markets that
+share symbols reuse each other's downloads. Each region restores and saves its
+own cache (falling back to the most recent cache of any region), and installs
+the exact dependency versions from `poetry.lock`. Scans queue behind each other
+instead of racing to push. If a market processes too few symbols, the job
+still caches and commits what completed, then fails so the problem is visible.
+Run `scan.yml` by hand to scan a single market.
 
 GitHub Actions caches are immutable, size-limited, and subject to eviction and
 retention limits. They provide best-effort reuse between workflow runs, not a
 durable shared database; if an entry is unavailable, the scan downloads and
-calculates it again. `daily_scan_v1.yml` is not part of this scheduled cache
-flow.
+calculates it again.

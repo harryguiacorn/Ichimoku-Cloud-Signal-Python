@@ -1,7 +1,8 @@
+import logging
+from abc import ABC, abstractmethod
+
 import numpy as np
 import pandas as pd
-from abc import abstractclassmethod, ABC
-import logging
 
 from cloud_signal.mvc.core._csv_utils import write_latest_row
 
@@ -9,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 class DataOHLC(ABC):
-    @abstractclassmethod
+    @abstractmethod
     def readLocalCsvData(self, symbols, __csvPath):
         pass
 
@@ -96,7 +97,7 @@ class DataKickerSignal(DataOHLC):
     def cleanupDF(
         self, __data
     ):  # keep date which kicker signal is either -1 or 1
-        __data.drop(__data[(__data["Kicker"] == 0)].index, inplace=True)
+        __data = __data.drop(__data[(__data["Kicker"] == 0)].index)
 
     def getKickerSignal(self, __data, minBodyPerc1=0, minBodyPerc2=0):
         close = __data["Close"].to_numpy()
@@ -157,7 +158,7 @@ class DataKickerSignal(DataOHLC):
         self.setupPd(".csv", 0, 0)
 
 
-class Model(object):
+class Model:
     def __init__(self, __csvPath, __assetListPath):
         self.csvPath = __csvPath
         self.assetListPath = __assetListPath
@@ -221,7 +222,7 @@ class Model(object):
             dataP.main()
 
 
-class Control(object):
+class Control:
     def __init__(self, model, view):
         self.model = model
         self.view = view
@@ -250,7 +251,7 @@ class Control(object):
         logger.info(f"Populated kicker csv {self.model.csvPath}", "\n\n")
 
 
-class View(object):
+class View:
     def __init__(self):
         pass
 

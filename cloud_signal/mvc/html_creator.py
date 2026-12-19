@@ -6,6 +6,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from pytz import timezone
 
@@ -123,14 +124,20 @@ def _move_close_after_name(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _format_close_value(value):
+    """Prices of 100 or more to 2 decimals, smaller ones to 5 significant
+    figures, so FX pips and sub-cent crypto prices stay visible."""
     try:
         number = float(value)
     except (TypeError, ValueError):
         return value
 
-    if math.isfinite(number) and number != round(number, 2):
+    if not math.isfinite(number) or number == round(number, 2):
+        return value
+    if abs(number) >= 100:
         return f"{number:.2f}"
-    return value
+    return np.format_float_positional(
+        number, precision=5, unique=False, fractional=False, trim="-"
+    )
 
 
 def _wrap_header_label(label: str, column_index: int, is_chikou: bool) -> str:
@@ -553,8 +560,9 @@ class TableGenerator:
       closeColumn.formatter = cell => {{
         const value = cell.getValue();
         if (typeof value !== "number" || !Number.isFinite(value)) return value;
-        const roundedValue = Number(value.toFixed(2));
-        return roundedValue === value ? value : value.toFixed(2);
+        if (Number(value.toFixed(2)) === value) return value;
+        if (Math.abs(value) >= 100) return value.toFixed(2);
+        return Number(value.toPrecision(5));
       }};
     }}
     const symbolColumn = tableColumns.find(column => column.field === "Symbol");
@@ -647,7 +655,7 @@ class TableGenerator:
         if Util.file_exists(filename) is False:
             return
 
-        with open(filename, "r", encoding="utf-8") as f:
+        with open(filename, encoding="utf-8") as f:
             _ = f.read()
 
 

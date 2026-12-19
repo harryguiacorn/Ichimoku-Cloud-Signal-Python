@@ -1,10 +1,11 @@
 import os
 
 import pandas as pd
+
 from cloud_signal.mvc.html_creator import TableGenerator
 
 
-class Model(object):
+class Model:
     def __init__(
         self,
         input_paths,
@@ -84,7 +85,7 @@ class Model(object):
         )
 
 
-class Control(object):
+class Control:
     def __init__(self, model, view):
         self.model = model
         self.view = view
@@ -93,5 +94,5 @@ class Control(object):
         self.model.main()
 
 
-class View(object):
+class View:
     pass

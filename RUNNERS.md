@@ -1,48 +1,82 @@
-## Entrypoints & Logs
+## Entry points
 
-Runner implementations live under the installable `cloud_signal.runners` package. Lightweight root-level shims and the legacy `scripts` package remain only for backwards compatibility.
+Every market is described by one `[[market]]` entry in
+[`config/markets.toml`](config/markets.toml) and run by the generic pipeline in
+[`cloud_signal/pipeline.py`](cloud_signal/pipeline.py). There are no per-market
+runner modules.
 
-- Canonical modules: `cloud_signal/runners/runDJ30.py`, `cloud_signal/runners/runSPX500.py`, etc.
-- Major ETF module: `cloud_signal/runners/runMajorETFs.py`.
-- Root-level shims: `runDJ30.py`, `runSPX500.py`, `runNas100.py`, `runFTSE100.py`, `runFTSE250.py`, `runFutures.py`, `runHSI.py`, `runKraken.py`, `runBitfinex.py`, `runOanda.py`, `runCurrencyFutures.py`, `runRussell1000.py`, `runSPDR_ETFs.py`, `runDJ30_source_russell.py`, `main.py`
+| Command | What it does |
+| --- | --- |
+| `python -m cloud_signal.runners.run_market --market SPX500` | Scan one market (all its timeframes, then the merged tables and pages) |
+| `python -m cloud_signal.runners.run_market --market SPX500 --timeframes 1h d` | Refresh only some timeframes; the merged tables are skipped so they never mix in stale files |
+| `python -m cloud_signal.runners.run_market --market Kraken --no-symbol-refresh` | Use the asset list as it is |
+| `python -m cloud_signal.runners.main` | Scan every enabled market, then send the email digest |
+| `python -m cloud_signal.runners.main --markets Russell1000 SPX500` | Scan the named markets (disabled ones too), without the digest |
+| `python -m cloud_signal.runners.runDJ30_source_russell` | Dow Jones 30 table filtered from the Russell 1000 results |
+| `python -m cloud_signal.runners.validate_asset_lists` | Check the asset lists |
 
-How the shims work
-- Each shim imports the corresponding `scripts.<module>` and calls its `main()` when executed as a script. Example shim:
-  ```py
-  from scripts import runDJ30
+With Poetry the same commands are available as `cloud-signal`,
+`cloud-signal-market --market <name>`, `cloud-signal-dj30-from-russell` and
+`cloud-signal-validate-assets`.
 
-  if __name__ == '__main__':
-      runDJ30.main()
-  ```
+`main` runs markets in the order of `config/markets.toml`. The Russell 1000
+runs first, then the Dow, S&P 500 and Nasdaq 100, which reuse the Russell 1000
+bars instead of downloading the same symbols again. Bars are only reused when
+they were downloaded during the same run (and, for hourly bars, within the
+last 15 minutes). Bars from an earlier run are always refreshed from Yahoo, so
+a market run on its own never uses another market's old data. A symbol whose
+download failed is requested again by the next market.
 
-Logs
-- Logs are written to `output/logs/`.
-- Historical `error_log_*.txt` files are retained in `output/logs/archive/` for reference; new runs do not use that archive.
-- Each runner uses the bootstrap helper `scripts._bootstrap.setup_runner_logging(...)` to configure a per-run log file named like:
-  - `output/logs/<module>_<RUNNER_CLASS>.txt` (for example `runSPX500_GetDataSPX500.txt`)
+A market that processes fewer than `min_coverage` of its symbols (default 80%)
+still writes its outputs, then exits with an error so the gap is visible in CI.
+With `main`, one failing market does not stop the markets after it.
 
-Run examples (with venv activated)
-```powershell
-python runDJ30.py
-python -m cloud_signal.runners.runSPX500
-python -m cloud_signal.runners.runMajorETFs
-python -m cloud_signal.runners.run_market --market MajorETFs
-cloud-signal-dj30
+## Adding a market
+
+Add a `[[market]]` entry to `config/markets.toml` (the fields are described at
+the top of that file). The provider (`yahoo`, `oanda`, `kraken`)
+decides the interval codes and lookbacks; override a lookback per timeframe
+with `lookback = { d = "max" }`. To show it on the site, add it to
+`scans/markets.json` too.
+
+## How a scan works
+
+For each timeframe:
+
+1. fetch bars for all symbols (Yahoo in batches of 50 with retries; the other
+   providers per symbol, so one failure never stops the rest)
+2. calculate the Ichimoku columns once per symbol, from cache when the bars are unchanged
+3. derive the Cloud, TK Cross and Chikou signals in memory
+4. store each symbol's latest row in `data/<market>/<tf>/.latest_signals.sqlite3`
+   and aggregate them into `output/{cloud,tkx,chikou}/<prefix>-<signal>-<TF>.csv`
+
+Then the timeframes are merged into `output/sum/<prefix>-sum-cloud-tkx-merged.csv`
+and `output/sum/<prefix>-chikou-merged.csv` with their HTML pages, and any
+`extras` (such as the SPDR sector pages) run.
+
+## Debug files
+
+Per-symbol files (raw bars, `*_ichimokuTapy.csv`, `*_cloudCount.csv`,
+`*_tkxCount.csv`, `*_chikouCount.csv` and their `_latest.csv` rows) are not
+needed by the scans and are no longer written. To write them for inspection:
+
+```bash
+CLOUD_SIGNAL_WRITE_DEBUG_FILES=1 python -m cloud_signal.runners.run_market --market DJ30
 ```
 
-Notes
-- Yahoo-enabled runs reuse each symbol's existing raw-data CSV, normalize timestamps to UTC, refresh an overlapping recent window in batches of up to 20 symbols, and merge updated rows. If a batch request fails, the runner retries its symbols individually. The first run for a symbol still downloads the configured lookback; remove its raw-data CSV to force a full refetch.
-- The Major ETFs runner processes one symbol at a time and passes its Ichimoku DataFrame through the Cloud, TKx, and Chikou controllers. Each controller also retains standalone file-backed execution; both paths persist the established per-symbol CSV outputs.
-- Major ETFs fetches all symbols for a timeframe through the market-data model's batched loader, then processes each symbol from the returned in-memory data. Stage timings for market-data fetch, indicator/signal processing, aggregation, and merging are written to the runner log.
-- Signal writers preserve the full per-symbol history CSV and also write a `_latest.csv` sidecar containing its final row. Aggregators use the sidecar when present and fall back to the historical CSV for older data.
-- Each runner log ends with a timing-summary table of elapsed time and call count for every timed controller workflow stage, including symbol fetching, market-data loading, Ichimoku/signal calculation, aggregation, and merging. Individual stage timings are also logged as they complete. Major ETFs includes per-timeframe data, calculation, aggregation, and merge phases in the same summary. Runs remain sequential; use these timings to identify bottlenecks before considering concurrency.
-- The dispatcher accepts `--timeframes` to run a subset, for example `python -m cloud_signal.runners.run_market --market SPX500 --timeframes 1h d`. A partial run disables the multi-timeframe merger so it does not consume stale files from skipped timeframes; only per-timeframe outputs are refreshed. Major ETFs uses the same option and logs its stage timings.
-- The Flask-based `scripts/index_flask.py` is deprecated and intentionally ignored by smoke tests.
-- If you prefer to preserve original git history for a given entrypoint, use `git mv` to relocate that single file out of `scripts/` instead of adding a shim.
+## Environment variables
 
-## Site pages
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `CLOUD_SIGNAL_CACHE_DIR` | `.cache/cloud_signal` | Data cache location |
+| `CLOUD_SIGNAL_RAW_CACHE_TTL_SECONDS` | 0 | Treat cached Yahoo bars as fresh for this long, even from an earlier run. For development or offline runs only |
+| `CLOUD_SIGNAL_RUN_STARTED_AT` | set by `main` | Start of the run: bars downloaded after it are shared between markets |
+| `CLOUD_SIGNAL_YAHOO_BATCH_SIZE` | 50 | Symbols per Yahoo request |
+| `CLOUD_SIGNAL_WRITE_DEBUG_FILES` | off | Write the per-symbol debug files |
+| `CLOUD_SIGNAL_MARKETS_CONFIG` | `config/markets.toml` | Use another market config |
 
-- Each market's scan pages are written to `scans/<slug>/cloud.html`, `tk-cross.html` and `chikou.html`, and served as `/scans/<slug>/<scan>`, for example `/scans/sp500/cloud`. The Combined Scan is `/combined?market=<slug>&scans=cloud,tk`.
-- Markets, their slugs and display names are listed once in [`scans/markets.json`](scans/markets.json). The generator, the home page and the Combined Scan page all read it. To add a market to the site, add it there.
-- `_redirects` sends the old `/output/sum/*.csv.tabulator` URLs to the new ones on Cloudflare Pages. After changing `scans/markets.json`, regenerate it with `python -m cloud_signal.site_pages`.
-- Pages for CSVs outside `output/sum`, or not listed in `scans/markets.json`, are still written next to the CSV as `*.csv.tabulator.html`.
+## Logs
+
+Logs are written to `output/logs/`. Each run logs a timing line per stage
+(symbol refresh, each timeframe, the merges and extras), the processed symbol
+count per timeframe, and a summary of cache hits, misses and bytes.

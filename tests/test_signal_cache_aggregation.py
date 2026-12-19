@@ -205,8 +205,13 @@ def test_overlapping_markets_share_cached_signals(tmp_path, monkeypatch):
     second.process_dataframe(data)
 
     assert len(calculations) == 1
-    assert (spx_dir / "AAPL_cloudCount.csv").is_file()
-    assert (russell_dir / "AAPL_cloudCount.csv").is_file()
+    for directory in (spx_dir, russell_dir):
+        latest = read_latest_signal_data(
+            ["AAPL"], str(directory), "_cloudCount", "cloud"
+        )
+        assert latest["AAPL"]["Close"].tolist() == [10.0]
+        # Full-history CSVs are debug output only.
+        assert not (directory / "AAPL_cloudCount.csv").exists()
 
 
 def test_aggregator_uses_consolidated_latest_signal_store(

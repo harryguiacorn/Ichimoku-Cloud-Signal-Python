@@ -1,11 +1,12 @@
 import logging
+
 import pandas as pd
 import requests
 
 from cloud_signal.mvc.controllers._wikipedia import read_wikipedia_tables
 
 
-class Model(object):
+class Model:
     def __init__(self, __url, __fileNameCSV, __readHtmlMatch="") -> None:
         self.url = __url
         self.fileNameCSV = __fileNameCSV
@@ -115,7 +116,7 @@ class Model(object):
                 "Expected symbol/company columns not found in HTML table"
             )
 
-        self.df.rename(columns=cols_map, inplace=True)
+        self.df = self.df.rename(columns=cols_map)
 
         # Ensure symbol column is string and replace dots with dashes
         if "symbol" in self.df.columns:
@@ -139,11 +140,11 @@ class Model(object):
         return self.df[__columns]
 
 
-class View(object):
+class View:
     pass
 
 
-class Control(object):
+class Control:
     def __init__(self, model, view) -> None:
         self.model = model
         self.view = view

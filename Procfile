@@ -1,1 +1,0 @@
-web: python -m cloud_signal.runners.runDJ30

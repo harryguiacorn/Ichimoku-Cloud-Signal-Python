@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -21,9 +21,9 @@ def chikou_frame(rows):
 
 
 def test_session_date_rolls_early_utc_hours_back_to_previous_session():
-    assert lab.session_date(datetime(2026, 12, 18, 21, 30, tzinfo=timezone.utc)) == "2026-12-18"
+    assert lab.session_date(datetime(2026, 12, 18, 21, 30, tzinfo=UTC)) == "2026-12-18"
     # A US scan that finishes after midnight UTC still belongs to the day before.
-    assert lab.session_date(datetime(2026, 12, 19, 0, 40, tzinfo=timezone.utc)) == "2026-12-18"
+    assert lab.session_date(datetime(2026, 12, 19, 0, 40, tzinfo=UTC)) == "2026-12-18"
     # Hong Kong's 16:30 local scan is 08:30 UTC, the same day.
     hk = timezone(timedelta(hours=8))
     assert lab.session_date(datetime(2026, 12, 18, 16, 30, tzinfo=hk)) == "2026-12-18"
@@ -107,8 +107,8 @@ def write_market_csvs(root, closes, cloud_scores):
 
 
 def test_update_market_chains_index_and_is_idempotent_per_session(tmp_path):
-    day1 = datetime(2026, 12, 17, 8, 30, tzinfo=timezone.utc)
-    day2 = datetime(2026, 12, 18, 8, 30, tzinfo=timezone.utc)
+    day1 = datetime(2026, 12, 17, 8, 30, tzinfo=UTC)
+    day2 = datetime(2026, 12, 18, 8, 30, tzinfo=UTC)
 
     write_market_csvs(tmp_path, [10, 20, 40], [3, -2, 1])
     lab.update_market("hang-seng", tmp_path, day1)
@@ -126,7 +126,7 @@ def test_update_market_chains_index_and_is_idempotent_per_session(tmp_path):
 def test_scan_page_update_also_records_lab_history(tmp_path):
     write_market_csvs(tmp_path, [10, 20, 40], [3, -2, 1])
     record_page_update(tmp_path / "output" / "sum" / "HSI-sum-cloud-tkx-merged.csv",
-                       datetime(2026, 12, 18, 8, 30, tzinfo=timezone.utc))
+                       datetime(2026, 12, 18, 8, 30, tzinfo=UTC))
     assert lab.read_history("hang-seng", tmp_path)["dates"] == ["2026-12-18"]
 
 
@@ -136,7 +136,7 @@ def test_a_lab_failure_never_breaks_the_scan_page_update(tmp_path, monkeypatch):
 
     monkeypatch.setattr(lab, "update_market", boom)
     stamp = record_page_update(tmp_path / "output" / "sum" / "HSI-chikou-merged.csv",
-                               datetime(2026, 12, 18, 9, 0, tzinfo=timezone.utc))
+                               datetime(2026, 12, 18, 9, 0, tzinfo=UTC))
     assert stamp is not None
     assert (tmp_path / "scans" / "hang-seng" / "updated.json").exists()
 

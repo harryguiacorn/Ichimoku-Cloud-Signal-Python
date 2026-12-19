@@ -1,107 +1,43 @@
-import logging
-from abc import ABC, abstractmethod
+"""Chikou signal: close above the high (+1) or below the low (-1) of 26 bars
+ago, with a signed streak count that holds through neutral bars."""
 
 import numpy as np
 import pandas as pd
 
-from cloud_signal.mvc.core._csv_utils import write_latest_row
-from cloud_signal.mvc.core._signal_cache import (
-    get_cached_signal,
-    save_cached_signal,
-    signal_outputs_exist,
+from cloud_signal.mvc.core._signal_base import (
+    SignalControl,
+    SignalModel,
+    SignalProcessor,
+    View,
 )
 
-logger = logging.getLogger(__name__)
 
+class DataChikouSignal(SignalProcessor):
+    signal = "chikou"
+    output_suffix = "_chikouCount.csv"
+    signal_columns = ("Chikou Signal", "Chikou Signal Count", "Chikou State")
+    int_columns = ("Chikou Signal", "Chikou Signal Count")
+    output_columns = (
+        "Close",
+        "Chikou Signal",
+        "Chikou Signal Count",
+        "Chikou State",
+    )
 
-class DataOHLC(ABC):
-    @abstractmethod
-    def readLocalCsvData(self, symbols, csvPath):
-        pass
+    def compute(self, data):
+        signal = self.getChikouSignal(data["Close"], data["High"], data["Low"])
+        counts, states = self.getChikouState(signal)
+        return {
+            "Chikou Signal": signal,
+            "Chikou Signal Count": counts,
+            "Chikou State": states,
+        }
 
-
-class DataChikouSignal(DataOHLC):
-    def __init__(self, symbol, csvPath, use_datetime_format=False):
-        self.symbol = symbol
-        self.csvPath = csvPath
-        self.use_datetime_format = use_datetime_format
-
-    def check_yfinance_format(self, path, first_column):
-        data = pd.read_csv(path, header=[0])
-        if data.columns[0] == first_column:
-            return data
-
-        data = pd.read_csv(path, header=[0, 1])
-        data.columns = data.columns.droplevel(1)
-        first_cell_third_row = pd.read_csv(path, skiprows=2).columns[0]
-        data.columns = [first_cell_third_row, *data.columns[1:]]
-        return data.drop(data.index[0])
-
-    def setup(self, first_column, date_column, output_suffix):
-        path = self.csvPath + self.symbol + "_ichimokuTapy.csv"
-        try:
-            data = self.check_yfinance_format(path, first_column)
-        except (FileNotFoundError, pd.errors.EmptyDataError):
-            logger.warning("Error: %s not found or empty", path)
-            return
-
-        if date_column not in data.columns:
-            return
-
-        data.index = data[date_column]
-        source = data.copy()
-        cached = get_cached_signal(
-            "chikou", self.csvPath, self.symbol, source
-        )
-        if cached is None:
-            data["Chikou Signal"] = self.getChikouSignal(
-                data["Close"], data["High"], data["Low"]
-            )
-            data["Chikou Signal Count"], data["Chikou State"] = (
-                self.getChikouState(data["Chikou Signal"])
-            )
-        else:
-            data["Chikou Signal"] = cached["Chikou Signal"]
-            data["Chikou Signal Count"] = cached["Chikou Signal Count"]
-            data["Chikou State"] = cached["Chikou State"]
-        data["Chikou Signal"] = data["Chikou Signal"].astype("int64")
-        data["Chikou Signal Count"] = data["Chikou Signal Count"].astype(
-            "int64"
-        )
-        if cached is None:
-            save_cached_signal(
-                "chikou",
-                self.csvPath,
-                self.symbol,
-                source,
-                data,
-                ["Chikou Signal", "Chikou Signal Count", "Chikou State"],
-            )
-        if cached is not None and signal_outputs_exist(
-            self.csvPath, self.symbol, output_suffix
-        ):
-            return
-
-        header = [
-            date_column,
-            "Close",
-            "Chikou Signal",
-            "Chikou Signal Count",
-            "Chikou State",
-        ]
-        data.to_csv(
-            self.csvPath + self.symbol + output_suffix,
-            columns=header,
-            index=False,
-        )
-        write_latest_row(
-            data[header], self.csvPath + self.symbol + output_suffix
-        )
-
-    def getChikouSignal(self, close, high, low, kijun_period=26):
-        close_values = close.to_numpy()
-        high_values = high.to_numpy()
-        low_values = low.to_numpy()
+    @staticmethod
+    def getChikouSignal(close, high, low, kijun_period=26):
+        close_values = np.asarray(close, dtype=float)
+        high_values = np.asarray(high, dtype=float)
+        low_values = np.asarray(low, dtype=float)
         signal = np.zeros(len(close_values), dtype="int64")
         if len(close_values) > kijun_period:
             current_close = close_values[kijun_period:]
@@ -114,85 +50,8 @@ class DataChikouSignal(DataOHLC):
             )
         return signal.tolist()
 
-    def process_dataframe(self, data):
-        date_column = "Datetime" if self.use_datetime_format else "Date"
-        if date_column not in data.columns:
-            raise ValueError(
-                f"Input DataFrame must include a {date_column!r} column"
-            )
-
-        data = data.copy()
-        data.index = data[date_column]
-        source = data.copy()
-        cached = get_cached_signal(
-            "chikou", self.csvPath, self.symbol, source
-        )
-        if cached is not None:
-            data["Chikou Signal"] = cached["Chikou Signal"]
-            data["Chikou Signal Count"] = cached["Chikou Signal Count"]
-            data["Chikou State"] = cached["Chikou State"]
-            data["Chikou Signal"] = data["Chikou Signal"].astype("int64")
-            data["Chikou Signal Count"] = data[
-                "Chikou Signal Count"
-            ].astype("int64")
-            if not signal_outputs_exist(
-                self.csvPath, self.symbol, "_chikouCount.csv"
-            ):
-                header = [
-                    date_column,
-                    "Close",
-                    "Chikou Signal",
-                    "Chikou Signal Count",
-                    "Chikou State",
-                ]
-                data.to_csv(
-                    self.csvPath + self.symbol + "_chikouCount.csv",
-                    columns=header,
-                    index=False,
-                )
-                write_latest_row(
-                    data[header],
-                    self.csvPath + self.symbol + "_chikouCount.csv",
-                )
-            return data
-
-        data["Chikou Signal"] = self.getChikouSignal(
-            data["Close"], data["High"], data["Low"]
-        )
-        (
-            data["Chikou Signal Count"],
-            data["Chikou State"],
-        ) = self.getChikouState(data["Chikou Signal"])
-        data["Chikou Signal"] = data["Chikou Signal"].astype("int64")
-        data["Chikou Signal Count"] = data["Chikou Signal Count"].astype(
-            "int64"
-        )
-        save_cached_signal(
-            "chikou",
-            self.csvPath,
-            self.symbol,
-            source,
-            data,
-            ["Chikou Signal", "Chikou Signal Count", "Chikou State"],
-        )
-        header = [
-            date_column,
-            "Close",
-            "Chikou Signal",
-            "Chikou Signal Count",
-            "Chikou State",
-        ]
-        data.to_csv(
-            self.csvPath + self.symbol + "_chikouCount.csv",
-            columns=header,
-            index=False,
-        )
-        write_latest_row(
-            data[header], self.csvPath + self.symbol + "_chikouCount.csv"
-        )
-        return data
-
-    def getChikouState(self, signals):
+    @staticmethod
+    def getChikouState(signals):
         signal_series = pd.Series(signals).fillna(0)
         active = signal_series.isin([1, -1]).to_numpy()
         signal_values = np.where(
@@ -222,56 +81,20 @@ class DataChikouSignal(DataOHLC):
         ).tolist()
         return counts, states
 
-    def getChikouStateLabel(self, direction):
+    @staticmethod
+    def getChikouStateLabel(direction):
         return {
             1: "above chikou",
             -1: "below chikou",
         }.get(direction, "neutral chikou")
 
-    def readLocalCsvData(self, symbols, csvPath):
-        pass
 
-    def main(self):
-        if self.use_datetime_format:
-            self.setup("Datetime", "Datetime", "_chikouCount.csv")
-        else:
-            self.setup("Date", "Date", "_chikouCount.csv")
-
-
-class Model(object):
-    def __init__(self, csvPath, assetListPath, use_datetime_format=False):
-        self.csvPath = csvPath
-        self.assetListPath = assetListPath
-        self.use_datetime_format = use_datetime_format
-
-    def readAssetList(self):
-        data = pd.read_csv(self.assetListPath)
-        data = data.dropna(subset=["symbol"])
-        symbols = data["symbol"].astype(str).str.replace("/", "", regex=False)
-        return symbols.str.strip()[
-            ~symbols.str.lower().str.startswith("nan")
-        ].tolist()
-
-
-class Control(object):
-    def __init__(self, model, view):
-        self.model = model
-        self.view = view
-
-    def main(self):
-        for symbol in self.model.readAssetList():
-            DataChikouSignal(
-                symbol, self.model.csvPath, self.model.use_datetime_format
-            ).main()
-
-    def process_dataframe(self, symbol, data):
-        processor = DataChikouSignal(
-            symbol,
-            self.model.csvPath,
-            self.model.use_datetime_format,
-        )
-        return processor.process_dataframe(data)
-
-
-class View(object):
+class Model(SignalModel):
     pass
+
+
+class Control(SignalControl):
+    processor_class = DataChikouSignal
+
+
+__all__ = ["Control", "DataChikouSignal", "Model", "View"]

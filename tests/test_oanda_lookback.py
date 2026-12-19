@@ -7,34 +7,20 @@ import pandas as pd
 import pytest
 from tapy import Indicators
 
-from cloud_signal.mvc.controllers import GetDataOanda
+from cloud_signal.pipeline import get_market
+from cloud_signal.providers import PROVIDER_TIMEFRAMES
 
 # Senkou Span B period (52) + forward displacement (26)
 MIN_ICHIMOKU_BARS = 52 + 26
 
 
 @pytest.fixture
-def requested(monkeypatch):
-    calls = {}
-
-    class FakeModel:
-        def __init__(self, csv_path, asset_list, interval, lookback, *_):
-            calls[interval] = (csv_path, lookback)
-
-    class FakeControl:
-        def __init__(self, model, view):
-            pass
-
-        def main(self):
-            pass
-
-        def showAssetList(self):
-            pass
-
-    monkeypatch.setattr(GetDataOanda, "Model", FakeModel)
-    monkeypatch.setattr(GetDataOanda, "Control", FakeControl)
-    GetDataOanda.main(True, True, True, True, True)
-    return calls
+def requested():
+    spec = get_market("Oanda")
+    return {
+        timeframe.interval: (spec.data_path(timeframe), timeframe.lookback)
+        for timeframe in spec.timeframes
+    }
 
 
 def test_every_oanda_timeframe_is_fetched(requested):
@@ -46,6 +32,12 @@ def test_every_oanda_timeframe_is_fetched(requested):
 def test_oanda_lookback_is_long_enough_for_ichimoku(requested, interval):
     lookback = int(requested[interval][1])
     assert lookback >= MIN_ICHIMOKU_BARS
+
+
+@pytest.mark.parametrize("provider", ["oanda", "kraken"])
+def test_counted_lookbacks_are_long_enough_for_ichimoku(provider):
+    for interval, lookback in PROVIDER_TIMEFRAMES[provider].values():
+        assert int(lookback) >= MIN_ICHIMOKU_BARS, (provider, interval)
 
 
 def _candles(n):

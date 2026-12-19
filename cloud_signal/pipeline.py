@@ -1,0 +1,439 @@
+"""Generic market scan, configured by ``config/markets.toml``.
+
+For every timeframe of a market:
+
+1. fetch OHLC bars for all symbols (provider caches make refreshes incremental)
+2. calculate Ichimoku columns once per symbol (cached per source frame)
+3. derive the Cloud, TK Cross and Chikou signals in memory from that frame
+4. aggregate each signal's latest row per symbol into one table
+
+then merge the timeframes into the multi-timeframe score tables and pages,
+and run any market-specific extra steps.
+"""
+
+from __future__ import annotations
+
+import importlib
+import logging
+import os
+import tomllib
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import pandas as pd
+
+from cloud_signal.cache import (
+    frame_fingerprint,
+    get_cached_dataframe,
+    record_metric,
+    save_cached_dataframe,
+)
+from cloud_signal.mvc.core import DataChikouSignalAggregatorMVC as chikou_aggregator
+from cloud_signal.mvc.core import DataChikouSignalMultiTimeframeMerger as chikou_merger
+from cloud_signal.mvc.core import DataCloudSignalAggregatorMVC as cloud_aggregator
+from cloud_signal.mvc.core import DataCloudSignalMultiTimeframeMerger as cloud_merger
+from cloud_signal.mvc.core import DataSumCloudTKxSignalMultiTimeframeMerger as sum_merger
+from cloud_signal.mvc.core import DataTKxSignalAggregatorMVC as tkx_aggregator
+from cloud_signal.mvc.core import DataTKxSignalMultiTimeframeMerger as tkx_merger
+from cloud_signal.mvc.core._csv_utils import (
+    debug_files_enabled,
+    flush_latest_signal_store,
+)
+from cloud_signal.mvc.core._signal_base import DATE_COLUMNS, prepare_signal_frame
+from cloud_signal.mvc.core.DataChikouSignalMVC import DataChikouSignal
+from cloud_signal.mvc.core.DataCloudSignalMVC import DataCloudSignal
+from cloud_signal.mvc.core.DataPandasMVC import (
+    ICHIMOKU_CACHE_VERSION,
+    calculate_ichimoku,
+)
+from cloud_signal.mvc.core.DataPandasMVC import Model as YahooModel
+from cloud_signal.mvc.core.DataTKxSignalMVC import DataTKxSignal
+from cloud_signal.paths import PROJECT_ROOT
+from cloud_signal.providers import (
+    FETCHERS,
+    PROVIDER_TIMEFRAMES,
+    fetch_yahoo,
+    read_symbols,
+)
+from cloud_signal.sector_pages import EXTRAS
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config" / "markets.toml"
+SIGNAL_PROCESSORS = (DataCloudSignal, DataTKxSignal, DataChikouSignal)
+# (file suffix, column label) for each timeframe key.
+TIMEFRAME_NAMES = {
+    "1h": ("1H", "1H"),
+    "4h": ("4H", "4H"),
+    "d": ("D", "1D"),
+    "w": ("W", "1W"),
+    "m": ("M", "1M"),
+}
+INTRADAY = {"1h", "4h"}
+DEFAULT_MIN_COVERAGE = 0.8
+
+
+class IncompleteScanError(RuntimeError):
+    """Raised after a market run in which too few symbols were processed."""
+
+
+@dataclass(frozen=True)
+class Timeframe:
+    key: str        # folder name, e.g. "d"
+    suffix: str     # output file suffix, e.g. "D"
+    label: str      # column prefix, e.g. "1D"
+    interval: str   # provider interval code, e.g. "1d"
+    lookback: str   # provider lookback, e.g. "10y"
+
+
+@dataclass(frozen=True)
+class MarketSpec:
+    name: str
+    provider: str
+    asset_list: str
+    data_dir: str
+    file_prefix: str
+    cloud_title: str
+    chikou_title: str
+    timeframes: tuple[Timeframe, ...]
+    chikou_prefix: str = ""
+    symbols: str | None = None
+    extras: tuple[str, ...] = ()
+    enabled: bool = True
+    min_coverage: float = DEFAULT_MIN_COVERAGE
+    raw: dict = field(default_factory=dict, compare=False, repr=False)
+
+    def data_path(self, timeframe: Timeframe) -> str:
+        return f"{self.data_dir}/{timeframe.key}/"
+
+    @property
+    def chikou_name(self) -> str:
+        return self.chikou_prefix or self.file_prefix
+
+    def select(self, keys: Iterable[str] | None) -> tuple[Timeframe, ...]:
+        if keys is None:
+            return self.timeframes
+        if isinstance(keys, str):
+            keys = [keys]
+        requested = {key.lower() for key in keys}
+        available = {timeframe.key for timeframe in self.timeframes}
+        unknown = requested - available
+        if unknown:
+            raise ValueError(
+                f"Unsupported timeframe(s) for {self.name}: "
+                f"{', '.join(sorted(unknown))}"
+            )
+        if not requested:
+            raise ValueError("At least one timeframe must be selected")
+        return tuple(t for t in self.timeframes if t.key in requested)
+
+
+# ------------------------------------------------------------------ config
+
+
+def _build_spec(raw: dict) -> MarketSpec:
+    provider = raw["provider"]
+    if provider not in FETCHERS:
+        raise ValueError(f"{raw['name']}: unknown provider {provider!r}")
+    provider_timeframes = PROVIDER_TIMEFRAMES[provider]
+    overrides = raw.get("lookback", {})
+    timeframes = []
+    for key in raw["timeframes"]:
+        if key not in provider_timeframes:
+            raise ValueError(
+                f"{raw['name']}: timeframe {key!r} is not offered by {provider}"
+            )
+        interval, lookback = provider_timeframes[key]
+        suffix, label = TIMEFRAME_NAMES[key]
+        timeframes.append(
+            Timeframe(key, suffix, label, interval, overrides.get(key, lookback))
+        )
+    unknown_extras = set(raw.get("extras", [])) - EXTRAS.keys()
+    if unknown_extras:
+        raise ValueError(f"{raw['name']}: unknown extras {sorted(unknown_extras)}")
+    return MarketSpec(
+        name=raw["name"],
+        provider=provider,
+        asset_list=raw["asset_list"],
+        data_dir=raw["data_dir"].rstrip("/"),
+        file_prefix=raw["file_prefix"],
+        chikou_prefix=raw.get("chikou_prefix", ""),
+        cloud_title=raw["cloud_title"],
+        chikou_title=raw["chikou_title"],
+        symbols=raw.get("symbols"),
+        timeframes=tuple(timeframes),
+        extras=tuple(raw.get("extras", [])),
+        enabled=raw.get("enabled", True),
+        min_coverage=float(raw.get("min_coverage", DEFAULT_MIN_COVERAGE)),
+        raw=dict(raw),
+    )
+
+
+def load_markets(config_path: Path | str | None = None) -> list[MarketSpec]:
+    path = Path(
+        config_path
+        or os.getenv("CLOUD_SIGNAL_MARKETS_CONFIG")
+        or DEFAULT_CONFIG_PATH
+    )
+    with path.open("rb") as handle:
+        return [_build_spec(raw) for raw in tomllib.load(handle)["market"]]
+
+
+def get_market(name: str, config_path: Path | str | None = None) -> MarketSpec:
+    for spec in load_markets(config_path):
+        if spec.name.casefold() == name.casefold():
+            return spec
+    raise KeyError(f"Unknown market: {name}")
+
+
+# --------------------------------------------------------------- per symbol
+
+
+def _numeric_columns(frame: pd.DataFrame) -> pd.DataFrame:
+    """Parse numeric text columns (some APIs return prices as strings)."""
+    converted = {}
+    for column in frame.columns:
+        if column in DATE_COLUMNS or frame[column].dtype != object:
+            continue
+        try:
+            converted[column] = pd.to_numeric(frame[column])
+        except (TypeError, ValueError):
+            continue
+    return frame.assign(**converted) if converted else frame
+
+
+def to_signal_frame(ichimoku: pd.DataFrame) -> pd.DataFrame:
+    """Ichimoku frame with its date as a column, ready for the signals."""
+    index_name = ichimoku.index.name
+    if index_name in DATE_COLUMNS and index_name not in ichimoku.columns:
+        return ichimoku.reset_index()
+    return ichimoku
+
+
+def _provider_ichimoku(spec, timeframe, symbol, data):
+    """Cached Ichimoku columns for a non-Yahoo provider's bars."""
+    data = _numeric_columns(data)
+    identity = (
+        f"ichimoku:{spec.provider}:{symbol}:{timeframe.interval}:"
+        f"{timeframe.lookback}"
+    )
+    fingerprint = frame_fingerprint(data)
+    result = get_cached_dataframe(
+        "ichimoku", identity, data, ICHIMOKU_CACHE_VERSION, fingerprint=fingerprint
+    )
+    if result is None:
+        result = calculate_ichimoku(data.copy())
+        save_cached_dataframe(
+            "ichimoku",
+            identity,
+            data,
+            result,
+            ICHIMOKU_CACHE_VERSION,
+            fingerprint=fingerprint,
+        )
+        record_metric("ichimoku.full_calculations")
+    return result
+
+
+def _write_debug_ichimoku(data_path: str, symbol: str, ichimoku: pd.DataFrame):
+    if debug_files_enabled():
+        ichimoku.to_csv(Path(data_path) / f"{symbol}_ichimokuTapy.csv")
+
+
+# -------------------------------------------------------------- timeframe
+
+
+@dataclass
+class TimeframeResult:
+    timeframe: Timeframe
+    symbols: int
+    processed: int
+    date_column: str
+
+    @property
+    def coverage(self) -> float:
+        return self.processed / self.symbols if self.symbols else 1.0
+
+
+def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
+    data_path = spec.data_path(timeframe)
+    Path(data_path).mkdir(parents=True, exist_ok=True)
+    symbols = read_symbols(spec.asset_list)
+
+    yahoo_model = None
+    if spec.provider == "yahoo":
+        yahoo_model = YahooModel(
+            data_path, spec.asset_list, timeframe.interval, timeframe.lookback, True
+        )
+        frames = fetch_yahoo(
+            symbols, timeframe.interval, timeframe.lookback, data_path, yahoo_model
+        )
+    else:
+        frames = FETCHERS[spec.provider](
+            symbols, timeframe.interval, timeframe.lookback, data_path
+        )
+
+    processed = 0
+    date_column = "Datetime" if timeframe.key in INTRADAY else "Date"
+    for symbol, data in frames.items():
+        try:
+            if yahoo_model is not None:
+                ichimoku = yahoo_model.createIchimokuDataTapyForSymbol(symbol, data)
+            else:
+                ichimoku = _provider_ichimoku(spec, timeframe, symbol, data)
+                _write_debug_ichimoku(data_path, symbol, ichimoku)
+            frame, fingerprint = prepare_signal_frame(to_signal_frame(ichimoku))
+            date_column = str(frame.index.name)
+            for processor in SIGNAL_PROCESSORS:
+                processor(symbol, data_path).process_dataframe(
+                    frame, fingerprint=fingerprint
+                )
+            processed += 1
+        except Exception:
+            logger.exception(
+                "%s %s: failed to process %s", spec.name, timeframe.label, symbol
+            )
+    flush_latest_signal_store()
+    logger.info(
+        "%s %s: processed %d of %d symbols",
+        spec.name,
+        timeframe.label,
+        processed,
+        len(symbols),
+    )
+    _aggregate(spec, timeframe, date_column == "Datetime")
+    return TimeframeResult(timeframe, len(symbols), processed, date_column)
+
+
+def _aggregate(spec: MarketSpec, timeframe: Timeframe, use_datetime: bool):
+    data_path = spec.data_path(timeframe)
+    for module, kind, prefix in (
+        (cloud_aggregator, "cloud", spec.file_prefix),
+        (tkx_aggregator, "tkx", spec.file_prefix),
+    ):
+        module.Control(
+            module.Model(
+                data_path,
+                spec.asset_list,
+                f"output/{kind}/",
+                f"{prefix}-{kind}-{timeframe.suffix}",
+                timeframe.label,
+                use_datetime,
+            )
+        ).main()
+    chikou_aggregator.Control(
+        chikou_aggregator.Model(
+            data_path,
+            spec.asset_list,
+            "output/chikou/",
+            f"{spec.chikou_name}-chikou-{timeframe.suffix}",
+            timeframe.label,
+            spec.chikou_title,
+        )
+    ).main()
+
+
+# ------------------------------------------------------------------ merges
+
+
+def merge_timeframes(spec: MarketSpec) -> None:
+    labels = [t.label for t in spec.timeframes]
+    suffixes = [t.suffix for t in spec.timeframes]
+    prefix = spec.file_prefix
+    for module, kind, label in (
+        (cloud_merger, "cloud", "Cloud"),
+        (tkx_merger, "tkx", "TKx"),
+    ):
+        module.Control(
+            module.Model(
+                [f"output/{kind}/{prefix}-{kind}-{s}.csv" for s in suffixes],
+                f"output/{kind}/{prefix}-{kind}-merged.csv",
+                [[f"{lb} {label} Direction", f"{lb} {label} Count"] for lb in labels],
+                [f"{lb} {label} Score" for lb in labels] + [f"{label} Score Sum"],
+            )
+        ).main()
+
+    sum_merger.Control(
+        sum_merger.Model(
+            [
+                f"output/cloud/{prefix}-cloud-merged.csv",
+                f"output/tkx/{prefix}-tkx-merged.csv",
+            ],
+            f"output/sum/{prefix}-sum-cloud-tkx-merged.csv",
+            ["Cloud Score Sum", "TKx Score Sum"],
+            ["Total Score Sum"],
+            spec.cloud_title,
+        ),
+        sum_merger.View(),
+    ).main()
+
+    chikou = spec.chikou_name
+    chikou_merger.Control(
+        chikou_merger.Model(
+            [f"output/chikou/{chikou}-chikou-{s}.csv" for s in suffixes],
+            f"output/sum/{chikou}-chikou-merged.csv",
+            [[f"{lb} Chikou Direction", f"{lb} Chikou Count"] for lb in labels],
+            ["Chikou Score Sum"],
+            spec.chikou_title,
+        ),
+        chikou_merger.View(),
+    ).main()
+
+
+# -------------------------------------------------------------------- run
+
+
+def refresh_symbols(spec: MarketSpec) -> None:
+    """Update the market's asset list from its source, if it has one."""
+    if not spec.symbols:
+        return
+    module = importlib.import_module(f"cloud_signal.mvc.controllers.{spec.symbols}")
+    try:
+        module.main(True)
+    except Exception:
+        logger.exception(
+            "%s: symbol refresh failed; using the existing asset list", spec.name
+        )
+
+
+def run(
+    spec: MarketSpec,
+    timeframes: Iterable[str] | None = None,
+    *,
+    update_symbols: bool = True,
+) -> list[TimeframeResult]:
+    """Run a market scan. A partial timeframe selection skips the merges."""
+    from cloud_signal.runners._bootstrap import timed_stage
+
+    selected = spec.select(timeframes)
+    if update_symbols:
+        with timed_stage(logger, f"{spec.name} symbol refresh"):
+            refresh_symbols(spec)
+
+    results = []
+    for timeframe in selected:
+        with timed_stage(logger, f"{spec.name} {timeframe.label} scan"):
+            results.append(run_timeframe(spec, timeframe))
+
+    if len(selected) == len(spec.timeframes):
+        with timed_stage(logger, f"{spec.name} multi-timeframe merge"):
+            merge_timeframes(spec)
+        for extra in spec.extras:
+            with timed_stage(logger, f"{spec.name} {extra}"):
+                EXTRAS[extra]()
+    else:
+        logger.info(
+            "%s: partial timeframe selection; skipping merges", spec.name
+        )
+
+    incomplete = [r for r in results if r.coverage < spec.min_coverage]
+    if incomplete:
+        details = ", ".join(
+            f"{r.timeframe.label} {r.processed}/{r.symbols}" for r in incomplete
+        )
+        raise IncompleteScanError(
+            f"{spec.name}: too few symbols processed ({details}); "
+            f"minimum coverage is {spec.min_coverage:.0%}"
+        )
+    return results

@@ -110,8 +110,7 @@ def test_validate_asset_list_invalid_nan(tmp_path: Path):
 
 
 def test_read_asset_list_normalizes_symbols_and_skips_invalid(tmp_path: Path):
-    from cloud_signal.mvc.core.DataTKxSignalMVC import Model
-    import os
+    from cloud_signal.mvc.core._aggregator import read_asset_list
 
     asset_file = tmp_path / "asset_list.csv"
     asset_file.write_text(
@@ -124,31 +123,14 @@ def test_read_asset_list_normalizes_symbols_and_skips_invalid(tmp_path: Path):
         "nan.L,Bad Symbol\n"
     )
 
-    data_dir = tmp_path / "data"
-    data_dir.mkdir()
-    (data_dir / "AAPL.csv").write_text(
-        "Date,Open,High,Low,Close\n2026-08-11,100,101,99,100"
-    )
-    (data_dir / "MSFT.csv").write_text(
-        "Date,Open,High,Low,Close\n2026-08-11,200,201,199,200"
-    )
-    (data_dir / "GOOG.csv").write_text(
-        "Date,Open,High,Low,Close\n2026-08-11,300,301,299,300"
-    )
-
-    model = Model(str(data_dir) + os.sep, str(asset_file))
-    symbols = model.readAssetList(model.assetListPath)
+    symbols = read_asset_list(asset_file)["symbol"].tolist()
 
     assert symbols == ["AAPL", "MSFT", "GOOG"]
-    assert all(isinstance(symbol, str) for symbol in symbols)
-    assert all(not symbol.lower().startswith("nan") for symbol in symbols)
-
-    ohlc = model.readLocalCsvData(symbols, model.csvPath)
-    assert set(ohlc.keys()) == {"AAPL", "MSFT", "GOOG"}
 
 
 def test_wiki_symbol_reader_drops_blank_last_row():
     import pandas as pd
+
     from cloud_signal.mvc.controllers.GetSymbolFTSE250 import Model
 
     model = Model("https://example.com", "asset_list/FTSE250.csv", "Company")
@@ -169,6 +151,7 @@ def test_dow_jones_reader_does_not_depend_on_wikipedia_table_caption(
     monkeypatch,
 ):
     import pandas as pd
+
     from cloud_signal.mvc.controllers.GetSymbolDowJones30 import Model
 
     class Response:
@@ -178,11 +161,11 @@ def test_dow_jones_reader_does_not_depend_on_wikipedia_table_caption(
             pass
 
     monkeypatch.setattr(
-        "src.mvc.controllers.GetSymbolDowJones30.requests.get",
+        "cloud_signal.mvc.controllers._wikipedia.requests.get",
         lambda url, headers, timeout: Response(),
     )
     monkeypatch.setattr(
-        "src.mvc.controllers.GetSymbolDowJones30.pd.read_html",
+        "cloud_signal.mvc.controllers._wikipedia.pd.read_html",
         lambda html: [
             pd.DataFrame({"Other": ["unrelated"], "Value": [1]}),
             pd.DataFrame({"Company": ["Alpha"], "Symbol": ["BRK.B"]}),
@@ -196,3 +179,17 @@ def test_dow_jones_reader_does_not_depend_on_wikipedia_table_caption(
 
     assert list(model.df["symbol"]) == ["BRK-B"]
     assert list(model.df["name"]) == ["Alpha"]
+
+
+def test_repeated_symbols_are_read_once(tmp_path):
+    from cloud_signal.mvc.core._aggregator import read_asset_list
+    from cloud_signal.providers import read_symbols
+
+    path = tmp_path / "assets.csv"
+    path.write_text(
+        "symbol,name\nLTC/USD,LTCUSD\nBTC/USD,BTCUSD\nLTC/USD,LTCUSD\n",
+        encoding="utf-8",
+    )
+
+    assert read_symbols(str(path)) == ["LTC/USD", "BTC/USD"]
+    assert read_asset_list(path)["symbol"].tolist() == ["LTCUSD", "BTCUSD"]
