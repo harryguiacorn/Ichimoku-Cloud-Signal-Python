@@ -6,12 +6,12 @@
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <link rel="stylesheet" href="../../css/html_creator.css">
           <title>XLE - Energy Cloud Scan</title>
-          <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css">
-          <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+          <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+          <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" integrity="sha384-ok3J6xA9oQqai5C9ytYveFsBeKgoGk4T+NExsr6hoIKjZdv9SJcmx2mafwUWRNf9" crossorigin="anonymous">
           <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
-          <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
-          <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-          <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+          <script src="https://code.jquery.com/jquery-3.7.0.js" integrity="sha384-ogycHROOTGA//2Q8YUfjz1Sr7xMOJTUmY2ucsPVuXAg4CtpgQJQzGZsX768KqetU" crossorigin="anonymous"></script>
+          <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js" integrity="sha384-cjmdOgDzOE22dUheI5E6Gzd3upfmReW8N1y/4jwKQE50KYcvFKZJA9JxWgQOzqwQ" crossorigin="anonymous"></script>
+          <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js" integrity="sha384-PgPBH0hy6DTJwu7pTf6bkRqPlf/+pjUBExpr/eIfzszlGYFlF9Wi9VTAJODPhgCO" crossorigin="anonymous"></script>
       </head>
       <body>
         <nav class="scan-navigation" aria-label="Page navigation">
@@ -267,25 +267,6 @@
           }
         };
 
-        const wrapHeaderLabel = (label, columnIndex, isChikou) => {
-          const cleaned = String(label).trim();
-          if (!cleaned) return cleaned;
-
-          const firstWrapIndex = isChikou ? 1 : 2;
-          if (columnIndex >= firstWrapIndex) {
-            const parts = cleaned.split(/\s+/);
-            if (parts.length >= 2 && !['Symbol', 'Name', 'Close', 'Date'].includes(parts[0])) {
-              if (/^(1H|4H|1D|1W|1M|3M|6M|1Y)/.test(parts[0])) {
-                return `${parts[0]}<br>${parts.slice(1).join(' ')}`;
-              }
-              if (['Cloud', 'Chikou', 'TKx', 'TK', 'Total', 'Score', 'Signal', 'Count', 'State', 'Direction'].includes(parts[0])) {
-                return `${parts[0]}<br>${parts.slice(1).join(' ')}`;
-              }
-            }
-          }
-          return cleaned;
-        };
-
         $(document).ready(function() {
           const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
           document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
@@ -297,15 +278,6 @@
               event.clientY < bounds.top || event.clientY > bounds.bottom
             ) {
               searchHelpDialog.close();
-            }
-          });
-
-          const isChikou = $('#dataTable_1 thead th').toArray().some((th) => th.textContent.includes('Chikou'));
-          $('#dataTable_1 thead th').each(function(index) {
-            const raw = $(this).text().trim();
-            const wrapped = wrapHeaderLabel(raw, index, isChikou);
-            if (wrapped !== raw) {
-              $(this).html(wrapped);
             }
           });
 
