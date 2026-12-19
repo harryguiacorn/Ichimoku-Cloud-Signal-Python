@@ -1,9 +1,11 @@
+import json
+import logging
+import time
+
 import pandas as pd
 import requests
-import json
-import time
+
 from cloud_signal.cache import get_cached_json, save_cached_json
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -116,7 +118,7 @@ class Model:
         headers = {"Accept": "application/json"}
 
         self.response = requests.request(
-            "GET", url, headers=headers, data=payload
+            "GET", url, headers=headers, data=payload, timeout=30
         )
 
         # Check if the response status code is 200 (OK)
@@ -252,7 +254,7 @@ class Controller:
             # Log the error status code
             logger.error(
                 "Error fetching data: status_code=%s",
-                self.model.response.status_code,
+                getattr(self.model.response, "status_code", None),
             )
 
     def save_json(self, filePath="data.json"):

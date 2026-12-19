@@ -1,8 +1,9 @@
+import functools
 import json
 import logging
 import os
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import pandas as pd
@@ -19,13 +20,19 @@ RAW_CACHE_TTL_SECONDS = 900
 RAW_CACHE_VERSION = "oanda-v1"
 
 
+@functools.cache
+def _load_env_file() -> None:
+    """Read .env once per process (it was read on every request)."""
+    load_dotenv()
+
+
 class DataOandaAPI:
     def __init__(self):
         self.data = None
 
     @staticmethod
     def _credentials() -> tuple[str, str | None]:
-        load_dotenv()
+        _load_env_file()
         token = os.getenv("OANDA_ACCESS_TOKEN")
         if not token:
             raise RuntimeError(
@@ -35,7 +42,7 @@ class DataOandaAPI:
 
     @staticmethod
     def _base_url() -> str:
-        load_dotenv()
+        _load_env_file()
         return os.getenv("OANDA_API_URL", DEFAULT_API_URL).rstrip("/")
 
     def _get_json(
@@ -99,7 +106,7 @@ class DataOandaAPI:
                             self._granularity_seconds(granularity) * count
                         )
                         gap = (
-                            datetime.now(timezone.utc) - latest_datetime
+                            datetime.now(UTC) - latest_datetime
                         ).total_seconds()
                     except (TypeError, ValueError):
                         logger.warning(
@@ -182,15 +189,19 @@ class DataOandaAPI:
     def json_to_csv(
         self, data: dict[str, Any], filePath="data.csv"
     ) -> pd.DataFrame:
+        df = self.candles_to_frame(data)
+        df.to_csv(filePath, index=False)
+        return df
+
+    @staticmethod
+    def candles_to_frame(data: dict[str, Any]) -> pd.DataFrame:
         candles = data["candles"]
         df = pd.DataFrame([candle["mid"] for candle in candles])
         df["Datetime"] = pd.to_datetime(
             [candle["time"] for candle in candles], utc=True
         )
         df.columns = ["Open", "High", "Low", "Close", "Datetime"]
-        df = df[["Datetime", "Open", "High", "Low", "Close"]]
-        df.to_csv(filePath, index=False)
-        return df
+        return df[["Datetime", "Open", "High", "Low", "Close"]]
 
 
 if __name__ == "__main__":

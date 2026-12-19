@@ -1,336 +1,169 @@
-[[market]]
-name = "DJ30"
-module = "runDJ30"
-asset_list = "asset_list/DowJones30.csv"
-data_dir = "data/dowjones30"
-output_dir = "output/dowjones30"
-timeframes = ["1h", "d", "w", "m"]
-fetch_symbols = true
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = "fetch_symbols_latest_DJ30"
-enabled = true
-
-[market.runtime]
-fetch_symbols_latest_DJ30 = true
-fetch_DJ30_1H = true
-fetch_DJ30_D = true
-fetch_DJ30_W = true
-fetch_DJ30_M = true
-fetch_kijun_analysis = false
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_DJ30 = true
-fetch_kicker = false
-
-[[market]]
-name = "FTSE100"
-module = "runFTSE100"
-asset_list = "asset_list/FTSE100.csv"
-data_dir = "data/ftse100"
-output_dir = "output/ftse100"
-timeframes = ["1h", "d", "w", "m"]
-fetch_symbols = true
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = "fetch_symbols_latest_FTSE100"
-enabled = true
-
-[market.runtime]
-fetch_symbols_latest_FTSE100 = true
-fetch_FTSE100_1H = true
-fetch_FTSE100_D = true
-fetch_FTSE100_W = true
-fetch_FTSE100_M = true
-fetch_kijun_analysis = false
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_FTSE100 = true
-fetch_kicker = false
-
-[[market]]
-name = "FTSE250"
-module = "runFTSE250"
-asset_list = "asset_list/FTSE250.csv"
-data_dir = "data/ftse250"
-output_dir = "output/ftse250"
-timeframes = ["1h", "d", "w", "m"]
-fetch_symbols = true
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = "fetch_symbols_latest_FTSE250"
-enabled = true
-
-[market.runtime]
-fetch_symbols_latest_FTSE250 = true
-fetch_FTSE250_1H = true
-fetch_FTSE250_D = true
-fetch_FTSE250_W = true
-fetch_FTSE250_M = true
-fetch_kijun_analysis = false
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_FTSE250 = true
-fetch_kicker = false
-
-[[market]]
-name = "Futures"
-module = "runFutures"
-asset_list = "asset_list/Futures.csv"
-data_dir = "data/futures"
-output_dir = "output/futures"
-timeframes = ["1h", "d", "w", "m"]
-fetch_symbols = true
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = "fetch_symbols_latest_Futures"
-enabled = true
-
-[market.runtime]
-fetch_symbols_latest_Futures = true
-fetch_Futures_1H = true
-fetch_Futures_D = true
-fetch_Futures_W = true
-fetch_Futures_M = true
-fetch_kijun_analysis = false
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_Futures = true
-fetch_kicker = false
-
-[[market]]
-name = "CurrencyFutures"
-module = "runCurrencyFutures"
-asset_list = "asset_list/FuturesCurrency.csv"
-data_dir = "data/futurescurrency"
-output_dir = "output/futurescurrency"
-timeframes = ["1h", "d", "w", "m"]
-fetch_symbols = false
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = "fetch_symbols_latest_CurrencyFutures"
-enabled = true
-
-[market.runtime]
-fetch_symbols_latest_CurrencyFutures = false
-fetch_CurrencyFutures_1H = true
-fetch_CurrencyFutures_D = true
-fetch_CurrencyFutures_W = true
-fetch_CurrencyFutures_M = true
-fetch_kijun_analysis = false
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_CurrencyFutures = true
-fetch_kicker = false
-
-[[market]]
-name = "HSI"
-module = "runHSI"
-asset_list = "asset_list/HSI.csv"
-data_dir = "data/hsi"
-output_dir = "output/hsi"
-timeframes = ["1h", "d", "w", "m"]
-fetch_symbols = true
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = "fetch_symbols_latest_HSI"
-enabled = true
-
-[market.runtime]
-fetch_symbols_latest_HSI = true
-fetch_HSI_1H = true
-fetch_HSI_D = true
-fetch_HSI_W = true
-fetch_HSI_M = true
-fetch_kijun_analysis = false
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_HSI = true
-fetch_kicker = false
-
-[[market]]
-name = "Nas100"
-module = "runNas100"
-asset_list = "asset_list/Nasdaq100.csv"
-data_dir = "data/nasdaq100"
-output_dir = "output/nasdaq100"
-timeframes = ["1h", "d", "w", "m"]
-fetch_symbols = true
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = "fetch_symbols_latest_Nas100"
-enabled = true
-
-[market.runtime]
-fetch_symbols_latest_Nas100 = true
-fetch_Nas100_1H = true
-fetch_Nas100_D = true
-fetch_Nas100_W = true
-fetch_Nas100_M = true
-fetch_kijun_analysis = false
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_Nas100 = true
-fetch_kicker = false
-
-[[market]]
-name = "Oanda"
-module = "runOanda"
-asset_list = "asset_list/Oanda.csv"
-data_dir = "data/oanda"
-output_dir = "output/oanda"
-timeframes = ["1h", "4h", "d", "w", "m"]
-fetch_symbols = false
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = ""
-enabled = true
-
-[market.runtime]
-fetch_Oanda_1H = true
-fetch_Oanda_4H = true
-fetch_Oanda_D = true
-fetch_Oanda_W = true
-fetch_Oanda_M = true
-fetch_kijun_analysis = false
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_Oanda = true
-fetch_kicker = false
-
-[[market]]
-name = "SPX500"
-module = "runSPX500"
-asset_list = "asset_list/SPX500.csv"
-data_dir = "data/spx500"
-output_dir = "output/spx500"
-timeframes = ["1h", "d", "w", "m"]
-fetch_symbols = true
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = "fetch_symbols_latest_SPX500"
-enabled = true
-
-[market.runtime]
-fetch_symbols_latest_SPX500 = true
-fetch_SPX500_1H = true
-fetch_SPX500_D = true
-fetch_SPX500_W = true
-fetch_SPX500_M = true
-fetch_kijun_analysis = false
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_SPX500 = true
-fetch_kicker = false
-
-[[market]]
-name = "SPDR_ETFs"
-module = "runSPDR_ETFs"
-asset_list = "asset_list/SPDR_ETFs.csv"
-data_dir = "data/spdr_etfs"
-output_dir = "output/spdr_etfs"
-timeframes = ["1h", "d", "w", "m"]
-fetch_symbols = false
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = "fetch_symbols_latest_SPDR_ETFS"
-enabled = true
-
-[market.runtime]
-fetch_symbols_latest_SPDR_ETFS = true
-fetch_SPDR_ETFs_1H = true
-fetch_SPDR_ETFs_D = true
-fetch_SPDR_ETFs_W = true
-fetch_SPDR_ETFs_M = true
-fetch_kijun_analysis = false
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_SPDR_ETFs = true
-fetch_kicker = false
-
-[[market]]
-name = "Kraken"
-module = "runKraken"
-asset_list = "asset_list/Kraken.csv"
-data_dir = "data/kraken"
-output_dir = "output/kraken"
-timeframes = ["1h", "4h", "d", "w", "m"]
-fetch_symbols = false
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = ""
-enabled = true
-
-[market.runtime]
-fetch_Kraken_1H = true
-fetch_Kraken_4H = true
-fetch_Kraken_D = true
-fetch_Kraken_W = true
-fetch_Kraken_M = true
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_Kraken = true
-fetch_kicker = false
-
-[[market]]
-name = "Bitfinex"
-module = "runBitfinex"
-asset_list = "asset_list/Bitfinex.csv"
-data_dir = "data/bitfinex"
-output_dir = "output/bitfinex"
-timeframes = ["1h", "4h", "d", "w", "m"]
-fetch_symbols = false
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = ""
-enabled = true
-
-[market.runtime]
-fetch_Bitfinex_1H = true
-fetch_Bitfinex_4H = true
-fetch_Bitfinex_D = true
-fetch_Bitfinex_W = true
-fetch_Bitfinex_M = true
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_Bitfinex = true
-fetch_kicker = false
+# Market scans: one [[market]] entry per market, run by cloud_signal.pipeline.
+#
+#   name           registry name, used by `python -m cloud_signal.runners.run_market --market <name>`
+#   provider       yahoo | oanda | kraken
+#   asset_list     CSV with `symbol` and `name` columns
+#   data_dir       working folder; one subfolder per timeframe
+#   file_prefix    prefix of output files, e.g. output/sum/<prefix>-sum-cloud-tkx-merged.csv
+#   chikou_prefix  prefix of Chikou output files (defaults to file_prefix)
+#   cloud_title    page title of the Cloud and TK Cross scans
+#   chikou_title   page title of the Chikou scans
+#   symbols        optional GetSymbol* controller that refreshes the asset list
+#   timeframes     subset of the provider's timeframes (1h, 4h, d, w, m)
+#   lookback       optional per-timeframe override of the provider's lookback
+#   extras         optional extra steps run after the merges
+#   enabled        run by `cloud_signal.runners.main` when true
 
 [[market]]
 name = "Russell1000"
-module = "runRussell1000"
+provider = "yahoo"
 asset_list = "asset_list/Russell1000.csv"
 data_dir = "data/russell1000"
-output_dir = "output/russell1000"
+file_prefix = "Russell1000"
+cloud_title = "Russell 1000 Cloud Scan"
+chikou_title = "Russell 1000 Chikou Scan"
+symbols = "GetSymbolRussell1000"
 timeframes = ["1h", "d", "w", "m"]
-fetch_symbols = true
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = "fetch_symbols_latest_Russell1000"
 enabled = true
 
-[market.runtime]
-fetch_symbols_latest_Russell1000 = true
-fetch_Russell1000_1H = true
-fetch_Russell1000_D = true
-fetch_Russell1000_W = true
-fetch_Russell1000_M = true
-fetch_kijun_analysis = false
-fetch_Kicker_use_datetime_format = false
-run_Multi_TimeFrame_Merger_Russell1000 = true
-fetch_kicker = false
+[[market]]
+name = "DJ30"
+provider = "yahoo"
+asset_list = "asset_list/DowJones30.csv"
+data_dir = "data/dowjones30"
+file_prefix = "DowJones30"
+cloud_title = "Dow Jones 30 Cloud Scan"
+chikou_title = "Dow Jones 30 Chikou Scan"
+symbols = "GetSymbolDowJones30"
+timeframes = ["1h", "d", "w", "m"]
+enabled = true
+
+[[market]]
+name = "SPX500"
+provider = "yahoo"
+asset_list = "asset_list/SPX500.csv"
+data_dir = "data/spx500"
+file_prefix = "SPX500"
+cloud_title = "S&P 500 Cloud Scan"
+chikou_title = "S&P 500 Chikou Scan"
+symbols = "GetSymbolSPX500"
+timeframes = ["1h", "d", "w", "m"]
+enabled = true
+
+[[market]]
+name = "Nas100"
+provider = "yahoo"
+asset_list = "asset_list/Nasdaq100.csv"
+data_dir = "data/nasdaq100"
+file_prefix = "Nasdaq100"
+cloud_title = "Nasdaq 100 Cloud Scan"
+chikou_title = "Nasdaq 100 Chikou Scan"
+symbols = "GetSymbolNAS100"
+timeframes = ["1h", "d", "w", "m"]
+enabled = true
+
+[[market]]
+name = "SPDR_ETFs"
+provider = "yahoo"
+asset_list = "asset_list/SPDR_ETFs.csv"
+data_dir = "data/spdr_etfs"
+file_prefix = "SPDR_ETFS"
+chikou_prefix = "SPDR_ETFs"
+cloud_title = "All Sector SPDR ETFs Cloud Scan"
+chikou_title = "SPDR_ETFs Chikou Scan"
+timeframes = ["1h", "d", "w", "m"]
+# Sector pages filter the S&P 500 results, so run this after SPX500.
+extras = ["spdr_sector_pages"]
+enabled = true
 
 [[market]]
 name = "MajorETFs"
-module = "runMajorETFs"
+provider = "yahoo"
 asset_list = "asset_list/MajorETFs.csv"
 data_dir = "data/major_etfs"
-output_dir = "output/major_etfs"
+file_prefix = "MajorETFs"
+cloud_title = "Major ETFs Cloud Scan"
+chikou_title = "Major ETFs Chikou Scan"
 timeframes = ["1h", "d", "w", "m"]
-fetch_symbols = false
-merge_multitimeframe = true
-fetch_kijun = false
-fetch_kicker = false
-symbol_key = ""
+enabled = true
+
+[[market]]
+name = "Futures"
+provider = "yahoo"
+asset_list = "asset_list/Futures.csv"
+data_dir = "data/futures"
+file_prefix = "Futures"
+cloud_title = "Futures Cloud Scan"
+chikou_title = "Futures Chikou Scan"
+symbols = "GetSymbolFutures"
+timeframes = ["1h", "d", "w", "m"]
+enabled = true
+
+[[market]]
+name = "CurrencyFutures"
+provider = "yahoo"
+asset_list = "asset_list/FuturesCurrency.csv"
+data_dir = "data/futurescurrency"
+file_prefix = "FuturesCurrency"
+cloud_title = "Futures Currency Cloud Scan"
+chikou_title = "Futures Currency Chikou Scan"
+timeframes = ["1h", "d", "w", "m"]
+enabled = true
+
+[[market]]
+name = "FTSE100"
+provider = "yahoo"
+asset_list = "asset_list/FTSE100.csv"
+data_dir = "data/ftse100"
+file_prefix = "FTSE100"
+cloud_title = "FTSE 100 Cloud Scan"
+chikou_title = "FTSE 100 Chikou Scan"
+symbols = "GetSymbolFTSE100"
+timeframes = ["1h", "d", "w", "m"]
+enabled = true
+
+[[market]]
+name = "FTSE250"
+provider = "yahoo"
+asset_list = "asset_list/FTSE250.csv"
+data_dir = "data/ftse250"
+file_prefix = "FTSE250"
+cloud_title = "FTSE 250 Cloud Scan"
+chikou_title = "FTSE 250 Chikou Scan"
+symbols = "GetSymbolFTSE250"
+timeframes = ["1h", "d", "w", "m"]
+enabled = true
+
+[[market]]
+name = "HSI"
+provider = "yahoo"
+asset_list = "asset_list/HSI.csv"
+data_dir = "data/hsi"
+file_prefix = "HSI"
+cloud_title = "Hang Seng Cloud Scan"
+chikou_title = "Hang Seng Index Chikou Scan"
+symbols = "GetSymbolHSI"
+timeframes = ["1h", "d", "w", "m"]
+enabled = true
+
+[[market]]
+name = "Oanda"
+provider = "oanda"
+asset_list = "asset_list/Oanda.csv"
+data_dir = "data/oanda"
+file_prefix = "Oanda"
+cloud_title = "Oanda Cloud Scan"
+chikou_title = "Oanda Chikou Scan"
+timeframes = ["1h", "4h", "d", "w", "m"]
+enabled = true
+
+[[market]]
+name = "Kraken"
+provider = "kraken"
+asset_list = "asset_list/Kraken.csv"
+data_dir = "data/kraken"
+file_prefix = "Kraken"
+cloud_title = "Kraken Cloud Scan"
+chikou_title = "Kraken Cryptocurrency Chikou Scan"
+timeframes = ["1h", "4h", "d", "w", "m"]
 enabled = true

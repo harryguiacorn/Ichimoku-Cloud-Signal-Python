@@ -8,32 +8,30 @@ packages = [{ include = "cloud_signal" }]
 [tool.poetry.dependencies]
 python = ">=3.14.8,<4.0"
 numpy = "^2.5.4"
-Flask = "^3.1.3"
 urllib3 = "^2.6.0"
 python-dotenv = "^1.0"
 requests = ">=2.32,<3"
 pandas = ">=2.2,<4"
-finta = "*"
 tapy = "*"
-plotly = "*"
 yfinance = "*"
 pytz = "*"
 lxml = "*"
-matplotlib = "*"
-gunicorn = "*"
+# Parquet engine for the data cache in .cache/cloud_signal.
+pyarrow = ">=20"
 
 [tool.poetry.group.dev.dependencies]
-debugpy = "^1.6.2"
-replit-python-lsp-server = {extras = ["yapf", "rope"], version = "^1.5.9"}
 pytest = ">=9.0.3,<10"
-flake8 = ">=7,<8"
+ruff = "*"
+mypy = "*"
+pandas-stubs = "*"
+types-requests = "*"
+# Only the scripts in playground/ plot charts.
+matplotlib = "*"
 
 [tool.poetry.scripts]
-cloud-signal = "cloud_signal.runners.main:main"
-cloud-signal-dj30 = "cloud_signal.runners.runDJ30:main"
-cloud-signal-nas100 = "cloud_signal.runners.runNas100:main"
-cloud-signal-sp500 = "cloud_signal.runners.runSPX500:main"
-cloud-signal-oanda = "cloud_signal.runners.runOanda:main"
+cloud-signal = "cloud_signal.runners.main:cli"
+cloud-signal-market = "cloud_signal.runners.run_market:main"
+cloud-signal-dj30-from-russell = "cloud_signal.runners.runDJ30_source_russell:main"
 cloud-signal-validate-assets = "cloud_signal.runners.validate_asset_lists:main"
 cloud-signal-email-digest = "cloud_signal.runners.send_email_digest:main"
 
@@ -41,5 +39,39 @@ cloud-signal-email-digest = "cloud_signal.runners.send_email_digest:main"
 requires = ["poetry-core>=1.0.0"]
 build-backend = "poetry.core.masonry.api"
 
-[tool.black]
-line-length = 79
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["playground", "colab", "misc", "lab"]
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle errors, import sorting, bugbear, pyupgrade.
+select = ["F", "E", "W", "I", "B", "UP"]
+ignore = [
+    "E501",  # long lines: the HTML/JS templates in html_creator.py
+    "B008",
+    "B905",  # zip(strict=...) adds noise for same-length pandas columns
+    "B028",
+    "UP047",
+    "UP031", # %-format log messages are intentional (lazy logging)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Legacy MVC modules use name-mangled double-underscore locals and camelCase.
+"cloud_signal/mvc/**" = ["B006", "B007", "B904"]
+
+[tool.mypy]
+python_version = "3.14"
+ignore_missing_imports = true
+# Start with the new, typed modules; widen as the legacy MVC code is typed.
+files = [
+    "cloud_signal/pipeline.py",
+    "cloud_signal/providers.py",
+    "cloud_signal/sector_pages.py",
+    "cloud_signal/cache.py",
+    "cloud_signal/mvc/core/_signal_base.py",
+    "cloud_signal/mvc/core/_aggregator.py",
+    "cloud_signal/mvc/core/_timeframe_merger.py",
+    "cloud_signal/mvc/core/_csv_utils.py",
+    "cloud_signal/runners/run_market.py",
+]

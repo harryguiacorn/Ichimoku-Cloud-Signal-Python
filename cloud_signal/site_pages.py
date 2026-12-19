@@ -8,8 +8,8 @@ and the Combined Scan page also read.
 
 import json
 import logging
-from datetime import datetime, timezone
-from functools import lru_cache
+from datetime import UTC, datetime
+from functools import cache
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -23,7 +23,7 @@ SCAN_SUFFIXES = {
 }
 
 
-@lru_cache(maxsize=None)
+@cache
 def markets() -> tuple:
     data = json.loads(MARKETS_FILE.read_text(encoding="utf-8"))
     return tuple(item for group in data["groups"] for item in group["items"])
@@ -66,7 +66,7 @@ def write_updated_time(page_dir: Path, scan: str, when: datetime) -> Path:
         stamps = json.loads(target.read_text(encoding="utf-8"))
     except (FileNotFoundError, ValueError):
         stamps = {}
-    stamps[scan] = when.astimezone(timezone.utc).isoformat(timespec="seconds")
+    stamps[scan] = when.astimezone(UTC).isoformat(timespec="seconds")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(stamps, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return target
@@ -78,7 +78,7 @@ def record_page_update(csv_file_path, when: datetime | None = None) -> Path | No
     page_path = scan_page_path(csv_file_path)
     if page is None or page_path is None:
         return None
-    when = when or datetime.now(timezone.utc)
+    when = when or datetime.now(UTC)
     stamp = write_updated_time(page_path.parent, page[1], when)
     # Refresh the market's Lab history too. Never let it break a scan.
     try:

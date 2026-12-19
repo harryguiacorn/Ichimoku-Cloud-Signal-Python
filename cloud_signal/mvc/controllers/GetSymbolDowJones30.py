@@ -1,12 +1,13 @@
-import pandas as pd
 import logging
+
+import pandas as pd
 
 from cloud_signal.mvc.controllers._wikipedia import read_wikipedia_tables
 
 logger = logging.getLogger(__name__)
 
 
-class Model(object):
+class Model:
     def __init__(
         self,
         __url,
@@ -65,9 +66,8 @@ class Model(object):
                 )
                 if symbol_column is not None and name_column is not None:
                     selected_table = table.copy()
-                    selected_table.rename(
+                    selected_table = selected_table.rename(
                         columns={symbol_column: "symbol", name_column: "name"},
-                        inplace=True,
                     )
                     break
 
@@ -109,11 +109,11 @@ class Model(object):
         return self.df[__columns]
 
 
-class View(object):
+class View:
     pass
 
 
-class Control(object):
+class Control:
     def __init__(self, model, view) -> None:
         self.model = model
         self.view = view

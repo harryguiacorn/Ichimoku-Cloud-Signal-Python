@@ -1,7 +1,6 @@
 import json
 import sqlite3
 from pathlib import Path
-from typing import Optional
 from urllib.request import Request, urlopen
 
 
@@ -39,7 +38,7 @@ class KitBroadcastModel:
                 """
             )
 
-    def broadcast_for_date(self, digest_date: str) -> Optional[int]:
+    def broadcast_for_date(self, digest_date: str) -> int | None:
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT broadcast_id FROM digest_broadcasts WHERE digest_date = ?",

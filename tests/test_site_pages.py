@@ -1,3 +1,4 @@
+from datetime import UTC
 from pathlib import Path
 
 import pandas as pd
@@ -95,8 +96,8 @@ def test_every_market_has_the_scores_the_breadth_charts_read():
 
 
 def test_scan_page_update_times_are_recorded_for_breadth_page(tmp_path):
-    from datetime import datetime, timedelta, timezone
     import json
+    from datetime import datetime, timedelta, timezone
 
     sum_dir = tmp_path / "output" / "sum"
     sum_dir.mkdir(parents=True)
@@ -105,7 +106,7 @@ def test_scan_page_update_times_are_recorded_for_breadth_page(tmp_path):
     hk = timezone(timedelta(hours=8))
 
     record_page_update(cloud_csv, datetime(2026, 12, 18, 16, 30, tzinfo=hk))
-    record_page_update(chikou_csv, datetime(2026, 12, 18, 9, 0, tzinfo=timezone.utc))
+    record_page_update(chikou_csv, datetime(2026, 12, 18, 9, 0, tzinfo=UTC))
     assert record_page_update(sum_dir / "Unknown-chikou-merged.csv") is None
 
     stamps = json.loads((tmp_path / "scans" / "hang-seng" / "updated.json").read_text())

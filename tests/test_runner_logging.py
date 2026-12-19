@@ -1,34 +1,27 @@
 import logging
 import sys
-from types import ModuleType
 
 import cloud_signal.runners._bootstrap as runner_bootstrap
 from cloud_signal.runners._bootstrap import (
     _log_stage_summary,
-    instrument_controller_mains,
     record_runner_time,
     setup_runner_logging,
+    timed_callable,
     timed_runner_main,
     timed_stage,
 )
 
 
-def test_controller_main_is_timed_once_and_keeps_return_value(caplog):
-    module = ModuleType(
-        "cloud_signal.mvc.controllers.GetDataTest"
-    )
-    module.main = lambda value: value + 1
+def test_timed_callable_logs_stage_and_keeps_return_value(caplog):
     logger = logging.getLogger("test.runner.logging")
+    timed = timed_callable(logger, "Example stage", lambda value: value + 1)
 
     with caplog.at_level(logging.INFO, logger=logger.name):
-        instrument_controller_mains(logger, [module])
-        instrument_controller_mains(logger, [module])
-        result = module.main(2)
+        result = timed(2)
 
     assert result == 3
     assert sum(
-        "Workflow stage cloud_signal.mvc.controllers.GetDataTest.main"
-        in record.getMessage()
+        "Example stage finished" in record.getMessage()
         for record in caplog.records
     ) == 1
 

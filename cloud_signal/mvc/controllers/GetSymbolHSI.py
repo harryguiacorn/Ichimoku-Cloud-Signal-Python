@@ -1,12 +1,13 @@
-import pandas as pd
 import logging
+
+import pandas as pd
 
 from cloud_signal.mvc.controllers._wikipedia import read_wikipedia_tables
 
 logger = logging.getLogger(__name__)
 
 
-class Model(object):
+class Model:
     def __init__(self, __url, __fileNameCSV, __readHtmlMatch="") -> None:
         self.url = __url
         self.fileNameCSV = __fileNameCSV
@@ -39,9 +40,8 @@ class Model(object):
         __df_list = self.df_list
         self.df = __df_list
         # print(self.df)
-        self.df.rename(
-            columns={"Name": "name", "Ticker": "symbol"}, inplace=True
-        )
+        self.df = self.df.rename(
+            columns={"Name": "name", "Ticker": "symbol"})
 
         # Extract only the digits from the ticker
         self.df["symbol"] = self.df["symbol"].str.extract(r"(\d+)")
@@ -60,11 +60,11 @@ class Model(object):
         return self.df[__columns]
 
 
-class View(object):
+class View:
     pass
 
 
-class Control(object):
+class Control:
     def __init__(self, model, view) -> None:
         self.model = model
         self.view = view

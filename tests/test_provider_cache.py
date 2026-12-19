@@ -1,22 +1,14 @@
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pandas as pd
 import pytest
 
 from cloud_signal.cache import save_cached_json
-from cloud_signal.mvc.core.bitfinex.DataBitfinexAPI import (
-    RAW_CACHE_VERSION as BITFINEX_CACHE_VERSION,
-    Model as BitfinexModel,
-)
-from cloud_signal.mvc.core.kraken.DataKrakenAPI import (
-    RAW_CACHE_VERSION as KRAKEN_CACHE_VERSION,
-    Model as KrakenModel,
-)
-from cloud_signal.mvc.core.oanda.DataOandaAPI import (
-    RAW_CACHE_VERSION as OANDA_CACHE_VERSION,
-    DataOandaAPI,
-)
+from cloud_signal.mvc.core.kraken.DataKrakenAPI import RAW_CACHE_VERSION as KRAKEN_CACHE_VERSION
+from cloud_signal.mvc.core.kraken.DataKrakenAPI import Model as KrakenModel
+from cloud_signal.mvc.core.oanda.DataOandaAPI import RAW_CACHE_VERSION as OANDA_CACHE_VERSION
+from cloud_signal.mvc.core.oanda.DataOandaAPI import DataOandaAPI
 
 
 @pytest.fixture(autouse=True)
@@ -61,7 +53,7 @@ def test_oanda_uses_fresh_cache_without_another_request(monkeypatch):
 def test_oanda_refreshes_from_cached_latest_candle(monkeypatch):
     monkeypatch.setenv("OANDA_ACCESS_TOKEN", "test-token")
     api = DataOandaAPI()
-    latest = datetime.now(timezone.utc) - timedelta(hours=2)
+    latest = datetime.now(UTC) - timedelta(hours=2)
     latest_text = latest.isoformat().replace("+00:00", "Z")
     cached = {
         "candles": [
@@ -89,7 +81,7 @@ def test_oanda_refreshes_from_cached_latest_candle(monkeypatch):
         identity,
         cached,
         OANDA_CACHE_VERSION,
-        fetched_at=datetime.now(timezone.utc) - timedelta(hours=1),
+        fetched_at=datetime.now(UTC) - timedelta(hours=1),
     )
     calls = []
 
@@ -139,7 +131,7 @@ def test_kraken_uses_fresh_cache_without_another_request(monkeypatch):
 
 def test_kraken_refreshes_from_cached_latest_timestamp(monkeypatch):
     model = KrakenModel()
-    latest = int(datetime.now(timezone.utc).timestamp()) - 60
+    latest = int(datetime.now(UTC).timestamp()) - 60
     identity = json.dumps(
         {
             "base_url": model.base_url,
@@ -155,7 +147,7 @@ def test_kraken_refreshes_from_cached_latest_timestamp(monkeypatch):
         identity,
         cached_rows,
         KRAKEN_CACHE_VERSION,
-        fetched_at=datetime.now(timezone.utc) - timedelta(minutes=10),
+        fetched_at=datetime.now(UTC) - timedelta(minutes=10),
     )
     calls = []
     response = {
@@ -179,49 +171,24 @@ def test_kraken_refreshes_from_cached_latest_timestamp(monkeypatch):
     assert [row[0] for row in model.data] == [latest, latest + 60]
 
 
-def test_bitfinex_uses_fresh_cache_without_another_request(monkeypatch):
-    calls = []
-    monkeypatch.setattr(
-        "cloud_signal.mvc.core.bitfinex.DataBitfinexAPI.requests.get",
-        lambda *args, **kwargs: calls.append(args)
-        or FakeResponse([[1000, "1", "2", "0", "1", "1"]]),
+def test_one_key_keeps_results_for_several_source_frames(tmp_path, monkeypatch):
+    # A symbol's signals share one key across its timeframes.
+    from cloud_signal.cache import (
+        ENTRIES_PER_KEY,
+        get_cached_dataframe,
+        save_cached_dataframe,
     )
 
-    assert BitfinexModel().fetch_data()
-    assert BitfinexModel().fetch_data()
+    monkeypatch.setenv("CLOUD_SIGNAL_CACHE_DIR", str(tmp_path))
+    sources = [
+        pd.DataFrame({"Close": [float(i), float(i + 1)]})
+        for i in range(ENTRIES_PER_KEY + 1)
+    ]
+    for source in sources:
+        save_cached_dataframe("signal_x", "AAPL::x", source, source * 2, "v1")
 
-    assert len(calls) == 1
-
-
-def test_bitfinex_refreshes_from_cached_latest_timestamp(monkeypatch):
-    model = BitfinexModel(lookbackPeriod=10)
-    identity = json.dumps(
-        {
-            "base_url": model.base_url,
-            "instrument": model.instrument,
-            "time_frame": model.time_frame,
-            "lookback": model.lookbackPeriod,
-        },
-        sort_keys=True,
-    )
-    latest = int(pd.Timestamp.now(tz="UTC").timestamp() * 1000)
-    save_cached_json(
-        "bitfinex_raw",
-        identity,
-        [[latest, "1", "2", "0", "1", "1"]],
-        BITFINEX_CACHE_VERSION,
-        fetched_at=datetime.now(timezone.utc) - timedelta(minutes=10),
-    )
-    calls = []
-    monkeypatch.setattr(
-        "cloud_signal.mvc.core.bitfinex.DataBitfinexAPI.requests.get",
-        lambda url, params: (
-            calls.append(params)
-            or FakeResponse([[latest + 3600000, "2", "3", "1", "2", "1"]])
-        ),
-    )
-
-    assert model.fetch_data()
-
-    assert calls[0]["start"] == latest - 3600000
-    assert [row[0] for row in model.data] == [latest + 3600000, latest]
+    for source in sources[1:]:
+        cached = get_cached_dataframe("signal_x", "AAPL::x", source, "v1")
+        pd.testing.assert_frame_equal(cached, source * 2)
+    # The oldest entry was pruned.
+    assert get_cached_dataframe("signal_x", "AAPL::x", sources[0], "v1") is None

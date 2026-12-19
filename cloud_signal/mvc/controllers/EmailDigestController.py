@@ -2,9 +2,8 @@ import csv
 import html
 import logging
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Optional
 
 from dotenv import load_dotenv
 
@@ -29,7 +28,7 @@ class EmailDigestController:
         self,
         model: KitBroadcastModel,
         output_directory: Path,
-        markets: Optional[set] = None,
+        markets: set | None = None,
         send_delay_minutes: int = 10,
     ) -> None:
         self.model = model
@@ -44,7 +43,7 @@ class EmailDigestController:
         return self.model.configured
 
     @staticmethod
-    def _read_csv(path: Path) -> List[Dict[str, str]]:
+    def _read_csv(path: Path) -> list[dict[str, str]]:
         try:
             with path.open("r", encoding="utf-8-sig", newline="") as csv_file:
                 return list(csv.DictReader(csv_file))
@@ -53,14 +52,14 @@ class EmailDigestController:
             return []
 
     @staticmethod
-    def _integer(value: str) -> Optional[int]:
+    def _integer(value: str) -> int | None:
         try:
             return int(float(value))
         except (TypeError, ValueError):
             return None
 
-    def find_matches(self) -> List[Dict[str, str]]:
-        matches: List[Dict[str, str]] = []
+    def find_matches(self) -> list[dict[str, str]]:
+        matches: list[dict[str, str]] = []
         for daily_path in sorted(self.output_directory.glob("*-cloud-D.csv")):
             market = daily_path.name[: -len("-cloud-D.csv")]
             if self.markets and market not in self.markets:
@@ -99,7 +98,7 @@ class EmailDigestController:
         return sorted(matches, key=lambda row: (row["market"], row["symbol"]))
 
     @staticmethod
-    def _format_digest_html(matches: List[Dict[str, str]]) -> str:
+    def _format_digest_html(matches: list[dict[str, str]]) -> str:
         rows = []
         for row in matches:
             values = (
@@ -126,7 +125,7 @@ class EmailDigestController:
             '<p><a href="{{ unsubscribe_url }}">Unsubscribe</a></p>'
         )
 
-    def send_digest(self) -> Dict[str, int]:
+    def send_digest(self) -> dict[str, int]:
         if not self.kit_configured:
             logger.info(
                 "Kit digest skipped: API key or digest tag ID is unset"
@@ -140,13 +139,13 @@ class EmailDigestController:
 
         digest_date = max(
             (row["date"] for row in matches if row["date"]),
-            default=datetime.now(timezone.utc).date().isoformat(),
+            default=datetime.now(UTC).date().isoformat(),
         )
         if self.model.broadcast_for_date(digest_date) is not None:
             logger.info("Kit digest already scheduled for %s", digest_date)
             return {"matches": len(matches), "scheduled": 0, "skipped": 1}
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         scheduled_at = now + timedelta(minutes=self.send_delay_minutes)
         payload = {
             "subject": f"Cloud Signal stock digest - {digest_date}",

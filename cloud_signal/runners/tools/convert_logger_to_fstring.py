@@ -8,9 +8,9 @@ Note: This script avoids touching calls with >1 non-literal args or multiple %s
 in a single format string. It prints a summary of modified files.
 """
 
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 EXCLUDE_DIRS = {".venv", "env", "__pycache__", "node_modules"}
 

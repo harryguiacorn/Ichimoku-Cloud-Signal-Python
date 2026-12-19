@@ -1,39 +1,72 @@
 name: Python application
 
+# Checks only: installs the locked dependencies, then runs the asset-list
+# check, lint, type check and tests. It never scans, downloads market data
+# or pushes. Commits pushed by the scan workflows (with GITHUB_TOKEN) do not
+# trigger it.
+
 on:
   push:
     branches: [ "master" ]
+    paths-ignore:
+      - "output/**"
+      - "scans/**"
+      - "lab/data/**"
+      - "docs/**"
+      - "**.md"
+      - "**.html"
   pull_request:
     branches: [ "master" ]
+    paths-ignore:
+      - "output/**"
+      - "scans/**"
+      - "lab/data/**"
+      - "docs/**"
+      - "**.md"
+      - "**.html"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+# A newer push to the same branch or pull request replaces the running check.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-
+  checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
+
+    - name: Install Poetry
+      run: pipx install "poetry==2.5.1"
+
     - name: Set up Python 3.14.8
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: "3.14.8"
-    - name: Install dependencies
+        cache: poetry
+
+    - name: Check poetry.lock matches pyproject.toml
+      run: poetry check --lock
+
+    - name: Install locked dependencies
+      run: poetry install --no-interaction
+
+    - name: Lint
+      run: poetry run ruff check cloud_signal tests
+
+    - name: Type check
+      run: poetry run mypy
+
+    - name: Validate market config and asset lists
       run: |
-        python -m pip install --upgrade pip
-        python -m pip install poetry
-        poetry install --no-interaction
-    - name: Validate asset lists
-      run: |
+        poetry run python -c "from cloud_signal.pipeline import load_markets; print(len(load_markets()), 'markets')"
         poetry run python -m cloud_signal.runners.validate_asset_lists
+
     - name: Run tests
-      run: |
-        poetry run python -m pytest -q
-    - name: Run lint
-      run: |
-        poetry run flake8 scripts src tests --max-line-length=120
+      run: poetry run python -m pytest -q

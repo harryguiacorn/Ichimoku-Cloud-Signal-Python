@@ -10,17 +10,16 @@ Provides:
 from __future__ import annotations
 
 import atexit
-from collections.abc import Iterator
-from contextlib import contextmanager
-from functools import wraps
 import logging
 import os
 import sys
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from functools import wraps
 from os import path as os_path
 from threading import Lock
 from time import perf_counter
-from types import ModuleType
-from typing import Callable, Iterable, Optional, TypeVar
+from typing import TypeVar
 
 from cloud_signal.paths import LOG_DIR, PROJECT_ROOT
 
@@ -178,28 +177,6 @@ def timed_callable(
     return timed
 
 
-def instrument_controller_mains(
-    logger: logging.Logger,
-    modules: Optional[Iterable[ModuleType]] = None,
-) -> None:
-    if modules is None:
-        modules = sys.modules.values()
-
-    for module in modules:
-        module_name = getattr(module, "__name__", "")
-        if not module_name.startswith("cloud_signal.mvc.controllers."):
-            continue
-
-        main = getattr(module, "main", None)
-        if not callable(main) or getattr(main, "__timed_stage__", False):
-            continue
-
-        stage = f"Workflow stage {module_name}.main"
-        wrapped = timed_callable(logger, stage, main)
-        setattr(wrapped, "__timed_stage__", True)
-        module.main = wrapped
-
-
 def ensure_repo_root() -> str:
     repo_root = str(PROJECT_ROOT)
     if repo_root not in sys.path:
@@ -209,8 +186,8 @@ def ensure_repo_root() -> str:
 
 
 def setup_runner_logging(
-    module_name: Optional[str] = None,
-    runner_class: Optional[object] = None,
+    module_name: str | None = None,
+    runner_class: object | None = None,
     log_dir: str = "output/logs",
 ) -> str:
     """Configure logging to console and file for a runner.
@@ -248,7 +225,6 @@ def setup_runner_logging(
     logging.getLogger("numexpr").setLevel(logging.WARNING)
 
     _register_stage_summary()
-    instrument_controller_mains(root)
 
     # If logging is already configured (root has handlers), do not reconfigure.
     # This prevents individual runner modules (which call this at import time)

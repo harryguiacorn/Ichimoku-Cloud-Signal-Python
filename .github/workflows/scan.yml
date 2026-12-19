@@ -1,0 +1,133 @@
+name: Market scan
+
+# One job runs a list of markets in a single process, so markets that share
+# symbols (Russell 1000, S&P 500, Dow, Nasdaq 100) reuse each other's bars.
+# Called by the regional schedules below; also runnable by hand for one market.
+
+on:
+  workflow_call:
+    inputs:
+      markets:
+        description: Space-separated market names from config/markets.toml
+        type: string
+        required: true
+      cache_scope:
+        description: Name of the data cache to restore and save
+        type: string
+        required: true
+      commit_message:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      market:
+        description: Market to scan
+        type: choice
+        required: true
+        options:
+          - Russell1000
+          - DJ30
+          - SPX500
+          - Nas100
+          - SPDR_ETFs
+          - MajorETFs
+          - Futures
+          - CurrencyFutures
+          - FTSE100
+          - FTSE250
+          - HSI
+          - Oanda
+          - Kraken
+      timeframes:
+        description: Optional timeframe subset, e.g. "1h d" (skips the merged tables)
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    # Job-level so that scans from every workflow queue behind each other
+    # instead of racing to push to master.
+    concurrency:
+      group: cloud-signal-scans
+      cancel-in-progress: false
+    env:
+      MARKETS: ${{ inputs.markets || inputs.market }}
+      CACHE_SCOPE: ${{ inputs.cache_scope || inputs.market }}
+      COMMIT_MESSAGE: ${{ inputs.commit_message || format('Daily updates Github Action - {0}', inputs.market) }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: master
+
+      - name: Install Poetry
+        run: pipx install "poetry==2.5.1"
+
+      - name: Set up Python 3.14.8
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14.8"
+          cache: poetry
+
+      - name: Install locked dependencies
+        run: poetry install --only main --no-interaction
+
+      # Each scope keeps its own cache so regions never overwrite each
+      # other's entries; a new scope starts from the most recent cache.
+      - name: Restore data cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/cloud_signal
+          key: cloud-signal-v2-${{ runner.os }}-${{ env.CACHE_SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            cloud-signal-v2-${{ runner.os }}-${{ env.CACHE_SCOPE }}-
+            cloud-signal-v2-${{ runner.os }}-
+            cloud-signal-${{ runner.os }}-
+
+      - name: Scan ${{ env.MARKETS }}
+        env:
+          OANDA_ACCESS_TOKEN: ${{ secrets.OANDA_ACCESS_TOKEN }}
+          TIMEFRAMES: ${{ inputs.timeframes }}
+        run: |
+          if [ -n "$TIMEFRAMES" ]; then
+            poetry run python -m cloud_signal.runners.run_market \
+              --market "$MARKETS" --timeframes $TIMEFRAMES
+          else
+            poetry run python -m cloud_signal.runners.main --markets $MARKETS
+          fi
+
+      # The steps below also run when a market fails its coverage check, so
+      # the markets that did complete are still saved and published.
+      - name: Save data cache
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/cloud_signal
+          key: cloud-signal-v2-${{ runner.os }}-${{ env.CACHE_SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Commit and push scan outputs
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add --all
+          if git diff --staged --quiet; then
+            echo "No output changes to commit"
+            exit 0
+          fi
+          git commit -m "$COMMIT_MESSAGE"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:master; then
+              exit 0
+            fi
+            echo "Push failed (attempt $attempt); rebasing on master"
+            git pull --rebase -X theirs origin master
+            sleep 5
+          done
+          exit 1

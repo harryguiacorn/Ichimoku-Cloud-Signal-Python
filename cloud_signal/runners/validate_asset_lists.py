@@ -18,6 +18,7 @@ def validate_asset_list(path: Path):
         if "symbol" not in reader.fieldnames:
             return [(str(path), "missing_symbol_column")]
 
+        seen = {}
         for i, row in enumerate(reader, start=2):
             sym = row.get("symbol")
             if sym is None:
@@ -27,6 +28,14 @@ def validate_asset_list(path: Path):
             # treat empty, whitespace-only, or nan-like symbols as invalid
             if sym_text == "" or sym_text.lower().startswith("nan"):
                 invalid_rows.append((i, row))
+            elif sym_text in seen:
+                # Scans skip repeats, so warn rather than fail.
+                print(
+                    f"Warning: {path} repeats {sym_text!r} on rows "
+                    f"{seen[sym_text]} and {i}"
+                )
+            else:
+                seen[sym_text] = i
 
     return invalid_rows
 

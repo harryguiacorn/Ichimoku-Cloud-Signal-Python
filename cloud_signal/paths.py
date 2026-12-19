@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ASSET_LIST_DIR = PROJECT_ROOT / "asset_list"
 DATA_DIR = PROJECT_ROOT / "data"

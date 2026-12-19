@@ -1,16 +1,21 @@
+"""Yahoo Finance market data with incremental refresh and Ichimoku columns.
+
+Raw bars are kept in the shared cache (``cloud_signal.cache``) and refreshed
+incrementally: only bars after the latest cached one (plus a small overlap
+for corrections) are downloaded. Ichimoku columns are cached per source frame
+and recalculated incrementally when only recent bars changed.
+"""
+
 import datetime
 import logging
 import os
+import time
 import warnings
-from datetime import timezone
 
 import pandas as pd
-from finta import TA
-from tapy import Indicators
-import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 import yfinance as yf
-from cloud_signal.mvc import Util
+from tapy import Indicators
+
 from cloud_signal.cache import (
     frame_fingerprint,
     get_cached_dataframe,
@@ -19,6 +24,8 @@ from cloud_signal.cache import (
     save_cached_dataframe,
     save_latest_dataframe,
 )
+from cloud_signal.mvc import Util
+from cloud_signal.mvc.core._csv_utils import debug_files_enabled
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +33,25 @@ RAW_CACHE_VERSION = "yahoo-raw-v1"
 ICHIMOKU_CACHE_VERSION = "tapy-ichimoku-v1"
 ICHIMOKU_WARMUP_BARS = 104
 ICHIMOKU_BACKWARD_SHIFT_BARS = 26
+DOWNLOAD_BATCH_SIZE = int(os.getenv("CLOUD_SIGNAL_YAHOO_BATCH_SIZE", "50"))
+DOWNLOAD_ATTEMPTS = 3
+DOWNLOAD_BACKOFF_SECONDS = 5.0
+OVERLAP_DAYS = {"1h": 7, "60m": 7, "1d": 14, "1wk": 60, "1mo": 180}
+LOOKBACK_OFFSETS = {
+    "1d": pd.DateOffset(days=1),
+    "5d": pd.DateOffset(days=5),
+    "1mo": pd.DateOffset(months=1),
+    "3mo": pd.DateOffset(months=3),
+    "6mo": pd.DateOffset(months=6),
+    "1y": pd.DateOffset(years=1),
+    "2y": pd.DateOffset(years=2),
+    "5y": pd.DateOffset(years=5),
+    "10y": pd.DateOffset(years=10),
+}
+
+
+INTRADAY_INTERVALS = {"1m", "2m", "5m", "15m", "30m", "60m", "90m", "1h"}
+SHARED_INTRADAY_MAX_AGE = datetime.timedelta(minutes=15)
 
 
 def _download_yahoo(**kwargs):
@@ -40,284 +66,233 @@ def _download_yahoo(**kwargs):
         return yf.download(**kwargs)
 
 
-class Model(object):
+def _parse_time(value):
+    if not value:
+        return None
+    try:
+        parsed = datetime.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=datetime.UTC)
+
+
+def calculate_ichimoku(data: pd.DataFrame) -> pd.DataFrame:
+    indicators = Indicators(data)
+    indicators.ichimoku_kinko_hyo()
+    return indicators.df
+
+
+class Model:
     def __init__(
         self,
-        __csvPath="data/",
-        __assetListPath="",
-        __interval="",
-        __lookbackPeriod="",
-        __bGetLatestDataFromYahoo=False,
+        csvPath="data/",
+        assetListPath="",
+        interval="",
+        lookbackPeriod="",
+        bGetLatestDataFromYahoo=False,
     ):
-        """__csvPath points to csv files for asset class
-        __assetListPath points to the path for asset list"""
-        self.csvPath = __csvPath
-        self.assetListPath = __assetListPath
-        self.interval = __interval
-        self.bGetLatestDataFromYahoo = __bGetLatestDataFromYahoo
+        """csvPath: the market's data folder; assetListPath: its symbol list."""
+        self.csvPath = csvPath
+        self.assetListPath = assetListPath
+        self.interval = interval
+        self.lookbackPeriod = lookbackPeriod
+        self.bGetLatestDataFromYahoo = bGetLatestDataFromYahoo
         self.symbols = None
         self.dataOHLC = None
-        self.interval = __interval
-        self.lookbackPeriod = __lookbackPeriod
         self._data_changed_from = {}
         self._previous_raw_data = {}
 
-    @property
-    def lookbackPeriod(self):
-        return self.__lookbackPeriod
+    # ----------------------------------------------------------- symbols
 
-    @lookbackPeriod.setter
-    def lookbackPeriod(self, __lookbackPeriod):
-        self.__lookbackPeriod = __lookbackPeriod
-
-    @property
-    def interval(self):
-        return self.__interval
-
-    @interval.setter
-    def interval(self, __interval):
-        self.__interval = __interval
-
-    @property
-    def dataOHLC(self):
-        return self.__dataOHLC
-
-    @dataOHLC.setter
-    def dataOHLC(self, __dictData):
-        self.__dataOHLC = __dictData
-
-    @property
-    def csvPath(self):
-        return self.__csvPath
-
-    @csvPath.setter
-    def csvPath(self, __path):
-        self.__csvPath = __path
-
-    @property
-    def assetListPath(self):
-        return self.__assetListPath
-
-    @assetListPath.setter
-    def assetListPath(self, __path):
-        self.__assetListPath = __path
-
-    @property
-    def bGetLatestDataFromYahoo(self):
-        return self.__bGetLatestDataFromYahoo
-
-    @bGetLatestDataFromYahoo.setter
-    def bGetLatestDataFromYahoo(self, __b):
-        self.__bGetLatestDataFromYahoo = __b
-
-    def readAssetList(self, __csvPath, __colName="symbol"):
-        df = pd.read_csv(__csvPath)
-
-        # Remove rows where symbol is missing or empty
-        df = df[df[__colName].notna()]
-        df[__colName] = (
-            df[__colName]
-            .astype(str)
-            .str.strip()
-            .str.replace("/", "", regex=False)
+    def readAssetList(self, csvPath, colName="symbol"):
+        df = pd.read_csv(csvPath)
+        df = df[df[colName].notna()]
+        df[colName] = (
+            df[colName].astype(str).str.strip().str.replace("/", "", regex=False)
         )
-        df = df[df[__colName] != ""]
+        df = df[df[colName] != ""]
+        self.symbols = df[colName].tolist()
+        logger.info("Read %d symbols from %s", len(self.symbols), csvPath)
+        return self.symbols
 
-        logger.info("----------- Reading symbols -----------")
-        logger.info(f"readAssetList path: {__csvPath}")
-        logger.debug(df.values.ravel().tolist())
-        l_symbol = df[__colName].tolist()
-        self.symbols = l_symbol
-        return l_symbol
+    # -------------------------------------------------------------- bars
 
     def getDataOHLC(self):
-        # __dict_lookbackPeriodConvertInt = {'h': 1, 'd': 1, 'w': 7, 'm': 31}
         if self.bGetLatestDataFromYahoo:
-            logger.info("----------- Downloading from Yahoo -----------")
-            logger.debug(
-                "symbols=%s lookback=%s interval=%s",
-                self.symbols,
-                self.lookbackPeriod,
+            logger.info(
+                "Loading %d symbols (%s, %s) from Yahoo",
+                len(self.symbols or []),
                 self.interval,
+                self.lookbackPeriod,
             )
-            # method 1. grab latest data from yahoo finance
-            # using Pandas Datareader (now defunct)
             self.dataOHLC = self.getLatestDataFromYahooByYFinance(
                 self.symbols, self.lookbackPeriod, self.interval
             )
-            return self.dataOHLC
         else:
-            # method 2. grab data from local raw csv files to
-            # prevent IP getting blocked by Yahoo servers
             self.dataOHLC = self.readLocalCsvData(self.symbols, self.csvPath)
-            return self.dataOHLC
-        logger.info("csv files are downloaded")
+        return self.dataOHLC
 
-    def getLatestDataFromYahooByYFinance(
-        self, symbols, __lookbackPeriods, __interval
-    ):
-        __dict_df = {}
+    def _load_shared_raw(self, symbol, interval, lookback):
+        """Latest cached bars for a symbol, falling back to a 'max' entry."""
+        for candidate in dict.fromkeys([lookback, "max"]):
+            cached = get_latest_dataframe(
+                "raw",
+                self._raw_cache_identity(symbol, interval, candidate),
+                RAW_CACHE_VERSION,
+            )
+            if cached is not None:
+                return cached
+        return None
+
+    def getLatestDataFromYahooByYFinance(self, symbols, lookbackPeriods, interval):
+        frames = {}
         self._data_changed_from = {}
         self._previous_raw_data = {}
-        batch_size = 20
-        overlap_days = {
-            "1h": 7,
-            "60m": 7,
-            "1d": 14,
-            "1wk": 60,
-            "1mo": 180,
-        }.get(__interval, 14)
+        overlap_days = OVERLAP_DAYS.get(interval, 14)
         caches = {}
         groups = {}
-        shared_cache_data = {}
-        cache_ttl = self._raw_cache_ttl(__interval)
-        for symbol_index, symbol in enumerate(symbols):
+        cache_ttl = self._raw_cache_ttl(interval)
+        max_shared_age = self._shared_max_age(interval)
+        run_started_at = _parse_time(os.getenv("CLOUD_SIGNAL_RUN_STARTED_AT"))
+
+        for symbol in symbols:
             try:
-                identity = self._raw_cache_identity(
-                    symbol, __interval, __lookbackPeriods
-                )
-                shared_cache = get_latest_dataframe(
-                    "raw", identity, RAW_CACHE_VERSION
-                )
-                if shared_cache is not None:
-                    cached_data, metadata = shared_cache
-                    shared_cache_data[symbol] = cached_data
+                cached_data = None
+                shared = self._load_shared_raw(symbol, interval, lookbackPeriods)
+                if shared is not None:
+                    cached_data, metadata = shared
                     if self._cache_is_fresh(
-                        metadata.get("fetched_at"), cache_ttl
+                        metadata.get("fetched_at"),
+                        cache_ttl,
+                        run_started_at,
+                        max_shared_age,
                     ):
                         data = self._trim_to_lookback(
-                            cached_data.copy(), __lookbackPeriods
+                            cached_data.copy(), lookbackPeriods
                         )
-                        __dict_df[symbol] = data
+                        frames[symbol] = data
                         record_metric("raw.rows", len(data))
-                        self._write_market_cache_if_needed(symbol, data)
                         record_metric("raw.hit")
+                        self._write_market_csv(symbol, data)
                         continue
                     record_metric("raw.stale")
                 else:
                     record_metric("raw.miss")
-
-                cache_path = os.path.join(self.csvPath, symbol + ".csv")
-                cached_data = shared_cache_data.get(symbol)
-                if cached_data is None:
                     cached_data = self._read_market_data_cache(
-                        cache_path, symbol
+                        os.path.join(self.csvPath, symbol + ".csv"), symbol
                     )
+
                 caches[symbol] = cached_data
-                if cached_data is not None:
-                    self._previous_raw_data[symbol] = cached_data.copy()
                 if cached_data is None or cached_data.empty:
-                    request = ("period", __lookbackPeriods)
+                    request = ("period", lookbackPeriods)
                 else:
-                    latest_cached_date = cached_data.index.max()
-                    start_date = latest_cached_date - datetime.timedelta(
+                    self._previous_raw_data[symbol] = cached_data
+                    start_date = cached_data.index.max() - datetime.timedelta(
                         days=overlap_days
                     )
                     request = ("start", start_date.strftime("%Y-%m-%d"))
-                groups.setdefault(request, []).append((symbol_index, symbol))
             except Exception:
-                logger.exception(
-                    "Unable to prepare cached data for symbol %s", symbol
-                )
+                logger.exception("Unable to prepare cached data for %s", symbol)
                 caches[symbol] = None
-                request = ("period", __lookbackPeriods)
-                groups.setdefault(request, []).append((symbol_index, symbol))
+                request = ("period", lookbackPeriods)
+            groups.setdefault(request, []).append(symbol)
 
-        for request, indexed_symbols in groups.items():
-            for offset in range(0, len(indexed_symbols), batch_size):
-                batch = indexed_symbols[offset : offset + batch_size]
-                tickers = [symbol for _, symbol in batch]
-                try:
-                    request_kwargs = {
-                        request[0]: request[1],
-                        "interval": __interval,
-                    }
-                    downloaded = _download_yahoo(
-                        tickers=tickers,
-                        auto_adjust=True,
-                        progress=False,
-                        threads=False,
-                        group_by="ticker",
-                        **request_kwargs,
+        for request, request_symbols in groups.items():
+            for offset in range(0, len(request_symbols), DOWNLOAD_BATCH_SIZE):
+                tickers = request_symbols[offset : offset + DOWNLOAD_BATCH_SIZE]
+                batch_data = self._download_batch(tickers, request, interval)
+                for symbol in tickers:
+                    data = self._combine(
+                        symbol, batch_data.get(symbol), caches.get(symbol)
                     )
-                    record_metric("yahoo.download_batches")
-                    record_metric("yahoo.download_symbols", len(tickers))
-                    batch_data = self._split_yfinance_batch(downloaded, tickers)
-                except Exception:
-                    logger.exception(
-                        "Batch download failed for %s; retrying symbols individually",
-                        tickers,
-                    )
-                    batch_data = {}
-                    for symbol in tickers:
-                        try:
-                            request_kwargs = {
-                                request[0]: request[1],
-                                "interval": __interval,
-                            }
-                            single = _download_yahoo(
-                                tickers=symbol,
-                                auto_adjust=True,
-                                progress=False,
-                                **request_kwargs,
-                            )
-                            batch_data[symbol] = (
-                                self._split_yfinance_batch(
-                                    single, [symbol]
-                                )[symbol]
-                            )
-                            record_metric("yahoo.retry_symbols")
-                        except Exception:
-                            logger.exception(
-                                "Yahoo download failed for symbol %s", symbol
-                            )
-                            batch_data[symbol] = None
-
-                for symbol_index, symbol in batch:
-                    data = batch_data.get(symbol)
-                    cached_data = caches.get(symbol)
-                    if data is None or data.empty:
-                        if cached_data is None or cached_data.empty:
-                            logger.warning(
-                                "No Yahoo data returned for symbol %s", symbol
-                            )
-                            continue
-                        data = cached_data
-                    else:
-                        if isinstance(data.index, pd.DatetimeIndex):
-                            data.index = pd.to_datetime(
-                                data.index, utc=True, errors="coerce"
-                            )
-                        data = data.dropna()
-                        if cached_data is not None and not cached_data.empty:
-                            self._data_changed_from[symbol] = (
-                                self._earliest_changed_index(
-                                    cached_data, data
-                                )
-                            )
-                            data = pd.concat([cached_data, data])
-                            data = data.loc[
-                                ~data.index.duplicated(keep="last")
-                            ]
-                            data = data.sort_index()
-
-                    data = self._trim_to_lookback(data, __lookbackPeriods)
-                    __dict_df[symbol] = data
+                    if data is None:
+                        continue
+                    data = self._trim_to_lookback(data, lookbackPeriods)
+                    frames[symbol] = data
                     record_metric("raw.rows", len(data))
-                    if batch_data.get(symbol) is not None and not batch_data[
-                        symbol
-                    ].empty:
+                    downloaded = batch_data.get(symbol)
+                    if downloaded is not None and not downloaded.empty:
                         save_latest_dataframe(
                             "raw",
                             self._raw_cache_identity(
-                                symbol, __interval, __lookbackPeriods
+                                symbol, interval, lookbackPeriods
                             ),
                             data,
                             RAW_CACHE_VERSION,
                         )
-                    self._write_market_cache_if_needed(symbol, data)
-                    logger.debug("%s %s cache updated", symbol_index, symbol)
-        return __dict_df
+                    self._write_market_csv(symbol, data)
+        return frames
+
+    def _download_batch(self, tickers, request, interval):
+        """Download one batch, retrying with backoff, then per symbol."""
+        request_kwargs = {request[0]: request[1], "interval": interval}
+        for attempt in range(DOWNLOAD_ATTEMPTS):
+            try:
+                downloaded = _download_yahoo(
+                    tickers=tickers,
+                    auto_adjust=True,
+                    progress=False,
+                    threads=True,
+                    group_by="ticker",
+                    **request_kwargs,
+                )
+                record_metric("yahoo.download_batches")
+                record_metric("yahoo.download_symbols", len(tickers))
+                return self._split_yfinance_batch(downloaded, tickers)
+            except Exception:
+                if attempt + 1 == DOWNLOAD_ATTEMPTS:
+                    logger.exception(
+                        "Batch download failed for %s; retrying symbols "
+                        "individually",
+                        tickers,
+                    )
+                    break
+                delay = DOWNLOAD_BACKOFF_SECONDS * 2**attempt
+                logger.warning(
+                    "Batch download failed (attempt %d); retrying in %.0fs",
+                    attempt + 1,
+                    delay,
+                )
+                time.sleep(delay)
+
+        batch_data = {}
+        for symbol in tickers:
+            try:
+                single = _download_yahoo(
+                    tickers=symbol,
+                    auto_adjust=True,
+                    progress=False,
+                    **request_kwargs,
+                )
+                batch_data[symbol] = self._split_yfinance_batch(
+                    single, [symbol]
+                )[symbol]
+                record_metric("yahoo.retry_symbols")
+            except Exception:
+                logger.exception("Yahoo download failed for symbol %s", symbol)
+                batch_data[symbol] = None
+        return batch_data
+
+    def _combine(self, symbol, downloaded, cached_data):
+        """Merge freshly downloaded bars into the cached history."""
+        if downloaded is None or downloaded.empty:
+            if cached_data is None or cached_data.empty:
+                logger.warning("No Yahoo data returned for symbol %s", symbol)
+                return None
+            return cached_data
+        if isinstance(downloaded.index, pd.DatetimeIndex):
+            downloaded.index = pd.to_datetime(
+                downloaded.index, utc=True, errors="coerce"
+            )
+        downloaded = downloaded.dropna()
+        if cached_data is None or cached_data.empty:
+            return downloaded
+        self._data_changed_from[symbol] = self._earliest_changed_index(
+            cached_data, downloaded
+        )
+        data = pd.concat([cached_data, downloaded])
+        data = data.loc[~data.index.duplicated(keep="last")]
+        return data.sort_index()
 
     @staticmethod
     def _raw_cache_identity(symbol, interval, lookback):
@@ -329,43 +304,55 @@ class Model(object):
 
     @staticmethod
     def _raw_cache_ttl(interval):
+        """How long bars count as fresh regardless of the run: by default
+        never, so every run checks Yahoo for newer bars (an incremental,
+        overlap-window request). Set CLOUD_SIGNAL_RAW_CACHE_TTL_SECONDS only
+        for development or offline runs."""
         configured = os.getenv("CLOUD_SIGNAL_RAW_CACHE_TTL_SECONDS")
         if configured:
             return datetime.timedelta(seconds=max(0, int(configured)))
-        minutes = 15 if str(interval).lower() in {"1h", "60m"} else 360
-        return datetime.timedelta(minutes=minutes)
+        return datetime.timedelta(0)
 
     @staticmethod
-    def _cache_is_fresh(fetched_at, ttl):
-        if not fetched_at:
-            return False
-        try:
-            refreshed = datetime.datetime.fromisoformat(
-                fetched_at.replace("Z", "+00:00")
-            )
-        except (AttributeError, ValueError):
-            return False
-        if refreshed.tzinfo is None:
-            refreshed = refreshed.replace(tzinfo=timezone.utc)
-        return datetime.datetime.now(timezone.utc) - refreshed < ttl
+    def _shared_max_age(interval):
+        """Oldest bars another market of the same run may hand over.
 
-    def _write_market_cache_if_needed(self, symbol, data):
-        path = os.path.join(self.csvPath, symbol + ".csv")
-        if not os.path.exists(path):
-            data.to_csv(path, float_format="%.17g")
-            record_metric("raw.market_csv_writes")
-            record_metric("raw.market_csv_bytes_written", os.path.getsize(path))
+        Intraday bars can gain a new bar during a run, so they are shared only
+        while recent; longer bars are shared for the whole run.
+        """
+        if str(interval).lower() in INTRADAY_INTERVALS:
+            return SHARED_INTRADAY_MAX_AGE
+        return None
+
+    @staticmethod
+    def _cache_is_fresh(
+        fetched_at, ttl, run_started_at=None, max_shared_age=None
+    ):
+        """Whether cached bars can be used without asking Yahoo again.
+
+        Bars are reused only when another market downloaded them during this
+        run (``run_started_at``, from CLOUD_SIGNAL_RUN_STARTED_AT, set by
+        ``cloud_signal.runners.main``), e.g. the Russell 1000 for the S&P 500,
+        and, for intraday bars, only within ``max_shared_age``. Bars from an
+        earlier run are always refreshed. A symbol whose download failed keeps
+        its old fetch time, so the next market requests it again.
+        """
+        refreshed = _parse_time(fetched_at)
+        if refreshed is None:
+            return False
+        age = datetime.datetime.now(datetime.UTC) - refreshed
+        if run_started_at is not None and refreshed >= run_started_at:
+            if max_shared_age is None or age < max_shared_age:
+                return True
+        return age < ttl
+
+    def _write_market_csv(self, symbol, data):
+        """Raw bars in the market folder: debug output only."""
+        if not debug_files_enabled():
             return
-        try:
-            existing = self._read_market_data_cache(path, symbol)
-        except (OSError, ValueError, pd.errors.ParserError):
-            existing = None
-        if existing is None or frame_fingerprint(existing) != frame_fingerprint(data):
-            data.to_csv(path, float_format="%.17g")
-            record_metric("raw.market_csv_writes")
-            record_metric(
-                "raw.market_csv_bytes_written", os.path.getsize(path)
-            )
+        path = os.path.join(self.csvPath, symbol + ".csv")
+        data.to_csv(path)
+        record_metric("raw.market_csv_writes")
 
     @staticmethod
     def _earliest_changed_index(old_data, new_data):
@@ -382,9 +369,7 @@ class Model(object):
             differences = old_values.ne(new_values) & ~(
                 old_values.isna() & new_values.isna()
             )
-            changed.extend(
-                differences.index[differences.any(axis=1)].tolist()
-            )
+            changed.extend(differences.index[differences.any(axis=1)].tolist())
         changed.extend(new_data.index.difference(old_data.index).tolist())
         return min(changed) if changed else None
 
@@ -406,66 +391,45 @@ class Model(object):
                 if symbol in data.columns.get_level_values(level):
                     selected = data.xs(symbol, axis=1, level=level)
                     break
-            if selected is None:
-                result[symbol] = pd.DataFrame(index=data.index)
-            else:
-                result[symbol] = selected
+            result[symbol] = (
+                pd.DataFrame(index=data.index) if selected is None else selected
+            )
         return result
 
     @staticmethod
     def _trim_to_lookback(data, lookback):
         if data.empty or not isinstance(data.index, pd.DatetimeIndex):
             return data
-        offsets = {
-            "1d": pd.DateOffset(days=1),
-            "5d": pd.DateOffset(days=5),
-            "1mo": pd.DateOffset(months=1),
-            "3mo": pd.DateOffset(months=3),
-            "6mo": pd.DateOffset(months=6),
-            "1y": pd.DateOffset(years=1),
-            "2y": pd.DateOffset(years=2),
-            "5y": pd.DateOffset(years=5),
-            "10y": pd.DateOffset(years=10),
-        }
         normalized_lookback = str(lookback).lower()
         index_timezone = getattr(data.index, "tz", None)
         now = pd.Timestamp.now(tz=index_timezone)
         if normalized_lookback == "ytd":
             cutoff = pd.Timestamp(now.year, 1, 1, tz=index_timezone)
-        elif normalized_lookback in offsets:
-            cutoff = now - offsets[normalized_lookback]
+        elif normalized_lookback in LOOKBACK_OFFSETS:
+            cutoff = now - LOOKBACK_OFFSETS[normalized_lookback]
         else:
             return data
         return data.loc[data.index >= cutoff]
 
     @staticmethod
     def _read_market_data_cache(path, symbol):
+        """Read raw bars from a market-folder CSV (debug output or older runs)."""
         if not os.path.exists(path):
             return None
 
         cached_data = pd.read_csv(path, index_col=0)
         parsed_index = pd.to_datetime(
-            cached_data.index,
-            errors="coerce",
-            utc=True,
-            format="mixed",
+            cached_data.index, errors="coerce", utc=True, format="mixed"
         )
         if parsed_index.isna().any():
-            cached_data = pd.read_csv(
-                path, header=[0, 1], index_col=0
-            )
+            cached_data = pd.read_csv(path, header=[0, 1], index_col=0)
             if isinstance(cached_data.columns, pd.MultiIndex):
                 if symbol in cached_data.columns.get_level_values(-1):
-                    cached_data = cached_data.xs(
-                        symbol, axis=1, level=-1
-                    )
+                    cached_data = cached_data.xs(symbol, axis=1, level=-1)
                 else:
                     cached_data.columns = cached_data.columns.droplevel(-1)
             parsed_index = pd.to_datetime(
-                cached_data.index,
-                errors="coerce",
-                utc=True,
-                format="mixed",
+                cached_data.index, errors="coerce", utc=True, format="mixed"
             )
 
         if parsed_index.isna().any():
@@ -473,80 +437,48 @@ class Model(object):
         cached_data.index = parsed_index
         return cached_data
 
-    # Using Pandas Datareader until Yahoo finance blocked it
-    def getLatestDataFromYahoo(
-        self, symbols, __lookbackDays=3 * 365, __toDate="today"
-    ):
-        startDate = (
-            datetime.datetime.now() - datetime.timedelta(days=__lookbackDays)
-        ).strftime("%Y-%m-%d")
-        endData = __toDate
-
-        __dict_df = {}
-        for symbol_index, __symbol in enumerate(symbols):
+    def readLocalCsvData(self, symbols, csvPath):
+        frames = {}
+        for symbol in symbols:
+            path = os.path.join(csvPath, symbol + ".csv")
             try:
-                data = pdr.get_data_yahoo(
-                    __symbol, startDate, endData, interval=self.interval
-                )
-
-                __dict_df[__symbol] = data
-                __path = self.csvPath + __symbol + ".csv"
-                data.to_csv(__path)
-                logger.info(
-                    "%s %s -> %s", symbol_index, __symbol, __path
-                )
-            except Exception as e:
-                # raise Exception("Error: ", __symbol, " e.args: ",e.args)
-                logger.error("Error: %s: %s", __symbol, e.args)
-                continue
-        return __dict_df
-
-    def readLocalCsvData(self, symbols, __csvPath):
-        __dict_df = {}
-        for __symbol in symbols:
-            try:
-                __filePath = __csvPath + __symbol + ".csv"
-                __df = pd.read_csv(__filePath)
-                __dict_df[__symbol] = __df
+                frames[symbol] = pd.read_csv(path)
             except FileNotFoundError:
-                logger.warning("Error: %s not found", __filePath)
-                continue
-        return __dict_df
+                logger.warning("%s not found", path)
+        return frames
+
+    def getSymbolData(self, symbol):
+        if self.bGetLatestDataFromYahoo:
+            return self.getLatestDataFromYahooByYFinance(
+                [symbol], self.lookbackPeriod, self.interval
+            ).get(symbol)
+        path = os.path.join(self.csvPath, symbol + ".csv")
+        try:
+            return pd.read_csv(path)
+        except FileNotFoundError:
+            logger.warning("%s not found", path)
+            return None
+
+    # ---------------------------------------------------------- Ichimoku
 
     def createIchimokuData(self):
-        logger.info("\n----------- Creating Ichimoku Data -----------")
-        # method 1. create Ichimoku data using tapy
-        DictDataIchinokuTapy = self.createIchimokuDataTapy(self.dataOHLC)
-        logger.info("Ichimoku columns added to csv")
-        # method 2. alternative method to
-        # add ichimoku columns to csv using finta
-        # self.createIchimokuDataFinta(DictData)
-        # self.displayCharts(DictDataIchinokuTapy)
-        return DictDataIchinokuTapy
-
-    def createIchimokuDataTapy(
-        self, __dict_df
-    ):  # create Ichimoku data using tapy
-        __dict_df_ichimoku = {}
-        for __key, __df in __dict_df.items():
-            __dataCloud = self.createIchimokuDataTapyForSymbol(
-                __key, __df
-            )
-            __dict_df_ichimoku[__key] = __dataCloud
-        return __dict_df_ichimoku
+        return {
+            symbol: self.createIchimokuDataTapyForSymbol(symbol, data)
+            for symbol, data in self.dataOHLC.items()
+        }
 
     def createIchimokuDataTapyForSymbol(self, symbol, data):
-        identity = (
-            "ichimoku:"
-            + self._raw_cache_identity(
-                symbol, self.interval, self.lookbackPeriod
-            )
+        """Ichimoku frame for a symbol, from cache when the bars are unchanged."""
+        identity = "ichimoku:" + self._raw_cache_identity(
+            symbol, self.interval, self.lookbackPeriod
         )
+        fingerprint = frame_fingerprint(data)
         ichimoku_data = get_cached_dataframe(
             "ichimoku",
             identity,
             data,
             ICHIMOKU_CACHE_VERSION,
+            fingerprint=fingerprint,
         )
         if ichimoku_data is not None:
             record_metric("ichimoku.hit")
@@ -559,13 +491,14 @@ class Model(object):
                 record_metric("ichimoku.full_calculations")
             else:
                 record_metric("ichimoku.incremental_calculations")
-        save_cached_dataframe(
-            "ichimoku",
-            identity,
-            data,
-            ichimoku_data,
-            ICHIMOKU_CACHE_VERSION,
-        )
+            save_cached_dataframe(
+                "ichimoku",
+                identity,
+                data,
+                ichimoku_data,
+                ICHIMOKU_CACHE_VERSION,
+                fingerprint=fingerprint,
+            )
         self.saveIchimokuData(symbol, ichimoku_data)
         return ichimoku_data
 
@@ -579,15 +512,11 @@ class Model(object):
         ):
             return None
 
-        latest = get_latest_dataframe(
-            "ichimoku", identity, ICHIMOKU_CACHE_VERSION
-        )
+        latest = get_latest_dataframe("ichimoku", identity, ICHIMOKU_CACHE_VERSION)
         if latest is None:
             return None
         previous_result, metadata = latest
-        if metadata.get("source_fingerprint") != frame_fingerprint(
-            previous_source
-        ):
+        if metadata.get("source_fingerprint") != frame_fingerprint(previous_source):
             return None
 
         changed_position = data.index.get_loc(changed_from)
@@ -603,55 +532,30 @@ class Model(object):
         )
         tail_start = data.index[accurate_tail_position]
         tail = tail.loc[tail.index >= tail_start]
-        previous_result = previous_result.loc[
-            previous_result.index < tail_start
-        ]
+        previous_result = previous_result.loc[previous_result.index < tail_start]
         result = pd.concat([previous_result, tail]).sort_index()
         return result.reindex(data.index)
 
     @staticmethod
     def calculateIchimokuData(data):
-        indicators = Indicators(data)
-        indicators.ichimoku_kinko_hyo()
-        return indicators.df
+        return calculate_ichimoku(data)
 
     def saveIchimokuData(self, symbol, ichimoku_data):
-        ichimoku_data.to_csv(
-            os.path.join(self.csvPath, symbol + "_ichimokuTapy.csv")
-        )
-
-    def getSymbolData(self, symbol):
-        if self.bGetLatestDataFromYahoo:
-            return self.getLatestDataFromYahooByYFinance(
-                [symbol], self.lookbackPeriod, self.interval
-            ).get(symbol)
-
-        path = os.path.join(self.csvPath, symbol + ".csv")
-        try:
-            return pd.read_csv(path)
-        except FileNotFoundError:
-            logger.warning("Error: %s not found", path)
-            return None
-
-    # create Ichimoku data using finta, this is the alternative option
-    def createIchimokuDataFinta(self, __dict_df):
-        for __symbol, __df in __dict_df.items():
-            df = pd.read_csv(self.csvPath + __symbol + ".csv")
-            TA.ICHIMOKU(df).to_csv(
-                self.csvPath + __symbol + "_ichimokuFinta.csv"
+        """Ichimoku columns in the market folder: debug output only."""
+        if debug_files_enabled():
+            ichimoku_data.to_csv(
+                os.path.join(self.csvPath, symbol + "_ichimokuTapy.csv")
             )
 
 
-class View(object):
+class View:
     @staticmethod
-    def showAssetList(__dict_symbols):
-        # print("---------------VIEW-showAssetList---------------------")
-        # print(__dict_symbols)
+    def showAssetList(symbols):
         pass
 
 
-class Control(object):
-    def __init__(self, model, view):
+class Control:
+    def __init__(self, model, view=None):
         self.model = model
         self.view = view
 
@@ -659,168 +563,29 @@ class Control(object):
         Util.create_folder(self.model.csvPath)
         return self.model.readAssetList(self.model.assetListPath)
 
-    def showAssetList(self):
-        __dict_symbols = self.model.readAssetList(self.model.assetListPath)
-        self.view.showAssetList(__dict_symbols)
-
     def main(self):
-        # initializing Parameters
-        Util.create_folder(self.model.csvPath)
-
-        # symbols = self.readAssetList(self.assetListPath)
         self.getAssetList()
-
         self.model.getDataOHLC()
-
-        __df_ichimoku = self.model.createIchimokuData()
-
-        # self.displayCharts(__df_ichimoku)
-
-    def main_streaming(self):
-        Util.create_folder(self.model.csvPath)
-        for symbol in self.getAssetList():
-            self.process_symbol(symbol)
+        return self.model.createIchimokuData()
 
     def process_symbol(self, symbol):
-        data = self.model.getSymbolData(symbol)
-        return self.process_data(symbol, data)
+        return self.process_data(symbol, self.model.getSymbolData(symbol))
 
     def process_data(self, symbol, data):
+        """Ichimoku frame for one symbol with its date index as a column."""
         if data is None:
             return None
-        ichimoku_data = self.model.calculateIchimokuData(data)
-        self.model.saveIchimokuData(symbol, ichimoku_data)
-        date_column = ichimoku_data.index.name
-        if (
-            date_column in {"Date", "Datetime"}
-            and date_column not in ichimoku_data
+        if self.model.bGetLatestDataFromYahoo or isinstance(
+            data.index, pd.DatetimeIndex
         ):
+            ichimoku_data = self.model.createIchimokuDataTapyForSymbol(
+                symbol, data
+            )
+        else:
+            ichimoku_data = self.model.calculateIchimokuData(data)
+            self.model.saveIchimokuData(symbol, ichimoku_data)
+        date_column = ichimoku_data.index.name
+        if date_column in {"Date", "Datetime"} and date_column not in ichimoku_data:
             ichimoku_data = ichimoku_data.copy()
             ichimoku_data[date_column] = ichimoku_data.index
         return ichimoku_data
-
-    def displayCharts(self, __data):
-        for __key, __df in __data.items():
-            self.displayChart(__key, __df)
-
-    def displayChart(self, __symbol, __df):
-        __df["diff"] = __df["Close"] - __df["Open"]
-        __df.loc[__df["diff"] >= 0, "color"] = "green"
-        __df.loc[__df["diff"] < 0, "color"] = "red"
-        # print(__df.head())
-
-        # pd.set_option("display.max_rows", None)  # print every row for debug
-
-        fig3 = make_subplots(specs=[[{"secondary_y": True}]])
-
-        # __Tenkan_sen = self.midPoint(__df, 9)
-        # __Kijun_sen = self.midPoint(__df, 26)
-        fig3.add_trace(
-            go.Scatter(
-                x=__df.index,
-                y=__df["tenkan_sen"],
-                marker_color="#e377c2",
-                name="Tenkan",
-            )
-        )
-        fig3.add_trace(
-            go.Scatter(
-                x=__df.index,
-                y=__df["kijun_sen"],
-                marker_color="blue",
-                name="Kijun",
-            )
-        )
-
-        fig3.add_trace(
-            go.Scatter(
-                x=__df.index,
-                y=__df["senkou_span_a"],
-                line_color="#e377c2",
-                name="senkou_span_a",
-            )
-        )
-
-        # print(__df['senkou_span_a'].iloc[__df.index])
-        fig3.add_trace(
-            go.Scatter(
-                x=__df.index,
-                y=__df["senkou_span_b"],
-                line_color="#fee440",
-                name="senkou_span_b",
-                fill="tonexty",
-            )
-        )
-
-        fig3.add_trace(
-            go.Scatter(
-                x=__df.index,
-                y=__df["chikou_span"],
-                marker_color="#8c564b",
-                name="chikou_span",
-                mode="markers",
-            )
-        )
-        fig3.add_trace(
-            go.Bar(
-                x=__df.index,
-                y=__df["Volume"],
-                name="Volume",
-                marker={"color": __df["color"]},
-            ),
-            secondary_y=True,
-        )
-        fig3.add_trace(
-            go.Candlestick(
-                x=__df.index,
-                open=__df["Open"],
-                high=__df["High"],
-                low=__df["Low"],
-                close=__df["Close"],
-                name="Price",
-            )
-        )
-
-        fig3.update_yaxes(range=[0, 700000000], secondary_y=True)
-        fig3.update_yaxes(visible=False, secondary_y=True)
-        fig3.update_layout(
-            xaxis={"type": "category"}, xaxis_rangeslider_visible=True
-        )  # hide range slider
-        fig3.update_layout(title={"text": __symbol, "x": 0.5})
-        fig3.update_xaxes(
-            rangebreaks=[
-                dict(bounds=["sat", "sun"]),  # hide weekends
-                # for hourly chart, hide non-trading hours (24hr format)
-                # dict(bounds=[16, 9.5], pattern='hour'),
-                dict(
-                    values=["2021-12-25", "2022-01-01"]
-                ),  # hide Xmas and New Year
-            ]
-        )
-
-        # Save the chart as an HTML file
-        # fig3.write_html(f"data/charts/{__symbol}_ichimoku_cloud_chart.html")
-        # fig3.show()
-
-
-if __name__ == "__main__":
-    logger.info("------ __main__ -----")
-    # _model = Model(
-    #     "data/futurescurrency/d/",
-    #     "asset_list/FuturesCurrency.csv",
-    #     "d",
-    #     365,
-    #     True,
-    # )
-    # _control = Control(_model, View())
-    # _control.main()
-
-    _model = Model(
-        "data/dowjones30/d/", "asset_list/DowJones30.csv", "1w", "max", True
-    )
-    _model = Model(
-        "data/dowjones30/w/", "asset_list/DowJones30.csv", "1wk", "max", True
-    )
-    _control = Control(_model, View())
-    _control.main()
-    _control.showAssetList()

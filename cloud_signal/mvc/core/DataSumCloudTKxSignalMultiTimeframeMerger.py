@@ -1,18 +1,21 @@
+import logging
+from collections.abc import Sequence
+
 import pandas as pd
+
 from cloud_signal.mvc import Util
 from cloud_signal.mvc.html_creator import generate_cloud_and_tk_cross_pages
-import logging
 
 logger = logging.getLogger(__name__)
 
 
-class Model(object):
+class Model:
     def __init__(
         self,
-        __outputPathList: list = [],
+        __outputPathList: Sequence[str] = (),
         __outputMergePath: str = "",
-        __list_direction_count_names: list = [],
-        __list_score_names: list = [],
+        __list_direction_count_names: Sequence[str] = (),
+        __list_score_names: Sequence[str] = (),
         __html_title: str = "Cloud Scan",
     ) -> None:
         self.outputPathList = __outputPathList
@@ -23,7 +26,7 @@ class Model(object):
 
     def merge(self) -> pd.DataFrame:
         logger.info(
-            f"\n------------- Merging Multi Timeframe Cloud and TKx Sum -------------"
+            "\n------------- Merging Multi Timeframe Cloud and TKx Sum -------------"
         )
 
         list_pd = self.outputPathList
@@ -77,10 +80,9 @@ class Model(object):
         save_to_html: bool = False,
     ) -> pd.DataFrame:
         if self.list_score_names[0] in __df:
-            __df.sort_values(
+            __df = __df.sort_values(
                 by=[self.list_score_names[0]],
                 ascending=False,
-                inplace=True,
             )
         # print("------ Cleaning columns ------")
 
@@ -105,7 +107,7 @@ class Model(object):
             __df.to_html(f"{self.outputMergePath}.html", index=False)
 
         logger.info(
-            f"Saved data to: %s %s.html",
+            "Saved data to: %s %s.html",
             self.outputMergePath,
             self.outputMergePath,
         )
@@ -136,7 +138,7 @@ class Model(object):
         return df
 
 
-class Control(object):
+class Control:
     def __init__(self, model, view) -> None:
         self.model = model
         self.view = view
@@ -163,7 +165,7 @@ class Control(object):
         )
 
 
-class View(object):
+class View:
     def __init__(self) -> None:
         pass
 
