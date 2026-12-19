@@ -121,6 +121,35 @@ def test_partial_run_skips_merges(market):
     assert not (root / "output/sum/TestMarket-sum-cloud-tkx-merged.csv").exists()
 
 
+def test_merge_run_reuses_stored_tables_of_other_timeframes(market):
+    spec, calls, root = market
+    pipeline.run(spec, update_symbols=False)
+    summary_path = root / "output/sum/TestMarket-sum-cloud-tkx-merged.csv"
+    summary_path.unlink()
+    # A fresh CI checkout: the per-timeframe tables are not committed.
+    for folder in ("cloud", "tkx", "chikou"):
+        for path in (root / "output" / folder).glob("*.csv"):
+            path.unlink()
+    calls.clear()
+
+    pipeline.run(spec, ["1h"], update_symbols=False, merge=True)
+
+    assert [interval for _, interval in calls] == ["60"]
+    summary = pd.read_csv(summary_path)
+    assert {"1H Cloud Score", "1D Cloud Score"} <= set(summary.columns)
+    assert summary["Symbol"].tolist() == ["UPUSD", "DOWNUSD"]
+    assert (root / "output/sum/TestMarket-chikou-merged.csv").exists()
+
+
+def test_merge_run_scans_timeframes_without_stored_tables(market):
+    spec, calls, root = market
+
+    pipeline.run(spec, ["1h"], update_symbols=False, merge=True)
+
+    assert [interval for _, interval in calls] == ["60", "1440"]
+    assert (root / "output/sum/TestMarket-sum-cloud-tkx-merged.csv").exists()
+
+
 def test_low_coverage_fails_after_writing_outputs(market, monkeypatch):
     spec, _, root = market
     monkeypatch.setitem(

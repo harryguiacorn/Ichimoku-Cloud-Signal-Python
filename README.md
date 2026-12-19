@@ -168,6 +168,12 @@ instead of racing to push. If a market processes too few symbols, the job
 still caches and commits what completed, then fails so the problem is visible.
 Run `scan.yml` by hand to scan a single market.
 
+`hourly_scan_us.yml`, `hourly_scan_uk.yml` and `hourly_scan_hk.yml` run after
+each hourly bar closes during their market's session. They refresh only the
+1H timeframe (only the new bars are downloaded) and rebuild the pages with the
+last daily, weekly and monthly tables, which the data cache carries over from
+the daily scans. See [RUNNERS.md](RUNNERS.md#hourly-runs).
+
 GitHub Actions caches are immutable, size-limited, and subject to eviction and
 retention limits. They provide best-effort reuse between workflow runs, not a
 durable shared database; if an entry is unavailable, the scan downloads and

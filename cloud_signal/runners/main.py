@@ -22,8 +22,15 @@ logger = logging.getLogger(__name__)
 def main(
     markets: Iterable[str] | None = None,
     send_digest: bool | None = None,
+    timeframes: Iterable[str] | None = None,
+    update_symbols: bool = True,
 ) -> None:
-    """Run enabled market runners, optionally limited to selected names."""
+    """Run enabled market runners, optionally limited to selected names.
+
+    With ``timeframes`` (e.g. ``["1h"]``) only those timeframes are scanned
+    and the merged tables reuse the other timeframes' last tables. A market
+    without one of the timeframes is skipped.
+    """
     configured_markets = get_market_configs()
     if markets is not None:
         requested = {name.casefold() for name in markets}
@@ -47,14 +54,29 @@ def main(
     os.environ.setdefault(
         "CLOUD_SIGNAL_RUN_STARTED_AT", datetime.now(UTC).isoformat()
     )
+    options: dict = {}
+    if timeframes is not None:
+        timeframes = [key.lower() for key in timeframes]
+        options.update(timeframes=timeframes, merge=True)
+    if not update_symbols:
+        options["update_symbols"] = False
     failures = []
     for market in configured_markets:
         # Disabled markets run only when named explicitly.
         if markets is None and not market.get("enabled", True):
             continue
+        if timeframes is not None and not set(timeframes) <= set(
+            market.get("timeframes", timeframes)
+        ):
+            logger.info(
+                "Skipping %s: it has no %s timeframe",
+                market["name"],
+                "/".join(timeframes),
+            )
+            continue
         logger.info("Starting runner for %s", market["name"])
         try:
-            run_market(market["name"])
+            run_market(market["name"], **options)
         except IncompleteScanError as error:
             logger.error("%s", error)
             failures.append(market["name"])
@@ -100,11 +122,29 @@ def cli(argv: list[str] | None = None) -> int:
         default=None,
         help="Send the email digest after the selected scans.",
     )
+    parser.add_argument(
+        "--timeframes",
+        nargs="+",
+        help=(
+            "Only scan these timeframes, e.g. 1h, and rebuild the merged "
+            "tables with the other timeframes' last tables."
+        ),
+    )
+    parser.add_argument(
+        "--no-symbol-refresh",
+        action="store_true",
+        help="Use the asset lists as they are instead of refreshing them first.",
+    )
     args = parser.parse_args(argv)
     ensure_repo_root()
     setup_runner_logging("main")
     try:
-        main(args.markets, send_digest=args.send_digest)
+        main(
+            args.markets,
+            send_digest=args.send_digest,
+            timeframes=args.timeframes,
+            update_symbols=not args.no_symbol_refresh,
+        )
     except IncompleteScanError as error:
         # Outputs of the other markets are written; fail so the gap shows.
         print(f"::error::{error}", file=sys.stderr)

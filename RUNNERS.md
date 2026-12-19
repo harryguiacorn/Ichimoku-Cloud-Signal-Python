@@ -9,9 +9,11 @@ runner modules.
 | --- | --- |
 | `python -m cloud_signal.runners.run_market --market SPX500` | Scan one market (all its timeframes, then the merged tables and pages) |
 | `python -m cloud_signal.runners.run_market --market SPX500 --timeframes 1h d` | Refresh only some timeframes; the merged tables are skipped so they never mix in stale files |
+| `python -m cloud_signal.runners.run_market --market SPX500 --timeframes 1h --merge` | Refresh only 1H, then rebuild the merged tables and pages with the other timeframes' last tables |
 | `python -m cloud_signal.runners.run_market --market Kraken --no-symbol-refresh` | Use the asset list as it is |
 | `python -m cloud_signal.runners.main` | Scan every enabled market, then send the email digest |
 | `python -m cloud_signal.runners.main --markets Russell1000 SPX500` | Scan the named markets (disabled ones too), without the digest |
+| `python -m cloud_signal.runners.main --markets Russell1000 SPX500 --timeframes 1h --no-symbol-refresh` | The hourly run: 1H only for each market, merged with the last daily, weekly and monthly tables |
 | `python -m cloud_signal.runners.runDJ30_source_russell` | Dow Jones 30 table filtered from the Russell 1000 results |
 | `python -m cloud_signal.runners.validate_asset_lists` | Check the asset lists |
 
@@ -30,6 +32,28 @@ download failed is requested again by the next market.
 A market that processes fewer than `min_coverage` of its symbols (default 80%)
 still writes its outputs, then exits with an error so the gap is visible in CI.
 With `main`, one failing market does not stop the markets after it.
+
+## Hourly runs
+
+The `hourly_scan_{us,uk,hk}.yml` workflows run after each hourly bar closes
+in their market's session. They pass `timeframes: 1h` to `scan.yml`, which
+runs `main --timeframes 1h --no-symbol-refresh`:
+
+- only 1H bars are requested from the providers, and only the bars after the
+  latest cached one (plus a short overlap for corrections)
+- Ichimoku and the signals are recalculated only for the bars that changed
+- the merged tables and pages are rebuilt from the new 1H tables and the last
+  1D, 1W and 1M tables
+
+Every scanned timeframe's tables (`output/{cloud,tkx,chikou}/*-<TF>.csv`,
+which are not committed) are also copied to `<cache>/tables/`, so they travel
+with the GitHub Actions data cache from the daily runs to the hourly ones. If
+a timeframe's tables are missing (an empty cache), that timeframe is scanned
+in full first, so a page never lacks a column. Daily, weekly and monthly
+columns therefore move only when a daily scan runs.
+
+All scans share one concurrency group, so an hourly run waits for a running
+daily scan instead of racing it to push.
 
 ## Adding a market
 

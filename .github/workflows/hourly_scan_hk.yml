@@ -1,0 +1,26 @@
+name: Hourly Ichimoku Scan - HK Market
+
+# Refreshes only the 1H timeframe and rebuilds the page with the last daily,
+# weekly and monthly tables (kept in the data cache by the daily scan).
+#
+# HKEX hourly bars (UTC+8, no daylight saving) close at 10:30, 11:30, 12:00,
+# 14:00, 15:00 and 16:00 HKT: 02:30, 03:30, 04:00, 06:00, 07:00, 08:00 UTC.
+
+on:
+  schedule:
+    - cron: '37 2,3 * * 1-5'
+    - cron: '7 4,6,7,8 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    uses: ./.github/workflows/scan.yml
+    secrets: inherit
+    with:
+      markets: HSI
+      cache_scope: hk
+      timeframes: 1h
+      commit_message: Hourly updates Github Action - HK market

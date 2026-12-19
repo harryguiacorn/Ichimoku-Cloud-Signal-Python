@@ -73,3 +73,25 @@ def test_disabled_markets_run_only_when_named(monkeypatch):
     main_runner.main(["off"])
 
     assert calls == ["On", "Off"]
+
+
+def test_timeframe_run_merges_and_skips_markets_without_it(monkeypatch):
+    markets = [
+        {"name": "SPX500", "enabled": True, "timeframes": ["1h", "d"]},
+        {"name": "DailyOnly", "enabled": True, "timeframes": ["d"]},
+    ]
+    calls = []
+    monkeypatch.setattr(main_runner, "get_market_configs", lambda: markets)
+    monkeypatch.setattr(
+        main_runner,
+        "run_market",
+        lambda name, **options: calls.append((name, options)),
+    )
+
+    main_runner.main(
+        ["spx500", "dailyonly"], timeframes=["1H"], update_symbols=False
+    )
+
+    assert calls == [
+        ("SPX500", {"timeframes": ["1h"], "merge": True, "update_symbols": False})
+    ]

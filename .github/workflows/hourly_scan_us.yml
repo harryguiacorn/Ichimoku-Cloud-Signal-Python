@@ -1,0 +1,29 @@
+name: Hourly Ichimoku Scans - US Markets
+
+# Refreshes only the 1H timeframe and rebuilds the pages with the last daily,
+# weekly and monthly tables (kept in the data cache by the daily scans).
+#
+# Yahoo's hourly bars for US stocks start at the 09:30 ET open, so they close
+# at :30 (10:30 ... 15:30 ET) and at the 16:00 close. Cron is UTC, so these
+# times cover both EST (14:30-21:00 UTC) and EDT (13:30-20:00 UTC); a run with
+# no new bar commits nothing. Minute 37 avoids the busiest cron minutes, when
+# GitHub delays or drops scheduled runs.
+
+on:
+  schedule:
+    - cron: '37 14-20 * * 1-5'
+    - cron: '7 21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    uses: ./.github/workflows/scan.yml
+    secrets: inherit
+    with:
+      markets: Russell1000 DJ30 SPX500 Nas100 SPDR_ETFs MajorETFs Futures CurrencyFutures Oanda Kraken
+      cache_scope: us
+      timeframes: 1h
+      commit_message: Hourly updates Github Action - US markets
