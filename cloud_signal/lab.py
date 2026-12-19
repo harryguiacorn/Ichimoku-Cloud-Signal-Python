@@ -29,8 +29,9 @@ import logging
 import math
 import subprocess
 import sys
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -60,18 +61,25 @@ CORR_WINDOW = 60          # sessions for average correlation
 CORR_MIN = 40
 CORR_MAX_SYMBOLS = 300    # cap the correlation matrix for very large markets
 MAX_DAILY_MOVE = 0.5      # a daily move beyond ±50% is treated as a data error
-# Scans finish up to a few hours after midnight UTC (US close runs ~21:15 UTC and
-# can end after 00:00). Shifting by 6 hours files them under the session they cover.
-SESSION_SHIFT = timedelta(hours=6)
+# A scan is filed under the calendar date in its market's time zone
+# (the optional "timezone" of its entry in scans/markets.json). New York time
+# keeps a US close scan that ends after midnight UTC on the session it covers;
+# Hong Kong time keeps HK's morning hourly scans (02:37 UTC is 10:37 HKT) on
+# their own day instead of the previous session's.
+DEFAULT_TIMEZONE = "America/New_York"
 
 
 # ---------------------------------------------------------------- helpers
 
-def session_date(when: datetime) -> str:
+def market_timezone(market: dict | None) -> str:
+    return (market or {}).get("timezone") or DEFAULT_TIMEZONE
+
+
+def session_date(when: datetime, timezone: str = DEFAULT_TIMEZONE) -> str:
     """The trading session a scan finished at `when` belongs to (YYYY-MM-DD)."""
     if when.tzinfo is None:
         when = when.replace(tzinfo=UTC)
-    return (when.astimezone(UTC) - SESSION_SHIFT).date().isoformat()
+    return when.astimezone(ZoneInfo(timezone)).date().isoformat()
 
 
 def csv_paths(market: dict, root: Path) -> dict:
@@ -340,7 +348,7 @@ def update_market(slug: str, root: Path = REPO_ROOT, when: datetime | None = Non
         tracked = tracked_symbols(slug, load_config(root))
     except (FileNotFoundError, ValueError, KeyError):
         tracked = []
-    date = session_date(when or datetime.now(UTC))
+    date = session_date(when or datetime.now(UTC), market_timezone(market))
     history = read_history(slug, root)
     prices = add_session(history, read_prices(slug, root), date, cloud, chikou, tracked)
     history["updated"] = (when or datetime.now(UTC)).astimezone(UTC).isoformat(timespec="seconds")
@@ -354,7 +362,7 @@ def _git(root: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True).stdout
 
 
-def _last_commit_per_session(root: Path, path: Path) -> dict[str, str]:
+def _last_commit_per_session(root: Path, path: Path, timezone: str = DEFAULT_TIMEZONE) -> dict[str, str]:
     """session date -> hash of the last commit that changed `path` in that session."""
     relative = path.relative_to(root).as_posix()
     log = _git(root, "log", "--format=%H %cI", "--", relative)
@@ -362,7 +370,7 @@ def _last_commit_per_session(root: Path, path: Path) -> dict[str, str]:
     for line in log.splitlines():
         commit, stamp = line.split(" ", 1)
         when = datetime.fromisoformat(stamp)
-        date = session_date(when)
+        date = session_date(when, timezone)
         if date not in sessions or when.isoformat() > sessions[date][1]:
             sessions[date] = (commit, when.isoformat())
     return {date: commit for date, (commit, _) in sessions.items()}
@@ -393,10 +401,11 @@ class _Blobs:
 
 def backfill_market(market: dict, root: Path = REPO_ROOT, config: dict | None = None) -> Path | None:
     paths = csv_paths(market, root)
-    cloud_sessions = _last_commit_per_session(root, paths["cloud"])
+    timezone = market_timezone(market)
+    cloud_sessions = _last_commit_per_session(root, paths["cloud"], timezone)
     if not cloud_sessions:
         return None
-    chikou_sessions = _last_commit_per_session(root, paths["chikou"])
+    chikou_sessions = _last_commit_per_session(root, paths["chikou"], timezone)
     tracked = tracked_symbols(market["slug"], config or load_config(root))
     blobs = _Blobs(root)
     history, prices = empty_history(market["slug"]), pd.DataFrame()

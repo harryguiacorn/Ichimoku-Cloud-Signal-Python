@@ -29,6 +29,38 @@ def test_session_date_rolls_early_utc_hours_back_to_previous_session():
     assert lab.session_date(datetime(2026, 12, 18, 16, 30, tzinfo=hk)) == "2026-12-18"
 
 
+def test_hong_kong_morning_hourly_scans_stay_on_their_own_session():
+    hk = "Asia/Hong_Kong"
+    # 02:37 UTC is 10:37 in Hong Kong: Tuesday's session, not Monday's.
+    assert lab.session_date(datetime(2026, 12, 22, 2, 37, tzinfo=UTC), hk) == "2026-12-22"
+    assert lab.session_date(datetime(2026, 12, 22, 8, 30, tzinfo=UTC), hk) == "2026-12-22"
+    # Under New York time the same 02:37 UTC would be the evening before.
+    assert lab.session_date(datetime(2026, 12, 22, 2, 37, tzinfo=UTC)) == "2026-12-21"
+
+
+def test_markets_file_names_time_zones_for_non_us_markets():
+    zones = {market["slug"]: lab.market_timezone(market) for market in markets()}
+    assert zones["hang-seng"] == "Asia/Hong_Kong"
+    assert zones["ftse100"] == zones["ftse250"] == "Europe/London"
+    assert zones["sp500"] == zones["oanda"] == zones["kraken"] == "America/New_York"
+
+
+def test_hk_morning_hourly_scan_does_not_overwrite_previous_session(tmp_path):
+    cloud = tmp_path / "output" / "sum" / "HSI-sum-cloud-tkx-merged.csv"
+    cloud.parent.mkdir(parents=True)
+
+    def scan(close, when):
+        cloud_frame([["0005.HK", close, 1, 1, 2, 1, 2], ["0700.HK", close, 1, 1, 2, 1, 2]]).to_csv(cloud, index=False)
+        lab.update_market("hang-seng", tmp_path, when)
+
+    scan(10.0, datetime(2026, 12, 21, 8, 30, tzinfo=UTC))   # Monday's daily scan, 16:30 HKT
+    scan(11.0, datetime(2026, 12, 22, 2, 37, tzinfo=UTC))   # Tuesday's first hourly scan
+
+    history = lab.read_history("hang-seng", tmp_path)
+    assert history["dates"] == ["2026-12-21", "2026-12-22"]
+    assert history["series"]["index"] == [100.0, 110.0]
+
+
 def test_score_metrics_counts_breadth_crosses_and_agreement():
     cloud = cloud_frame([
         ["AAA", 10, 1, 5, 6, 3, 8],
