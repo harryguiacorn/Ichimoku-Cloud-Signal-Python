@@ -7,6 +7,7 @@ and the Combined Scan page also read.
 """
 
 import json
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -50,6 +51,33 @@ def scan_page_path(csv_file_path) -> Path | None:
     slug, scan = page
     site_root = Path(csv_file_path).parent.parent.parent
     return site_root / "scans" / slug / f"{scan}.html"
+
+
+# Written next to each market's scan pages: {"cloud": "<ISO time>", "chikou": ...}.
+# The Market breadth page (breadth.html) reads it to show when each market last updated.
+UPDATED_FILE = "updated.json"
+
+
+def write_updated_time(page_dir: Path, scan: str, when: datetime) -> Path:
+    """Record in page_dir/updated.json that `scan` was regenerated at `when`."""
+    target = Path(page_dir) / UPDATED_FILE
+    try:
+        stamps = json.loads(target.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        stamps = {}
+    stamps[scan] = when.astimezone(timezone.utc).isoformat(timespec="seconds")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(stamps, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return target
+
+
+def record_page_update(csv_file_path, when: datetime | None = None) -> Path | None:
+    """After a site scan page is written, note its update time for breadth.html."""
+    page = scan_page(csv_file_path)
+    page_path = scan_page_path(csv_file_path)
+    if page is None or page_path is None:
+        return None
+    return write_updated_time(page_path.parent, page[1], when or datetime.now(timezone.utc))
 
 
 def redirect_rules() -> list[str]:

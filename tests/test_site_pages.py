@@ -5,6 +5,7 @@ import pandas as pd
 from cloud_signal.mvc.html_creator import TableGenerator
 from cloud_signal.site_pages import (
     markets,
+    record_page_update,
     redirect_rules,
     scan_page,
     scan_page_path,
@@ -69,3 +70,46 @@ def test_site_page_is_written_to_scans_folder(tmp_path):
     assert page.exists()
     assert not (sum_dir / "SPX500-chikou-merged.csv.tabulator.html").exists()
     assert 'href="../../css/scan-page.css"' in page.read_text(encoding="utf-8")
+
+
+def test_every_market_has_the_scores_the_breadth_charts_read():
+    # breadth.html reads these columns from each market's committed CSVs in
+    # output/sum (see BREADTH_SCANS there).
+    root = Path(__file__).resolve().parent.parent
+    expected = {
+        "{cloud}-sum-cloud-tkx-merged.csv": (
+            *(f"{tf} Cloud Score" for tf in ("1H", "1D", "1W", "1M")), "Cloud Score Sum",
+            *(f"{tf} TKx Score" for tf in ("1H", "1D", "1W", "1M")), "TKx Score Sum",
+        ),
+        "{chikou}-chikou-merged.csv": (
+            *(f"{tf} Chikou Count" for tf in ("1H", "1D", "1W", "1M")), "Chikou Score Sum",
+        ),
+    }
+    for market in markets():
+        for pattern, score_columns in expected.items():
+            csv_path = root / "output" / "sum" / pattern.format(**market)
+            assert csv_path.exists(), csv_path
+            columns = pd.read_csv(csv_path, nrows=0).columns
+            for column in ("Symbol", *score_columns):
+                assert column in columns, f"{csv_path.name} is missing {column}"
+
+
+def test_scan_page_update_times_are_recorded_for_breadth_page(tmp_path):
+    from datetime import datetime, timedelta, timezone
+    import json
+
+    sum_dir = tmp_path / "output" / "sum"
+    sum_dir.mkdir(parents=True)
+    cloud_csv = sum_dir / "HSI-sum-cloud-tkx-merged.csv"
+    chikou_csv = sum_dir / "HSI-chikou-merged.csv"
+    hk = timezone(timedelta(hours=8))
+
+    record_page_update(cloud_csv, datetime(2026, 12, 18, 16, 30, tzinfo=hk))
+    record_page_update(chikou_csv, datetime(2026, 12, 18, 9, 0, tzinfo=timezone.utc))
+    assert record_page_update(sum_dir / "Unknown-chikou-merged.csv") is None
+
+    stamps = json.loads((tmp_path / "scans" / "hang-seng" / "updated.json").read_text())
+    assert stamps == {
+        "cloud": "2026-12-18T08:30:00+00:00",
+        "chikou": "2026-12-18T09:00:00+00:00",
+    }

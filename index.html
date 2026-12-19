@@ -125,6 +125,43 @@
             font-size: 1rem;
         }
 
+        .breadth-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+            padding: 9px 14px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--muted);
+            font-size: .84rem;
+            text-decoration: none;
+        }
+
+        .breadth-link svg {
+            width: 28px;
+            height: 18px;
+            flex: none;
+        }
+
+        .breadth-link strong {
+            margin-right: 6px;
+            color: var(--ink);
+        }
+
+        .breadth-link::after {
+            content: "\2192";
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .breadth-link:hover,
+        .breadth-link:focus-visible {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
         /* Scan legend */
         .legend {
             display: grid;
@@ -418,6 +455,7 @@
                 Apex Investor System
             </a>
             <nav aria-label="Site links">
+                <a class="quiet-link" href="breadth.html">Market breadth</a>
                 <a class="quiet-link" href="index_legacy.html">Legacy index</a>
                 <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822" data-formkit-toggle="fdcdb5aa03">Subscribe</a>
             </nav>
@@ -428,6 +466,16 @@
         <section class="intro">
             <h1>Ichimoku market scans</h1>
             <p class="lede">Cloud, TK Cross and Chikou signals for global markets, sectors and ETFs, from 1H to 1M.</p>
+            <a class="breadth-link" href="breadth.html">
+                <svg viewBox="0 0 28 18" aria-hidden="true">
+                    <rect x="1" y="11" width="3" height="6" rx="1" fill="#d6453d" />
+                    <rect x="6" y="5" width="3" height="12" rx="1" fill="#d6453d" />
+                    <rect x="11" y="9" width="3" height="8" rx="1" fill="#9aa5ae" />
+                    <rect x="16" y="2" width="3" height="15" rx="1" fill="#2370cd" />
+                    <rect x="21" y="7" width="3" height="10" rx="1" fill="#2370cd" />
+                </svg>
+                <span><strong>Market breadth</strong> How each market's symbols split between bullish and bearish Cloud Scores</span>
+            </a>
         </section>
 
         <ul class="legend" aria-label="What each scan shows">

@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Breadth | Apex Investor System</title>
+    <meta name="description" content="How each market's symbols split between bullish and bearish Ichimoku Cloud, TK Cross and Chikou scores, on 1H, 1D and across timeframes.">
+    <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
+    <style>
+        :root {
+            --ink: #111a22;
+            --ink-2: #33414d;
+            --muted: #66737f;
+            --line: #e1e6ea;
+            --line-strong: #cfd7dd;
+            --accent: #006d77;
+            --accent-soft: #e6f2f3;
+            --paper: #f5f7f8;
+            --surface: #ffffff;
+            --radius: 10px;
+            --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--paper);
+            font: 15px/1.5 var(--font);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: var(--accent);
+        }
+
+        .wrap {
+            width: min(1320px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        /* Masthead */
+        .masthead {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .masthead .wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 60px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.02rem;
+            letter-spacing: .01em;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            width: 26px;
+            height: 26px;
+            flex: none;
+        }
+
+        .masthead nav {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: .875rem;
+        }
+
+        .masthead .quiet-link {
+            color: #b8c4cc;
+            text-decoration: none;
+        }
+
+        .masthead .quiet-link:hover,
+        .masthead .quiet-link:focus-visible {
+            color: #fff;
+        }
+
+        .subscribe-link {
+            padding: 7px 14px;
+            border-radius: 6px;
+            background: #2a9d8f;
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .subscribe-link:hover,
+        .subscribe-link:focus-visible {
+            background: #33b3a3;
+        }
+
+        /* Intro */
+        .intro {
+            padding: 36px 0 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+            line-height: 1.15;
+            letter-spacing: -.015em;
+        }
+
+        .lede {
+            max-width: 720px;
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        /* Scan tables */
+        .scan-section {
+            margin-top: 32px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 1.05rem;
+            letter-spacing: -.005em;
+        }
+
+        .count {
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+        .table-card {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+            box-shadow: 0 1px 2px rgba(17, 26, 34, .04);
+            scrollbar-width: thin;
+        }
+
+        table {
+            width: 100%;
+            min-width: 640px;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: .9rem;
+        }
+
+        th,
+        td {
+            padding: 8px 16px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        thead th {
+            border-bottom: 1px solid var(--line);
+            background: #fafbfc;
+            color: var(--muted);
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        thead th:not(:first-child),
+        tbody td:not(:first-child) {
+            width: 15%;
+            text-align: center;
+        }
+
+        tbody tr + tr td {
+            border-top: 1px solid #eef1f3;
+        }
+
+        tbody tr:hover td {
+            background: #f7fafb;
+        }
+
+        tbody td:first-child {
+            position: sticky;
+            left: 0;
+            background: var(--surface);
+            color: var(--ink);
+            font-weight: 500;
+        }
+
+        .back {
+            margin: 0 0 6px;
+            font-size: .84rem;
+        }
+
+        .back a {
+            color: var(--muted);
+            text-decoration: none;
+        }
+
+        .back a:hover,
+        .back a:focus-visible {
+            color: var(--accent);
+        }
+
+        /* Market breadth */
+        body {
+            --bull: #2370cd;
+            --bear: #d6453d;
+            --flat: #9aa5ae;
+        }
+
+
+        .breadth-lede {
+            max-width: 760px;
+            margin: 0 0 12px;
+            color: var(--muted);
+            font-size: .875rem;
+        }
+
+        .breadth-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 16px;
+            margin-bottom: 10px;
+        }
+
+        .breadth-tabs {
+            display: inline-flex;
+            padding: 3px;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            background: var(--surface);
+        }
+
+        .breadth-tabs button {
+            padding: 5px 12px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--ink-2);
+            font: 500 .84rem var(--font);
+            cursor: pointer;
+        }
+
+        .breadth-tabs button[aria-selected="true"] {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .breadth-tabs button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        .breadth-filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 18px;
+        }
+
+        .scan-filter {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 14px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            font-size: .84rem;
+        }
+
+        .scan-filter legend {
+            float: left;
+            margin-right: 2px;
+            padding: 0;
+            color: var(--muted);
+        }
+
+        .scan-filter label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--ink-2);
+            cursor: pointer;
+        }
+
+        .scan-filter input {
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            accent-color: var(--accent);
+        }
+
+        .breadth-key {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 14px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            color: var(--ink-2);
+            font-size: .8rem;
+        }
+
+        .breadth-key li::before {
+            content: "";
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin-right: 6px;
+            border-radius: 2px;
+            background: var(--swatch);
+            vertical-align: -1px;
+        }
+
+        .breadth-table {
+            min-width: 1000px;
+            table-layout: fixed;
+        }
+
+        .breadth-table thead th {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .breadth-table thead th.scan-col {
+            width: 112px;
+            padding-left: 16px;
+        }
+
+        .breadth-table td.breadth-chart {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .breadth-table tbody tr:hover td {
+            background: transparent;
+        }
+
+        /* One card per market, each with its own column header. */
+        .market-block + .market-block {
+            margin-top: 24px;
+        }
+
+        .market-block .section-head {
+            margin-bottom: 8px;
+        }
+
+        .breadth-panel > .breadth-empty {
+            height: auto;
+            padding: 24px 0;
+        }
+
+        .breadth-scan a {
+            color: var(--ink-2);
+            font-size: .84rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .breadth-stale {
+            display: block;
+            margin-top: 2px;
+            color: var(--muted);
+            font-size: .72rem;
+            line-height: 1.3;
+        }
+
+        .breadth-scan a:hover,
+        .breadth-scan a:focus-visible {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        .breadth-table thead th:not(:first-child),
+        .breadth-table tbody td:not(:first-child) {
+            width: auto;
+            text-align: left;
+        }
+
+        .breadth-table td,
+        .breadth-table tbody th {
+            padding: 10px 16px;
+            text-align: left;
+            vertical-align: top;
+            white-space: normal;
+        }
+
+        .market-block h2 a {
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+        .market-block h2 a:hover,
+        .market-block h2 a:focus-visible {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+
+        .breadth-chart svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+        }
+
+        .breadth-chart .axis {
+            fill: var(--muted);
+            font-size: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .breadth-chart .hit {
+            fill: transparent;
+            cursor: default;
+        }
+
+        .breadth-chart .mark {
+            pointer-events: none;
+        }
+
+        .breadth-chart .hit:hover + .mark,
+        .breadth-chart .hit:focus + .mark {
+            opacity: .7;
+        }
+
+        .breadth-chart .hit:focus {
+            outline: none;
+        }
+
+        .breadth-stats {
+            margin-top: 4px;
+            color: var(--ink-2);
+            font-size: .78rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .breadth-stats span {
+            display: block;
+            white-space: nowrap;
+        }
+
+        .breadth-stats strong {
+            color: var(--ink);
+        }
+
+        .breadth-empty {
+            display: flex;
+            align-items: center;
+            height: 56px;
+            color: #9aa5ae;
+            font-size: .8rem;
+        }
+
+        .breadth-note {
+            margin: 10px 0 0;
+            padding-left: 18px;
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+        .breadth-tip {
+            position: fixed;
+            z-index: 10;
+            max-width: 240px;
+            padding: 6px 9px;
+            border-radius: 6px;
+            background: var(--ink);
+            color: #fff;
+            font-size: .78rem;
+            line-height: 1.35;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(17, 26, 34, .18);
+        }
+
+        .breadth-tip[hidden] {
+            display: none;
+        }
+
+        footer {
+            margin: 40px auto 32px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+
+        @media (max-width: 560px) {
+            .wrap {
+                width: calc(100% - 24px);
+            }
+
+            .masthead .quiet-link {
+                display: none;
+            }
+
+            .brand {
+                font-size: .95rem;
+            }
+
+            .intro {
+                padding-top: 24px;
+            }
+
+            th,
+            td {
+                padding: 9px 12px;
+            }
+
+            .breadth-table {
+                min-width: 900px;
+            }
+
+            .breadth-table thead th.scan-col {
+                width: 96px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="masthead">
+        <div class="wrap">
+            <a class="brand" href="index.html">
+                <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
+                    <rect width="26" height="26" rx="6" fill="#2a9d8f" />
+                    <path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Apex Investor System
+            </a>
+            <nav aria-label="Site links">
+                <a class="quiet-link" href="index.html">Market scans</a>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="intro">
+            <p class="back"><a href="index.html">&larr; Market scans</a></p>
+            <h1>Market breadth</h1>
+            <p class="lede">How each market's symbols split between bullish and bearish Cloud, TK Cross and Chikou scores, on every timeframe from 1H to 1M.</p>
+        </section>
+
+        <section class="breadth" aria-label="Score distributions">
+            <p class="breadth-lede">Each chart counts a market's symbols by score: bearish to the left of zero, bullish to the right. The further a chart leans one way, the broader that trend is. A pile-up near zero means many symbols have just changed direction.</p>
+            <div class="breadth-controls">
+                <div class="breadth-filters">
+                    <div class="breadth-tabs" id="breadth-tabs" role="tablist" aria-label="Market group"></div>
+                    <fieldset class="scan-filter" id="scan-filter">
+                        <legend>Show</legend>
+                        <label><input type="checkbox" name="breadth-scan" value="cloud" checked><span>Cloud</span></label>
+                        <label><input type="checkbox" name="breadth-scan" value="tk" checked><span>TK Cross</span></label>
+                        <label><input type="checkbox" name="breadth-scan" value="chikou" checked><span>Chikou</span></label>
+                    </fieldset>
+                </div>
+                <ul class="breadth-key" aria-label="Chart colours">
+                    <li style="--swatch: var(--bull)">Bullish (score above 0)</li>
+                    <li style="--swatch: var(--bear)">Bearish (score below 0)</li>
+                    <li style="--swatch: var(--flat)">Score 0</li>
+                </ul>
+            </div>
+            <div class="breadth-panel" id="breadth-panel" role="tabpanel" aria-label="Market breadth"></div>
+            <ul class="breadth-note">
+                <li><strong>Cloud:</strong> price above (+) or below (−) the cloud, times the number of bars since price last crossed it.</li>
+                <li><strong>TK Cross:</strong> Tenkan-sen above (+) or below (−) Kijun-sen, times the number of bars since they last crossed.</li>
+                <li><strong>Chikou:</strong> the number of bars the lagging line has been above (+) or below (−) past price.</li>
+                <li><strong>Score Sum</strong> adds the scores of every timeframe a market has (1H, 1D, 1W and 1M, plus 4H for Oanda and Kraken), so long-running monthly trends weigh most in it. Each chart's scale runs to the 95th percentile of its absolute scores; the end bars and dots include anything beyond.</li>
+            </ul>
+            <div class="breadth-tip" id="breadth-tip" role="tooltip" hidden></div>
+        </section>
+
+        <footer>Breadth refreshes with the daily scans. For research only, not investment advice.</footer>
+    </main>
+    <script>
+        // The live site serves clean URLs; opened from disk or a local server, pages need .html.
+        const IS_LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+        const PAGE_EXT = IS_LOCAL ? ".html" : "";
+        const scanHref = (row, scan) => `scans/${row.slug}/${scan}${PAGE_EXT}`;
+
+        const el = (tag, props = {}, children = []) => {
+            const node = Object.assign(document.createElement(tag), props);
+            node.append(...children);
+            return node;
+        };
+
+        const marketsLoaded = fetch("scans/markets.json")
+            .then(response => {
+                if (!response.ok) throw new Error(response.status);
+                return response.json();
+            });
+
+        /* ---------- Market breadth ---------- */
+        // Each scan: the page it links to, the CSV it reads, and its score column per timeframe.
+        // Chikou CSVs have no per-timeframe "Score" column; their signed Count is the score
+        // (Chikou Score Sum is the sum of the Counts).
+        const BREADTH_SCANS = [
+            // stamp: which entry of scans/<market>/updated.json dates this scan's CSV.
+            { key: "cloud", title: "Cloud", page: "cloud", stamp: "cloud",
+              file: market => `${market.cloud}-sum-cloud-tkx-merged.csv`,
+              column: tf => `${tf} Cloud Score`, sum: "Cloud Score Sum" },
+            { key: "tk", title: "TK Cross", page: "tk-cross", stamp: "cloud",
+              file: market => `${market.cloud}-sum-cloud-tkx-merged.csv`,
+              column: tf => `${tf} TKx Score`, sum: "TKx Score Sum" },
+            { key: "chikou", title: "Chikou", page: "chikou", stamp: "chikou",
+              file: market => `${market.chikou}-chikou-merged.csv`,
+              column: tf => `${tf} Chikou Count`, sum: "Chikou Score Sum" }
+        ];
+        // Timeframes in column order; "Sum" is always last. Each market shows the timeframes its
+        // data has, so only Oanda and Kraken get a 4H column.
+        const TIMEFRAMES = ["1H", "4H", "1D", "1W", "1M"];
+        const columnFor = (scan, tf) => (tf === "Sum" ? scan.sum : scan.column(tf));
+        const timeframeLabel = tf => (tf === "Sum" ? "Score Sum" : tf);
+        const DOT_STRIP_MAX = 40;   // below this many symbols, plot every symbol as a dot
+        const BINS_PER_SIDE = 10;
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        const CHART_W = 170, CHART_H = 56, AXIS_H = 13;
+
+        const svgEl = (tag, attrs = {}, children = []) => {
+            const node = document.createElementNS(SVG_NS, tag);
+            Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+            node.append(...children);
+            return node;
+        };
+
+        // Small RFC 4180 parser: names in some CSVs are quoted and contain commas.
+        const parseCsv = text => {
+            const rows = [];
+            let row = [], field = "", quoted = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (quoted) {
+                    if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+                    else if (ch === '"') quoted = false;
+                    else field += ch;
+                } else if (ch === '"') quoted = true;
+                else if (ch === ",") { row.push(field); field = ""; }
+                else if (ch === "\n" || ch === "\r") {
+                    if (ch === "\r" && text[i + 1] === "\n") i++;
+                    row.push(field); field = "";
+                    if (row.some(cell => cell !== "")) rows.push(row);
+                    row = [];
+                } else field += ch;
+            }
+            row.push(field);
+            if (row.some(cell => cell !== "")) rows.push(row);
+            const [header = [], ...body] = rows;
+            return body.map(cells => Object.fromEntries(header.map((name, i) => [name.trim(), cells[i]])));
+        };
+
+        const csvCache = new Map();
+        const loadCsv = file => {
+            if (!csvCache.has(file)) {
+                csvCache.set(file, fetch(`output/sum/${encodeURIComponent(file)}`)
+                    .then(response => {
+                        if (!response.ok) throw new Error(response.status);
+                        return response.text();
+                    })
+                    .then(parseCsv));
+            }
+            return csvCache.get(file);
+        };
+
+        // When each market's scans last ran, written by the daily scans next to the scan pages.
+        // Missing or unreadable -> no time shown.
+        const updatedCache = new Map();
+        const loadUpdated = market => {
+            if (!updatedCache.has(market.slug)) {
+                updatedCache.set(market.slug, fetch(`scans/${encodeURIComponent(market.slug)}/updated.json`)
+                    .then(response => (response.ok ? response.json() : {}))
+                    .catch(() => ({})));
+            }
+            return updatedCache.get(market.slug);
+        };
+        const UK_TIME = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+        const formatUpdated = date => `${UK_TIME.format(date)} UK`;
+        const STALE_GAP_MS = 60 * 60 * 1000;  // a scan this much older than its market's newest gets its own note
+        const stampOf = (stamps, scan) => {
+            const date = new Date(stamps[scan.stamp]);
+            return Number.isNaN(date.getTime()) ? null : date;
+        };
+
+        const quantile = (sorted, q) => {
+            if (!sorted.length) return 0;
+            const pos = (sorted.length - 1) * q, lo = Math.floor(pos);
+            return sorted[lo] + (sorted[Math.min(lo + 1, sorted.length - 1)] - sorted[lo]) * (pos - lo);
+        };
+        const niceCeil = value => {
+            if (value <= 1) return 1;
+            const step = 10 ** Math.floor(Math.log10(value));
+            return [1, 2, 2.5, 5, 10].map(m => m * step).find(m => m >= value);
+        };
+        const signed = value => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : "0");
+        const formatScore = value => signed(Math.round(value * 10) / 10);
+        const scoreColor = value => (value > 0 ? "var(--bull)" : value < 0 ? "var(--bear)" : "var(--flat)");
+
+        const breadthTip = document.getElementById("breadth-tip");
+        const showTip = (target, text, event) => {
+            breadthTip.textContent = text;
+            breadthTip.hidden = false;
+            const box = target.getBoundingClientRect();
+            const x = event && event.clientX ? event.clientX : box.left + box.width / 2;
+            const y = event && event.clientY ? event.clientY : box.top;
+            const tipBox = breadthTip.getBoundingClientRect();
+            const left = Math.min(Math.max(8, x - tipBox.width / 2), window.innerWidth - tipBox.width - 8);
+            const top = y - tipBox.height - 12 < 8 ? y + 16 : y - tipBox.height - 12;
+            breadthTip.style.left = `${left}px`;
+            breadthTip.style.top = `${top}px`;
+        };
+        const hideTip = () => { breadthTip.hidden = true; };
+        const withTip = (node, text) => {
+            node.setAttribute("tabindex", "0");
+            node.setAttribute("aria-label", text);
+            node.addEventListener("mousemove", event => showTip(node, text, event));
+            node.addEventListener("mouseleave", hideTip);
+            node.addEventListener("focus", () => showTip(node, text));
+            node.addEventListener("blur", hideTip);
+            return node;
+        };
+
+        const axisLabels = limit => [
+            svgEl("text", { class: "axis", x: 0, y: CHART_H, "text-anchor": "start" }, [`−${limit}`]),
+            svgEl("text", { class: "axis", x: CHART_W / 2, y: CHART_H, "text-anchor": "middle" }, ["0"]),
+            svgEl("text", { class: "axis", x: CHART_W, y: CHART_H, "text-anchor": "end" }, [`+${limit}`])
+        ];
+        const baseline = () => svgEl("line", {
+            x1: 0, x2: CHART_W, y1: CHART_H - AXIS_H, y2: CHART_H - AXIS_H,
+            stroke: "var(--line-strong)", "stroke-width": 1
+        });
+        // Column with a 2px rounded top and a square foot on the baseline.
+        const columnPath = (x, y, w, h) => {
+            const r = Math.min(2, w / 2, h);
+            return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+        };
+
+        const histogram = (points, limit) => {
+            const width = limit / BINS_PER_SIDE;
+            // Slots: 10 bearish bins, one bin for exactly 0, 10 bullish bins.
+            const slots = Array.from({ length: BINS_PER_SIDE * 2 + 1 }, () => 0);
+            points.forEach(({ value }) => {
+                if (value === 0) { slots[BINS_PER_SIDE]++; return; }
+                const bin = Math.min(BINS_PER_SIDE - 1, Math.floor(Math.abs(value) / width));
+                slots[value < 0 ? BINS_PER_SIDE - 1 - bin : BINS_PER_SIDE + 1 + bin]++;
+            });
+            const maxCount = Math.max(1, ...slots);
+            const slotW = CHART_W / slots.length, plotH = CHART_H - AXIS_H - 2;
+            const label = (i, count) => {
+                const share = `${count} symbol${count === 1 ? "" : "s"} (${Math.round(count / points.length * 100)}%)`;
+                if (i === BINS_PER_SIDE) return `Score 0: ${share}`;
+                const k = i < BINS_PER_SIDE ? BINS_PER_SIDE - 1 - i : i - BINS_PER_SIDE - 1;
+                const lo = +(k * width).toFixed(2), hi = +((k + 1) * width).toFixed(2);
+                const edge = k === BINS_PER_SIDE - 1;
+                const range = i < BINS_PER_SIDE
+                    ? (edge ? `−${lo} or lower` : `−${hi} to −${lo}`)
+                    : (edge ? `+${lo} or higher` : `+${lo} to +${hi}`);
+                return `Score ${range}: ${share}`;
+            };
+            const marks = slots.flatMap((count, i) => {
+                const x = i * slotW + 1, w = slotW - 2;
+                const h = count ? Math.max(2, count / maxCount * plotH) : 0;
+                const value = i === BINS_PER_SIDE ? 0 : i < BINS_PER_SIDE ? -1 : 1;
+                const hit = withTip(svgEl("rect", { class: "hit", x: i * slotW, y: 0, width: slotW, height: CHART_H - AXIS_H }), label(i, count));
+                return [hit, svgEl("path", { class: "mark", d: count ? columnPath(x, CHART_H - AXIS_H - h, w, h) : "", fill: scoreColor(value) })];
+            });
+            return [baseline(), ...marks, ...axisLabels(limit)];
+        };
+
+        const dotStrip = (points, limit) => {
+            const r = 4, gap = 1.5, plotBottom = CHART_H - AXIS_H - r - 2;
+            const xOf = value => r + (Math.max(-limit, Math.min(limit, value)) + limit) / (2 * limit) * (CHART_W - 2 * r);
+            // Stack dots that would overlap: each goes in the lowest free row.
+            const rows = [];
+            const placed = [...points].sort((a, b) => a.value - b.value).map(point => {
+                const x = xOf(point.value);
+                let row = rows.findIndex(lastX => x - lastX >= 2 * r + gap);
+                if (row === -1) { rows.push(x); row = rows.length - 1; } else rows[row] = x;
+                return { ...point, x, row };
+            });
+            const step = Math.min(2 * r + gap, (plotBottom - r) / Math.max(1, rows.length - 1));
+            const marks = placed.flatMap(point => {
+                const cy = plotBottom - point.row * step;
+                const text = `${point.symbol}${point.name ? ` · ${point.name.trim()}` : ""}: ${formatScore(point.value)}`;
+                const hit = withTip(svgEl("circle", { class: "hit", cx: point.x, cy, r: r + 3 }), text);
+                return [hit, svgEl("circle", {
+                    class: "mark", cx: point.x, cy, r,
+                    fill: scoreColor(point.value), stroke: "var(--surface)", "stroke-width": 1.5
+                })];
+            });
+            return [baseline(), ...marks, ...axisLabels(limit)];
+        };
+
+        const breadthChart = (rows, column, label) => {
+            const points = rows
+                // Blank cells mean "no reading" (Number("") would wrongly count them as 0).
+                .filter(row => row[column] !== undefined && row[column].trim() !== "")
+                .map(row => ({ symbol: row.Symbol, name: row.Name, value: Number(row[column]) }))
+                .filter(point => point.symbol && Number.isFinite(point.value));
+            if (!points.length) return [el("div", { className: "breadth-empty", textContent: "No data" })];
+            const values = points.map(point => point.value).sort((a, b) => a - b);
+            const limit = niceCeil(quantile(values.map(Math.abs).sort((a, b) => a - b), 0.95));
+            const bull = values.filter(v => v > 0).length, bear = values.filter(v => v < 0).length;
+            const pct = count => Math.round(count / values.length * 100);
+            const median = quantile(values, 0.5);
+            const svg = svgEl("svg", { viewBox: `0 0 ${CHART_W} ${CHART_H}`, role: "group" },
+                points.length < DOT_STRIP_MAX ? dotStrip(points, limit) : histogram(points, limit));
+            svg.setAttribute("aria-label", `${label}: ${pct(bull)}% bullish, ${pct(bear)}% bearish, median ${formatScore(median)}, ${values.length} symbols`);
+            const stats = el("div", { className: "breadth-stats" }, [
+                el("span", {}, [el("strong", { textContent: `${pct(bull)}%` }), " bull · ", el("strong", { textContent: `${pct(bear)}%` }), " bear"]),
+                el("span", {}, ["median ", el("strong", { textContent: formatScore(median) })])
+            ]);
+            return [svg, stats];
+        };
+
+        const emptyCell = text => el("td", { className: "breadth-chart" }, [el("div", { className: "breadth-empty", textContent: text })]);
+
+        // rows: the scan's parsed CSV, or null if it could not be loaded.
+        const scanRow = (market, scan, timeframes, rows, updated, newest) => {
+            const header = rows && rows.length ? Object.keys(rows[0]) : [];
+            const cells = timeframes.map(tf => {
+                if (!rows) return emptyCell("Not available");
+                const column = columnFor(scan, tf);
+                if (!header.includes(column)) return emptyCell("No data");
+                return el("td", { className: "breadth-chart" },
+                    breadthChart(rows, column, `${market.name} ${scan.title} ${timeframeLabel(tf)}`));
+            });
+            return el("tr", {}, [
+                el("td", { className: "breadth-scan" }, [
+                    el("a", { href: scanHref(market, scan.page), textContent: scan.title }),
+                    ...(updated && newest && newest - updated > STALE_GAP_MS
+                        ? [el("span", { className: "breadth-stale", textContent: `Updated ${formatUpdated(updated)}` })]
+                        : [])
+                ]),
+                ...cells
+            ]);
+        };
+
+        // One card per market: its name, then a table whose header row names each timeframe,
+        // so the labels sit right above the charts wherever the page is scrolled.
+        const marketBlock = (market, scans, data, stamps) => {
+            const loaded = scans.map(scan => data.get(scan.file(market))).filter(rows => rows && rows.length);
+            const updatedTimes = scans.map(scan => stampOf(stamps, scan));
+            const known = updatedTimes.filter(Boolean);
+            const newest = known.length ? new Date(Math.max(...known)) : null;
+            const timeframes = [...TIMEFRAMES.filter(tf => scans.some(scan =>
+                loaded.some(rows => columnFor(scan, tf) in rows[0]))), "Sum"];
+            const headingId = `breadth-${market.slug}`;
+            const table = el("table", { className: "breadth-table" }, [
+                el("thead", {}, [el("tr", {}, [
+                    el("th", { scope: "col", className: "scan-col", textContent: "Scan" }),
+                    ...timeframes.map(tf => el("th", { scope: "col", textContent: timeframeLabel(tf) }))
+                ])]),
+                el("tbody", {}, scans.map((scan, i) => scanRow(market, scan, timeframes, data.get(scan.file(market)), updatedTimes[i], newest)))
+            ]);
+            const card = el("div", { className: "table-card", tabIndex: 0 }, [table]);
+            card.setAttribute("role", "region");
+            card.setAttribute("aria-labelledby", headingId);
+            const block = el("section", { className: "market-block" }, [
+                el("div", { className: "section-head" }, [
+                    el("h2", { id: headingId }, [el("a", { href: scanHref(market, "cloud"), textContent: market.name })]),
+                    el("span", { className: "count", textContent: [
+                        loaded.length ? `${loaded[0].length} symbols` : "",
+                        newest ? `Updated ${formatUpdated(newest)}` : ""
+                    ].filter(Boolean).join(" · ") })
+                ]),
+                card
+            ]);
+            block.setAttribute("aria-labelledby", headingId);
+            return block;
+        };
+
+        const breadthTabs = document.getElementById("breadth-tabs");
+        const breadthPanel = document.getElementById("breadth-panel");
+        const panelMessage = text => breadthPanel.replaceChildren(el("div", { className: "breadth-empty", textContent: text }));
+        const BREADTH_TAB_KEY = "breadthGroup";
+        // Every visit starts with all three scans ticked; the choice is not saved.
+        const scanInputs = [...document.querySelectorAll('input[name="breadth-scan"]')];
+        scanInputs.forEach(input => { input.checked = true; });
+        try { localStorage.removeItem("breadthScans"); } catch (error) { /* storage unavailable */ }
+        const shownScans = () => BREADTH_SCANS.filter(scan => scanInputs.find(input => input.value === scan.key).checked);
+
+        let renderToken = 0;
+        marketsLoaded.then(({ groups }) => {
+            let current = 0;
+            const tabs = groups.map((group, index) => {
+                const tab = el("button", { type: "button", textContent: group.title, id: `breadth-tab-${index}` });
+                tab.setAttribute("role", "tab");
+                tab.setAttribute("aria-controls", "breadth-panel");
+                tab.addEventListener("click", () => select(index));
+                tab.addEventListener("keydown", event => {
+                    const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+                    if (!move) return;
+                    const next = (index + move + tabs.length) % tabs.length;
+                    select(next);
+                    tabs[next].focus();
+                });
+                return tab;
+            });
+            const select = index => {
+                hideTip();
+                tabs.forEach((tab, i) => {
+                    tab.setAttribute("aria-selected", String(i === index));
+                    tab.tabIndex = i === index ? 0 : -1;
+                });
+                breadthPanel.setAttribute("aria-labelledby", `breadth-tab-${index}`);
+                current = index;
+                const token = ++renderToken;
+                const scans = shownScans();
+                const markets = groups[index].items;
+                panelMessage("Loading…");
+                const files = [...new Set(markets.flatMap(market => scans.map(scan => scan.file(market))))];
+                Promise.all([
+                    Promise.all(files.map(file => loadCsv(file).then(rows => [file, rows], () => [file, null]))),
+                    Promise.all(markets.map(loadUpdated))
+                ]).then(([entries, stamps]) => {
+                    if (token !== renderToken) return;  // another tab or filter was chosen meanwhile
+                    const data = new Map(entries);
+                    breadthPanel.replaceChildren(...markets.map((market, i) => marketBlock(market, scans, data, stamps[i])));
+                });
+                try { localStorage.setItem(BREADTH_TAB_KEY, String(index)); } catch (error) { /* storage unavailable */ }
+            };
+            breadthTabs.replaceChildren(...tabs);
+            let saved = 0;
+            try { saved = Number(localStorage.getItem(BREADTH_TAB_KEY)) || 0; } catch (error) { /* storage unavailable */ }
+            select(saved < groups.length ? saved : 0);
+
+            document.getElementById("scan-filter").addEventListener("change", event => {
+                // Keep at least one scan on.
+                if (!scanInputs.some(input => input.checked)) event.target.checked = true;
+                select(current);
+            });
+        }).catch(() => {
+            panelMessage(location.protocol === "file:"
+                ? "This browser blocks pages opened from disk from reading the scan data. Preview the site with `python -m http.server` and open http://localhost:8000/breadth.html."
+                : "Market breadth could not be loaded. Please refresh the page.");
+        });
+
+    </script>
+</body>
+
+</html>

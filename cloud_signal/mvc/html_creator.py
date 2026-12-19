@@ -11,7 +11,7 @@ from pytz import timezone
 
 # from IPython.display import HTML
 from cloud_signal.mvc import Util
-from cloud_signal.site_pages import scan_page_path
+from cloud_signal.site_pages import record_page_update, scan_page_path
 
 logger = logging.getLogger(__name__)
 
@@ -639,6 +639,7 @@ class TableGenerator:
             with open(tabulator_filename, "w", encoding="utf-8") as f:
                 f.write(tabulator_html)
             logger.info("Tabulator data table saved at %s", tabulator_filename)
+            record_page_update(self.csv_file_path)
 
     def display_html_table_jupyter(
         self, filename: str = "/content/Cloud-Signal-Python/table.html"
