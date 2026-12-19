@@ -1,0 +1,85 @@
+{
+  "gauge": {
+    "about": "Risk-on / risk-off gauge. Each component's 1D Cloud direction counts +1 when it points to risk appetite and -1 when it points to caution: a bullish risk-on asset or a bearish risk-off asset counts +1. A component inside the cloud (score 0) counts 0. The gauge is the average, from -100 (all caution) to +100 (all appetite). Components are chosen from markets with about two years of history so the gauge has a long record.",
+    "components": [
+      {
+        "market": "oanda",
+        "symbol": "SPX500_USD",
+        "label": "S&P 500",
+        "side": "on"
+      },
+      {
+        "market": "oanda",
+        "symbol": "NAS100_USD",
+        "label": "Nasdaq 100",
+        "side": "on"
+      },
+      {
+        "market": "oanda",
+        "symbol": "US2000_USD",
+        "label": "Russell 2000 small caps",
+        "side": "on"
+      },
+      {
+        "market": "kraken",
+        "symbol": "BTCUSD",
+        "label": "Bitcoin",
+        "side": "on"
+      },
+      {
+        "market": "oanda",
+        "symbol": "AUD_JPY",
+        "label": "AUD/JPY",
+        "side": "on"
+      },
+      {
+        "market": "oanda",
+        "symbol": "XCU_USD",
+        "label": "Copper",
+        "side": "on"
+      },
+      {
+        "market": "sectors",
+        "symbol": "XLY",
+        "label": "Consumer discretionary (XLY)",
+        "side": "on"
+      },
+      {
+        "market": "oanda",
+        "symbol": "XAU_USD",
+        "label": "Gold",
+        "side": "off"
+      },
+      {
+        "market": "oanda",
+        "symbol": "USB30Y_USD",
+        "label": "US 30-year T-bond",
+        "side": "off"
+      },
+      {
+        "market": "currency-futures",
+        "symbol": "6J=F",
+        "label": "Japanese yen futures",
+        "side": "off"
+      },
+      {
+        "market": "currency-futures",
+        "symbol": "6S=F",
+        "label": "Swiss franc futures",
+        "side": "off"
+      },
+      {
+        "market": "sectors",
+        "symbol": "XLU",
+        "label": "Utilities (XLU)",
+        "side": "off"
+      },
+      {
+        "market": "sectors",
+        "symbol": "XLP",
+        "label": "Consumer staples (XLP)",
+        "side": "off"
+      }
+    ]
+  }
+}

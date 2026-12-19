@@ -7,6 +7,7 @@ and the Combined Scan page also read.
 """
 
 import json
+import logging
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -77,7 +78,16 @@ def record_page_update(csv_file_path, when: datetime | None = None) -> Path | No
     page_path = scan_page_path(csv_file_path)
     if page is None or page_path is None:
         return None
-    return write_updated_time(page_path.parent, page[1], when or datetime.now(timezone.utc))
+    when = when or datetime.now(timezone.utc)
+    stamp = write_updated_time(page_path.parent, page[1], when)
+    # Refresh the market's Lab history too. Never let it break a scan.
+    try:
+        from cloud_signal import lab  # imported here: lab imports this module
+
+        lab.update_market(page[0], root=page_path.parent.parent.parent, when=when)
+    except Exception:  # noqa: BLE001 - the Lab is optional; the scan must finish
+        logging.getLogger(__name__).exception("Lab history update failed for %s", page[0])
+    return stamp
 
 
 def redirect_rules() -> list[str]:

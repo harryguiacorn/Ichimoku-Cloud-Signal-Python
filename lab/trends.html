@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab: Breadth trends | Apex Investor System</title>
+    <meta name="description" content="Breadth history against an equal-weight index, divergences, thrusts, new cloud crosses and scan agreement.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/x-icon" href="../favicon/favicon.ico">
+    <link rel="stylesheet" href="lab.css">
+</head>
+
+<body>
+    <header class="masthead">
+        <div class="wrap">
+            <a class="brand" href="../index.html">
+                <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
+                    <rect width="26" height="26" rx="6" fill="#2a9d8f" />
+                    <path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Apex Investor System
+            </a>
+            <nav aria-label="Site links">
+                <a class="quiet-link" href="../index.html">Market scans</a>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="intro">
+            <h1>Lab <span class="beta">Beta</span></h1>
+            <p class="lede">How each market's breadth has moved over time, and the warning signs it has given.</p>
+            <ul class="lab-nav" id="lab-nav" aria-label="Lab pages"></ul>
+        </section>
+
+        <section class="lab-section" aria-labelledby="trends-title">
+            <div class="section-head">
+                <h2 id="trends-title">Breadth trends</h2>
+                <span class="count" id="asof"></span>
+            </div>
+            <div class="controls" role="group" aria-label="Chart filters">
+                <label>Market <select id="market"></select></label>
+                <label>Scan
+                    <select id="scan">
+                        <option value="cloud">Cloud</option>
+                        <option value="tk">TK Cross</option>
+                        <option value="chikou">Chikou</option>
+                    </select>
+                </label>
+                <label>Timeframe <select id="tf"></select></label>
+                <label>Range
+                    <select id="range">
+                        <option value="3m">3 months</option>
+                        <option value="6m">6 months</option>
+                        <option value="1y" selected>1 year</option>
+                        <option value="all">All</option>
+                    </select>
+                </label>
+            </div>
+            <div id="stats" class="stats"></div>
+
+            <div class="card">
+                <h3>Equal-weight index</h3>
+                <p class="sub">Average daily move of the market's symbols, chained from 100. Built from the scans' closes for context only; it is not a tradable index.</p>
+                <div id="index-chart"></div>
+            </div>
+            <div class="card">
+                <h3 id="breadth-head">% of symbols bullish</h3>
+                <p class="sub">Shaded bands mark the extremes: above 90% is overextended, below 10% is a washout. Dots mark the signals listed below.</p>
+                <ul class="legend-row" id="breadth-legend" aria-hidden="true"></ul>
+                <div id="breadth-chart"></div>
+                <div id="signal-list"></div>
+            </div>
+            <div class="card">
+                <h3>New crosses per session</h3>
+                <p class="sub" id="cross-sub"></p>
+                <ul class="legend-row" aria-hidden="true">
+                    <li class="box" style="--swatch: var(--bull)">Crossed up</li>
+                    <li class="box" style="--swatch: var(--bear)">Crossed down</li>
+                </ul>
+                <div id="cross-chart"></div>
+                <h3 style="margin-top: 14px">Running total of up minus down crosses</h3>
+                <p class="sub">An Ichimoku version of the advance/decline line. A falling line while the index rises means fewer symbols are joining the move.</p>
+                <div id="net-chart"></div>
+            </div>
+            <div class="card">
+                <h3>All three scans agree (1D)</h3>
+                <p class="sub">Share of symbols whose 1D Cloud, TK Cross and Chikou all point the same way. High agreement means trends with conviction; low means a choppy market. Chikou history only starts in October 2026, so this line is short.</p>
+                <ul class="legend-row" aria-hidden="true">
+                    <li style="--swatch: var(--bull)">All three bullish</li>
+                    <li style="--swatch: var(--bear)">All three bearish</li>
+                </ul>
+                <div id="agree-chart"></div>
+            </div>
+        </section>
+
+        <footer>Lab tools are experimental and refresh with the daily scans. For research only, not investment advice.</footer>
+    </main>
+
+    <script src="lab.js"></script>
+    <script>
+        const { el } = Lab;
+        Lab.renderNav("trends");
+        const $ = id => document.getElementById(id);
+        const params = new URLSearchParams(location.search);
+        const TF_ORDER = ["1H", "4H", "1D", "1W", "1M", "Sum"];
+        const TF_LABEL = tf => (tf === "Sum" ? "Score Sum" : tf);
+        const SCAN_LABEL = { cloud: "Cloud", tk: "TK Cross", chikou: "Chikou" };
+        const SIGNAL_COLOR = { "thrust": "#00b894", "bear-div": "#f47230", "bull-div": "#00b894", "washout": "#d6453d", "extended": "#2370cd" };
+        const SHOWN_SIGNALS = ["thrust", "bear-div", "bull-div", "washout", "extended"];
+
+        let markets = [], hist = null;
+
+        const fillTimeframes = () => {
+            const scan = $("scan").value;
+            const available = TF_ORDER.filter(tf => hist && hist.has(`${scan}.${tf}.bull`));
+            const keep = available.includes($("tf").value) ? $("tf").value : (available.includes("1D") ? "1D" : available[0]);
+            $("tf").replaceChildren(...available.map(tf => el("option", { value: tf, textContent: TF_LABEL(tf), selected: tf === keep })));
+        };
+
+        const tile = (label, value, note) => el("div", { className: "stat" }, [
+            el("div", { className: "label", textContent: label }),
+            el("div", { className: "value", textContent: value }),
+            el("div", { className: "note", textContent: note })
+        ]);
+
+        const draw = () => {
+            if (!hist) return;
+            const scan = $("scan").value, tf = $("tf").value, market = markets.find(m => m.slug === $("market").value);
+            const all = { dates: hist.dates, index: hist.get("index"), bull: hist.get(`${scan}.${tf}.bull`), bear: hist.get(`${scan}.${tf}.bear`) };
+            const start = Lab.rangeStart(all.dates, $("range").value);
+            const cut = values => values.slice(start);
+            const dates = cut(all.dates);
+            $("asof").textContent = `${market.name} · latest session ${Lab.formatDate(all.dates[all.dates.length - 1])}`;
+            const label = `${SCAN_LABEL[scan]} ${TF_LABEL(tf)}`;
+
+            // Signals are found on the full history, then shown within the window.
+            const events = Lab.findSignals(all.index, all.bull).filter(e => SHOWN_SIGNALS.includes(e.key) && e.index >= start);
+            const bullNow = Lab.lastValue(all.bull);
+            const idxLast = all.bull.length - 1;
+            const bull20 = all.bull[Math.max(0, idxLast - 20)];
+            const netCross = hist.get(`cross.${scan}.1D.up`).slice(-5).reduce((a, v, i) => a + (v || 0) - (hist.get(`cross.${scan}.1D.down`).slice(-5)[i] || 0), 0);
+            $("stats").replaceChildren(
+                tile(`${label} bullish`, Lab.pct(bullNow), bullNow >= 90 ? "Overextended" : bullNow <= 10 ? "Washout" : bullNow >= 50 ? "Majority bullish" : "Majority bearish"),
+                tile("Change over 20 sessions", Lab.signed(bullNow !== null && bull20 !== null ? bullNow - bull20 : null) + " pts", "Rising breadth supports a rally"),
+                tile("Net new 1D crosses, last 5 sessions", Lab.signed(netCross), `${SCAN_LABEL[scan]} crosses up minus down`),
+                tile("Signals in this window", String(events.length), events.length ? `Latest: ${Lab.SIGNALS.find(s => s.key === events[events.length - 1].key).name}` : "None")
+            );
+
+            $("index-chart").replaceChildren(Lab.lineChart({
+                dates, series: [{ name: "equal-weight index", values: cut(all.index), color: "#33414d", format: v => Lab.fixed(v, 1) }],
+                height: 170, yFormat: v => Lab.fixed(v, 0), label: `${market.name} equal-weight index`
+            }));
+
+            $("breadth-head").textContent = `% of symbols bullish: ${label}`;
+            $("breadth-legend").replaceChildren(
+                el("li", { style: "--swatch: var(--bull)", textContent: "% bullish" }),
+                el("li", { style: "--swatch: var(--bear)", textContent: "% bearish" })
+            );
+            $("breadth-chart").replaceChildren(Lab.lineChart({
+                dates,
+                series: [
+                    { name: "bullish", values: cut(all.bull), color: Lab.BULL, format: v => Lab.pct(v) },
+                    { name: "bearish", values: cut(all.bear), color: Lab.BEAR, format: v => Lab.pct(v), width: 1.5 }
+                ],
+                yDomain: [0, 100], yTicks: [0, 25, 50, 75, 100], yFormat: v => `${v}%`,
+                refs: [{ y: 50, label: "50%" }],
+                bands: [{ from: 90, to: 100, fill: "#e8f1fc" }, { from: 0, to: 10, fill: "#fbeceb" }],
+                markers: events.map(e => ({ index: e.index - start, color: SIGNAL_COLOR[e.key], label: Lab.SIGNALS.find(s => s.key === e.key).name })),
+                height: 240, label: `${market.name} ${label}: % of symbols bullish and bearish`
+            }));
+
+            const list = events.slice().reverse().slice(0, 12);
+            $("signal-list").replaceChildren(list.length
+                ? el("div", { className: "table-card", style: "margin-top: 12px" }, [el("table", { className: "data-table" }, [
+                    el("thead", {}, [el("tr", {}, [el("th", { textContent: "Session" }), el("th", { textContent: "Signal" }), el("th", { className: "num", textContent: "% bullish" }), el("th", { className: "num", textContent: "Index 20 sessions later" })])]),
+                    el("tbody", {}, list.map(e => {
+                        const sig = Lab.SIGNALS.find(s => s.key === e.key);
+                        const fwd = Lab.forwardReturn(all.index, e.index, 20);
+                        return el("tr", {}, [
+                            el("td", { textContent: Lab.formatDate(all.dates[e.index]) }),
+                            el("td", { title: sig.desc, textContent: sig.name }),
+                            el("td", { className: "num", textContent: Lab.pct(all.bull[e.index]) }),
+                            el("td", { className: "num", textContent: fwd === null ? "not yet" : `${Lab.signed(fwd, 1)}%` })
+                        ]);
+                    }))
+                ])])
+                : el("p", { className: "sub", style: "margin-top: 10px", textContent: "No thrusts, divergences or extremes in this window." }));
+
+            const crossTf = tf === "1W" ? "1W" : "1D";
+            const up = hist.get(`cross.${scan}.${crossTf}.up`), down = hist.get(`cross.${scan}.${crossTf}.down`);
+            $("cross-sub").textContent = `Symbols whose ${SCAN_LABEL[scan]} ${crossTf} score flipped on the latest bar (score of +1 or −1). A spike in down-crosses is often the first visible sign of a breakdown.`;
+            $("cross-chart").replaceChildren(Lab.upDownBars({ dates, up: cut(up), down: cut(down), label: `${market.name} new ${SCAN_LABEL[scan]} ${crossTf} crosses per session`, upName: "crossed up", downName: "crossed down" }));
+            let run = 0;
+            const net = up.map((u, i) => (u === null && down[i] === null ? null : (run += (u || 0) - (down[i] || 0))));
+            const netWindow = cut(net);
+            const base = netWindow.find(v => v !== null) || 0;
+            $("net-chart").replaceChildren(Lab.lineChart({
+                dates, series: [{ name: "running total", values: netWindow.map(v => (v === null ? null : v - base)), color: Lab.SERIES[0], format: v => Lab.signed(v) }],
+                height: 170, yFormat: v => Lab.signed(v), refs: [{ y: 0 }], label: `${market.name} running total of up minus down crosses`
+            }));
+
+            const agreeBull = hist.get("agree.bull"), agreeBear = hist.get("agree.bear");
+            const firstAgree = agreeBull.findIndex(v => v !== null);
+            if (firstAgree < 0) {
+                $("agree-chart").replaceChildren(el("p", { className: "empty-state", textContent: "No agreement data for this market." }));
+            } else {
+                const from = Math.max(start, firstAgree);
+                $("agree-chart").replaceChildren(Lab.lineChart({
+                    dates: all.dates.slice(from),
+                    series: [
+                        { name: "all bullish", values: agreeBull.slice(from), color: Lab.BULL, format: v => Lab.pct(v) },
+                        { name: "all bearish", values: agreeBear.slice(from), color: Lab.BEAR, format: v => Lab.pct(v) }
+                    ],
+                    yDomain: [0, 100], yTicks: [0, 25, 50, 75, 100], yFormat: v => `${v}%`, height: 190,
+                    label: `${market.name}: share of symbols where all three 1D scans agree`
+                }));
+            }
+        };
+
+        const loadMarket = slug => {
+            hist = null;
+            ["index-chart", "breadth-chart", "cross-chart", "net-chart", "agree-chart"].forEach(id => $(id).replaceChildren(el("p", { className: "empty-state", textContent: "Loading…" })));
+            Lab.loadHistory(slug).then(h => {
+                hist = h;
+                fillTimeframes();
+                draw();
+            }).catch(() => $("breadth-chart").replaceChildren(el("p", { className: "empty-state", textContent: Lab.failMessage() })));
+            const url = new URL(location.href);
+            url.searchParams.set("market", slug);
+            window.history.replaceState(null, "", url);
+        };
+
+        Lab.loadMarkets().then(({ groups }) => {
+            markets = Lab.allMarkets(groups);
+            const wanted = params.get("market");
+            Lab.fillMarketSelect($("market"), groups, { selected: markets.some(m => m.slug === wanted) ? wanted : "sp500" });
+            $("market").addEventListener("change", () => loadMarket($("market").value));
+            $("scan").addEventListener("change", () => { fillTimeframes(); draw(); });
+            $("tf").addEventListener("change", draw);
+            $("range").addEventListener("change", draw);
+            loadMarket($("market").value);
+        }).catch(() => $("breadth-chart").replaceChildren(el("p", { className: "empty-state", textContent: Lab.failMessage() })));
+    </script>
+</body>
+
+</html>

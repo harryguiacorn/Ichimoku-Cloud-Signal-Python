@@ -1,0 +1,157 @@
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from cloud_signal import lab
+from cloud_signal.site_pages import markets, record_page_update
+
+REPO = Path(__file__).resolve().parent.parent
+
+
+def cloud_frame(rows):
+    return pd.DataFrame(rows, columns=["Symbol", "Close", "1D Cloud Score", "1W Cloud Score",
+                                       "Cloud Score Sum", "1D TKx Score", "TKx Score Sum"])
+
+
+def chikou_frame(rows):
+    return pd.DataFrame(rows, columns=["Symbol", "1D Chikou Count", "Chikou Score Sum"])
+
+
+def test_session_date_rolls_early_utc_hours_back_to_previous_session():
+    assert lab.session_date(datetime(2026, 12, 18, 21, 30, tzinfo=timezone.utc)) == "2026-12-18"
+    # A US scan that finishes after midnight UTC still belongs to the day before.
+    assert lab.session_date(datetime(2026, 12, 19, 0, 40, tzinfo=timezone.utc)) == "2026-12-18"
+    # Hong Kong's 16:30 local scan is 08:30 UTC, the same day.
+    hk = timezone(timedelta(hours=8))
+    assert lab.session_date(datetime(2026, 12, 18, 16, 30, tzinfo=hk)) == "2026-12-18"
+
+
+def test_score_metrics_counts_breadth_crosses_and_agreement():
+    cloud = cloud_frame([
+        ["AAA", 10, 1, 5, 6, 3, 8],
+        ["BBB", 20, -1, -4, -5, -2, -6],
+        ["CCC", 30, 0, 7, 7, 4, 11],
+        ["DDD", 40, 12, None, 12, 1, 13],
+    ])
+    chikou = chikou_frame([["AAA", 2, 2], ["BBB", -3, -3], ["CCC", 1, 1], ["DDD", -1, -1]])
+
+    out = lab.score_metrics(cloud, chikou, tracked=["AAA", "ZZZ"])
+
+    assert out["n"] == 4
+    assert out["cloud.1D.bull"] == 50.0      # AAA, DDD
+    assert out["cloud.1D.bear"] == 25.0      # BBB; CCC (0) is neither
+    assert out["cloud.1W.bull"] == 66.7      # blank DDD is left out, not counted as 0
+    assert out["cross.cloud.1D.up"] == 1
+    assert out["cross.cloud.1D.down"] == 1
+    assert out["agree.bull"] == 25.0         # only AAA is up on all three
+    assert out["agree.bear"] == 25.0         # only BBB is down on all three
+    assert out["track.AAA.1D"] == 1.0
+    assert "track.ZZZ.1D" not in out
+
+
+def test_put_entry_inserts_in_date_order_and_replaces_same_day():
+    history = lab.empty_history("demo")
+    lab.put_entry(history, "2026-12-17", {"a": 1})
+    lab.put_entry(history, "2026-12-15", {"a": 0, "b": 5})
+    lab.put_entry(history, "2026-12-17", {"a": 2})
+
+    assert history["dates"] == ["2026-12-15", "2026-12-17"]
+    assert history["series"] == {"a": [0, 2], "b": [5, None]}
+
+
+def test_history_round_trips_through_one_line_per_session_file(tmp_path):
+    history = lab.empty_history("demo")
+    history["updated"] = "2026-12-18T21:30:00+00:00"
+    lab.put_entry(history, "2026-12-17", {"x": 1.5, "y": None})
+    lab.put_entry(history, "2026-12-18", {"x": 2.5, "y": 3})
+
+    path = lab.write_history(history, tmp_path)
+    text = path.read_text()
+    assert text.count("\n") == 4  # header, two session rows, closing line
+    json.loads(text)
+
+    again = lab.read_history("demo", tmp_path)
+    assert again["dates"] == history["dates"]
+    assert again["series"] == history["series"]
+    assert again["updated"] == history["updated"]
+
+
+def test_risk_metrics_reports_volatility_drawdown_and_correlation():
+    rng = np.random.default_rng(0)
+    dates = pd.date_range("2025-01-01", periods=200, freq="B").strftime("%Y-%m-%d")
+    common = rng.normal(0, 0.01, len(dates))
+    prices = pd.DataFrame({
+        f"S{i}": 100 * np.cumprod(1 + common + rng.normal(0, 0.002, len(dates)))
+        for i in range(5)
+    }, index=dates)
+
+    out = lab.risk_metrics(prices)
+    assert 5 < out["risk.vol"] < 60
+    assert out["risk.corr"] > 0.8  # the symbols share one driver
+
+    dropped = prices.copy()
+    dropped.iloc[-1, 0] = dropped.iloc[:, 0].max() * 0.7  # one symbol 30% below its high
+    assert lab.risk_metrics(dropped)["risk.offHigh"] == 20.0
+
+
+def write_market_csvs(root, closes, cloud_scores):
+    sum_dir = root / "output" / "sum"
+    sum_dir.mkdir(parents=True, exist_ok=True)
+    rows = [[s, c, d, d, d, d, d] for s, c, d in zip(["AAA", "BBB", "CCC"], closes, cloud_scores)]
+    cloud_frame(rows).to_csv(sum_dir / "HSI-sum-cloud-tkx-merged.csv", index=False)
+    chikou_frame([[s, d, d] for s, d in zip(["AAA", "BBB", "CCC"], cloud_scores)]).to_csv(
+        sum_dir / "HSI-chikou-merged.csv", index=False)
+
+
+def test_update_market_chains_index_and_is_idempotent_per_session(tmp_path):
+    day1 = datetime(2026, 12, 17, 8, 30, tzinfo=timezone.utc)
+    day2 = datetime(2026, 12, 18, 8, 30, tzinfo=timezone.utc)
+
+    write_market_csvs(tmp_path, [10, 20, 40], [3, -2, 1])
+    lab.update_market("hang-seng", tmp_path, day1)
+    write_market_csvs(tmp_path, [11, 22, 44], [4, -3, -1])
+    lab.update_market("hang-seng", tmp_path, day2)
+    lab.update_market("hang-seng", tmp_path, day2 + timedelta(hours=1))  # a rerun the same day
+
+    history = lab.read_history("hang-seng", tmp_path)
+    assert history["dates"] == ["2026-12-17", "2026-12-18"]
+    assert history["series"]["index"] == [100.0, 110.0]
+    assert history["series"]["cloud.1D.bull"] == [66.7, 33.3]
+    assert list(lab.read_prices("hang-seng", tmp_path).index) == ["2026-12-17", "2026-12-18"]
+
+
+def test_scan_page_update_also_records_lab_history(tmp_path):
+    write_market_csvs(tmp_path, [10, 20, 40], [3, -2, 1])
+    record_page_update(tmp_path / "output" / "sum" / "HSI-sum-cloud-tkx-merged.csv",
+                       datetime(2026, 12, 18, 8, 30, tzinfo=timezone.utc))
+    assert lab.read_history("hang-seng", tmp_path)["dates"] == ["2026-12-18"]
+
+
+def test_a_lab_failure_never_breaks_the_scan_page_update(tmp_path, monkeypatch):
+    def boom(*args, **kwargs):
+        raise RuntimeError("lab broke")
+
+    monkeypatch.setattr(lab, "update_market", boom)
+    stamp = record_page_update(tmp_path / "output" / "sum" / "HSI-chikou-merged.csv",
+                               datetime(2026, 12, 18, 9, 0, tzinfo=timezone.utc))
+    assert stamp is not None
+    assert (tmp_path / "scans" / "hang-seng" / "updated.json").exists()
+
+
+def test_every_market_has_a_lab_history_file():
+    for market in markets():
+        history = lab.read_history(market["slug"], REPO)
+        assert history["dates"], f"no Lab history for {market['slug']}"
+
+
+def test_gauge_components_point_at_symbols_the_scans_produce():
+    config = lab.load_config(REPO)
+    by_slug = {m["slug"]: m for m in markets()}
+    for component in config["gauge"]["components"]:
+        assert component["side"] in ("on", "off")
+        market = by_slug[component["market"]]
+        cloud = pd.read_csv(lab.csv_paths(market, REPO)["cloud"])
+        assert component["symbol"] in set(cloud["Symbol"].astype(str).str.strip()), component

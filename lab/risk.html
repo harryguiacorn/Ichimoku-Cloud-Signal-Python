@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab: Risk | Apex Investor System</title>
+    <meta name="description" content="Volatility, distance from highs and correlation for every market, built from the daily scans.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/x-icon" href="../favicon/favicon.ico">
+    <link rel="stylesheet" href="lab.css">
+</head>
+
+<body>
+    <header class="masthead">
+        <div class="wrap">
+            <a class="brand" href="../index.html">
+                <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
+                    <rect width="26" height="26" rx="6" fill="#2a9d8f" />
+                    <path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Apex Investor System
+            </a>
+            <nav aria-label="Site links">
+                <a class="quiet-link" href="../index.html">Market scans</a>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="intro">
+            <h1>Lab <span class="beta">Beta</span></h1>
+            <p class="lede">How much risk is building under each market: how wild moves are, how much damage there is below the surface, and whether everything is moving together.</p>
+            <ul class="lab-nav" id="lab-nav" aria-label="Lab pages"></ul>
+        </section>
+
+        <section class="lab-section" aria-labelledby="table-title">
+            <div class="section-head">
+                <h2 id="table-title">Risk across markets</h2>
+                <span class="count" id="asof"></span>
+            </div>
+            <p>Each measure is shown with where today sits in that market's own history (percentile): 90th means higher than 90% of past sessions. A measure at or above the 80th percentile is marked <strong>High</strong>.</p>
+            <div class="table-card" role="region" aria-labelledby="table-title" tabindex="0">
+                <table class="data-table" id="risk-table"></table>
+            </div>
+            <ul class="note-list">
+                <li><strong>Volatility:</strong> the median symbol's annualized volatility over the last 20 sessions. Rising volatility while breadth weakens is a high-risk combination.</li>
+                <li><strong>Far below highs:</strong> share of symbols more than 20% below their highest close of the past year (needs at least 6 months of history). It shows damage the index can hide.</li>
+                <li><strong>Correlation:</strong> average correlation between symbols' daily moves over 60 sessions (up to 300 symbols). When everything moves together, diversification stops protecting you; this typically happens in selloffs.</li>
+                <li>All three come from the closes the scans record each session, so a market's measures start once it has enough history.</li>
+            </ul>
+        </section>
+
+        <section class="lab-section" aria-labelledby="detail-title">
+            <div class="section-head"><h2 id="detail-title">History</h2></div>
+            <div class="controls" role="group" aria-label="Chart filters">
+                <label>Market <select id="market"></select></label>
+                <label>Range
+                    <select id="range">
+                        <option value="6m">6 months</option>
+                        <option value="1y" selected>1 year</option>
+                        <option value="all">All</option>
+                    </select>
+                </label>
+            </div>
+            <div class="card">
+                <h3>Volatility (annualized, median symbol)</h3>
+                <p class="sub">Dashed line: this market's median over its whole history.</p>
+                <div id="vol-chart"></div>
+            </div>
+            <div class="card">
+                <h3>% of symbols more than 20% below their 1-year high</h3>
+                <p class="sub">Dashed line: this market's median over its whole history.</p>
+                <div id="off-chart"></div>
+            </div>
+            <div class="card">
+                <h3>Average correlation between symbols (60 sessions)</h3>
+                <p class="sub">0 means symbols move independently; 1 means they move in lockstep. Dashed line: this market's median.</p>
+                <div id="corr-chart"></div>
+            </div>
+        </section>
+
+        <footer>Lab tools are experimental and refresh with the daily scans. For research only, not investment advice.</footer>
+    </main>
+
+    <script src="lab.js"></script>
+    <script>
+        const { el } = Lab;
+        Lab.renderNav("risk");
+        const $ = id => document.getElementById(id);
+        const MEASURES = [
+            { key: "risk.vol", name: "Volatility", fmt: v => Lab.pct(v, 0), chart: "vol-chart", yFormat: v => `${v}%` },
+            { key: "risk.offHigh", name: "Far below highs", fmt: v => Lab.pct(v, 0), chart: "off-chart", yFormat: v => `${v}%`, domain: [0, 100] },
+            { key: "risk.corr", name: "Correlation", fmt: v => Lab.fixed(v, 2), chart: "corr-chart", yFormat: v => v.toFixed(2) }
+        ];
+        const median = values => {
+            const s = values.filter(v => v !== null).sort((a, b) => a - b);
+            return s.length ? s[Math.floor((s.length - 1) / 2)] : null;
+        };
+        let histories = new Map(), markets = [];
+
+        const levelPill = p => (p === null ? el("span", { className: "pill flat", textContent: "–" })
+            : el("span", { className: `pill ${p >= 80 ? "down" : p <= 20 ? "up" : "flat"}`, textContent: p >= 80 ? `High · ${Math.round(p)}th` : p <= 20 ? `Low · ${Math.round(p)}th` : `${Math.round(p)}th` }));
+
+        const renderTable = groups => {
+            let latest = "";
+            const body = el("tbody");
+            groups.forEach(group => {
+                body.append(el("tr", {}, [el("th", { colSpan: 8, scope: "rowgroup", style: "padding-top: 12px; color: var(--muted); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase", textContent: group.title })]));
+                group.items.forEach(m => {
+                    const h = histories.get(m.slug);
+                    if (!h) return;
+                    const cells = MEASURES.flatMap(meas => {
+                        const values = h.get(meas.key);
+                        const value = Lab.lastValue(values);
+                        return [el("td", { className: "num", textContent: meas.fmt(value) }), el("td", {}, [levelPill(value === null ? null : Lab.percentileRank(values))])];
+                    });
+                    const high = MEASURES.filter(meas => { const p = Lab.percentileRank(h.get(meas.key)); return p !== null && p >= 80; }).length;
+                    const last = h.dates[h.dates.length - 1];
+                    if (last > latest) latest = last;
+                    body.append(el("tr", {}, [
+                        el("td", {}, [el("a", { href: "#detail-title", textContent: m.name, onclick: () => { $("market").value = m.slug; drawDetail(); } })]),
+                        ...cells,
+                        el("td", { className: "num", textContent: high ? `${high} of 3 high` : "" })
+                    ]));
+                });
+            });
+            $("risk-table").replaceChildren(el("thead", {}, [el("tr", {}, [
+                el("th", { textContent: "Market" }),
+                el("th", { className: "num", textContent: "Volatility" }), el("th", { textContent: "vs history" }),
+                el("th", { className: "num", textContent: "Far below highs" }), el("th", { textContent: "vs history" }),
+                el("th", { className: "num", textContent: "Correlation" }), el("th", { textContent: "vs history" }),
+                el("th", { className: "num", textContent: "Flags" })
+            ])]), body);
+            $("asof").textContent = latest ? `Latest session ${Lab.formatDate(latest)}` : "";
+        };
+
+        const drawDetail = () => {
+            const m = markets.find(x => x.slug === $("market").value);
+            const h = histories.get(m.slug);
+            MEASURES.forEach(meas => {
+                const values = h ? h.get(meas.key) : [];
+                if (!h || values.every(v => v === null)) {
+                    $(meas.chart).replaceChildren(el("p", { className: "empty-state", textContent: "Not enough history for this market yet." }));
+                    return;
+                }
+                const start = Lab.rangeStart(h.dates, $("range").value);
+                const mid = median(values);
+                $(meas.chart).replaceChildren(Lab.lineChart({
+                    dates: h.dates.slice(start),
+                    series: [{ name: meas.name.toLowerCase(), values: values.slice(start), color: Lab.SERIES[0], format: meas.fmt }],
+                    refs: mid === null ? [] : [{ y: mid, label: `median ${meas.fmt(mid)}` }],
+                    yFormat: meas.yFormat, yDomain: meas.domain, yTicks: meas.domain ? [0, 25, 50, 75, 100] : undefined,
+                    height: 190, label: `${m.name} ${meas.name} over time`
+                }));
+            });
+        };
+
+        Lab.loadMarkets().then(({ groups }) => {
+            markets = Lab.allMarkets(groups);
+            return Promise.all(markets.map(m => Lab.loadHistory(m.slug).catch(() => null))).then(list => {
+                histories = new Map(markets.map((m, i) => [m.slug, list[i]]).filter(([, h]) => h));
+                renderTable(groups);
+                Lab.fillMarketSelect($("market"), groups, { selected: "sp500" });
+                $("market").addEventListener("change", drawDetail);
+                $("range").addEventListener("change", drawDetail);
+                drawDetail();
+            });
+        }).catch(() => $("risk-table").replaceChildren(el("tbody", {}, [el("tr", {}, [el("td", { className: "empty-state", textContent: Lab.failMessage() })])])));
+    </script>
+</body>
+
+</html>

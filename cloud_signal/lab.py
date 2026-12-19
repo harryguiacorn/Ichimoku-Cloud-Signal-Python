@@ -1,0 +1,449 @@
+"""Daily market history for the Lab pages (lab/*.html).
+
+For every market in scans/markets.json this keeps one small JSON file,
+lab/data/history/<slug>.json, with one entry per session date:
+
+* breadth: % bullish, % bearish and median score for each scan
+  (Cloud, TK Cross, Chikou) and timeframe;
+* new crosses: how many symbols crossed the cloud (or Tenkan/Kijun) that
+  session;
+* agreement: % of symbols whose 1D Cloud, TK Cross and Chikou all agree;
+* an equal-weight index built from the symbols' closes, and risk measures
+  (volatility, distance from highs, correlation) from a rolling price window;
+* the 1D/1W Cloud Score of the instruments the risk-on/off gauge watches
+  (lab/config.json).
+
+The scan pipeline calls update_market() each time it writes a market's scan
+page (see site_pages.record_page_update), so the files refresh with the daily
+scans. `python -m cloud_signal.lab backfill` rebuilds them from git history.
+
+Each market's history and price files are its own, so scans of different
+markets running in parallel never edit the same file.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import logging
+import math
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from cloud_signal.site_pages import REPO_ROOT, markets
+
+logger = logging.getLogger(__name__)
+
+LAB_DIR = Path("lab")
+CONFIG_FILE = LAB_DIR / "config.json"
+HISTORY_DIR = LAB_DIR / "data" / "history"
+PRICES_DIR = LAB_DIR / "data" / "prices"
+
+TIMEFRAMES = ("1H", "4H", "1D", "1W", "1M", "Sum")
+# scan key -> (CSV kind, per-timeframe column pattern, sum column)
+SCANS = {
+    "cloud": ("cloud", "{tf} Cloud Score", "Cloud Score Sum"),
+    "tk": ("cloud", "{tf} TKx Score", "TKx Score Sum"),
+    "chikou": ("chikou", "{tf} Chikou Count", "Chikou Score Sum"),
+}
+
+PRICE_WINDOW = 260        # sessions of closes kept per market (about a year)
+VOL_WINDOW = 20           # sessions for realized volatility
+HIGH_WINDOW = 252         # sessions for the 52-week high
+HIGH_MIN = 126            # need at least this much history to judge "off highs"
+CORR_WINDOW = 60          # sessions for average correlation
+CORR_MIN = 40
+CORR_MAX_SYMBOLS = 300    # cap the correlation matrix for very large markets
+MAX_DAILY_MOVE = 0.5      # a daily move beyond ±50% is treated as a data error
+# Scans finish up to a few hours after midnight UTC (US close runs ~21:15 UTC and
+# can end after 00:00). Shifting by 6 hours files them under the session they cover.
+SESSION_SHIFT = timedelta(hours=6)
+
+
+# ---------------------------------------------------------------- helpers
+
+def session_date(when: datetime) -> str:
+    """The trading session a scan finished at `when` belongs to (YYYY-MM-DD)."""
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return (when.astimezone(timezone.utc) - SESSION_SHIFT).date().isoformat()
+
+
+def csv_paths(market: dict, root: Path) -> dict:
+    sum_dir = root / "output" / "sum"
+    return {
+        "cloud": sum_dir / f"{market['cloud']}-sum-cloud-tkx-merged.csv",
+        "chikou": sum_dir / f"{market['chikou']}-chikou-merged.csv",
+    }
+
+
+def load_config(root: Path = REPO_ROOT) -> dict:
+    return json.loads((root / CONFIG_FILE).read_text(encoding="utf-8"))
+
+
+def tracked_symbols(slug: str, config: dict) -> list[str]:
+    return [c["symbol"] for c in config["gauge"]["components"] if c["market"] == slug]
+
+
+def _round(value, digits=1):
+    if value is None:
+        return None
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(value):
+        return None
+    return round(value, digits)
+
+
+def _numeric(frame: pd.DataFrame, column: str) -> pd.Series:
+    return pd.to_numeric(frame[column], errors="coerce") if column in frame else pd.Series(dtype=float)
+
+
+def _clean_symbols(frame: pd.DataFrame | None) -> pd.DataFrame | None:
+    if frame is None or frame.empty or "Symbol" not in frame:
+        return None
+    frame = frame.copy()
+    frame["Symbol"] = frame["Symbol"].astype(str).str.strip()
+    return frame.drop_duplicates("Symbol", keep="last").set_index("Symbol")
+
+
+# ---------------------------------------------------------------- score metrics
+
+def score_metrics(cloud: pd.DataFrame | None, chikou: pd.DataFrame | None, tracked=()) -> dict:
+    """Breadth, new crosses, agreement and tracked scores for one session."""
+    cloud, chikou = _clean_symbols(cloud), _clean_symbols(chikou)
+    frames = {"cloud": cloud, "chikou": chikou}
+    out: dict[str, float | None] = {}
+
+    for scan, (kind, pattern, sum_column) in SCANS.items():
+        frame = frames[kind]
+        if frame is None:
+            continue
+        for tf in TIMEFRAMES:
+            column = sum_column if tf == "Sum" else pattern.format(tf=tf)
+            values = _numeric(frame, column).dropna()
+            if values.empty:
+                continue
+            out[f"{scan}.{tf}.bull"] = _round((values > 0).mean() * 100)
+            out[f"{scan}.{tf}.bear"] = _round((values < 0).mean() * 100)
+            out[f"{scan}.{tf}.median"] = _round(values.median())
+        # New crosses: a score of ±1 means the cross happened on the latest bar.
+        for tf in ("1D", "1W"):
+            values = _numeric(frame, pattern.format(tf=tf)).dropna()
+            if not values.empty:
+                out[f"cross.{scan}.{tf}.up"] = int((values == 1).sum())
+                out[f"cross.{scan}.{tf}.down"] = int((values == -1).sum())
+
+    if cloud is not None:
+        out["n"] = int(len(cloud))
+        if chikou is not None:
+            parts = [
+                _numeric(cloud, "1D Cloud Score"),
+                _numeric(cloud, "1D TKx Score"),
+                _numeric(chikou, "1D Chikou Count"),
+            ]
+            joined = pd.concat(parts, axis=1, join="inner").dropna()
+            if not joined.empty:
+                out["agree.bull"] = _round((joined > 0).all(axis=1).mean() * 100)
+                out["agree.bear"] = _round((joined < 0).all(axis=1).mean() * 100)
+        for symbol in tracked:
+            if symbol in cloud.index:
+                for tf in ("1D", "1W"):
+                    value = _numeric(cloud.loc[[symbol]], f"{tf} Cloud Score")
+                    out[f"track.{symbol}.{tf}"] = _round(value.iloc[0]) if len(value) else None
+    return out
+
+
+def closes(cloud: pd.DataFrame | None) -> pd.Series:
+    """Each symbol's close from the Cloud CSV (empty when the CSV has none)."""
+    cloud = _clean_symbols(cloud)
+    if cloud is None or "Close" not in cloud:
+        return pd.Series(dtype=float)
+    series = pd.to_numeric(cloud["Close"], errors="coerce")
+    return series[series > 0]
+
+
+# ---------------------------------------------------------------- price metrics
+
+def daily_returns(prices: pd.DataFrame) -> pd.DataFrame:
+    returns = prices.astype(float).pct_change(fill_method=None)
+    return returns.where(returns.abs() <= MAX_DAILY_MOVE)
+
+
+def equal_weight_return(prev: pd.Series, today: pd.Series) -> float | None:
+    """Average one-session return of the symbols priced on both days."""
+    both = pd.concat([prev, today], axis=1, join="inner").dropna()
+    if both.empty:
+        return None
+    moves = both.iloc[:, 1] / both.iloc[:, 0] - 1
+    moves = moves[moves.abs() <= MAX_DAILY_MOVE]
+    return float(moves.mean()) if len(moves) else None
+
+
+def risk_metrics(prices: pd.DataFrame) -> dict:
+    """Risk measures at the last row of a (dates x symbols) close table."""
+    out: dict[str, float | None] = {}
+    if len(prices) < 2:
+        return out
+    returns = daily_returns(prices)
+
+    recent = returns.tail(VOL_WINDOW)
+    enough = recent.count() >= VOL_WINDOW * 0.75
+    if enough.any():
+        vol = recent.loc[:, enough].std() * math.sqrt(252) * 100
+        out["risk.vol"] = _round(vol.median())
+
+    if len(prices) >= HIGH_MIN:
+        window = prices.tail(HIGH_WINDOW)
+        last = window.iloc[-1]
+        high = window.max()
+        valid = last.notna() & high.notna() & (window.count() >= HIGH_MIN)
+        if valid.any():
+            off = (last[valid] < high[valid] * 0.8).mean() * 100
+            out["risk.offHigh"] = _round(off)
+
+    corr_window = returns.tail(CORR_WINDOW)
+    if len(corr_window) >= CORR_MIN:
+        complete = corr_window.loc[:, corr_window.count() >= len(corr_window) * 0.9]
+        complete = complete.loc[:, sorted(complete.columns)[:CORR_MAX_SYMBOLS]]
+        if complete.shape[1] >= 3:
+            matrix = complete.corr(min_periods=CORR_MIN).to_numpy()
+            n = matrix.shape[0]
+            off_diagonal = matrix[~np.eye(n, dtype=bool)]
+            off_diagonal = off_diagonal[np.isfinite(off_diagonal)]
+            if off_diagonal.size:
+                out["risk.corr"] = _round(off_diagonal.mean(), 3)
+    return out
+
+
+# ---------------------------------------------------------------- history files
+
+def empty_history(slug: str) -> dict:
+    return {"market": slug, "dates": [], "series": {}}
+
+
+# On disk a history is {"market", "updated", "keys": ["date", ...], "rows": [[...], ...]}
+# with one session per line, so a daily update changes one line in git.
+# In memory it is {"market", "updated", "dates": [...], "series": {key: [...]}}.
+
+def read_history(slug: str, root: Path = REPO_ROOT) -> dict:
+    path = root / HISTORY_DIR / f"{slug}.json"
+    try:
+        stored = json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        return empty_history(slug)
+    keys, rows = stored.get("keys", ["date"]), stored.get("rows", [])
+    history = empty_history(slug)
+    history["updated"] = stored.get("updated")
+    history["dates"] = [row[0] for row in rows]
+    history["series"] = {key: [row[i] for row in rows] for i, key in enumerate(keys) if i}
+    return history
+
+
+def write_history(history: dict, root: Path = REPO_ROOT) -> Path:
+    path = root / HISTORY_DIR / f"{history['market']}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    keys = sorted(history["series"])
+    head = {"market": history["market"], "updated": history.get("updated"), "keys": ["date", *keys]}
+    lines = [json.dumps([date, *(history["series"][k][i] for k in keys)], separators=(",", ":"))
+             for i, date in enumerate(history["dates"])]
+    text = json.dumps(head, separators=(",", ":"))[:-1] + ',"rows":[\n' + ",\n".join(lines) + "\n]}\n"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def put_entry(history: dict, date: str, values: dict) -> None:
+    """Insert or replace the entry for `date`, keeping dates sorted."""
+    dates, series = history["dates"], history["series"]
+    if date in dates:
+        index = dates.index(date)
+    else:
+        index = next((i for i, d in enumerate(dates) if d > date), len(dates))
+        dates.insert(index, date)
+        for column in series.values():
+            column.insert(index, None)
+    for key, value in values.items():
+        column = series.setdefault(key, [None] * len(dates))
+        column[index] = value
+
+
+def read_prices(slug: str, root: Path = REPO_ROOT) -> pd.DataFrame:
+    path = root / PRICES_DIR / f"{slug}.csv"
+    if not path.exists():
+        return pd.DataFrame()
+    return pd.read_csv(path, index_col="Date")
+
+
+def write_prices(slug: str, prices: pd.DataFrame, root: Path = REPO_ROOT) -> Path:
+    path = root / PRICES_DIR / f"{slug}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    prices = prices.sort_index().tail(PRICE_WINDOW)
+    prices = prices.loc[:, sorted(prices.columns)]
+    prices.index.name = "Date"
+    prices.to_csv(path, float_format="%.6g")
+    return path
+
+
+def add_session(history: dict, prices: pd.DataFrame, date: str,
+                cloud: pd.DataFrame | None, chikou: pd.DataFrame | None,
+                tracked=()) -> pd.DataFrame:
+    """Fold one session's CSVs into history and the price window; returns the new window."""
+    values = score_metrics(cloud, chikou, tracked)
+    today = closes(cloud)
+    if not today.empty:
+        row = today.rename(date).to_frame().T
+        prices = prices.drop(index=date, errors="ignore")
+        prices = pd.concat([prices, row]).sort_index().tail(PRICE_WINDOW)
+
+        earlier = [d for d in history["dates"] if d < date]
+        index_series = history["series"].get("index", [])
+        prev_level = None
+        if earlier and index_series:
+            prev_level = index_series[history["dates"].index(earlier[-1])]
+        prev_dates = [d for d in prices.index if d < date]
+        move = equal_weight_return(prices.loc[prev_dates[-1]], prices.loc[date]) if prev_dates else None
+        if prev_level is None:
+            values["index"] = 100.0
+        elif move is None:
+            values["index"] = prev_level
+        else:
+            values["index"] = _round(prev_level * (1 + move), 3)
+        values.update(risk_metrics(prices.loc[prices.index <= date]))
+    put_entry(history, date, values)
+    return prices
+
+
+def _read_csv(path: Path) -> pd.DataFrame | None:
+    try:
+        return pd.read_csv(path)
+    except (FileNotFoundError, pd.errors.EmptyDataError, pd.errors.ParserError):
+        return None
+
+
+def update_market(slug: str, root: Path = REPO_ROOT, when: datetime | None = None) -> Path | None:
+    """Record today's session for one market from its current CSVs."""
+    market = next((m for m in markets() if m["slug"] == slug), None)
+    if market is None:
+        return None
+    paths = csv_paths(market, root)
+    cloud, chikou = _read_csv(paths["cloud"]), _read_csv(paths["chikou"])
+    if cloud is None and chikou is None:
+        return None
+    try:
+        tracked = tracked_symbols(slug, load_config(root))
+    except (FileNotFoundError, ValueError, KeyError):
+        tracked = []
+    date = session_date(when or datetime.now(timezone.utc))
+    history = read_history(slug, root)
+    prices = add_session(history, read_prices(slug, root), date, cloud, chikou, tracked)
+    history["updated"] = (when or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat(timespec="seconds")
+    write_prices(slug, prices, root)
+    return write_history(history, root)
+
+
+# ---------------------------------------------------------------- backfill from git
+
+def _git(root: Path, *args: str) -> str:
+    return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True).stdout
+
+
+def _last_commit_per_session(root: Path, path: Path) -> dict[str, str]:
+    """session date -> hash of the last commit that changed `path` in that session."""
+    relative = path.relative_to(root).as_posix()
+    log = _git(root, "log", "--format=%H %cI", "--", relative)
+    sessions: dict[str, tuple[str, str]] = {}
+    for line in log.splitlines():
+        commit, stamp = line.split(" ", 1)
+        when = datetime.fromisoformat(stamp)
+        date = session_date(when)
+        if date not in sessions or when.isoformat() > sessions[date][1]:
+            sessions[date] = (commit, when.isoformat())
+    return {date: commit for date, (commit, _) in sessions.items()}
+
+
+class _Blobs:
+    """Reads file contents at many commits through one `git cat-file --batch`."""
+
+    def __init__(self, root: Path):
+        self.proc = subprocess.Popen(["git", "cat-file", "--batch"], cwd=root,
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+
+    def read(self, commit: str, relative: str) -> bytes | None:
+        self.proc.stdin.write(f"{commit}:{relative}\n".encode())
+        self.proc.stdin.flush()
+        header = self.proc.stdout.readline().decode().split()
+        if len(header) < 3 or header[1] == "missing":
+            return None
+        size = int(header[2])
+        data = self.proc.stdout.read(size)
+        self.proc.stdout.read(1)  # trailing newline
+        return data
+
+    def close(self):
+        self.proc.stdin.close()
+        self.proc.wait()
+
+
+def backfill_market(market: dict, root: Path = REPO_ROOT, config: dict | None = None) -> Path | None:
+    paths = csv_paths(market, root)
+    cloud_sessions = _last_commit_per_session(root, paths["cloud"])
+    if not cloud_sessions:
+        return None
+    chikou_sessions = _last_commit_per_session(root, paths["chikou"])
+    tracked = tracked_symbols(market["slug"], config or load_config(root))
+    blobs = _Blobs(root)
+    history, prices = empty_history(market["slug"]), pd.DataFrame()
+
+    def frame(commit: str | None, path: Path) -> pd.DataFrame | None:
+        if commit is None:
+            return None
+        data = blobs.read(commit, path.relative_to(root).as_posix())
+        if not data:
+            return None
+        try:
+            return pd.read_csv(io.BytesIO(data))
+        except (pd.errors.EmptyDataError, pd.errors.ParserError):
+            return None
+
+    chikou_dates = sorted(chikou_sessions)
+    try:
+        for date in sorted(cloud_sessions):
+            # Use the latest Chikou file from this session or up to 3 days before.
+            earlier = [d for d in chikou_dates if d <= date]
+            chikou_commit = None
+            if earlier and (datetime.fromisoformat(date) - datetime.fromisoformat(earlier[-1])).days <= 3:
+                chikou_commit = chikou_sessions[earlier[-1]]
+            prices = add_session(history, prices, date,
+                                 frame(cloud_sessions[date], paths["cloud"]),
+                                 frame(chikou_commit, paths["chikou"]), tracked)
+    finally:
+        blobs.close()
+    history["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    write_prices(market["slug"], prices, root)
+    return write_history(history, root)
+
+
+def backfill(root: Path = REPO_ROOT, slugs: list[str] | None = None) -> None:
+    config = load_config(root)
+    for market in markets():
+        if slugs and market["slug"] not in slugs:
+            continue
+        path = backfill_market(market, root, config)
+        print(f"{market['slug']}: {path}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) >= 2 and sys.argv[1] == "backfill":
+        backfill(slugs=sys.argv[2:] or None)
+    elif len(sys.argv) >= 3 and sys.argv[1] == "update":
+        for slug in sys.argv[2:]:
+            print(update_market(slug))
+    else:
+        print("usage: python -m cloud_signal.lab backfill [slug ...] | update <slug> ...")

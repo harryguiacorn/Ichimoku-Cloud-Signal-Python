@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab: Rotation | Apex Investor System</title>
+    <meta name="description" content="Sector rotation map and trend vs momentum quadrant built from the daily Ichimoku scans.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/x-icon" href="../favicon/favicon.ico">
+    <link rel="stylesheet" href="lab.css">
+</head>
+
+<body>
+    <header class="masthead">
+        <div class="wrap">
+            <a class="brand" href="../index.html">
+                <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
+                    <rect width="26" height="26" rx="6" fill="#2a9d8f" />
+                    <path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Apex Investor System
+            </a>
+            <nav aria-label="Site links">
+                <a class="quiet-link" href="../index.html">Market scans</a>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="intro">
+            <h1>Lab <span class="beta">Beta</span></h1>
+            <p class="lede">Where money is moving between sectors, and which symbols are in strong trends, pullbacks or bounces.</p>
+            <ul class="lab-nav" id="lab-nav" aria-label="Lab pages"></ul>
+        </section>
+
+        <section class="lab-section" aria-labelledby="rrg-title">
+            <div class="section-head">
+                <h2 id="rrg-title">Sector rotation</h2>
+                <span class="count" id="rrg-asof"></span>
+            </div>
+            <p>Each sector ETF's strength relative to the average of all 11. Across: is it beating the average (right) or lagging (left)? Up and down: is that relative strength improving or fading? Sectors tend to circle clockwise: improving, leading, weakening, lagging. The tail shows the last 8 weeks. Money rotating into Utilities, Staples and Health Care while Technology and Consumer Discretionary fade has often come before market weakness.</p>
+            <div class="card">
+                <ul class="legend-row" aria-hidden="true">
+                    <li class="box" style="--swatch: var(--bull)">Leading</li>
+                    <li class="box" style="--swatch: var(--series-2)">Weakening</li>
+                    <li class="box" style="--swatch: var(--bear)">Lagging</li>
+                    <li class="box" style="--swatch: var(--series-3)">Improving</li>
+                </ul>
+                <div id="rrg-chart"></div>
+            </div>
+            <div class="table-card" style="margin-top: 14px" role="region" aria-label="Sector rotation table" tabindex="0">
+                <table class="data-table" id="rrg-table"></table>
+            </div>
+        </section>
+
+        <section class="lab-section" aria-labelledby="quad-title">
+            <div class="section-head">
+                <h2 id="quad-title">Trend vs momentum</h2>
+                <span class="count" id="quad-asof"></span>
+            </div>
+            <p>Every symbol in a market, placed by its weekly score (the trend, across) and daily score (the momentum, up and down). A pullback in an uptrend is often a better entry than a chase; a bounce in a downtrend is often a trap. Scores beyond the 95th percentile sit on the edge of the chart. Symbols with a score of 0 on either timeframe (no clear direction) are left out.</p>
+            <div class="controls" role="group" aria-label="Quadrant filters">
+                <label>Market <select id="quad-market"></select></label>
+                <label>Scan
+                    <select id="quad-scan">
+                        <option value="cloud">Cloud</option>
+                        <option value="tk">TK Cross</option>
+                        <option value="chikou">Chikou</option>
+                    </select>
+                </label>
+            </div>
+            <div class="stats" id="quad-stats"></div>
+            <div class="card">
+                <ul class="legend-row" aria-hidden="true">
+                    <li class="box" style="--swatch: var(--bull)">Strong uptrend</li>
+                    <li class="box" style="--swatch: var(--series-2)">Pullback in uptrend</li>
+                    <li class="box" style="--swatch: var(--series-3)">Bounce in downtrend</li>
+                    <li class="box" style="--swatch: var(--bear)">Strong downtrend</li>
+                </ul>
+                <div id="quad-chart"></div>
+            </div>
+            <div class="grid" id="quad-lists" style="margin-top: 14px"></div>
+        </section>
+
+        <footer>Lab tools are experimental and refresh with the daily scans. For research only, not investment advice.</footer>
+    </main>
+
+    <script src="lab.js"></script>
+    <script>
+        const { el } = Lab;
+        Lab.renderNav("rotation");
+        const $ = id => document.getElementById(id);
+        const STATE = {
+            leading: { name: "Leading", color: "#2370cd" },
+            weakening: { name: "Weakening", color: "#f47230" },
+            lagging: { name: "Lagging", color: "#d6453d" },
+            improving: { name: "Improving", color: "#00b894" }
+        };
+        const SMA = 50, MOMENTUM = 10, TRAIL_WEEKS = 8;
+
+        /* ---------- sector rotation ---------- */
+        const renderRotation = (rows, sectorNames) => {
+            const symbols = Object.keys(rows[0]).filter(k => k !== "Date" && sectorNames.has(k));
+            const dates = rows.map(r => r.Date);
+            const price = Object.fromEntries(symbols.map(s => [s, rows.map(r => Lab.num(r[s]))]));
+            // Benchmark: equal-weight average of the sectors' daily moves, chained from 100.
+            const bench = [100];
+            for (let t = 1; t < dates.length; t++) {
+                const moves = symbols.map(s => (price[s][t] && price[s][t - 1] ? price[s][t] / price[s][t - 1] - 1 : null)).filter(m => m !== null && Math.abs(m) < 0.5);
+                bench.push(bench[t - 1] * (1 + (moves.length ? moves.reduce((a, b) => a + b, 0) / moves.length : 0)));
+            }
+            const series = symbols.map(s => {
+                const rs = price[s].map((p, t) => (p ? p / bench[t] : null));
+                const ratio = rs.map((v, t) => {
+                    if (t < SMA - 1 || v === null) return null;
+                    const win = rs.slice(t - SMA + 1, t + 1).filter(x => x !== null);
+                    return win.length >= SMA * 0.8 ? (100 * v) / (win.reduce((a, b) => a + b, 0) / win.length) : null;
+                });
+                const mom = ratio.map((v, t) => (v !== null && t >= MOMENTUM && ratio[t - MOMENTUM] ? (100 * v) / ratio[t - MOMENTUM] : null));
+                return { symbol: s, ratio, mom, rs };
+            });
+            const last = dates.length - 1;
+            const state = (x, y) => (x >= 100 ? (y >= 100 ? "leading" : "weakening") : (y >= 100 ? "improving" : "lagging"));
+            const points = series.filter(s => s.ratio[last] !== null && s.mom[last] !== null).map(s => {
+                const st = state(s.ratio[last], s.mom[last]);
+                const trail = [];
+                for (let w = TRAIL_WEEKS; w >= 1; w--) {
+                    const t = last - w * 5;
+                    if (t >= 0 && s.ratio[t] !== null && s.mom[t] !== null) trail.push({ x: s.ratio[t], y: s.mom[t] });
+                }
+                const name = sectorNames.get(s.symbol);
+                return {
+                    x: s.ratio[last], y: s.mom[last], color: STATE[st].color, label: s.symbol, r: 6, trail, state: st, symbol: s.symbol, name,
+                    rel21: s.rs[last] && s.rs[last - 21] ? (s.rs[last] / s.rs[last - 21] - 1) * 100 : null,
+                    tip: { head: `${s.symbol} · ${name}`, rows: [
+                        { label: "state", value: STATE[st].name },
+                        { label: "relative strength (100 = average)", value: Lab.fixed(s.ratio[last], 1) },
+                        { label: "momentum (100 = flat)", value: Lab.fixed(s.mom[last], 1) }
+                    ] }
+                };
+            });
+            $("rrg-asof").textContent = `As of ${Lab.formatDate(dates[last])}`;
+            $("rrg-chart").replaceChildren(Lab.scatter({
+                points, center: [100, 100], height: 460,
+                xLabel: "Relative strength vs the 11-sector average (100 = in line)", yLabel: "Momentum of relative strength (100 = flat)",
+                xFormat: v => v.toFixed(1), yFormat: v => v.toFixed(1),
+                quadrants: ["Improving", "Leading", "Lagging", "Weakening"],
+                label: "Sector rotation map: relative strength against momentum for the 11 SPDR sector ETFs"
+            }));
+            const order = ["leading", "weakening", "improving", "lagging"];
+            const sorted = points.slice().sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state) || b.x - a.x);
+            $("rrg-table").replaceChildren(
+                el("thead", {}, [el("tr", {}, [
+                    el("th", { textContent: "Sector" }), el("th", { textContent: "State" }),
+                    el("th", { className: "num", textContent: "Relative strength" }), el("th", { className: "num", textContent: "Momentum" }),
+                    el("th", { className: "num", textContent: "vs average, last 21 sessions" })
+                ])]),
+                el("tbody", {}, sorted.map(p => el("tr", {}, [
+                    el("td", { textContent: p.name }),
+                    el("td", {}, [el("span", { className: `pill ${p.state === "leading" ? "up" : p.state === "lagging" ? "down" : "flat"}`, textContent: STATE[p.state].name })]),
+                    el("td", { className: "num", textContent: Lab.fixed(p.x, 1) }),
+                    el("td", { className: "num", textContent: Lab.fixed(p.y, 1) }),
+                    el("td", { className: "num", textContent: p.rel21 === null ? "–" : `${Lab.signed(p.rel21, 1)}%` })
+                ])))
+            );
+        };
+
+        /* ---------- trend vs momentum ---------- */
+        const QUAD = {
+            up: { name: "Strong uptrend", color: "#2370cd", note: "1W and 1D both bullish" },
+            pullback: { name: "Pullback in uptrend", color: "#f47230", note: "1W bullish, 1D bearish" },
+            bounce: { name: "Bounce in downtrend", color: "#00b894", note: "1W bearish, 1D bullish" },
+            down: { name: "Strong downtrend", color: "#d6453d", note: "1W and 1D both bearish" }
+        };
+        const QUAD_COLUMNS = {
+            cloud: ["1D Cloud Score", "1W Cloud Score", m => `${m.cloud}-sum-cloud-tkx-merged.csv`],
+            tk: ["1D TKx Score", "1W TKx Score", m => `${m.cloud}-sum-cloud-tkx-merged.csv`],
+            chikou: ["1D Chikou Count", "1W Chikou Count", m => `${m.chikou}-chikou-merged.csv`]
+        };
+        let markets = [];
+        const quantileAbs = (values, q) => {
+            const sorted = values.map(Math.abs).sort((a, b) => a - b);
+            return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(q * (sorted.length - 1)))] : 1;
+        };
+        const drawQuadrant = () => {
+            const market = markets.find(m => m.slug === $("quad-market").value);
+            const [dCol, wCol, file] = QUAD_COLUMNS[$("quad-scan").value];
+            $("quad-chart").replaceChildren(el("p", { className: "empty-state", textContent: "Loading…" }));
+            Promise.all([Lab.loadCsv(`${Lab.ROOT}output/sum/${encodeURIComponent(file(market))}`), Lab.loadJSON(`${Lab.ROOT}scans/${market.slug}/updated.json`).catch(() => ({}))]).then(([rows, stamps]) => {
+                const pts = rows.map(r => ({ symbol: (r.Symbol || "").trim(), name: (r.Name || "").trim(), d: Lab.num(r[dCol]), w: Lab.num(r[wCol]) }))
+                    .filter(p => p.symbol && p.d !== null && p.w !== null && p.d !== 0 && p.w !== 0);
+                if (!pts.length) {
+                    $("quad-chart").replaceChildren(el("p", { className: "empty-state", textContent: "No 1D and 1W scores for this market and scan." }));
+                    $("quad-stats").replaceChildren(); $("quad-lists").replaceChildren();
+                    return;
+                }
+                const stamp = stamps[$("quad-scan").value === "chikou" ? "chikou" : "cloud"];
+                $("quad-asof").textContent = stamp ? `${market.name} · updated ${Lab.formatUpdated(stamp)}` : market.name;
+                const xr = Math.max(1, quantileAbs(pts.map(p => p.w), 0.95)) * 1.08, yr = Math.max(1, quantileAbs(pts.map(p => p.d), 0.95)) * 1.08;
+                const quad = p => (p.w > 0 ? (p.d > 0 ? "up" : "pullback") : (p.d > 0 ? "bounce" : "down"));
+                const small = pts.length <= 40;
+                $("quad-chart").replaceChildren(Lab.scatter({
+                    points: pts.map(p => ({
+                        x: p.w, y: p.d, color: QUAD[quad(p)].color, r: small ? 5 : 3.5, label: small ? p.symbol : null,
+                        tip: { head: `${p.symbol}${p.name ? ` · ${p.name}` : ""}`, rows: [{ label: "1W score", value: Lab.signed(p.w) }, { label: "1D score", value: Lab.signed(p.d) }, { label: "", value: QUAD[quad(p)].name }] }
+                    })),
+                    xDomain: [-xr, xr], yDomain: [-yr, yr], height: 440,
+                    xLabel: `${wCol} (trend)`, yLabel: `${dCol} (momentum)`,
+                    xFormat: v => Lab.signed(v), yFormat: v => Lab.signed(v),
+                    quadrants: ["Bounce in downtrend", "Strong uptrend", "Strong downtrend", "Pullback in uptrend"],
+                    label: `${market.name}: each symbol's weekly against daily score`
+                }));
+                const groups = Object.fromEntries(Object.keys(QUAD).map(k => [k, pts.filter(p => quad(p) === k)]));
+                $("quad-stats").replaceChildren(...["up", "pullback", "bounce", "down"].map(k => el("div", { className: "stat" }, [
+                    el("div", { className: "label", textContent: QUAD[k].name }),
+                    el("div", { className: "value", textContent: `${Math.round(groups[k].length / pts.length * 100)}%` }),
+                    el("div", { className: "note", textContent: `${groups[k].length} of ${pts.length} · ${QUAD[k].note}` })
+                ])));
+                // Lists: the strongest weekly trends in each group.
+                $("quad-lists").replaceChildren(...["up", "pullback", "bounce", "down"].map(k => {
+                    const top = groups[k].slice().sort((a, b) => Math.abs(b.w) - Math.abs(a.w)).slice(0, 10);
+                    return el("div", { className: "card" }, [
+                        el("h3", { textContent: QUAD[k].name }),
+                        el("p", { className: "sub", textContent: "Longest-running weekly trends first" }),
+                        top.length ? el("table", { className: "data-table" }, [el("tbody", {}, top.map(p => el("tr", {}, [
+                            el("td", { textContent: p.symbol, title: p.name }),
+                            el("td", { className: "num", textContent: `1W ${Lab.signed(p.w)}` }),
+                            el("td", { className: "num", textContent: `1D ${Lab.signed(p.d)}` })
+                        ])))]) : el("p", { className: "sub", textContent: "None" })
+                    ]);
+                }));
+            }).catch(() => $("quad-chart").replaceChildren(el("p", { className: "empty-state", textContent: Lab.failMessage() })));
+        };
+
+        Lab.loadMarkets().then(({ groups }) => {
+            markets = Lab.allMarkets(groups);
+            const sectors = groups.find(g => g.items.some(m => m.slug === "xlk"));
+            const sectorNames = new Map((sectors ? sectors.items : []).map(m => {
+                const match = m.name.match(/^([A-Z]{2,5}) - (.+)$/);
+                return match ? [match[1], m.name] : null;
+            }).filter(Boolean));
+            Lab.loadCsv("data/prices/sectors.csv").then(rows => renderRotation(rows, sectorNames))
+                .catch(() => $("rrg-chart").replaceChildren(el("p", { className: "empty-state", textContent: Lab.failMessage() })));
+            Lab.fillMarketSelect($("quad-market"), groups, { selected: "sp500" });
+            $("quad-market").addEventListener("change", drawQuadrant);
+            $("quad-scan").addEventListener("change", drawQuadrant);
+            drawQuadrant();
+        }).catch(() => $("rrg-chart").replaceChildren(el("p", { className: "empty-state", textContent: Lab.failMessage() })));
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab: Signal track record | Apex Investor System</title>
+    <meta name="description" content="What each market's equal-weight index did after past breadth signals.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/x-icon" href="../favicon/favicon.ico">
+    <link rel="stylesheet" href="lab.css">
+</head>
+
+<body>
+    <header class="masthead">
+        <div class="wrap">
+            <a class="brand" href="../index.html">
+                <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
+                    <rect width="26" height="26" rx="6" fill="#2a9d8f" />
+                    <path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Apex Investor System
+            </a>
+            <nav aria-label="Site links">
+                <a class="quiet-link" href="../index.html">Market scans</a>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="intro">
+            <h1>Lab <span class="beta">Beta</span></h1>
+            <p class="lede">Do the breadth signals carry information? What each market's equal-weight index did after them, compared with an ordinary session.</p>
+            <ul class="lab-nav" id="lab-nav" aria-label="Lab pages"></ul>
+        </section>
+
+        <section class="lab-section" aria-labelledby="ev-title">
+            <div class="section-head">
+                <h2 id="ev-title">Signal track record</h2>
+                <span class="count" id="asof"></span>
+            </div>
+            <p class="callout">Read with care. There are only about two years of history, so most signals have a handful of cases. Returns after neighbouring events overlap, so cases are not independent. With many signals and markets, some will look good by chance. The index is equal-weight and built from today's symbol lists, which flatters the past slightly. Treat these numbers as hints to investigate, not rules.</p>
+            <div class="controls" role="group" aria-label="Filters">
+                <label>Market <select id="market"></select></label>
+                <label>Breadth from
+                    <select id="scan">
+                        <option value="cloud">Cloud</option>
+                        <option value="tk">TK Cross</option>
+                        <option value="chikou">Chikou</option>
+                    </select>
+                </label>
+                <label>Timeframe
+                    <select id="tf">
+                        <option value="1D" selected>1D</option>
+                        <option value="1W">1W</option>
+                        <option value="Sum">Score Sum</option>
+                    </select>
+                </label>
+            </div>
+            <div class="table-card" role="region" aria-labelledby="ev-title" tabindex="0">
+                <table class="data-table" id="ev-table"></table>
+            </div>
+            <ul class="note-list" id="ev-notes">
+                <li>Average return of the market's equal-weight index over the next 5, 20 and 60 sessions after each signal, and the share of cases where it was higher 20 sessions later. <strong>Any session</strong> is the same for every session in the history, as the baseline to beat.</li>
+                <li>A signal fires at most once per 10 sessions, so one episode counts once. Rows with fewer than 5 cases are grayed out: too few to judge.</li>
+            </ul>
+        </section>
+
+        <section class="lab-section" aria-labelledby="cases-title">
+            <div class="section-head"><h2 id="cases-title">Cases</h2></div>
+            <div class="controls"><label>Signal <select id="signal"></select></label></div>
+            <div class="table-card" role="region" aria-labelledby="cases-title" tabindex="0">
+                <table class="data-table" id="cases-table"></table>
+            </div>
+        </section>
+
+        <section class="lab-section" aria-labelledby="cross-title">
+            <div class="section-head"><h2 id="cross-title">Same signal across markets</h2></div>
+            <p>Does the selected signal hold up beyond one market? 20-session results after it, by market, using the scan and timeframe chosen above.</p>
+            <div class="table-card" role="region" aria-labelledby="cross-title" tabindex="0">
+                <table class="data-table" id="cross-table"></table>
+            </div>
+        </section>
+
+        <footer>Lab tools are experimental and refresh with the daily scans. For research only, not investment advice.</footer>
+    </main>
+
+    <script src="lab.js"></script>
+    <script>
+        const { el } = Lab;
+        Lab.renderNav("evidence");
+        const $ = id => document.getElementById(id);
+        const HORIZONS = [5, 20, 60];
+        const MIN_CASES = 5;
+        let markets = [], histories = new Map();
+
+        const mean = values => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
+        const summarize = (index, indices) => {
+            const out = { n: indices.length };
+            HORIZONS.forEach(h => {
+                const r = indices.map(i => Lab.forwardReturn(index, i, h)).filter(v => v !== null);
+                out[h] = { mean: mean(r), n: r.length, up: r.length ? (r.filter(v => v > 0).length / r.length) * 100 : null };
+            });
+            return out;
+        };
+        const retCell = (stat, base) => {
+            const td = el("td", { className: "num" });
+            if (!stat || stat.mean === null) { td.textContent = "–"; return td; }
+            td.textContent = `${Lab.signed(stat.mean, 1)}%`;
+            if (base && base.mean !== null) td.title = `${Lab.signed(stat.mean - base.mean, 1)} points vs any session (${stat.n} cases with a result)`;
+            return td;
+        };
+        const seriesFor = h => ({ index: h.get("index"), bull: h.get(`${$("scan").value}.${$("tf").value}.bull`) });
+
+        const drawMain = () => {
+            const m = markets.find(x => x.slug === $("market").value);
+            const h = histories.get(m.slug);
+            if (!h) return;
+            const { index, bull } = seriesFor(h);
+            $("asof").textContent = `${m.name} · ${h.dates.length} sessions, ${Lab.formatDate(h.dates[0])} to ${Lab.formatDate(h.dates[h.dates.length - 1])}`;
+            if (bull.every(v => v === null)) {
+                $("ev-table").replaceChildren(el("tbody", {}, [el("tr", {}, [el("td", { className: "empty-state", textContent: "No breadth history for this scan and timeframe." })])]));
+                $("cases-table").replaceChildren();
+                drawCross();
+                return;
+            }
+            const events = Lab.findSignals(index, bull);
+            const allSessions = index.map((v, i) => i).filter(i => index[i] !== null);
+            const base = summarize(index, allSessions);
+            const row = (name, desc, s, isBase) => {
+                const tr = el("tr", {}, [
+                    el("td", { title: desc || "" }, [isBase ? el("strong", { textContent: name }) : name]),
+                    el("td", { className: "num", textContent: isBase ? "all" : String(s.n) }),
+                    ...HORIZONS.map(hz => retCell(s[hz], isBase ? null : base[hz])),
+                    el("td", { className: "num", textContent: Lab.pct(s[20].up) })
+                ]);
+                if (!isBase && s.n < MIN_CASES) tr.style.color = "#9aa5ae";
+                return tr;
+            };
+            $("ev-table").replaceChildren(
+                el("thead", {}, [el("tr", {}, [
+                    el("th", { textContent: "Signal" }), el("th", { className: "num", textContent: "Cases" }),
+                    ...HORIZONS.map(hz => el("th", { className: "num", textContent: `Next ${hz} sessions` })),
+                    el("th", { className: "num", textContent: "Higher after 20" })
+                ])]),
+                el("tbody", {}, [
+                    row("Any session", "Every session in the history", base, true),
+                    ...Lab.SIGNALS.map(sig => row(sig.name, sig.desc, summarize(index, events.filter(e => e.key === sig.key).map(e => e.index)), false))
+                ])
+            );
+            drawCases(h, events);
+            drawCross();
+        };
+
+        const drawCases = (h, events) => {
+            const key = $("signal").value;
+            const { index, bull } = seriesFor(h);
+            const list = events.filter(e => e.key === key).reverse();
+            $("cases-table").replaceChildren(
+                el("thead", {}, [el("tr", {}, [
+                    el("th", { textContent: "Session" }), el("th", { className: "num", textContent: "% bullish" }),
+                    ...HORIZONS.map(hz => el("th", { className: "num", textContent: `Next ${hz}` }))
+                ])]),
+                el("tbody", {}, list.length ? list.map(e => el("tr", {}, [
+                    el("td", { textContent: Lab.formatDate(h.dates[e.index]) }),
+                    el("td", { className: "num", textContent: Lab.pct(bull[e.index]) }),
+                    ...HORIZONS.map(hz => { const r = Lab.forwardReturn(index, e.index, hz); return el("td", { className: "num", textContent: r === null ? "not yet" : `${Lab.signed(r, 1)}%` }); })
+                ])) : [el("tr", {}, [el("td", { colSpan: 5, className: "empty-state", textContent: "No cases in this market's history." })])])
+            );
+        };
+
+        const drawCross = () => {
+            const key = $("signal").value;
+            const rows = markets.map(m => {
+                const h = histories.get(m.slug);
+                if (!h) return null;
+                const { index, bull } = seriesFor(h);
+                if (bull.every(v => v === null)) return null;
+                const ev = Lab.findSignals(index, bull).filter(e => e.key === key).map(e => e.index);
+                const s = summarize(index, ev);
+                const base = summarize(index, index.map((v, i) => i).filter(i => index[i] !== null));
+                return { m, s, base };
+            }).filter(Boolean);
+            $("cross-table").replaceChildren(
+                el("thead", {}, [el("tr", {}, [
+                    el("th", { textContent: "Market" }), el("th", { className: "num", textContent: "Cases" }),
+                    el("th", { className: "num", textContent: "Next 20 sessions" }), el("th", { className: "num", textContent: "Any session" }),
+                    el("th", { className: "num", textContent: "Difference" }), el("th", { className: "num", textContent: "Higher after 20" })
+                ])]),
+                el("tbody", {}, rows.map(({ m, s, base }) => {
+                    const diff = s[20].mean !== null && base[20].mean !== null ? s[20].mean - base[20].mean : null;
+                    const tr = el("tr", {}, [
+                        el("td", { textContent: m.name }),
+                        el("td", { className: "num", textContent: String(s.n) }),
+                        retCell(s[20]), retCell(base[20]),
+                        el("td", { className: "num", textContent: diff === null ? "–" : `${Lab.signed(diff, 1)} pts` }),
+                        el("td", { className: "num", textContent: Lab.pct(s[20].up) })
+                    ]);
+                    if (s.n < MIN_CASES) tr.style.color = "#9aa5ae";
+                    return tr;
+                }))
+            );
+        };
+
+        Lab.loadMarkets().then(({ groups }) => {
+            markets = Lab.allMarkets(groups);
+            $("signal").replaceChildren(...Lab.SIGNALS.map(s => el("option", { value: s.key, textContent: s.name })));
+            Lab.fillMarketSelect($("market"), groups, { selected: "sp500" });
+            return Promise.all(markets.map(m => Lab.loadHistory(m.slug).catch(() => null))).then(list => {
+                histories = new Map(markets.map((m, i) => [m.slug, list[i]]).filter(([, h]) => h));
+                ["market", "scan", "tf"].forEach(id => $(id).addEventListener("change", drawMain));
+                $("signal").addEventListener("change", () => {
+                    const h = histories.get($("market").value);
+                    const { index, bull } = seriesFor(h);
+                    drawCases(h, Lab.findSignals(index, bull));
+                    drawCross();
+                });
+                drawMain();
+            });
+        }).catch(() => $("ev-table").replaceChildren(el("tbody", {}, [el("tr", {}, [el("td", { className: "empty-state", textContent: Lab.failMessage() })])])));
+    </script>
+</body>
+
+</html>

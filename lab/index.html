@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab: Market overview | Apex Investor System</title>
+    <meta name="description" content="Experimental top-down tools built from the daily Ichimoku scans: market heatmap and risk-on / risk-off gauge.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/x-icon" href="../favicon/favicon.ico">
+    <link rel="stylesheet" href="lab.css">
+</head>
+
+<body>
+    <header class="masthead">
+        <div class="wrap">
+            <a class="brand" href="../index.html">
+                <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
+                    <rect width="26" height="26" rx="6" fill="#2a9d8f" />
+                    <path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Apex Investor System
+            </a>
+            <nav aria-label="Site links">
+                <a class="quiet-link" href="../index.html">Market scans</a>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="intro">
+            <h1>Lab <span class="beta">Beta</span></h1>
+            <p class="lede">Experimental top-down tools built from the daily scans. Use them to judge market direction and risk before drilling into individual scans.</p>
+            <ul class="lab-nav" id="lab-nav" aria-label="Lab pages"></ul>
+        </section>
+
+        <section class="lab-section" aria-labelledby="heatmap-title">
+            <div class="section-head">
+                <h2 id="heatmap-title">Market heatmap</h2>
+                <span class="count" id="heatmap-asof"></span>
+            </div>
+            <p>Each cell is the share of a market's symbols that are bullish on that scan and timeframe. Blue means most are bullish, red means most are bearish, gray means an even split. <strong>Agree</strong> is the share where 1D Cloud, TK Cross and Chikou all point up, minus the share where all three point down. Select a market name for its history.</p>
+            <div class="controls">
+                <div class="ramp-key" aria-hidden="true">
+                    <span>0% bullish</span><span class="ramp" id="ramp"></span><span>100%</span>
+                </div>
+            </div>
+            <div class="table-card" tabindex="0" role="region" aria-labelledby="heatmap-title">
+                <table class="heatmap" id="heatmap"></table>
+            </div>
+        </section>
+
+        <section class="lab-section" aria-labelledby="gauge-title">
+            <div class="section-head">
+                <h2 id="gauge-title">Risk-on / risk-off gauge</h2>
+            </div>
+            <p id="gauge-about"></p>
+            <div class="stats" id="gauge-stats"></div>
+            <div class="card">
+                <div>
+                    <div>
+                        <div class="controls">
+                            <label>Range
+                                <select id="gauge-range">
+                                    <option value="3m">3 months</option>
+                                    <option value="6m">6 months</option>
+                                    <option value="1y" selected>1 year</option>
+                                    <option value="all">All</option>
+                                </select>
+                            </label>
+                        </div>
+                        <ul class="legend-row" aria-hidden="true">
+                            <li style="--swatch: var(--series-1)">1D gauge</li>
+                            <li style="--swatch: var(--series-2)">1W gauge</li>
+                        </ul>
+                        <div id="gauge-chart"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Components today</h3>
+                <p class="sub">Each component's 1D Cloud direction and what it says about risk appetite.</p>
+                <ul class="component-list" id="gauge-components" aria-label="Gauge components"></ul>
+            </div>
+        </section>
+
+        <section class="lab-section" aria-labelledby="tools-title">
+            <div class="section-head"><h2 id="tools-title">More tools</h2></div>
+            <div class="hub">
+                <a href="#" data-page="trends"><strong>Breadth trends</strong>Breadth history against an equal-weight index, divergences, thrusts, new cloud crosses and scan agreement.</a>
+                <a href="#" data-page="rotation"><strong>Rotation</strong>Which sectors are gaining or losing strength, and each market's trend vs momentum map.</a>
+                <a href="#" data-page="risk"><strong>Risk</strong>Volatility, how many symbols are far below their highs, and how tightly markets move together.</a>
+                <a href="#" data-page="evidence"><strong>Signal track record</strong>What the index did after past breadth signals, with honest caveats.</a>
+            </div>
+        </section>
+
+        <footer>Lab tools are experimental and refresh with the daily scans. For research only, not investment advice.</footer>
+    </main>
+
+    <script src="lab.js"></script>
+    <script>
+        const { el } = Lab;
+        Lab.renderNav("index");
+        document.querySelectorAll("[data-page]").forEach(a => { a.href = Lab.pageHref(a.dataset.page); });
+        document.getElementById("ramp").style.background =
+            `linear-gradient(90deg, ${[0, 25, 50, 75, 100].map(v => Lab.divergingFill(v)).join(", ")})`;
+
+        /* ---------- heatmap ---------- */
+        const HEAT_SCANS = [["cloud", "Cloud"], ["tk", "TK Cross"], ["chikou", "Chikou"]];
+        const HEAT_TFS = ["1H", "1D", "1W", "1M"];
+        const heatmap = document.getElementById("heatmap");
+
+        const heatCell = (history, market, scan, scanTitle, tf) => {
+            const bull = Lab.lastValue(history.get(`${scan}.${tf}.bull`));
+            const bear = Lab.lastValue(history.get(`${scan}.${tf}.bear`));
+            const median = Lab.lastValue(history.get(`${scan}.${tf}.median`));
+            if (bull === null) return el("td", { className: "cell empty", textContent: "·" });
+            const fill = Lab.divergingFill(bull);
+            const cell = el("td", { className: "cell", textContent: Math.round(bull) });
+            cell.style.background = fill;
+            cell.style.color = Lab.inkOn(fill);
+            return Lab.withTip(cell, { head: `${market.name} · ${scanTitle} ${tf}`, rows: [
+                { label: "bullish", value: Lab.pct(bull) },
+                { label: "bearish", value: Lab.pct(bear) },
+                { label: "median score", value: Lab.signed(median, Math.abs(median) < 10 ? 1 : 0) }
+            ] });
+        };
+        const agreeCell = (history, market) => {
+            const bull = Lab.lastValue(history.get("agree.bull")), bear = Lab.lastValue(history.get("agree.bear"));
+            if (bull === null || bear === null) return el("td", { className: "cell empty", textContent: "·" });
+            const net = bull - bear;
+            const fill = Lab.divergingFill(50 + net / 2);
+            const cell = el("td", { className: "cell", textContent: Lab.signed(net) });
+            cell.style.background = fill;
+            cell.style.color = Lab.inkOn(fill);
+            return Lab.withTip(cell, { head: `${market.name} · all three agree (1D)`, rows: [
+                { label: "all bullish", value: Lab.pct(bull) },
+                { label: "all bearish", value: Lab.pct(bear) },
+                { label: "net", value: Lab.signed(net) }
+            ] });
+        };
+
+        const renderHeatmap = (groups, histories) => {
+            const head1 = el("tr", { className: "scan-head" }, [el("th", { scope: "col", className: "name-col" })]);
+            const head2 = el("tr", {}, [el("th", { scope: "col", textContent: "" })]);
+            HEAT_SCANS.forEach(([, title]) => {
+                head1.append(el("th", { scope: "colgroup", colSpan: HEAT_TFS.length, textContent: title }), el("td", { className: "gap" }));
+                HEAT_TFS.forEach(tf => head2.append(el("th", { scope: "col", textContent: tf })));
+                head2.append(el("td", { className: "gap" }));
+            });
+            head1.append(el("th", { scope: "col", textContent: "1D" }));
+            head2.append(el("th", { scope: "col", textContent: "Agree" }));
+            const body = el("tbody");
+            let latest = "";
+            groups.forEach(group => {
+                body.append(el("tr", { className: "group-row" }, [el("th", { scope: "rowgroup", colSpan: 2 + HEAT_SCANS.length * (HEAT_TFS.length + 1), textContent: group.title })]));
+                group.items.forEach(market => {
+                    const history = histories.get(market.slug);
+                    const row = el("tr", {}, [el("th", { scope: "row", title: market.name }, [
+                        el("a", { href: `${Lab.pageHref("trends")}?market=${encodeURIComponent(market.slug)}`, textContent: market.name })
+                    ])]);
+                    HEAT_SCANS.forEach(([scan, title]) => {
+                        HEAT_TFS.forEach(tf => row.append(history ? heatCell(history, market, scan, title, tf) : el("td", { className: "cell empty", textContent: "·" })));
+                        row.append(el("td", { className: "gap" }));
+                    });
+                    row.append(history ? agreeCell(history, market) : el("td", { className: "cell empty", textContent: "·" }));
+                    body.append(row);
+                    if (history && history.dates.length) latest = history.dates[history.dates.length - 1] > latest ? history.dates[history.dates.length - 1] : latest;
+                });
+            });
+            heatmap.replaceChildren(el("thead", {}, [head1, head2]), body);
+            document.getElementById("heatmap-asof").textContent = latest ? `Latest session ${Lab.formatDate(latest)}` : "";
+        };
+
+        /* ---------- gauge ---------- */
+        const gaugeLabel = v => (v === null ? "No reading" : v >= 50 ? "Strong risk-on" : v >= 15 ? "Risk-on" : v > -15 ? "Neutral" : v > -50 ? "Risk-off" : "Strong risk-off");
+        const CARRY_DAYS = 4;   // a component missing on a date uses its last value from up to 4 days before
+
+        const buildGauge = (config, histories) => {
+            const components = config.gauge.components.filter(c => histories.get(c.market));
+            const dates = [...new Set(components.flatMap(c => histories.get(c.market).dates))].sort();
+            const lookup = components.map(c => {
+                const h = histories.get(c.market);
+                return ["1D", "1W"].map(tf => {
+                    const values = h.get(`track.${c.symbol}.${tf}`);
+                    return new Map(h.dates.map((d, i) => [d, values[i]]));
+                });
+            });
+            const valueOn = (k, tf, date) => {
+                const map = lookup[k][tf];
+                if (map.has(date) && map.get(date) !== null) return map.get(date);
+                const t = new Date(`${date}T00:00:00Z`).getTime();
+                for (let back = 1; back <= CARRY_DAYS; back++) {
+                    const d = new Date(t - back * 86400000).toISOString().slice(0, 10);
+                    if (map.has(d) && map.get(d) !== null) return map.get(d);
+                }
+                return null;
+            };
+            const series = [0, 1].map(tf => dates.map(date => {
+                const votes = components.map((c, k) => {
+                    const v = valueOn(k, tf, date);
+                    if (v === null) return null;
+                    // A score of 0 (no clear cloud direction) is a neutral vote.
+                    return Math.sign(v) * (c.side === "on" ? 1 : -1);
+                }).filter(v => v !== null);
+                return votes.length >= components.length * 0.7 ? (votes.reduce((a, b) => a + b, 0) / votes.length) * 100 : null;
+            }));
+            const latestDate = dates[dates.length - 1];
+            const latest = components.map((c, k) => ({ ...c, d1: valueOn(k, 0, latestDate), w1: valueOn(k, 1, latestDate) }));
+            return { dates, d1: series[0], w1: series[1], latest };
+        };
+
+        const renderGauge = (config, gauge) => {
+            document.getElementById("gauge-about").textContent = config.gauge.about;
+            const now = Lab.lastValue(gauge.d1), week = Lab.lastValue(gauge.w1);
+            const idx = gauge.d1.length - 1;
+            const monthAgo = gauge.d1[Math.max(0, idx - 21)];
+            const tile = (label, value, note) => el("div", { className: "stat" }, [
+                el("div", { className: "label", textContent: label }),
+                el("div", { className: "value", textContent: value }),
+                el("div", { className: "note", textContent: note })
+            ]);
+            document.getElementById("gauge-stats").replaceChildren(
+                tile("1D gauge", Lab.signed(now), gaugeLabel(now)),
+                tile("1W gauge", Lab.signed(week), gaugeLabel(week)),
+                tile("1D, a month ago", Lab.signed(monthAgo), gaugeLabel(monthAgo))
+            );
+            const pill = (value, side) => {
+                if (value === null) return el("span", { className: "pill flat", textContent: "no data" });
+                if (value === 0) return el("span", { className: "pill flat", textContent: "inside cloud · neutral" });
+                const up = value > 0;
+                const appetite = up === (side === "on");
+                return el("span", { className: `pill ${appetite ? "up" : "down"}`, textContent: `${up ? "▲ bullish" : "▼ bearish"} · ${appetite ? "risk-on" : "risk-off"}` });
+            };
+            document.getElementById("gauge-components").replaceChildren(...gauge.latest.map(c => el("li", {}, [
+                el("span", { textContent: `${c.label} (${c.side === "on" ? "risk-on asset" : "safe haven"})` }),
+                pill(c.d1, c.side)
+            ])));
+            const range = document.getElementById("gauge-range");
+            const draw = () => {
+                const start = Lab.rangeStart(gauge.dates, range.value);
+                document.getElementById("gauge-chart").replaceChildren(Lab.lineChart({
+                    dates: gauge.dates.slice(start),
+                    series: [
+                        { name: "1D gauge", values: gauge.d1.slice(start), color: Lab.SERIES[0], format: v => Lab.signed(v) },
+                        { name: "1W gauge", values: gauge.w1.slice(start), color: Lab.SERIES[1], format: v => Lab.signed(v) }
+                    ],
+                    yDomain: [-100, 100], yTicks: [-100, -50, 0, 50, 100], yFormat: v => Lab.signed(v),
+                    refs: [{ y: 0, label: "neutral" }],
+                    height: 240,
+                    label: "Risk-on / risk-off gauge over time, from −100 (all caution) to +100 (all appetite)"
+                }));
+            };
+            range.addEventListener("change", draw);
+            draw();
+        };
+
+        Promise.all([Lab.loadMarkets(), Lab.loadConfig()]).then(([{ groups }, config]) => {
+            const markets = Lab.allMarkets(groups);
+            return Promise.all(markets.map(m => Lab.loadHistory(m.slug).catch(() => null))).then(list => {
+                const histories = new Map(markets.map((m, i) => [m.slug, list[i]]).filter(([, h]) => h));
+                renderHeatmap(groups, histories);
+                renderGauge(config, buildGauge(config, histories));
+            });
+        }).catch(() => {
+            heatmap.replaceChildren(el("tbody", {}, [el("tr", {}, [el("td", { className: "empty-state", textContent: Lab.failMessage() })])]));
+        });
+    </script>
+</body>
+
+</html>
