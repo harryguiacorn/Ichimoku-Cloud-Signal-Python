@@ -588,7 +588,7 @@
                 <li><strong>Cloud:</strong> price above (+) or below (−) the cloud, times the number of bars since price last crossed it.</li>
                 <li><strong>TK Cross:</strong> Tenkan-sen above (+) or below (−) Kijun-sen, times the number of bars since they last crossed.</li>
                 <li><strong>Chikou:</strong> the number of bars the lagging line has been above (+) or below (−) past price.</li>
-                <li><strong>Score Sum</strong> adds the scores of every timeframe a market has (1H, 1D, 1W and 1M, plus 4H for Oanda and Kraken), so long-running monthly trends weigh most in it. Each chart's scale runs to the 95th percentile of its absolute scores; the end bars and dots include anything beyond.</li>
+                <li><strong>Score Sum</strong> adds the scores of every timeframe a market has (1H, 1D, 1W and 1M, plus 4H for Oanda and Kraken), so long-running monthly trends weigh most in it. Each chart's scale runs to the 95th percentile of its absolute scores; the end bars include anything beyond. Markets with fewer than 40 symbols draw one block per symbol, so you can hover each one.</li>
             </ul>
             <div class="breadth-tip" id="breadth-tip" role="tooltip" hidden></div>
         </section>
@@ -634,7 +634,7 @@
         const TIMEFRAMES = ["1H", "4H", "1D", "1W", "1M"];
         const columnFor = (scan, tf) => (tf === "Sum" ? scan.sum : scan.column(tf));
         const timeframeLabel = tf => (tf === "Sum" ? "Score Sum" : tf);
-        const DOT_STRIP_MAX = 40;   // below this many symbols, plot every symbol as a dot
+        const BLOCKS_MAX = 40;   // below this many symbols, stack one block per symbol in each bar
         const BINS_PER_SIDE = 10;
         const SVG_NS = "http://www.w3.org/2000/svg";
         const CHART_W = 170, CHART_H = 56, AXIS_H = 13;
@@ -758,59 +758,65 @@
             return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
         };
 
-        const histogram = (points, limit) => {
+        // Shared by both chart forms: 10 bearish bins, one bin for exactly 0, 10 bullish bins.
+        // Scores beyond ±limit fall into the end bins.
+        const binPoints = (points, limit) => {
             const width = limit / BINS_PER_SIDE;
-            // Slots: 10 bearish bins, one bin for exactly 0, 10 bullish bins.
-            const slots = Array.from({ length: BINS_PER_SIDE * 2 + 1 }, () => 0);
-            points.forEach(({ value }) => {
-                if (value === 0) { slots[BINS_PER_SIDE]++; return; }
-                const bin = Math.min(BINS_PER_SIDE - 1, Math.floor(Math.abs(value) / width));
-                slots[value < 0 ? BINS_PER_SIDE - 1 - bin : BINS_PER_SIDE + 1 + bin]++;
+            const slots = Array.from({ length: BINS_PER_SIDE * 2 + 1 }, () => []);
+            points.forEach(point => {
+                if (point.value === 0) { slots[BINS_PER_SIDE].push(point); return; }
+                const bin = Math.min(BINS_PER_SIDE - 1, Math.floor(Math.abs(point.value) / width));
+                slots[point.value < 0 ? BINS_PER_SIDE - 1 - bin : BINS_PER_SIDE + 1 + bin].push(point);
             });
-            const maxCount = Math.max(1, ...slots);
+            return { slots, width };
+        };
+        const binRange = (i, width) => {
+            if (i === BINS_PER_SIDE) return "Score 0";
+            const k = i < BINS_PER_SIDE ? BINS_PER_SIDE - 1 - i : i - BINS_PER_SIDE - 1;
+            const lo = +(k * width).toFixed(2), hi = +((k + 1) * width).toFixed(2);
+            const edge = k === BINS_PER_SIDE - 1;
+            if (edge) return `Score ${i < BINS_PER_SIDE ? `−${lo} or lower` : `+${lo} or higher`}`;
+            // The bins next to zero exclude it (exact 0 has its own bin).
+            if (k === 0) return i < BINS_PER_SIDE ? `Score below 0, down to −${hi}` : `Score above 0, up to +${hi}`;
+            return `Score ${i < BINS_PER_SIDE ? `−${hi} to −${lo}` : `+${lo} to +${hi}`}`;
+        };
+        const slotSign = i => (i === BINS_PER_SIDE ? 0 : i < BINS_PER_SIDE ? -1 : 1);
+
+        // Large markets: one bar per bin, its height the number of symbols in it.
+        const histogram = (points, limit) => {
+            const { slots, width } = binPoints(points, limit);
+            const maxCount = Math.max(1, ...slots.map(slot => slot.length));
             const slotW = CHART_W / slots.length, plotH = CHART_H - AXIS_H - 2;
-            const label = (i, count) => {
-                const share = `${count} symbol${count === 1 ? "" : "s"} (${Math.round(count / points.length * 100)}%)`;
-                if (i === BINS_PER_SIDE) return `Score 0: ${share}`;
-                const k = i < BINS_PER_SIDE ? BINS_PER_SIDE - 1 - i : i - BINS_PER_SIDE - 1;
-                const lo = +(k * width).toFixed(2), hi = +((k + 1) * width).toFixed(2);
-                const edge = k === BINS_PER_SIDE - 1;
-                const range = i < BINS_PER_SIDE
-                    ? (edge ? `−${lo} or lower` : `−${hi} to −${lo}`)
-                    : (edge ? `+${lo} or higher` : `+${lo} to +${hi}`);
-                return `Score ${range}: ${share}`;
-            };
-            const marks = slots.flatMap((count, i) => {
+            const marks = slots.flatMap((slot, i) => {
+                const count = slot.length;
                 const x = i * slotW + 1, w = slotW - 2;
                 const h = count ? Math.max(2, count / maxCount * plotH) : 0;
-                const value = i === BINS_PER_SIDE ? 0 : i < BINS_PER_SIDE ? -1 : 1;
-                const hit = withTip(svgEl("rect", { class: "hit", x: i * slotW, y: 0, width: slotW, height: CHART_H - AXIS_H }), label(i, count));
-                return [hit, svgEl("path", { class: "mark", d: count ? columnPath(x, CHART_H - AXIS_H - h, w, h) : "", fill: scoreColor(value) })];
+                const share = `${count} symbol${count === 1 ? "" : "s"} (${Math.round(count / points.length * 100)}%)`;
+                const hit = withTip(svgEl("rect", { class: "hit", x: i * slotW, y: 0, width: slotW, height: CHART_H - AXIS_H }), `${binRange(i, width)}: ${share}`);
+                return [hit, svgEl("path", { class: "mark", d: count ? columnPath(x, CHART_H - AXIS_H - h, w, h) : "", fill: scoreColor(slotSign(i)) })];
             });
             return [baseline(), ...marks, ...axisLabels(limit)];
         };
 
-        const dotStrip = (points, limit) => {
-            const r = 4, gap = 1.5, plotBottom = CHART_H - AXIS_H - r - 2;
-            const xOf = value => r + (Math.max(-limit, Math.min(limit, value)) + limit) / (2 * limit) * (CHART_W - 2 * r);
-            // Stack dots that would overlap: each goes in the lowest free row.
-            const rows = [];
-            const placed = [...points].sort((a, b) => a.value - b.value).map(point => {
-                const x = xOf(point.value);
-                let row = rows.findIndex(lastX => x - lastX >= 2 * r + gap);
-                if (row === -1) { rows.push(x); row = rows.length - 1; } else rows[row] = x;
-                return { ...point, x, row };
-            });
-            const step = Math.min(2 * r + gap, (plotBottom - r) / Math.max(1, rows.length - 1));
-            const marks = placed.flatMap(point => {
-                const cy = plotBottom - point.row * step;
-                const text = `${point.symbol}${point.name ? ` · ${point.name.trim()}` : ""}: ${formatScore(point.value)}`;
-                const hit = withTip(svgEl("circle", { class: "hit", cx: point.x, cy, r: r + 3 }), text);
-                return [hit, svgEl("circle", {
-                    class: "mark", cx: point.x, cy, r,
-                    fill: scoreColor(point.value), stroke: "var(--surface)", "stroke-width": 1.5
-                })];
-            });
+        // Small markets: the same bins, but each bar is a stack of one block per symbol,
+        // so the chart reads like a histogram and every symbol can still be hovered.
+        const blockColumns = (points, limit) => {
+            const { slots } = binPoints(points, limit);
+            const maxCount = Math.max(1, ...slots.map(slot => slot.length));
+            const slotW = CHART_W / slots.length, base = CHART_H - AXIS_H, plotH = base - 2;
+            const unit = Math.min(8, plotH / maxCount);       // block pitch; capped so short stacks stay compact
+            const gap = unit >= 4 ? 1 : 0.5;
+            const marks = slots.flatMap((slot, i) => [...slot]
+                .sort((a, b) => Math.abs(a.value) - Math.abs(b.value))   // scores nearest zero at the bottom
+                .flatMap((point, j) => {
+                    const y = base - (j + 1) * unit;
+                    const text = `${point.symbol}${point.name ? ` · ${point.name.trim()}` : ""}: ${formatScore(point.value)}`;
+                    const hit = withTip(svgEl("rect", { class: "hit", x: i * slotW, y, width: slotW, height: unit }), text);
+                    return [hit, svgEl("rect", {
+                        class: "mark", x: i * slotW + 1, y: y + gap, width: slotW - 2, height: unit - gap,
+                        rx: Math.min(1.5, (unit - gap) / 2), fill: scoreColor(point.value)
+                    })];
+                }));
             return [baseline(), ...marks, ...axisLabels(limit)];
         };
 
@@ -827,7 +833,7 @@
             const pct = count => Math.round(count / values.length * 100);
             const median = quantile(values, 0.5);
             const svg = svgEl("svg", { viewBox: `0 0 ${CHART_W} ${CHART_H}`, role: "group" },
-                points.length < DOT_STRIP_MAX ? dotStrip(points, limit) : histogram(points, limit));
+                points.length < BLOCKS_MAX ? blockColumns(points, limit) : histogram(points, limit));
             svg.setAttribute("aria-label", `${label}: ${pct(bull)}% bullish, ${pct(bear)}% bearish, median ${formatScore(median)}, ${values.length} symbols`);
             const stats = el("div", { className: "breadth-stats" }, [
                 el("span", {}, [el("strong", { textContent: `${pct(bull)}%` }), " bull · ", el("strong", { textContent: `${pct(bear)}%` }), " bear"]),
