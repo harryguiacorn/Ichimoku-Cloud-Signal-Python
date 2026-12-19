@@ -64,7 +64,7 @@ def tabulator_page_shell(title: str, row_count: int, updated: str) -> str:
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{safe_title}</title>
-  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" integrity="sha384-p6hY5g6BjbrEVoCLwj4gZMkotMaHdQrPkd4S0vRpErDxL9/kvjyaUIq/S9RAPQfL" crossorigin="anonymous">
   <link rel="stylesheet" href="../../css/scan-page.css">
   <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
 </head>
@@ -113,6 +113,20 @@ def _spdr_sector_symbol_html(symbol, suffix: str) -> str:
   return f'<a href="{html.escape(href, quote=True)}">{symbol_text}</a>'
 
 
+def _escape_text_cells(df: pd.DataFrame, skip=()) -> pd.DataFrame:
+    """HTML-escape text cells, so CSV text can never become page markup."""
+    df = df.copy()
+    for column in df.columns:
+        if column in skip or pd.api.types.is_numeric_dtype(df[column]):
+            continue
+        df[column] = df[column].map(
+            lambda value: html.escape(value, quote=True)
+            if isinstance(value, str)
+            else value
+        )
+    return df
+
+
 def _move_close_after_name(df: pd.DataFrame) -> pd.DataFrame:
     if "Name" not in df.columns or "Close" not in df.columns:
         return df
@@ -141,10 +155,12 @@ def _format_close_value(value):
 
 
 def _wrap_header_label(label: str, column_index: int, is_chikou: bool) -> str:
+    """Header markup with a line break; the label text itself is escaped."""
     cleaned = str(label).strip()
     if is_chikou:
         cleaned = re.sub(r"\bChikou\b", "", cleaned, flags=re.IGNORECASE)
         cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    cleaned = html.escape(cleaned, quote=True)
     if not cleaned:
         return f"{cleaned}<br>&nbsp;"
     if (is_chikou and column_index >= 1) or (
@@ -271,7 +287,9 @@ class TableGenerator:
         if hidden_columns:
             df = df.drop(columns=hidden_columns, errors="ignore")
         spdr_sector_suffix = _spdr_sector_scan_suffix(self.csv_file_path)
-        if spdr_sector_suffix and "Symbol" in df.columns:
+        linked_symbols = bool(spdr_sector_suffix and "Symbol" in df.columns)
+        df = _escape_text_cells(df, skip=("Symbol",) if linked_symbols else ())
+        if linked_symbols:
           df["Symbol"] = df["Symbol"].map(
             lambda symbol: _spdr_sector_symbol_html(
               symbol, spdr_sector_suffix
@@ -303,12 +321,12 @@ class TableGenerator:
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <link rel="stylesheet" href="../../css/html_creator.css">
           <title>{str_title}</title>
-          <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css">
-          <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+          <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+          <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" integrity="sha384-ok3J6xA9oQqai5C9ytYveFsBeKgoGk4T+NExsr6hoIKjZdv9SJcmx2mafwUWRNf9" crossorigin="anonymous">
           <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
-          <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
-          <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-          <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+          <script src="https://code.jquery.com/jquery-3.7.0.js" integrity="sha384-ogycHROOTGA//2Q8YUfjz1Sr7xMOJTUmY2ucsPVuXAg4CtpgQJQzGZsX768KqetU" crossorigin="anonymous"></script>
+          <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js" integrity="sha384-cjmdOgDzOE22dUheI5E6Gzd3upfmReW8N1y/4jwKQE50KYcvFKZJA9JxWgQOzqwQ" crossorigin="anonymous"></script>
+          <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js" integrity="sha384-PgPBH0hy6DTJwu7pTf6bkRqPlf/+pjUBExpr/eIfzszlGYFlF9Wi9VTAJODPhgCO" crossorigin="anonymous"></script>
       </head>
       <body>
         <nav class="scan-navigation" aria-label="Page navigation">
@@ -366,25 +384,6 @@ class TableGenerator:
           }
         };
 
-        const wrapHeaderLabel = (label, columnIndex, isChikou) => {
-          const cleaned = String(label).trim();
-          if (!cleaned) return cleaned;
-
-          const firstWrapIndex = isChikou ? 1 : 2;
-          if (columnIndex >= firstWrapIndex) {
-            const parts = cleaned.split(/\\s+/);
-            if (parts.length >= 2 && !['Symbol', 'Name', 'Close', 'Date'].includes(parts[0])) {
-              if (/^(1H|4H|1D|1W|1M|3M|6M|1Y)/.test(parts[0])) {
-                return `${parts[0]}<br>${parts.slice(1).join(' ')}`;
-              }
-              if (['Cloud', 'Chikou', 'TKx', 'TK', 'Total', 'Score', 'Signal', 'Count', 'State', 'Direction'].includes(parts[0])) {
-                return `${parts[0]}<br>${parts.slice(1).join(' ')}`;
-              }
-            }
-          }
-          return cleaned;
-        };
-
         $(document).ready(function() {
           const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
           document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
@@ -396,15 +395,6 @@ class TableGenerator:
               event.clientY < bounds.top || event.clientY > bounds.bottom
             ) {
               searchHelpDialog.close();
-            }
-          });
-
-          const isChikou = $('#dataTable_1 thead th').toArray().some((th) => th.textContent.includes('Chikou'));
-          $('#dataTable_1 thead th').each(function(index) {
-            const raw = $(this).text().trim();
-            const wrapped = wrapHeaderLabel(raw, index, isChikou);
-            if (wrapped !== raw) {
-              $(this).html(wrapped);
             }
           });
 
@@ -483,7 +473,7 @@ class TableGenerator:
 
         data_json = df.to_json(orient="records", date_format="iso")
         data_json = data_json.replace("<", "\\u003c")
-        columns_json = json.dumps(columns)
+        columns_json = json.dumps(columns).replace("</", "<\\/")
         spdr_sector_scan = {
             "sum-cloud-tkx-merged": "cloud",
             "tk-cross-merged": "tk-cross",
@@ -497,7 +487,7 @@ class TableGenerator:
         page_shell = tabulator_page_shell(
             str_title, len(df), time_finish_formatted
         )
-        return page_shell + f"""  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+        return page_shell + f"""  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
   <script>
     const tableData = {data_json};
     const tableColumns = {columns_json};

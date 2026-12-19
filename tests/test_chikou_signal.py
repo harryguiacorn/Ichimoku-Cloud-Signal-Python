@@ -391,3 +391,56 @@ def test_cloud_scan_excludes_tkx_and_tk_cross_scan_gets_own_page(tmp_path):
     assert 'const spdrSectorPageScan = "tk-cross";' in tk_page
     assert "Cloud Score" not in tk_page
     assert (tmp_path / "SPDR_ETFS-tk-cross-merged.csv.html").exists()
+
+
+def _scan_csv(tmp_path, name="Test & Co <b>bold</b>"):
+    csv_path = tmp_path / "scan.csv"
+    pd.DataFrame(
+        [["TEST", name, 7.5, 1, 2]],
+        columns=["Symbol", "Name", "Close", "1D Cloud <i>Score</i>", "Total Score Sum"],
+    ).to_csv(csv_path, index=False)
+    return csv_path
+
+
+def test_scan_pages_escape_csv_text_and_headers(tmp_path):
+    csv_path = _scan_csv(tmp_path)
+    generator = TableGenerator(str(csv_path))
+
+    page = generator.generate_html_table("Cloud Test")
+    tabulator_page = generator.generate_tabulator_html_table("Cloud Test")
+
+    assert "<b>bold</b>" not in page
+    assert "Test &amp; Co &lt;b&gt;bold&lt;/b&gt;" in page
+    assert "<i>Score</i>" not in page
+    assert "1D<br>Cloud &lt;i&gt;Score&lt;/i&gt;" in page
+    # Tabulator titles are HTML: the label is escaped, the line break kept.
+    assert '"1D<br>Cloud &lt;i&gt;Score&lt;/i&gt;"' in tabulator_page
+    assert "</i>" not in tabulator_page
+
+
+def test_scan_pages_pin_every_cdn_file_with_integrity(tmp_path):
+    import re
+
+    generator = TableGenerator(str(_scan_csv(tmp_path, "Plain")))
+    for page in (
+        generator.generate_html_table("Cloud Test"),
+        generator.generate_tabulator_html_table("Cloud Test"),
+    ):
+        tags = re.findall(
+            r"<(?:script|link)[^>]*(?:src|href)=\"https://[^\"]+\"[^>]*>", page
+        )
+        assert tags
+        for tag in tags:
+            assert 'integrity="sha384-' in tag, tag
+            assert 'crossorigin="anonymous"' in tag, tag
+
+
+def test_datatables_page_does_not_rewrite_headers_in_the_browser(tmp_path):
+    page = TableGenerator(str(_scan_csv(tmp_path, "Plain"))).generate_html_table(
+        "Cloud Test"
+    )
+
+    # Headers are wrapped once, server-side; re-wrapping their text in the
+    # browser lost the line break ("1HTK / Cross Score") and parsed it as HTML.
+    assert "wrapHeaderLabel" not in page
+    assert ".html(" not in page
