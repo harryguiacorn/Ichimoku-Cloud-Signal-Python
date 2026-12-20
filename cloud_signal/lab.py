@@ -35,7 +35,8 @@ import logging
 import math
 import subprocess
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from datetime import date as calendar_date
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -81,11 +82,52 @@ def market_timezone(market: dict | None) -> str:
     return (market or {}).get("timezone") or DEFAULT_TIMEZONE
 
 
-def session_date(when: datetime, timezone: str = DEFAULT_TIMEZONE) -> str:
-    """The trading session a scan finished at `when` belongs to (YYYY-MM-DD)."""
+def trades_weekends(market: dict | None) -> bool:
+    """Only markets marked "weekends": true in scans/markets.json (crypto) trade on weekends."""
+    return bool((market or {}).get("weekends"))
+
+
+def session_date(when: datetime, timezone: str = DEFAULT_TIMEZONE, weekends: bool = False) -> str:
+    """The trading session a scan finished at `when` belongs to (YYYY-MM-DD).
+
+    A weekend scan of a market that is closed on weekends sees Friday's close,
+    so it belongs to Friday's session.
+    """
     if when.tzinfo is None:
         when = when.replace(tzinfo=UTC)
-    return when.astimezone(ZoneInfo(timezone)).date().isoformat()
+    return trading_day(when.astimezone(ZoneInfo(timezone)).date().isoformat(), weekends)
+
+
+def trading_day(date: str, weekends: bool = False) -> str:
+    """`date`, or the Friday before it if it falls on a weekend the market is closed."""
+    day = calendar_date.fromisoformat(date)
+    if weekends or day.weekday() < 5:
+        return date
+    return (day - timedelta(days=day.weekday() - 4)).isoformat()
+
+
+def fold_weekends(history: dict, weekends: bool = False) -> int:
+    """Merge weekend entries into their Friday (later values win); returns how many."""
+    if weekends:
+        return 0
+    folded = 0
+    for date in [d for d in history["dates"] if trading_day(d) != d]:
+        index = history["dates"].index(date)
+        values = {key: column[index] for key, column in history["series"].items() if column[index] is not None}
+        history["dates"].pop(index)
+        for column in history["series"].values():
+            column.pop(index)
+        put_entry(history, trading_day(date), values)
+        folded += 1
+    return folded
+
+
+def fold_weekend_prices(prices: pd.DataFrame, weekends: bool = False) -> pd.DataFrame:
+    """The price window with weekend rows filed under Friday (later rows win)."""
+    if weekends or prices.empty:
+        return prices
+    prices = prices.rename(index=lambda d: trading_day(str(d)))
+    return prices[~prices.index.duplicated(keep="last")].sort_index()
 
 
 def csv_paths(market: dict, root: Path) -> dict:
@@ -437,9 +479,11 @@ def update_market(slug: str, root: Path = REPO_ROOT, when: datetime | None = Non
         tracked = tracked_symbols(slug, load_config(root))
     except (FileNotFoundError, ValueError, KeyError):
         tracked = []
-    date = session_date(when or datetime.now(UTC), market_timezone(market))
+    weekends = trades_weekends(market)
+    date = session_date(when or datetime.now(UTC), market_timezone(market), weekends)
     history = read_history(slug, root)
-    prices = read_prices(slug, root)
+    fold_weekends(history, weekends)
+    prices = fold_weekend_prices(read_prices(slug, root), weekends)
     symbols = closes(cloud).index if cloud is not None else []
     adjusted = adjusted_prices(symbols)
     if adjusted is not None:
@@ -459,7 +503,8 @@ def _git(root: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True).stdout
 
 
-def _last_commit_per_session(root: Path, path: Path, timezone: str = DEFAULT_TIMEZONE) -> dict[str, str]:
+def _last_commit_per_session(root: Path, path: Path, timezone: str = DEFAULT_TIMEZONE,
+                             weekends: bool = False) -> dict[str, str]:
     """session date -> hash of the last commit that changed `path` in that session."""
     relative = path.relative_to(root).as_posix()
     log = _git(root, "log", "--format=%H %cI", "--", relative)
@@ -467,7 +512,7 @@ def _last_commit_per_session(root: Path, path: Path, timezone: str = DEFAULT_TIM
     for line in log.splitlines():
         commit, stamp = line.split(" ", 1)
         when = datetime.fromisoformat(stamp)
-        date = session_date(when, timezone)
+        date = session_date(when, timezone, weekends)
         if date not in sessions or when.isoformat() > sessions[date][1]:
             sessions[date] = (commit, when.isoformat())
     return {date: commit for date, (commit, _) in sessions.items()}
@@ -498,11 +543,11 @@ class _Blobs:
 
 def backfill_market(market: dict, root: Path = REPO_ROOT, config: dict | None = None) -> Path | None:
     paths = csv_paths(market, root)
-    timezone = market_timezone(market)
-    cloud_sessions = _last_commit_per_session(root, paths["cloud"], timezone)
+    timezone, weekends = market_timezone(market), trades_weekends(market)
+    cloud_sessions = _last_commit_per_session(root, paths["cloud"], timezone, weekends)
     if not cloud_sessions:
         return None
-    chikou_sessions = _last_commit_per_session(root, paths["chikou"], timezone)
+    chikou_sessions = _last_commit_per_session(root, paths["chikou"], timezone, weekends)
     tracked = tracked_symbols(market["slug"], config or load_config(root))
     blobs = _Blobs(root)
     history, prices = empty_history(market["slug"]), pd.DataFrame()
@@ -551,5 +596,16 @@ if __name__ == "__main__":
     elif len(sys.argv) >= 3 and sys.argv[1] == "update":
         for slug in sys.argv[2:]:
             print(update_market(slug))
+    elif len(sys.argv) >= 2 and sys.argv[1] == "fold-weekends":
+        for market in markets():
+            weekends = trades_weekends(market)
+            history = read_history(market["slug"])
+            folded = fold_weekends(history, weekends)
+            prices = read_prices(market["slug"])
+            if folded:
+                write_history(history)
+            if not prices.empty:
+                write_prices(market["slug"], fold_weekend_prices(prices, weekends))
+            print(f"{market['slug']}: folded {folded} weekend sessions")
     else:
-        print("usage: python -m cloud_signal.lab backfill [slug ...] | update <slug> ...")
+        print("usage: python -m cloud_signal.lab backfill [slug ...] | update <slug> ... | fold-weekends")

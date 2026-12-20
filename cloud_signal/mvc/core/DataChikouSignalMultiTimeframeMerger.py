@@ -2,6 +2,10 @@ import os
 
 import pandas as pd
 
+from cloud_signal.mvc.core._timeframe_merger import (
+    merge_timeframe_tables,
+    read_timeframe_table,
+)
 from cloud_signal.mvc.html_creator import TableGenerator
 
 
@@ -21,43 +25,13 @@ class Model:
         self.title = title
 
     def main(self):
-        merged = None
-        for index, path in enumerate(self.input_paths):
-            if not os.path.exists(path):
-                continue
-            data = pd.read_csv(path)
-            date_columns = [
-                column for column in ("Date", "Datetime") if column in data
-            ]
-            if date_columns:
-                data = data.drop(columns=date_columns)
-            if merged is not None and "Close" in data and "Close" in merged:
-                count_column = (
-                    self.direction_count_names[index][1]
-                    if index < len(self.direction_count_names)
-                    else ""
-                )
-                use_daily_close = (
-                    count_column.startswith("1D ")
-                    and data["Close"].notna().any()
-                )
-                if use_daily_close:
-                    merged = merged.drop(columns=["Close"])
-                else:
-                    data = data.drop(columns=["Close"])
-            merged = (
-                data
-                if merged is None
-                else pd.merge(
-                    merged,
-                    data,
-                    on=["Symbol", "Name"],
-                    how="outer",
-                )
-            )
+        frames = [
+            frame
+            for frame in (read_timeframe_table(p) for p in self.input_paths)
+            if frame is not None
+        ]
+        merged = merge_timeframe_tables(frames, "Chikou")
 
-        if merged is None:
-            merged = pd.DataFrame()
         count_columns = [
             count
             for _direction, count in self.direction_count_names

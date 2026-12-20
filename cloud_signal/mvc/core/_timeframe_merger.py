@@ -14,6 +14,44 @@ import pandas as pd
 logger = logging.getLogger(__name__)
 
 
+def read_timeframe_table(path) -> pd.DataFrame | None:
+    """One timeframe's table without its date column, or None if absent/empty."""
+    if not Path(path).is_file():
+        return None
+    frame = pd.read_csv(path)
+    if frame.empty:
+        return None
+    return frame.drop(columns=[c for c in ("Date", "Datetime") if c in frame.columns])
+
+
+def merge_timeframe_tables(frames: list[pd.DataFrame], label: str) -> pd.DataFrame:
+    """Join timeframe tables on Symbol, keeping symbols present in all of them.
+
+    Shared by the Cloud, TK Cross and Chikou mergers, so a market's pages
+    always list the same symbols. Name and Close come from the first
+    (shortest) timeframe, so every page shows the same latest price.
+    """
+    if not frames:
+        return pd.DataFrame()
+    combined = frames[0]
+    everyone = set(combined["Symbol"])
+    for frame in frames[1:]:
+        everyone |= set(frame["Symbol"])
+        frame = frame.drop(columns=["Name", "Close"], errors="ignore")
+        combined = pd.merge(combined, frame, on="Symbol", how="inner")
+    left_out = sorted(everyone - set(combined["Symbol"]))
+    if left_out:
+        logger.warning(
+            "%s merge left out symbols missing on some timeframe: %s",
+            label,
+            ", ".join(map(str, left_out)),
+        )
+    lead = [c for c in ("Symbol", "Name", "Close") if c in combined.columns]
+    combined = combined[lead + [c for c in combined.columns if c not in lead]]
+    logger.info("Merged %s timeframes into %s rows", label, len(combined))
+    return combined
+
+
 class TimeframeMergerModel:
     label = ""            # "Cloud" or "TKx"
     include_close = False
@@ -35,26 +73,8 @@ class TimeframeMergerModel:
         return f"{self.label} Score Sum"
 
     def merge(self) -> pd.DataFrame:
-        combined = pd.DataFrame()
-        for path in self.outputPathList:
-            if not Path(path).is_file():
-                continue
-            frame = pd.read_csv(path)
-            if frame.empty:
-                continue
-            frame = frame.drop(
-                columns=[c for c in ("Date", "Datetime") if c in frame.columns]
-            )
-            if combined.empty:
-                # The first (shortest) timeframe supplies the Close column.
-                combined = frame
-                continue
-            frame = frame.drop(columns=["Close"], errors="ignore")
-            combined = pd.merge(combined, frame, on=["Symbol", "Name"])
-        logger.info(
-            "Merged %s timeframes into %s rows", self.label, len(combined)
-        )
-        return combined
+        frames = [frame for frame in (read_timeframe_table(p) for p in self.outputPathList) if frame is not None]
+        return merge_timeframe_tables(frames, self.label)
 
     def create_score_columns(self, df: pd.DataFrame) -> pd.DataFrame:
         for (direction, count), score in zip(

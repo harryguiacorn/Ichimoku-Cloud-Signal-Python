@@ -211,7 +211,25 @@ def test_chikou_score_sum_uses_count_not_direction_or_state(tmp_path):
 
     result = pd.read_csv(output_path)
     assert result.loc[0, "Chikou Score Sum"] == 187
-    assert result.loc[0, "Close"] == 110
+    # Like the Cloud and TK Cross tables, Close is the shortest timeframe's
+    # (latest) close, so every page of a market shows the same price.
+    assert result.loc[0, "Close"] == 100
+    assert list(result.columns[:3]) == ["Symbol", "Name", "Close"]
+
+
+def test_merges_keep_only_symbols_on_every_timeframe(tmp_path):
+    from cloud_signal.mvc.core._timeframe_merger import merge_timeframe_tables
+
+    hourly = pd.DataFrame({"Symbol": ["A", "B", "C"], "Name": ["a", "b", "c"], "Close": [1, 2, 3], "1H x": [1, 1, 1]})
+    weekly = pd.DataFrame({"Symbol": ["A", "C"], "Name": ["a", "c (renamed)"], "Close": [9, 9], "1W x": [2, 2]})
+
+    merged = merge_timeframe_tables([hourly, weekly], "Chikou")
+
+    # B has no weekly bars; C's renamed Name does not break the join.
+    assert merged.to_dict("records") == [
+        {"Symbol": "A", "Name": "a", "Close": 1, "1H x": 1, "1W x": 2},
+        {"Symbol": "C", "Name": "c", "Close": 3, "1H x": 1, "1W x": 2},
+    ]
 
 
 def test_scan_html_styles_wrap_headers_and_highlight_numeric_values(tmp_path):

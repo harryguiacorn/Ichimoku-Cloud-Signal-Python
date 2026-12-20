@@ -129,10 +129,10 @@ def test_a_split_no_longer_shows_as_a_crash_in_the_lab_index(tmp_path):
     cloud.parent.mkdir(parents=True)
     pd.DataFrame({"Symbol": ["AAA", "BBB"], "Close": [10.0, 50.0], "1D Cloud Score": [1, 1]}).to_csv(cloud, index=False)
 
-    lab.update_market("sp500", tmp_path, pd.Timestamp("2026-12-05T21:30Z").to_pydatetime())
+    lab.update_market("sp500", tmp_path, pd.Timestamp("2026-12-07T21:30Z").to_pydatetime())  # a Monday
 
     history = lab.read_history("sp500", tmp_path)
-    assert history["dates"][-1] == "2026-12-05"
+    assert history["dates"][-1] == "2026-12-07"
     assert history["series"]["index"] == [100.0, 100.0, 100.0, 100.0, 100.0]
     stored = lab.read_prices("sp500", tmp_path)
     assert stored.loc["2026-12-01", "BBB"] == 50.0
@@ -148,3 +148,46 @@ def test_without_adjusted_closes_the_stored_window_is_extended():
 
     assert list(prices.index) == ["2026-12-01", "2026-12-02"]
     assert history["series"]["index"] == [100.0, 110.0]
+
+
+# ------------------------------------------------------------ Lab weekends
+
+
+def test_weekend_scans_of_closed_markets_belong_to_friday():
+    saturday = pd.Timestamp("2026-12-19T16:48Z").to_pydatetime()
+
+    assert lab.session_date(saturday, "Asia/Hong_Kong") == "2026-12-18"
+    assert lab.session_date(saturday, "America/New_York", weekends=True) == "2026-12-19"
+
+
+def test_weekend_entries_fold_into_friday_and_later_values_win():
+    history = lab.empty_history("x")
+    lab.put_entry(history, "2026-12-18", {"index": 100.0, "n": 10})
+    lab.put_entry(history, "2026-12-19", {"index": 101.0})          # Saturday rerun
+    lab.put_entry(history, "2025-04-06", {"index": 90.0, "n": 9})   # Sunday, no Friday entry
+
+    assert lab.fold_weekends(history) == 2
+
+    assert history["dates"] == ["2025-04-04", "2026-12-18"]
+    assert history["series"]["index"] == [90.0, 101.0]
+    assert history["series"]["n"] == [9, 10]
+
+
+def test_kraken_keeps_its_weekend_sessions():
+    from cloud_signal.site_pages import markets
+
+    kraken = next(m for m in markets() if m["slug"] == "kraken")
+    history = lab.empty_history("kraken")
+    lab.put_entry(history, "2026-12-19", {"index": 100.0})
+
+    assert lab.trades_weekends(kraken)
+    assert lab.fold_weekends(history, lab.trades_weekends(kraken)) == 0
+    assert history["dates"] == ["2026-12-19"]
+
+
+def test_weekend_price_rows_are_filed_under_friday():
+    prices = pd.DataFrame({"A": [1.0, 2.0, 3.0]}, index=["2026-12-17", "2026-12-18", "2026-12-19"])
+
+    folded = lab.fold_weekend_prices(prices)
+
+    assert folded.to_dict()["A"] == {"2026-12-17": 1.0, "2026-12-18": 3.0}
