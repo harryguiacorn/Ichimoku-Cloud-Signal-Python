@@ -19,6 +19,7 @@ def bars(last_day: str, days: int = 5, close: float = 10.0) -> pd.DataFrame:
 @pytest.fixture(autouse=True)
 def forget_closes(monkeypatch):
     monkeypatch.setattr(lab, "_DAILY_CLOSES", {})
+    monkeypatch.setattr(lab, "_REBUILT", set())
 
 
 # ------------------------------------------------------------ stale symbols
@@ -191,3 +192,20 @@ def test_weekend_price_rows_are_filed_under_friday():
     folded = lab.fold_weekend_prices(prices)
 
     assert folded.to_dict()["A"] == {"2026-12-17": 1.0, "2026-12-18": 3.0}
+
+
+def test_each_market_is_rebuilt_once_per_run(tmp_path, monkeypatch):
+    dates = pd.DatetimeIndex(["2026-12-01", "2026-12-02"], tz="UTC")
+    lab.remember_daily_closes({"AAA": pd.DataFrame({"Close": [10.0, 11.0]}, index=dates)})
+    cloud = tmp_path / "output" / "sum" / "SPX500-sum-cloud-tkx-merged.csv"
+    cloud.parent.mkdir(parents=True)
+    pd.DataFrame({"Symbol": ["AAA"], "Close": [11.0]}).to_csv(cloud, index=False)
+    rebuilds = []
+    real = lab.rebuild_from_prices
+    monkeypatch.setattr(lab, "rebuild_from_prices", lambda h, p: rebuilds.append(1) or real(h, p))
+    when = pd.Timestamp("2026-12-03T21:30Z").to_pydatetime()
+
+    for _page in ("cloud", "tk-cross", "chikou"):
+        lab.update_market("sp500", tmp_path, when)
+
+    assert len(rebuilds) == 1

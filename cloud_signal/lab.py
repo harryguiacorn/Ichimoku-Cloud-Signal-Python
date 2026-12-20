@@ -285,6 +285,9 @@ def risk_metrics(prices: pd.DataFrame) -> dict:
 
 # symbol -> split-adjusted daily closes (index: session date), from this run's scan.
 _DAILY_CLOSES: dict[str, pd.Series] = {}
+# Markets already rebuilt in this run: each scan page write calls
+# update_market(), and one rebuild per run is enough.
+_REBUILT: set[str] = set()
 MIN_ADJUSTED_SHARE = 0.5  # rebuild only when most of a market's symbols are known
 
 
@@ -318,6 +321,7 @@ def remember_daily_closes(frames: dict) -> None:
             continue
         if not closes.empty:
             _DAILY_CLOSES[str(symbol)] = closes
+    _REBUILT.clear()  # new closes: let each market rebuild once more
 
 
 def adjusted_prices(symbols) -> pd.DataFrame | None:
@@ -485,8 +489,9 @@ def update_market(slug: str, root: Path = REPO_ROOT, when: datetime | None = Non
     fold_weekends(history, weekends)
     prices = fold_weekend_prices(read_prices(slug, root), weekends)
     symbols = closes(cloud).index if cloud is not None else []
-    adjusted = adjusted_prices(symbols)
+    adjusted = adjusted_prices(symbols) if slug not in _REBUILT else None
     if adjusted is not None:
+        _REBUILT.add(slug)
         # Replace the stored window (raw closes, possibly across splits).
         prices = adjusted.loc[adjusted.index < date]
         rebuilt = rebuild_from_prices(history, prices)
