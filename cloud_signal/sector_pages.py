@@ -1,6 +1,7 @@
 """Scans built by filtering another market's results to a list of symbols.
 
-* SPDR sector pages: the S&P 500 scans limited to each sector ETF's holdings.
+* SPDR sector pages: the S&P 500 scans grouped by GICS sector (one page per
+  sector ETF).
 * Dow Jones 30 from the Russell 1000: the Russell results for the Dow members.
 """
 
@@ -18,32 +19,38 @@ from cloud_signal.mvc.html_creator import (
 
 logger = logging.getLogger(__name__)
 
+# (ETF, page label, GICS sector). Each Select Sector SPDR holds the S&P 500
+# companies of one GICS sector, so the pages group the S&P 500 scan by the
+# "sector" column of asset_list/SPX500.csv (from Wikipedia's S&P 500 list,
+# refreshed with the symbols).
 ETF_SECTORS = (
-    ("XLC", "Communication Services"),
-    ("XLY", "Consumer Discretionary"),
-    ("XLP", "Consumer Staples"),
-    ("XLE", "Energy"),
-    ("XLF", "Financials"),
-    ("XLV", "Health Care"),
-    ("XLI", "Industrials"),
-    ("XLB", "Materials"),
-    ("XLRE", "Real Estate"),
-    ("XLK", "Technology"),
-    ("XLU", "Utilities"),
+    ("XLC", "Communication Services", "Communication Services"),
+    ("XLY", "Consumer Discretionary", "Consumer Discretionary"),
+    ("XLP", "Consumer Staples", "Consumer Staples"),
+    ("XLE", "Energy", "Energy"),
+    ("XLF", "Financials", "Financials"),
+    ("XLV", "Health Care", "Health Care"),
+    ("XLI", "Industrials", "Industrials"),
+    ("XLB", "Materials", "Materials"),
+    ("XLRE", "Real Estate", "Real Estate"),
+    ("XLK", "Technology", "Information Technology"),
+    ("XLU", "Utilities", "Utilities"),
 )
+SPX500_LIST = "asset_list/SPX500.csv"
 SPX500_SUM = "output/sum/SPX500-sum-cloud-tkx-merged.csv"
 SPX500_CHIKOU = "output/sum/SPX500-chikou-merged.csv"
 
 
-def holdings_path(ticker: str) -> str:
-    return f"asset_list/SPDR_ETF/index-holdings-{ticker.lower()}.csv"
-
-
-def read_holdings(ticker: str) -> pd.Series:
-    """Symbols held by a sector ETF (the file has one title row)."""
-    return pd.read_csv(holdings_path(ticker), skiprows=1, usecols=["Symbol"])[
-        "Symbol"
-    ]
+def sector_members() -> dict[str, list[str]]:
+    """GICS sector -> S&P 500 symbols, from the S&P 500 asset list."""
+    listing = pd.read_csv(SPX500_LIST)
+    if "sector" not in listing:
+        raise ValueError(f"{SPX500_LIST} has no sector column; refresh the S&P 500 symbols")
+    listing = listing.dropna(subset=["symbol", "sector"])
+    return {
+        sector: group["symbol"].astype(str).str.strip().tolist()
+        for sector, group in listing.groupby(listing["sector"].str.strip())
+    }
 
 
 def filtered_scan(symbols, source_csv, output_csv, title) -> pd.DataFrame:
@@ -61,25 +68,30 @@ def filtered_scan(symbols, source_csv, output_csv, title) -> pd.DataFrame:
 
 def spdr_sector_pages() -> None:
     """Cloud, TK Cross and Chikou pages for each SPDR sector ETF."""
-    for ticker, sector in ETF_SECTORS:
-        if not Path(holdings_path(ticker)).exists():
-            logger.warning("Missing holdings list for %s", ticker)
+    try:
+        members = sector_members()
+    except (FileNotFoundError, ValueError) as error:
+        logger.warning("Sector pages skipped: %s", error)
+        return
+    for ticker, label, gics in ETF_SECTORS:
+        symbols = members.get(gics, [])
+        if not symbols:
+            logger.warning("No S&P 500 companies in the %s sector", gics)
             continue
-        holdings = read_holdings(ticker)
         if Path(SPX500_SUM).exists():
             filtered_scan(
-                holdings,
+                symbols,
                 SPX500_SUM,
                 f"output/sum/SPDR_ETF-{ticker}-sum-cloud-tkx-merged.csv",
-                f"{ticker} - {sector} Cloud Scan",
+                f"{ticker} - {label} Cloud Scan",
             )
         if Path(SPX500_CHIKOU).exists():
-            _sector_chikou_page(ticker, sector, holdings)
+            _sector_chikou_page(ticker, label, symbols)
 
 
-def _sector_chikou_page(ticker: str, sector: str, holdings: pd.Series) -> None:
+def _sector_chikou_page(ticker: str, sector: str, symbols: list[str]) -> None:
     scan = pd.read_csv(SPX500_CHIKOU)
-    result = scan[scan["Symbol"].isin(holdings)]
+    result = scan[scan["Symbol"].isin(symbols)]
     output_path = f"output/sum/SPDR_ETF-{ticker}-chikou-merged.csv"
     result.to_csv(output_path, index=False)
     hidden_columns = [c for c in result.columns if "Chikou Direction" in c]

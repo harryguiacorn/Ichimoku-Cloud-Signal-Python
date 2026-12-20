@@ -417,6 +417,14 @@
             white-space: normal;
         }
 
+        .run-body .symbol-note {
+            margin: 2px 0 0;
+            color: var(--warning);
+            font-size: .78rem;
+            font-weight: 500;
+            white-space: normal;
+        }
+
         .run-links { padding: 8px 14px 0; font-size: .82rem; color: var(--muted); }
 
         .more {
@@ -836,6 +844,13 @@
                     : "";
                 const nameCell = el("td", {}, [market.title || market.name]);
                 if (market.error) nameCell.append(el("p", { className: "error", textContent: market.error }));
+                // Symbols without data, and those left out because their bars stopped.
+                for (const [key, label] of [["missing", "No data"], ["stale", "Stale, left out"]]) {
+                    const byTimeframe = frames.filter(f => (f[key] || []).length);
+                    if (!byTimeframe.length) continue;
+                    const text = byTimeframe.map(f => `${f.label}: ${f[key].join(", ")}`).join(" · ");
+                    nameCell.append(el("p", { className: "symbol-note", textContent: `${label} – ${text}` }));
+                }
                 body.append(el("tr", { className: "market-row" }, [
                     nameCell,
                     el("td", { className: "sub", textContent: covered }),

@@ -47,7 +47,8 @@ class Model:
         self.df = self.df[self.df["symbol"] != ""].copy()
         self.df["name"] = self.df["name"].astype(str).str.strip()
         self.df = self.df[self.df["name"] != ""].copy()
-        self.df["symbol"] = self.df["symbol"] + ".L"
+        # Yahoo writes share classes with a dash (e.g. BT.A -> BT-A.L).
+        self.df["symbol"] = self.df["symbol"].str.replace(".", "-", regex=False) + ".L"
 
     def saveData(self):
         __columns = ["symbol", "name"]

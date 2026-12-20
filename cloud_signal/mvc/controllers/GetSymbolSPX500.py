@@ -110,6 +110,9 @@ class Model:
             cols_map[cols_lower["symbol"]] = "symbol"
         if "ticker" in cols_lower:
             cols_map[cols_lower["ticker"]] = "symbol"
+        # The sector pages (cloud_signal.sector_pages) group by GICS sector.
+        if "gics sector" in cols_lower:
+            cols_map[cols_lower["gics sector"]] = "sector"
 
         if not cols_map:
             raise ValueError(
@@ -129,7 +132,7 @@ class Model:
             raise KeyError("symbol column missing after rename")
 
     def saveData(self):
-        __columns = ["symbol", "name"]
+        __columns = ["symbol", "name"] + (["sector"] if "sector" in self.df.columns else [])
         # print(type(self.df))
         # print(self.df)
         self.logger.info(f"Saving table to {self.fileNameCSV}")

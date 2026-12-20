@@ -79,6 +79,15 @@ TIMEFRAME_NAMES = {
 }
 INTRADAY = {"1h", "4h"}
 DEFAULT_MIN_COVERAGE = 0.8
+# A symbol whose last bar is this much older than its market's latest bars has
+# stopped trading (delisted, merged, discontinued) and is left out of the scan.
+STALE_AFTER = {
+    "1h": pd.Timedelta(days=3),
+    "4h": pd.Timedelta(days=4),
+    "d": pd.Timedelta(days=7),
+    "w": pd.Timedelta(days=21),
+    "m": pd.Timedelta(days=70),
+}
 
 
 class IncompleteScanError(RuntimeError):
@@ -264,10 +273,53 @@ class TimeframeResult:
     symbols: int
     processed: int
     date_column: str
+    missing: list[str] = field(default_factory=list)  # no bars, or failed
+    stale: list[str] = field(default_factory=list)    # bars stopped long ago
 
     @property
     def coverage(self) -> float:
         return self.processed / self.symbols if self.symbols else 1.0
+
+
+def bar_times(frame: pd.DataFrame) -> pd.Series:
+    """Timestamps (UTC) of a provider frame's bars, from its index or date column."""
+    if isinstance(frame.index, pd.DatetimeIndex):
+        values = frame.index.to_series()
+    else:
+        column = next((c for c in DATE_COLUMNS if c in frame.columns), None)
+        if column is None:
+            return pd.Series(dtype="datetime64[ns, UTC]")
+        values = frame[column]
+    return pd.to_datetime(values, utc=True, errors="coerce").dropna()
+
+
+def split_stale(frames: dict, timeframe: Timeframe) -> tuple[dict, list[str], list[str]]:
+    """(frames with bars, symbols without bars, symbols whose bars stopped)."""
+    usable, empty, last_bar = {}, [], {}
+    for symbol, data in frames.items():
+        times = bar_times(data) if data is not None else pd.Series(dtype=object)
+        if data is None or data.empty or times.empty:
+            empty.append(symbol)
+            continue
+        usable[symbol] = data
+        last_bar[symbol] = times.max()
+    stale = []
+    if len(last_bar) >= 2:
+        # Robust "latest": a single symbol with an odd timestamp cannot make
+        # everything else look stale.
+        ordered = sorted(last_bar.values())
+        latest = ordered[int(0.75 * (len(ordered) - 1))]
+        limit = STALE_AFTER.get(timeframe.key, pd.Timedelta(days=7))
+        stale = sorted(s for s, when in last_bar.items() if when < latest - limit)
+        for symbol in stale:
+            logger.warning(
+                "%s: %s last traded %s; left out as stale",
+                timeframe.label,
+                symbol,
+                last_bar[symbol].date(),
+            )
+            usable.pop(symbol)
+    return usable, empty, stale
 
 
 def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
@@ -288,6 +340,13 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
             symbols, timeframe.interval, timeframe.lookback, data_path
         )
 
+    frames, empty, stale = split_stale(frames, timeframe)
+    failed = []
+    if timeframe.key == "d":
+        # Split-adjusted daily closes for the Lab's price history.
+        from cloud_signal import lab
+
+        lab.remember_daily_closes(frames)
     processed = 0
     date_column = "Datetime" if timeframe.key in INTRADAY else "Date"
     for symbol, data in frames.items():
@@ -305,10 +364,13 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
                 )
             processed += 1
         except Exception:
+            failed.append(symbol)
             logger.exception(
                 "%s %s: failed to process %s", spec.name, timeframe.label, symbol
             )
     flush_latest_signal_store()
+    keys = {symbol.replace("/", "") for symbol in symbols}
+    missing = sorted((keys - set(frames) - set(stale)) | set(empty) | set(failed))
     logger.info(
         "%s %s: processed %d of %d symbols",
         spec.name,
@@ -316,9 +378,19 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
         processed,
         len(symbols),
     )
+    if missing or stale:
+        logger.warning(
+            "%s %s: no data for %s; stale %s",
+            spec.name,
+            timeframe.label,
+            ", ".join(missing) or "none",
+            ", ".join(stale) or "none",
+        )
     _aggregate(spec, timeframe, date_column == "Datetime")
     store_tables(spec, timeframe)
-    return TimeframeResult(timeframe, len(symbols), processed, date_column)
+    return TimeframeResult(
+        timeframe, len(symbols), processed, date_column, missing, stale
+    )
 
 
 def _aggregate(spec: MarketSpec, timeframe: Timeframe, use_datetime: bool):

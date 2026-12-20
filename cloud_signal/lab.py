@@ -13,6 +13,12 @@ lab/data/history/<slug>.json, with one entry per session date:
 * the 1D/1W Cloud Score of the instruments the risk-on/off gauge watches
   (lab/config.json).
 
+Prices: a full scan hands its split-adjusted daily closes to
+remember_daily_closes(); update_market() then rebuilds the market's price
+window from them and recalculates the index and risk measures of every past
+session they cover, so a stock split never shows up as a crash. Runs without
+daily bars (the hourly scans) add the session's close to the stored window.
+
 The scan pipeline calls update_market() each time it writes a market's scan
 page (see site_pages.record_page_update), so the files refresh with the daily
 scans. `python -m cloud_signal.lab backfill` rebuilds them from git history.
@@ -233,6 +239,89 @@ def risk_metrics(prices: pd.DataFrame) -> dict:
 
 # ---------------------------------------------------------------- history files
 
+# ---------------------------------------------------------------- adjusted closes
+
+# symbol -> split-adjusted daily closes (index: session date), from this run's scan.
+_DAILY_CLOSES: dict[str, pd.Series] = {}
+MIN_ADJUSTED_SHARE = 0.5  # rebuild only when most of a market's symbols are known
+
+
+def daily_closes(frame: pd.DataFrame) -> pd.Series:
+    """A provider frame's closes, indexed by session date (YYYY-MM-DD).
+
+    Daily bars are stamped at the session's start: midnight UTC (Yahoo,
+    Kraken) or the evening before (OANDA, 21:00/22:00 UTC). Adding 6 hours
+    files both under the session they belong to.
+    """
+    from cloud_signal.pipeline import bar_times
+
+    if "Close" not in frame:
+        return pd.Series(dtype=float)
+    times = bar_times(frame)
+    closes = pd.to_numeric(frame.loc[times.index, "Close"] if not isinstance(frame.index, pd.DatetimeIndex)
+                           else frame["Close"], errors="coerce")
+    dates = (times + pd.Timedelta(hours=6)).dt.strftime("%Y-%m-%d")
+    series = pd.Series(closes.to_numpy(), index=dates.to_numpy(), dtype=float)
+    series = series[series > 0]
+    return series[~series.index.duplicated(keep="last")]
+
+
+def remember_daily_closes(frames: dict) -> None:
+    """Keep this run's daily closes for update_market(), by symbol."""
+    for symbol, frame in frames.items():
+        try:
+            closes = daily_closes(frame)
+        except Exception:  # noqa: BLE001 - the Lab is optional
+            logger.exception("Could not read daily closes for %s", symbol)
+            continue
+        if not closes.empty:
+            _DAILY_CLOSES[str(symbol)] = closes
+
+
+def adjusted_prices(symbols) -> pd.DataFrame | None:
+    """(dates x symbols) adjusted closes for these symbols, if this run has them."""
+    symbols = [str(s) for s in symbols]
+    known = [s for s in symbols if s in _DAILY_CLOSES]
+    if not symbols or len(known) < len(symbols) * MIN_ADJUSTED_SHARE:
+        return None
+    prices = pd.DataFrame({s: _DAILY_CLOSES[s] for s in known}).sort_index()
+    return prices
+
+
+def rebuild_from_prices(history: dict, prices: pd.DataFrame) -> int:
+    """Recalculate index and risk of the sessions `prices` covers; returns how many."""
+    dates, series = history["dates"], history["series"]
+    if prices.empty or not dates:
+        return 0
+    price_dates = list(prices.index)
+    covered = [i for i, d in enumerate(dates) if d >= price_dates[0]]
+    if not covered:
+        return 0
+    levels, level = {price_dates[0]: 1.0}, 1.0
+    for prev, cur in zip(price_dates, price_dates[1:]):
+        move = equal_weight_return(prices.loc[prev], prices.loc[cur])
+        level *= 1 + (move or 0.0)
+        levels[cur] = level
+    level_series = pd.Series(levels)
+
+    def level_on(date: str) -> float:
+        return float(level_series[level_series.index <= date].iloc[-1])
+
+    index = series.setdefault("index", [None] * len(dates))
+    first = covered[0]
+    anchor = index[first] if index[first] is not None else 100.0
+    base = level_on(dates[first])
+    for i in covered:
+        index[i] = _round(anchor * level_on(dates[i]) / base, 3)
+        for key in [k for k in series if k.startswith("risk.")]:
+            series[key][i] = None
+        # risk_metrics looks back at most HIGH_WINDOW sessions.
+        recent = prices.loc[prices.index <= dates[i]].tail(HIGH_WINDOW + 1)
+        for key, value in risk_metrics(recent).items():
+            series.setdefault(key, [None] * len(dates))[i] = value
+    return len(covered)
+
+
 def empty_history(slug: str) -> dict:
     return {"market": slug, "dates": [], "series": {}}
 
@@ -350,7 +439,15 @@ def update_market(slug: str, root: Path = REPO_ROOT, when: datetime | None = Non
         tracked = []
     date = session_date(when or datetime.now(UTC), market_timezone(market))
     history = read_history(slug, root)
-    prices = add_session(history, read_prices(slug, root), date, cloud, chikou, tracked)
+    prices = read_prices(slug, root)
+    symbols = closes(cloud).index if cloud is not None else []
+    adjusted = adjusted_prices(symbols)
+    if adjusted is not None:
+        # Replace the stored window (raw closes, possibly across splits).
+        prices = adjusted.loc[adjusted.index < date]
+        rebuilt = rebuild_from_prices(history, prices)
+        logger.info("Lab %s: rebuilt %d sessions from adjusted closes", slug, rebuilt)
+    prices = add_session(history, prices, date, cloud, chikou, tracked)
     history["updated"] = (when or datetime.now(UTC)).astimezone(UTC).isoformat(timespec="seconds")
     write_prices(slug, prices, root)
     return write_history(history, root)

@@ -1,0 +1,150 @@
+"""Stale and missing symbols, and split-adjusted Lab prices."""
+
+from types import SimpleNamespace
+
+import pandas as pd
+import pytest
+
+from cloud_signal import lab, pipeline
+from cloud_signal.run_status import RunStatus
+
+DAILY = SimpleNamespace(key="d", label="1D")
+
+
+def bars(last_day: str, days: int = 5, close: float = 10.0) -> pd.DataFrame:
+    index = pd.date_range(end=last_day, periods=days, freq="D", tz="UTC", name="Date")
+    return pd.DataFrame({"Close": [close] * days}, index=index)
+
+
+@pytest.fixture(autouse=True)
+def forget_closes(monkeypatch):
+    monkeypatch.setattr(lab, "_DAILY_CLOSES", {})
+
+
+# ------------------------------------------------------------ stale symbols
+
+
+def test_symbols_whose_bars_stopped_are_left_out_as_stale():
+    frames = {
+        "AAA": bars("2026-12-18"),
+        "BBB": bars("2026-12-18"),
+        "CCC": bars("2026-12-17"),
+        "GONE": bars("2026-10-30"),  # taken over in October
+    }
+
+    usable, empty, stale = pipeline.split_stale(frames, DAILY)
+
+    assert sorted(usable) == ["AAA", "BBB", "CCC"]
+    assert empty == []
+    assert stale == ["GONE"]
+
+
+def test_symbols_without_bars_count_as_missing():
+    frames = {"AAA": bars("2026-12-18"), "NONE": pd.DataFrame(), "NULL": None}
+
+    usable, empty, stale = pipeline.split_stale(frames, DAILY)
+
+    assert list(usable) == ["AAA"]
+    assert sorted(empty) == ["NONE", "NULL"]
+    assert stale == []
+
+
+def test_bars_from_a_date_column_are_read_too():
+    frame = pd.DataFrame(
+        {"Datetime": ["2026-12-17T22:00:00Z", "2026-12-18T22:00:00Z"], "Close": [1.0, 1.1]}
+    )
+
+    assert pipeline.bar_times(frame).max() == pd.Timestamp("2026-12-18T22:00:00Z")
+
+
+def test_run_timeframe_counts_only_symbols_with_bars(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    spec = SimpleNamespace(
+        name="Test", provider="kraken", asset_list="list.csv",
+        data_path=lambda timeframe: str(tmp_path / "d") + "/",
+    )
+    frames = {"AAA": bars("2026-12-18"), "BBB": bars("2026-12-18"),
+              "OLD": bars("2026-09-01"), "EMPTY": pd.DataFrame()}
+    monkeypatch.setattr(pipeline, "read_symbols", lambda path: ["AAA", "BBB", "OLD", "EMPTY", "NODATA"])
+    monkeypatch.setitem(pipeline.FETCHERS, "kraken", lambda *args: frames)
+    monkeypatch.setattr(pipeline, "_provider_ichimoku", lambda spec, tf, symbol, data: data)
+    monkeypatch.setattr(pipeline, "prepare_signal_frame", lambda frame: (frame, "fp"))
+    monkeypatch.setattr(pipeline, "SIGNAL_PROCESSORS", ())
+    monkeypatch.setattr(pipeline, "_aggregate", lambda *args: None)
+    monkeypatch.setattr(pipeline, "store_tables", lambda *args: None)
+    monkeypatch.setattr(pipeline, "flush_latest_signal_store", lambda: None)
+    timeframe = pipeline.Timeframe("d", "D", "1D", "1440", "720")
+
+    result = pipeline.run_timeframe(spec, timeframe)
+
+    assert (result.processed, result.symbols) == (2, 5)
+    assert result.missing == ["EMPTY", "NODATA"]
+    assert result.stale == ["OLD"]
+    assert result.coverage == pytest.approx(0.4)
+
+
+def test_run_status_lists_missing_and_stale_symbols():
+    result = SimpleNamespace(
+        timeframe=SimpleNamespace(label="1D"), symbols=5, processed=2,
+        missing=["EMPTY", "NODATA"], stale=["OLD"],
+    )
+    status = RunStatus()
+    status.add_market("Test", title="Test", seconds=1, status="ok", stages={}, results=[result])
+
+    [frame] = status.markets[0]["timeframes"]
+
+    assert frame == {"label": "1D", "symbols": 5, "processed": 2,
+                     "missing": ["EMPTY", "NODATA"], "stale": ["OLD"]}
+
+
+# ------------------------------------------------------------ Lab prices
+
+
+def test_daily_closes_file_bars_under_their_session():
+    yahoo = bars("2026-12-18", days=2)
+    oanda = pd.DataFrame(
+        {"Datetime": ["2026-12-16T22:00:00Z", "2026-12-17T22:00:00Z"], "Close": [1.1, 1.2]}
+    )
+
+    assert list(lab.daily_closes(yahoo).index) == ["2026-12-17", "2026-12-18"]
+    # OANDA's daily candle opens at 22:00 UTC the evening before its session.
+    assert list(lab.daily_closes(oanda).index) == ["2026-12-17", "2026-12-18"]
+
+
+def test_a_split_no_longer_shows_as_a_crash_in_the_lab_index(tmp_path):
+    dates = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]
+    # Stored raw closes: BBB split 2-for-1 on 12-03 (100 -> 50).
+    raw = pd.DataFrame({"AAA": [10.0, 10.0, 10.0, 10.0], "BBB": [100.0, 100.0, 50.0, 50.0]}, index=dates)
+    lab.write_prices("sp500", raw, tmp_path)
+    history = lab.empty_history("sp500")
+    for date, level in zip(dates, [100.0, 100.0, 75.0, 75.0]):  # the false 25% "crash"
+        lab.put_entry(history, date, {"index": level})
+    lab.write_history(history, tmp_path)
+    # This run's split-adjusted closes: BBB was 50 all along.
+    lab.remember_daily_closes({
+        "AAA": pd.DataFrame({"Close": [10.0] * 4}, index=pd.DatetimeIndex(dates, tz="UTC")),
+        "BBB": pd.DataFrame({"Close": [50.0] * 4}, index=pd.DatetimeIndex(dates, tz="UTC")),
+    })
+    cloud = tmp_path / "output" / "sum" / "SPX500-sum-cloud-tkx-merged.csv"
+    cloud.parent.mkdir(parents=True)
+    pd.DataFrame({"Symbol": ["AAA", "BBB"], "Close": [10.0, 50.0], "1D Cloud Score": [1, 1]}).to_csv(cloud, index=False)
+
+    lab.update_market("sp500", tmp_path, pd.Timestamp("2026-12-05T21:30Z").to_pydatetime())
+
+    history = lab.read_history("sp500", tmp_path)
+    assert history["dates"][-1] == "2026-12-05"
+    assert history["series"]["index"] == [100.0, 100.0, 100.0, 100.0, 100.0]
+    stored = lab.read_prices("sp500", tmp_path)
+    assert stored.loc["2026-12-01", "BBB"] == 50.0
+
+
+def test_without_adjusted_closes_the_stored_window_is_extended():
+    history = lab.empty_history("x")
+    lab.put_entry(history, "2026-12-01", {"index": 100.0})
+    prices = pd.DataFrame({"AAA": [10.0]}, index=["2026-12-01"])
+    cloud = pd.DataFrame({"Symbol": ["AAA"], "Close": [11.0]})
+
+    prices = lab.add_session(history, prices, "2026-12-02", cloud, None)
+
+    assert list(prices.index) == ["2026-12-01", "2026-12-02"]
+    assert history["series"]["index"] == [100.0, 110.0]

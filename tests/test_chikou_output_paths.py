@@ -7,14 +7,12 @@ def test_spdr_sector_chikou_pages_read_and_write_sum_directory(
     tmp_path, monkeypatch
 ):
     monkeypatch.chdir(tmp_path)
-    holdings_dir = tmp_path / "asset_list" / "SPDR_ETF"
     sum_dir = tmp_path / "output" / "sum"
-    holdings_dir.mkdir(parents=True)
     sum_dir.mkdir(parents=True)
-    (holdings_dir / "index-holdings-xlc.csv").write_text(
-        "Sector holdings\nSymbol\nTEST\n",
-        encoding="utf-8",
-    )
+    (tmp_path / "asset_list").mkdir()
+    pd.DataFrame(
+        {"symbol": ["TEST"], "name": ["Test Co"], "sector": ["Communication Services"]}
+    ).to_csv(tmp_path / "asset_list" / "SPX500.csv", index=False)
     pd.DataFrame(
         {
             "Symbol": ["TEST", "OTHER"],
@@ -29,10 +27,48 @@ def test_spdr_sector_chikou_pages_read_and_write_sum_directory(
     assert sector_output.exists()
     assert pd.read_csv(sector_output)["Symbol"].tolist() == ["TEST"]
     assert (sum_dir / f"{sector_output.name}.html").exists()
-    # No other holdings lists exist, so no other sector pages are written.
+    # No other sector has companies, so no other sector pages are written.
     assert sorted(p.name for p in sum_dir.glob("SPDR_ETF-*.csv")) == [
         sector_output.name
     ]
+
+
+def test_sector_members_group_the_sp500_by_gics_sector(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "asset_list").mkdir()
+    pd.DataFrame(
+        {
+            "symbol": ["AAPL", "BRK-B", "JPM", "MSFT"],
+            "name": ["Apple", "Berkshire", "JPMorgan", "Microsoft"],
+            "sector": ["Information Technology", "Financials", "Financials", "Information Technology"],
+        }
+    ).to_csv(tmp_path / "asset_list" / "SPX500.csv", index=False)
+
+    members = sector_pages.sector_members()
+
+    assert members == {"Financials": ["BRK-B", "JPM"], "Information Technology": ["AAPL", "MSFT"]}
+
+
+def test_every_sector_etf_maps_to_a_gics_sector_in_the_sp500_list():
+    from cloud_signal.paths import PROJECT_ROOT
+
+    listing = pd.read_csv(PROJECT_ROOT / "asset_list" / "SPX500.csv")
+    sectors = set(listing["sector"].dropna())
+    assert {gics for _, _, gics in sector_pages.ETF_SECTORS} == sectors
+    # Every S&P 500 company lands on exactly one sector page.
+    assert listing["sector"].notna().all()
+
+
+def test_sector_pages_are_skipped_without_a_sector_column(tmp_path, monkeypatch, caplog):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "asset_list").mkdir()
+    pd.DataFrame({"symbol": ["A"], "name": ["A Co"]}).to_csv(
+        tmp_path / "asset_list" / "SPX500.csv", index=False
+    )
+
+    sector_pages.spdr_sector_pages()
+
+    assert "no sector column" in caplog.text
 
 
 def test_filtered_scan_keeps_list_order_and_skips_missing(tmp_path, monkeypatch):

@@ -42,9 +42,11 @@ class Model:
         # print(self.df)
         self.df = self.df.rename(
             columns={"Company": "name", "Ticker": "symbol"})
+        # Yahoo writes share classes with a dash (BT.A -> BT-A.L).
         self.df["symbol"] = (
-            self.df["symbol"].astype(str) + ".L"
-        )  # add .L to symbol for Yahoo Finance
+            self.df["symbol"].astype(str).str.strip().str.replace(".", "-", regex=False)
+            + ".L"
+        )
 
     def saveData(self):
         # print(type(self.df))

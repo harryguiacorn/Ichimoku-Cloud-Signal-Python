@@ -25,6 +25,7 @@ STATUS_FILE = PROJECT_ROOT / "status" / "runs.json"
 LATEST_FILE_NAME = "latest.json"
 KEEP_RUNS = 240  # ~10 days of hourly and daily runs
 FORMAT_VERSION = 1
+MAX_LISTED = 25  # symbols listed per timeframe as missing or stale
 
 
 def _iso(when: datetime) -> str:
@@ -47,6 +48,16 @@ def _github_run() -> dict[str, Any]:
         if repository:
             info["url"] = f"{server}/{repository}/actions/runs/{run_id}"
     return info
+
+
+def _symbol_notes(result) -> dict[str, list[str]]:
+    """The timeframe's symbols without data and those left out as stale."""
+    notes = {}
+    for key in ("missing", "stale"):
+        symbols = list(getattr(result, key, None) or [])
+        if symbols:
+            notes[key] = symbols[:MAX_LISTED]
+    return notes
 
 
 @dataclass
@@ -83,6 +94,7 @@ class RunStatus:
                     "label": result.timeframe.label,
                     "symbols": result.symbols,
                     "processed": result.processed,
+                    **_symbol_notes(result),
                 }
                 for result in results or ()
             ],
