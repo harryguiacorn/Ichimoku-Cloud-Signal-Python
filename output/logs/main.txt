@@ -1,69 +1,67 @@
-2026-12-21 09:36:13,583 INFO __main__: Starting runner for HSI
-2026-12-21 09:36:13,584 INFO cloud_signal.pipeline: HSI 1D: reusing the last tables (1.1 hours old)
-2026-12-21 09:36:13,585 INFO cloud_signal.pipeline: HSI 1W: reusing the last tables (1.1 hours old)
-2026-12-21 09:36:13,585 INFO cloud_signal.pipeline: HSI 1M: reusing the last tables (1.1 hours old)
-2026-12-21 09:36:17,525 ERROR yfinance: 
-1 Failed download:
-2026-12-21 09:36:17,525 ERROR yfinance: ['2688.HK']: OperationalError('database is locked')
-2026-12-21 09:36:23,615 INFO cloud_signal.pipeline: HSI 1H: processed 85 of 85 symbols
-2026-12-21 09:36:23,615 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/hsi/1h/
-2026-12-21 09:36:23,644 INFO cloud_signal.mvc.core._aggregator: Aggregator HSI-cloud-1H.csv written (85 symbols)
-2026-12-21 09:36:23,644 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/hsi/1h/
-2026-12-21 09:36:23,671 INFO cloud_signal.mvc.core._aggregator: Aggregator HSI-tkx-1H.csv written (85 symbols)
-2026-12-21 09:36:23,704 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-21 09:36:23,713 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-21 09:36:23
-2026-12-21 09:36:23,713 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-21 09:36:23,713 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/HSI-chikou-1H.csv.html
-2026-12-21 09:36:23,713 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-21 09:36:23,715 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/HSI-chikou-1H.csv.tabulator.html
-2026-12-21 09:36:23,719 INFO cloud_signal.pipeline: HSI 1H scan finished in 10.13 seconds
-2026-12-21 09:36:23,731 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 85 rows
-2026-12-21 09:36:23,735 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/HSI-cloud-merged.csv
-2026-12-21 09:36:23,746 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 85 rows
-2026-12-21 09:36:23,750 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/HSI-tkx-merged.csv
-2026-12-21 09:36:23,750 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-21 11:42:55,727 INFO __main__: Starting runner for HSI
+2026-12-21 11:42:55,728 INFO cloud_signal.pipeline: HSI 1D: reusing the last tables (3.2 hours old)
+2026-12-21 11:42:55,729 INFO cloud_signal.pipeline: HSI 1W: reusing the last tables (3.2 hours old)
+2026-12-21 11:42:55,729 INFO cloud_signal.pipeline: HSI 1M: reusing the last tables (3.2 hours old)
+2026-12-21 11:42:55,937 INFO yfinance: Failed to create TzCache, reason: Error creating TzCache folder: '/home/runner/.cache/py-yfinance' reason: [Errno 17] File exists: '/home/runner/.cache/py-yfinance'. TzCache will not be used. Tip: You can direct cache to use a different location with 'set_tz_cache_location(mylocation)'
+2026-12-21 11:43:11,818 INFO cloud_signal.pipeline: HSI 1H: processed 85 of 85 symbols
+2026-12-21 11:43:11,818 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/hsi/1h/
+2026-12-21 11:43:11,845 INFO cloud_signal.mvc.core._aggregator: Aggregator HSI-cloud-1H.csv written (85 symbols)
+2026-12-21 11:43:11,845 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/hsi/1h/
+2026-12-21 11:43:11,868 INFO cloud_signal.mvc.core._aggregator: Aggregator HSI-tkx-1H.csv written (85 symbols)
+2026-12-21 11:43:11,897 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-21 11:43:11,905 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-21 11:43:11
+2026-12-21 11:43:11,905 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-21 11:43:11,905 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/HSI-chikou-1H.csv.html
+2026-12-21 11:43:11,905 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-21 11:43:11,908 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/HSI-chikou-1H.csv.tabulator.html
+2026-12-21 11:43:11,916 INFO cloud_signal.pipeline: HSI 1H scan finished in 16.19 seconds
+2026-12-21 11:43:11,928 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 85 rows
+2026-12-21 11:43:11,932 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/HSI-cloud-merged.csv
+2026-12-21 11:43:11,943 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 85 rows
+2026-12-21 11:43:11,947 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/HSI-tkx-merged.csv
+2026-12-21 11:43:11,947 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-21 09:36:23,754 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-21 09:36:23,756 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/HSI-sum-cloud-tkx-merged.csv output/sum/HSI-sum-cloud-tkx-merged.csv.html
-2026-12-21 09:36:23,756 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/HSI-sum-cloud-tkx-merged.csv
-2026-12-21 09:36:23,757 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-21 09:36:23,764 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-21 09:36:23
-2026-12-21 09:36:23,764 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-21 09:36:23,764 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/HSI-sum-cloud-tkx-merged.csv.html
-2026-12-21 09:36:23,764 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-21 09:36:23,768 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/hang-seng/cloud.html
-2026-12-21 09:36:23,841 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-21 09:36:23,847 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-21 09:36:23
-2026-12-21 09:36:23,847 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-21 09:36:23,848 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/HSI-tk-cross-merged.csv.html
-2026-12-21 09:36:23,848 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-21 09:36:23,850 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/hang-seng/tk-cross.html
-2026-12-21 09:36:23,910 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/HSI-tk-cross-merged.csv
-2026-12-21 09:36:23,922 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 85 rows
-2026-12-21 09:36:23,925 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-21 09:36:23,935 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-21 09:36:23
-2026-12-21 09:36:23,935 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-21 09:36:23,935 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/HSI-chikou-merged.csv.html
-2026-12-21 09:36:23,935 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-21 09:36:23,938 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/hang-seng/chikou.html
-2026-12-21 09:36:23,998 INFO cloud_signal.pipeline: HSI multi-timeframe merge finished in 0.28 seconds
-2026-12-21 09:36:23,998 INFO cloud_signal.runners.run_market: Market HSI finished in 10.41 seconds
-2026-12-21 09:36:23,998 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=10679929, cache.bytes_written=15432725, ichimoku.full_calculations=1, ichimoku.incremental_calculations=84, ichimoku.miss=85, ichimoku.write=85, raw.rows=142074, raw.stale=85, raw.write=85, signal_chikou.miss=85, signal_chikou.write=85, signal_cloud.miss=85, signal_cloud.write=85, signal_tkx.miss=85, signal_tkx.write=85, yahoo.download_batches=2, yahoo.download_symbols=85
-2026-12-21 09:36:23,998 INFO __main__: Selected market runners completed.
-2026-12-21 09:36:24,000 INFO __main__: Run status written to /home/runner/work/Ichimoku-Cloud-Signal-Python/Ichimoku-Cloud-Signal-Python/status/runs.json
-2026-12-21 09:36:24,000 INFO cloud_signal.runners._bootstrap: Workflow stage timing summary:
+2026-12-21 11:43:11,951 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-21 11:43:11,953 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/HSI-sum-cloud-tkx-merged.csv output/sum/HSI-sum-cloud-tkx-merged.csv.html
+2026-12-21 11:43:11,954 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/HSI-sum-cloud-tkx-merged.csv
+2026-12-21 11:43:11,955 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-21 11:43:11,961 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-21 11:43:11
+2026-12-21 11:43:11,961 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-21 11:43:11,962 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/HSI-sum-cloud-tkx-merged.csv.html
+2026-12-21 11:43:11,962 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-21 11:43:11,965 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/hang-seng/cloud.html
+2026-12-21 11:43:12,039 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-21 11:43:12,045 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-21 11:43:12
+2026-12-21 11:43:12,045 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-21 11:43:12,045 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/HSI-tk-cross-merged.csv.html
+2026-12-21 11:43:12,046 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-21 11:43:12,048 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/hang-seng/tk-cross.html
+2026-12-21 11:43:12,109 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/HSI-tk-cross-merged.csv
+2026-12-21 11:43:12,122 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 85 rows
+2026-12-21 11:43:12,129 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-21 11:43:12,138 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-21 11:43:12
+2026-12-21 11:43:12,138 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-21 11:43:12,139 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/HSI-chikou-merged.csv.html
+2026-12-21 11:43:12,139 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-21 11:43:12,142 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/hang-seng/chikou.html
+2026-12-21 11:43:12,204 INFO cloud_signal.pipeline: HSI multi-timeframe merge finished in 0.29 seconds
+2026-12-21 11:43:12,205 INFO cloud_signal.runners.run_market: Market HSI finished in 16.48 seconds
+2026-12-21 11:43:12,205 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=10760614, cache.bytes_written=15431854, ichimoku.incremental_calculations=85, ichimoku.miss=85, ichimoku.write=85, raw.rows=142074, raw.stale=85, raw.write=85, signal_chikou.miss=85, signal_chikou.write=85, signal_cloud.miss=85, signal_cloud.write=85, signal_tkx.miss=85, signal_tkx.write=85, yahoo.download_batches=2, yahoo.download_symbols=85
+2026-12-21 11:43:12,205 INFO __main__: Selected market runners completed.
+2026-12-21 11:43:12,207 INFO __main__: Run status written to /home/runner/work/Ichimoku-Cloud-Signal-Python/Ichimoku-Cloud-Signal-Python/status/runs.json
+2026-12-21 11:43:12,207 INFO cloud_signal.runners._bootstrap: Workflow stage timing summary:
 +---------------------------+-------+------------+
 | Stage                     | Calls | Total time |
 +---------------------------+-------+------------+
-| HSI 1H scan               |     1 |      10.13s |
-| HSI multi-timeframe merge |     1 |       0.28s |
+| HSI 1H scan               |     1 |      16.19s |
+| HSI multi-timeframe merge |     1 |       0.29s |
 +---------------------------+-------+------------+
 Nested stages are not additive.
-2026-12-21 09:36:24,000 INFO cloud_signal.runners._bootstrap: Runner class timing summary (TOTAL is the sum of runner execution times):
+2026-12-21 11:43:12,207 INFO cloud_signal.runners._bootstrap: Runner class timing summary (TOTAL is the sum of runner execution times):
 +--------------+-------+------------+
 | Runner class | Calls | Total time |
 +--------------+-------+------------+
-| HSI          |     1 |      10.41s |
+| HSI          |     1 |      16.48s |
 +--------------+-------+------------+
-| TOTAL        |       |      10.41s |
+| TOTAL        |       |      16.48s |
 +--------------+-------+------------+
