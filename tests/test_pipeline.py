@@ -150,6 +150,53 @@ def test_merge_run_scans_timeframes_without_stored_tables(market):
     assert (root / "output/sum/TestMarket-sum-cloud-tkx-merged.csv").exists()
 
 
+def test_merge_run_scans_skipped_timeframes_for_new_symbols(market, monkeypatch):
+    spec, calls, root = market
+    pipeline.run(spec, update_symbols=False)
+    # A symbol is added to the asset list; the next run only asks for 1D.
+    (root / "assets.csv").write_text(
+        "symbol,name\nUP/USD,Rising\nDOWN/USD,Falling\nNEW/USD,New\n", encoding="utf-8"
+    )
+
+    def fetch_with_new(symbols, interval, lookback, data_path):
+        calls.append((tuple(symbols), interval))
+        freq = "h" if interval == "60" else "D"
+        return {key: _bars(200, freq, drift)
+                for key, drift in (("UPUSD", 0.5), ("DOWNUSD", -0.5), ("NEWUSD", 0.2))}
+
+    monkeypatch.setitem(pipeline.FETCHERS, "kraken", fetch_with_new)
+    calls.clear()
+
+    pipeline.run(spec, ["d"], update_symbols=False, merge=True)
+
+    # 1H is scanned too, so the inner join keeps the new symbol.
+    assert sorted(interval for _, interval in calls) == ["1440", "60"]
+    summary = pd.read_csv(root / "output/sum/TestMarket-sum-cloud-tkx-merged.csv")
+    assert "NEWUSD" in set(summary["Symbol"])
+
+    # Once tried, it does not force another 1H scan.
+    calls.clear()
+    pipeline.run(spec, ["d"], update_symbols=False, merge=True)
+    assert [interval for _, interval in calls] == ["1440"]
+
+
+def test_symbols_without_data_do_not_force_rescans(market, monkeypatch):
+    spec, calls, root = market
+    (root / "assets.csv").write_text(
+        "symbol,name\nUP/USD,Rising\nDOWN/USD,Falling\nDEAD/USD,Delisted\n", encoding="utf-8"
+    )
+    # DEAD/USD has no bars; with 2 of 3 symbols the run is under the coverage
+    # minimum, but it still writes its tables.
+    with pytest.raises(pipeline.IncompleteScanError):
+        pipeline.run(spec, update_symbols=False)
+    calls.clear()
+
+    with pytest.raises(pipeline.IncompleteScanError):
+        pipeline.run(spec, ["d"], update_symbols=False, merge=True)
+
+    assert [interval for _, interval in calls] == ["1440"]
+
+
 def test_low_coverage_fails_after_writing_outputs(market, monkeypatch):
     spec, _, root = market
     monkeypatch.setitem(

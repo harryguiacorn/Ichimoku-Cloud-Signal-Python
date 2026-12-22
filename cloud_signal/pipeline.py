@@ -387,7 +387,7 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
             ", ".join(stale) or "none",
         )
     _aggregate(spec, timeframe, date_column == "Datetime")
-    store_tables(spec, timeframe)
+    store_tables(spec, timeframe, keys)
     return TimeframeResult(
         timeframe, len(symbols), processed, date_column, missing, stale
     )
@@ -438,17 +438,48 @@ def _stored_table(path: Path) -> Path:
     return cache_root() / "tables" / path.parent.name / path.name
 
 
-def store_tables(spec: MarketSpec, timeframe: Timeframe) -> None:
+def _scanned_symbols_file(spec: MarketSpec, timeframe: Timeframe) -> Path:
+    return cache_root() / "tables" / "symbols" / f"{spec.file_prefix}-{timeframe.suffix}.txt"
+
+
+def store_tables(
+    spec: MarketSpec, timeframe: Timeframe, symbols: Iterable[str] | None = None
+) -> None:
     """Keep a copy of the timeframe's tables in the data cache.
 
     ``output/{cloud,tkx,chikou}`` is not committed, so in CI the copies in the
-    cache are what a later run that skips this timeframe merges with.
+    cache are what a later run that skips this timeframe merges with. The
+    symbols the scan tried are kept too, so a later run can tell a symbol
+    that is new to the asset list from one that has no data.
     """
     for path in table_paths(spec, timeframe):
         if path.is_file():
             stored = _stored_table(path)
             stored.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, stored)
+    if symbols is not None:
+        record = _scanned_symbols_file(spec, timeframe)
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text("\n".join(sorted(symbols)) + "\n", encoding="utf-8")
+
+
+def unscanned_symbols(spec: MarketSpec, timeframe: Timeframe) -> list[str]:
+    """Asset-list symbols the timeframe's stored tables never tried.
+
+    The merges keep only symbols present on every timeframe, so a symbol
+    added to the asset list would be left out until each skipped timeframe
+    is scanned again. Symbols that were tried and had no data (delisted,
+    stale) do not count: rescanning would not bring them back.
+    """
+    wanted = {symbol.replace("/", "") for symbol in read_symbols(spec.asset_list)}
+    record = _scanned_symbols_file(spec, timeframe)
+    if record.is_file():
+        tried = set(record.read_text(encoding="utf-8").split())
+    else:
+        # Tables stored before the scanned symbols were recorded.
+        table = table_paths(spec, timeframe)[0]
+        tried = set(pd.read_csv(table)["Symbol"].astype(str)) if table.is_file() else set()
+    return sorted(wanted - tried)
 
 
 def restore_tables(spec: MarketSpec, timeframe: Timeframe) -> bool:
@@ -556,27 +587,33 @@ def run(
     from cloud_signal.runners._bootstrap import timed_stage
 
     selected = spec.select(timeframes)
+    # Refresh the asset list first, so new symbols are known before deciding
+    # which timeframes to scan.
+    if update_symbols:
+        with timed_stage(logger, f"{spec.name} symbol refresh"):
+            refresh_symbols(spec)
     if merge and len(selected) < len(spec.timeframes):
-        missing = [
-            t
-            for t in spec.timeframes
-            if t not in selected and not restore_tables(spec, t)
-        ]
-        if missing:
-            logger.info(
-                "%s: no stored tables for %s; scanning them too",
-                spec.name,
-                ", ".join(t.label for t in missing),
-            )
+        missing = []
+        for t in spec.timeframes:
+            if t in selected:
+                continue
+            if not restore_tables(spec, t):
+                logger.info("%s: no stored tables for %s; scanning it too", spec.name, t.label)
+                missing.append(t)
+            elif new := unscanned_symbols(spec, t):
+                logger.info(
+                    "%s: %s not scanned on %s yet; scanning it too",
+                    spec.name,
+                    ", ".join(new),
+                    t.label,
+                )
+                missing.append(t)
         selected = tuple(
             t for t in spec.timeframes if t in selected or t in missing
         )
         complete = True
     else:
         complete = len(selected) == len(spec.timeframes)
-    if update_symbols:
-        with timed_stage(logger, f"{spec.name} symbol refresh"):
-            refresh_symbols(spec)
 
     results = []
     for timeframe in selected:
