@@ -1,0 +1,386 @@
+/* Site-wide look: light and dark themes, text size and the header controls.
+   Load it after a page's own styles. site.js sets data-theme and data-text
+   on <html> before the page paints. */
+
+/* ---------- light (default) ---------- */
+:root {
+    --masthead: #111a22;
+    --masthead-ink: #b8c4cc;
+    --masthead-line: rgba(255, 255, 255, .14);
+    --brand-green: #2a9d8f;
+    --brand-green-hover: #33b3a3;
+    --head: #fafbfc;
+    --line-soft: #eef1f3;
+    --hover: #f7fafb;
+    --code-bg: #f1f4f6;
+    --shadow: rgba(17, 26, 34, .04);
+    --shadow-strong: rgba(17, 26, 34, .18);
+    --tip-bg: #111a22;
+    --tip-ink: #ffffff;
+    --tip-muted: #b8c4cc;
+    --pos-bg: #e8f6ee;
+    --pos-ink: #11713f;
+    --neg-bg: #fcecee;
+    --neg-ink: #b0222f;
+    --neutral-ink: #8a96a0;
+    --disabled-ink: #9aa5ae;
+    --good: #1d7f48;
+    --good-soft: #e5f4ea;
+    --warning: #9a6200;
+    --warning-soft: #fbf1dc;
+    --critical: #b8322a;
+    --critical-soft: #fbe9e7;
+    color-scheme: light;
+}
+
+/* ---------- dark ---------- */
+:root[data-theme="dark"] {
+    --ink: #e6edf2;
+    --ink-2: #c3cdd5;
+    --muted: #8b98a3;
+    --line: #26323b;
+    --line-soft: #1d272e;
+    --line-strong: #34424c;
+    --accent: #4fb3bd;
+    --accent-soft: #10323a;
+    --paper: #0e1418;
+    --surface: #151d23;
+    --head: #182128;
+    --hover: #1a242b;
+    --code-bg: #1f2a32;
+    --masthead: #0a0f13;
+    --masthead-line: rgba(255, 255, 255, .10);
+    --shadow: rgba(0, 0, 0, .35);
+    --shadow-strong: rgba(0, 0, 0, .55);
+    --tip-bg: #243039;
+    --tip-ink: #e6edf2;
+    --tip-muted: #9fb0bc;
+    --pos-bg: #12301f;
+    --pos-ink: #6fd39b;
+    --neg-bg: #3a1a1d;
+    --neg-ink: #f28a8f;
+    --neutral-ink: #6f7c86;
+    --disabled-ink: #5d6a74;
+    --good: #4cc38a;
+    --good-soft: #12301f;
+    --warning: #e0a43a;
+    --warning-soft: #33260e;
+    --critical: #f0776d;
+    --critical-soft: #3a1a1d;
+    --bull: #4a90e2;
+    --bear: #e5625a;
+    --flat: #6f7c86;
+    color-scheme: dark;
+}
+
+/* breadth.html scopes its chart colours to <body>; keep them in step. */
+:root[data-theme="dark"] body {
+    --bull: #4a90e2;
+    --bear: #e5625a;
+    --flat: #6f7c86;
+}
+
+/* ---------- text size ---------- */
+html { font-size: 100%; }
+html[data-text="sm"] { font-size: 93.75%; }
+html[data-text="lg"] { font-size: 112.5%; }
+html[data-text="xl"] { font-size: 125%; }
+
+/* ---------- shared surfaces ---------- */
+.masthead {
+    background: var(--masthead);
+}
+
+/* One header layout for every page: brand, page links on the left, then
+   the display/account controls and Subscribe on the right. These rules
+   load after each page's own styles, so they win. */
+.masthead { color: #fff; }
+
+.masthead .wrap,
+.masthead .masthead-inner {
+    /* Same width on every page, so the header never shifts between pages. */
+    box-sizing: border-box;
+    width: min(1320px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 20px;
+    min-height: 60px;
+}
+
+.masthead .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.masthead .brand-mark { width: 26px; height: 26px; flex: none; }
+
+.masthead .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: auto;
+    font-size: .875rem;
+}
+
+.masthead .site-nav a,
+.masthead .masthead-end .nav-button {
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--masthead-ink);
+    font: 500 .875rem var(--font);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.masthead .site-nav a:hover,
+.masthead .site-nav a:focus-visible,
+.masthead .masthead-end .nav-button:hover,
+.masthead .masthead-end .nav-button:focus-visible {
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+}
+
+.masthead .site-nav a[aria-current="page"] { color: #fff; }
+
+.masthead .masthead-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.masthead .subscribe-link {
+    padding: 7px 14px;
+    border-radius: 8px;
+    background: var(--brand-green);
+    color: #fff;
+    font-size: .84rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.masthead .subscribe-link:hover,
+.masthead .subscribe-link:focus-visible { background: var(--brand-green-hover); }
+
+@media (max-width: 900px) {
+    .masthead .site-nav { display: none; }
+}
+
+@media (max-width: 560px) {
+    .masthead .wrap,
+    .masthead .masthead-inner { width: calc(100% - 24px); }
+    .masthead .brand-name { display: none; }
+    .masthead .subscribe-link { padding: 7px 10px; }
+}
+
+.tip,
+.breadth-tip {
+    background: var(--tip-bg);
+    color: var(--tip-ink);
+    box-shadow: 0 4px 12px var(--shadow-strong);
+}
+
+.tip .tip-head { color: var(--tip-muted); }
+
+:root[data-theme="dark"] .tooltip { box-shadow: 0 4px 14px var(--shadow-strong); }
+
+/* Tables built by hand (front page, breadth, status, Lab) */
+:root[data-theme="dark"] thead th { background: var(--head); }
+:root[data-theme="dark"] tbody tr + tr td { border-top-color: var(--line-soft); }
+:root[data-theme="dark"] tbody tr:hover td,
+:root[data-theme="dark"] details.run > summary:hover { background: var(--hover); }
+:root[data-theme="dark"] .chart .grid-line { stroke: var(--line-soft); }
+:root[data-theme="dark"] .heatmap td.cell.empty { color: var(--disabled-ink); }
+:root[data-theme="dark"] .heatmap tbody tr:hover td.cell:not(.empty) { filter: brightness(1.12); }
+:root[data-theme="dark"] .pill.up { background: #132a45; color: #8cbcf2; }
+:root[data-theme="dark"] .pill.down { background: #3a1a1d; color: #f28a8f; }
+:root[data-theme="dark"] .pill.flat { background: #1f2a32; color: var(--ink-2); }
+:root[data-theme="dark"] .combine-disabled { color: var(--disabled-ink); }
+
+/* SVG marks drawn with a white ring sit on the surface colour instead. */
+:root[data-theme="dark"] svg [stroke="#fff"]:not(.brand-mark *),
+:root[data-theme="dark"] svg [stroke="#ffffff"]:not(.brand-mark *) { stroke: var(--surface); }
+:root[data-theme="dark"] svg [stroke="#cfd7dd"] { stroke: var(--line-strong); }
+:root[data-theme="dark"] svg [fill="#33414d"] { fill: var(--ink-2); }
+:root[data-theme="dark"] svg [fill="#e8f1fc"] { fill: #132a45; }
+:root[data-theme="dark"] svg [fill="#fbeceb"] { fill: #3a1a1d; }
+
+/* ---------- Tabulator scan pages ---------- */
+:root[data-theme="dark"] .tabulator,
+:root[data-theme="dark"] .tabulator .tabulator-tableholder,
+:root[data-theme="dark"] .tabulator .tabulator-tableholder .tabulator-table {
+    background: var(--surface);
+    color: var(--ink-2);
+}
+
+:root[data-theme="dark"] .tabulator { box-shadow: 0 1px 2px var(--shadow); }
+:root[data-theme="dark"] .tabulator-row.tabulator-selectable:hover,
+:root[data-theme="dark"] .tabulator-row:hover { background: var(--hover); }
+:root[data-theme="dark"] .tabulator-row .tabulator-cell { border-right-color: var(--line-soft); }
+:root[data-theme="dark"] .tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-sorter .tabulator-arrow { border-bottom-color: var(--line-strong); }
+:root[data-theme="dark"] .tabulator .tabulator-header .tabulator-col.tabulator-sortable.tabulator-col-sorter-element:hover { background: var(--hover); }
+:root[data-theme="dark"] .tabulator .tabulator-footer .tabulator-page-size option { background: var(--surface); }
+:root[data-theme="dark"] .search-help-dialog { background: var(--surface); box-shadow: 0 20px 50px var(--shadow-strong); }
+:root[data-theme="dark"] .search-help-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+:root[data-theme="dark"] .search-help-dialog code { background: var(--code-bg); }
+:root[data-theme="dark"] .combine-status { border-color: #5a2a2f; background: var(--neg-bg); color: var(--neg-ink); }
+
+:root[data-theme="dark"] .highlight-positive { background-color: var(--pos-bg) !important; color: var(--pos-ink) !important; }
+:root[data-theme="dark"] .highlight-negative { background-color: var(--neg-bg) !important; color: var(--neg-ink) !important; }
+:root[data-theme="dark"] .highlight-neutral { color: var(--neutral-ink) !important; }
+
+/* Form controls the browser draws */
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] input[type="text"],
+:root[data-theme="dark"] input[type="search"] {
+    border-color: var(--line-strong);
+    background-color: var(--surface);
+    color: var(--ink);
+}
+
+/* ---------- header controls (filled in by site.js) ---------- */
+.site-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 4px;
+}
+
+.site-controls[hidden] { display: none; }
+
+.site-controls .ctl-btn {
+    display: inline-grid;
+    place-items: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--masthead-line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--masthead-ink);
+    font: 600 .8rem/1 var(--font);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .15s, border-color .15s, background .15s;
+}
+
+.site-controls .ctl-btn:hover,
+.site-controls .ctl-btn:focus-visible,
+.site-controls .ctl-btn[aria-expanded="true"],
+.site-controls .ctl-btn[aria-current="page"] {
+    border-color: rgba(255, 255, 255, .32);
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+}
+
+.site-controls .ctl-btn:focus-visible { outline: 2px solid var(--brand-green); outline-offset: 2px; }
+
+.site-controls .ctl-btn svg { width: 16px; height: 16px; display: block; }
+
+.site-controls .ctl-account {
+    gap: 6px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.ctl-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--brand-green);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+/* Settings pop-over */
+.ctl-menu-wrap { position: relative; }
+
+.ctl-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    width: 240px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 12px 32px var(--shadow-strong);
+    font-size: .84rem;
+    text-align: left;
+}
+
+.ctl-menu[hidden] { display: none; }
+
+.ctl-menu h3 {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.ctl-menu h3 + .seg { margin-bottom: 14px; }
+.ctl-menu .seg:last-child { margin-bottom: 0; }
+
+.seg {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+}
+
+.ctl-menu .seg button {
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-2);
+    font: 500 .8rem/1.1 var(--font);
+    cursor: pointer;
+}
+
+.ctl-menu .seg button:hover { color: var(--ink); }
+
+.ctl-menu .seg button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--accent);
+    font-weight: 700;
+    box-shadow: 0 1px 2px var(--shadow-strong);
+}
+
+.ctl-menu .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.ctl-menu .seg .size-sm { font-size: .72rem; }
+.ctl-menu .seg .size-md { font-size: .84rem; }
+.ctl-menu .seg .size-lg { font-size: .96rem; }
+.ctl-menu .seg .size-xl { font-size: 1.08rem; }
+
+@media (max-width: 560px) {
+    .ctl-account .ctl-label { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-controls .ctl-btn { transition: none; }
+}

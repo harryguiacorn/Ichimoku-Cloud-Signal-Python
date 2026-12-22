@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account | Apex Investor System</title>
+    <meta name="description" content="Log in to or create an Apex Investor System account.">
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/x-icon" href="../favicon/favicon.ico">
+    <script src="../assets/site.js"></script>
+    <link rel="stylesheet" href="account.css">
+    <link rel="stylesheet" href="../assets/site.css">
+</head>
+
+<body>
+    <header class="masthead">
+        <div class="wrap">
+            <a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+            <nav class="site-nav" aria-label="Site">
+                <a href="../screener.html">Screener</a>
+                <a href="../breadth.html">Breadth</a>
+                <a href="../lab/">Lab</a>
+                <a href="../status.html">Status</a>
+            </nav>
+            <div class="masthead-end">
+                <div data-site-controls></div>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <!-- Shown until site.js has a Supabase project URL and anon key. -->
+        <section class="card" id="view-off" hidden aria-labelledby="off-title">
+            <h1 id="off-title">Accounts are coming soon</h1>
+            <p class="sub">Sign-up isn't open yet. Every page on the site is free to use without an account.</p>
+            <a class="secondary" href="../screener.html" style="display:inline-block;text-decoration:none">Go to the screener</a>
+        </section>
+
+        <section class="card" id="view-loading" aria-live="polite">
+            <p class="sub" style="margin:0">Loading your account…</p>
+        </section>
+
+        <section class="card" id="view-out" hidden aria-labelledby="out-title">
+            <h1 id="out-title">Welcome</h1>
+            <p class="sub">Log in or create a free account. All content stays open while subscriptions are set up.</p>
+
+            <div class="tabs" role="tablist" aria-label="Account">
+                <button type="button" role="tab" id="tab-login" aria-controls="form-login" aria-selected="true">Log in</button>
+                <button type="button" role="tab" id="tab-signup" aria-controls="form-signup" aria-selected="false" tabindex="-1">Create account</button>
+            </div>
+
+            <form id="form-login" role="tabpanel" aria-labelledby="tab-login" novalidate>
+                <label>Email
+                    <input type="email" name="email" autocomplete="email" required>
+                </label>
+                <label>Password
+                    <input type="password" name="password" autocomplete="current-password" required>
+                </label>
+                <button type="button" class="link-button" data-show="form-forgot">Forgot password?</button>
+                <p class="message" role="alert" hidden></p>
+                <button type="submit" class="primary">Log in</button>
+            </form>
+
+            <form id="form-signup" role="tabpanel" aria-labelledby="tab-signup" novalidate hidden>
+                <label>Email
+                    <input type="email" name="email" autocomplete="email" required>
+                </label>
+                <label>Password
+                    <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+                </label>
+                <p class="hint">At least 8 characters.</p>
+                <p class="message" role="alert" hidden></p>
+                <button type="submit" class="primary">Create account</button>
+            </form>
+
+            <form id="form-forgot" novalidate hidden aria-label="Reset password">
+                <p class="sub" style="margin:0">Enter your email and we'll send a link to set a new password.</p>
+                <label>Email
+                    <input type="email" name="email" autocomplete="email" required>
+                </label>
+                <p class="message" role="alert" hidden></p>
+                <button type="submit" class="primary">Send reset link</button>
+                <button type="button" class="link-button" data-show="form-login">Back to log in</button>
+            </form>
+        </section>
+
+        <section class="card" id="view-in" hidden aria-labelledby="in-title">
+            <h1 id="in-title">Your account</h1>
+            <p class="sub">You're signed in.</p>
+            <dl class="profile">
+                <div><dt>Email</dt><dd id="me-email"></dd></div>
+                <div><dt>Plan</dt><dd><span class="plan-badge" id="me-plan">Free</span></dd></div>
+                <div><dt>Member since</dt><dd id="me-since"></dd></div>
+            </dl>
+            <p class="message" role="alert" hidden></p>
+            <button type="button" class="secondary" id="sign-out" style="width:100%">Sign out</button>
+            <p class="note" id="me-plan-note"></p>
+        </section>
+    </main>
+
+    <footer>For research only, not investment advice.</footer>
+
+    <script src="../assets/auth.js"></script>
+    <script>
+        (() => {
+            const $ = id => document.getElementById(id);
+            const views = ["view-off", "view-loading", "view-out", "view-in"];
+            const show = id => views.forEach(view => { $(view).hidden = view !== id; });
+
+            const say = (form, text, kind = "error") => {
+                const box = form.querySelector(".message");
+                box.textContent = text || "";
+                box.className = `message ${kind}`;
+                box.hidden = !text;
+            };
+            const busy = (form, on) => {
+                const submit = form.querySelector("[type=submit]");
+                submit.disabled = on;
+            };
+            const validEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+            /* ---------- tabs and sub-forms ---------- */
+            const tabs = [$("tab-login"), $("tab-signup")];
+            const forms = ["form-login", "form-signup", "form-forgot"].map($);
+            const showForm = id => {
+                forms.forEach(form => { form.hidden = form.id !== id; say(form, ""); });
+                tabs.forEach(tab => {
+                    const on = tab.getAttribute("aria-controls") === id;
+                    tab.setAttribute("aria-selected", String(on));
+                    tab.tabIndex = on ? 0 : -1;
+                });
+                const first = $(id).querySelector("input");
+                if (first) first.focus();
+            };
+            tabs.forEach((tab, index) => {
+                tab.addEventListener("click", () => showForm(tab.getAttribute("aria-controls")));
+                tab.addEventListener("keydown", event => {
+                    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+                    event.preventDefault();
+                    const next = tabs[(index + 1) % tabs.length];
+                    next.focus();
+                    showForm(next.getAttribute("aria-controls"));
+                });
+            });
+            document.querySelectorAll("[data-show]").forEach(button => {
+                button.addEventListener("click", () => showForm(button.dataset.show));
+            });
+            if (location.hash === "#signup") showForm("form-signup");
+
+            /* ---------- signed-in view ---------- */
+            const renderUser = user => {
+                const plan = Auth.planOf(user);
+                $("me-email").textContent = user.email || "–";
+                $("me-plan").textContent = Auth.PLANS[plan].name;
+                $("me-plan-note").textContent = Auth.PLANS[plan].note;
+                const since = Date.parse(user.created_at);
+                $("me-since").textContent = since ? new Date(since).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "–";
+                show("view-in");
+            };
+            const render = session => (session && session.user ? renderUser(session.user) : show("view-out"));
+
+            if (!Auth.configured) { show("view-off"); return; }
+
+            Auth.ready
+                .then(() => Auth.session())
+                .then(render)
+                .catch(error => {
+                    show("view-out");
+                    say($("form-login"), error.message || "The sign-in service could not be reached.");
+                });
+            Auth.onChange((event, session) => {
+                render(session);
+                if (window.Site) Site.refreshAccount();
+                if (event === "SIGNED_IN" || event === "SIGNED_OUT") location.hash = "";
+            });
+
+            /* ---------- forms ---------- */
+            $("form-login").addEventListener("submit", async event => {
+                event.preventDefault();
+                const form = event.currentTarget;
+                const email = form.email.value.trim(), password = form.password.value;
+                if (!validEmail(email) || !password) { say(form, "Enter your email and password."); return; }
+                busy(form, true);
+                const { error } = await Auth.signIn(email, password);
+                busy(form, false);
+                if (error) say(form, error.message === "Invalid login credentials" ? "That email and password don't match an account." : error.message);
+            });
+
+            $("form-signup").addEventListener("submit", async event => {
+                event.preventDefault();
+                const form = event.currentTarget;
+                const email = form.email.value.trim(), password = form.password.value;
+                if (!validEmail(email)) { say(form, "Enter a valid email address."); return; }
+                if (password.length < 8) { say(form, "Use a password of at least 8 characters."); return; }
+                busy(form, true);
+                const { data, error } = await Auth.signUp(email, password);
+                busy(form, false);
+                if (error) { say(form, error.message); return; }
+                if (!data.session) {
+                    form.reset();
+                    say(form, `Check ${email} for a link to confirm your account.`, "ok");
+                }
+            });
+
+            $("form-forgot").addEventListener("submit", async event => {
+                event.preventDefault();
+                const form = event.currentTarget;
+                const email = form.email.value.trim();
+                if (!validEmail(email)) { say(form, "Enter a valid email address."); return; }
+                busy(form, true);
+                const { error } = await Auth.sendReset(email);
+                busy(form, false);
+                // Same reply whether or not the address has an account.
+                say(form, error ? error.message : `If ${email} has an account, a reset link is on its way.`, error ? "error" : "ok");
+            });
+
+            $("sign-out").addEventListener("click", async () => {
+                const { error } = await Auth.signOut();
+                if (error) say($("view-in"), error.message);
+            });
+        })();
+    </script>
+</body>
+
+</html>

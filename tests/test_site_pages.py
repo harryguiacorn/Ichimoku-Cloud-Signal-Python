@@ -70,7 +70,25 @@ def test_site_page_is_written_to_scans_folder(tmp_path):
     page = tmp_path / "scans" / "sp500" / "chikou.html"
     assert page.exists()
     assert not (sum_dir / "SPX500-chikou-merged.csv.tabulator.html").exists()
-    assert 'href="../../css/scan-page.css"' in page.read_text(encoding="utf-8")
+    html = page.read_text(encoding="utf-8")
+    assert 'href="../../css/scan-page.css"' in html
+    # Theme and text size: site.js runs in <head>, site.css loads after the page styles.
+    assert '<script src="../../assets/site.js"></script>' in html.split("</head>")[0]
+    assert html.index("../../css/scan-page.css") < html.index("../../assets/site.css")
+
+
+def test_every_site_page_loads_the_shared_theme():
+    root = Path(__file__).resolve().parents[1]
+    pages = [
+        "index.html", "screener.html", "breadth.html", "status.html", "combined.html",
+        *sorted(str(p.relative_to(root)) for p in (root / "lab").glob("*.html")),
+        *sorted(str(p.relative_to(root)) for p in (root / "account").glob("*.html")),
+        *sorted(str(p.relative_to(root)) for p in (root / "scans").glob("*/*.html")),
+    ]
+    for page in pages:
+        head = (root / page).read_text(encoding="utf-8").split("</head>")[0]
+        assert "assets/site.js" in head, page
+        assert "assets/site.css" in head, page
 
 
 def test_every_market_has_the_scores_the_breadth_charts_read():

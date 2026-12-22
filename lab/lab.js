@@ -106,18 +106,38 @@ const Lab = (() => {
         const c = (x, y) => Math.round(x + (y - x) * t).toString(16).padStart(2, "0");
         return `#${c(ra, rb)}${c(ga, gb)}${c(ba, bb)}`;
     };
-    const BULL = "#2370cd", BEAR = "#d6453d", MID = "#efefef";
+    const BULL = "#2370cd", BEAR = "#d6453d";
+    // The neutral midpoint follows the site theme (site.js sets data-theme).
+    const mid = () => (document.documentElement.dataset.theme === "dark" ? "#2a3339" : "#efefef");
     // Diverging blue <-> gray <-> red for a % bullish value (50 = neutral).
     const divergingFill = value => {
         if (value === null || !Number.isFinite(value)) return null;
         const t = Math.max(-1, Math.min(1, (value - 50) / 50));
-        return t >= 0 ? mix(MID, BULL, t) : mix(MID, BEAR, -t);
+        return t >= 0 ? mix(mid(), BULL, t) : mix(mid(), BEAR, -t);
     };
     const inkOn = fill => {
         const [r, g, b] = hexToRgb(fill).map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
         return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? "#111a22" : "#ffffff";
     };
     const SERIES = ["#257de0", "#f47230", "#00b894"];
+
+    // Colour a heatmap cell from its value, and keep it in step with the theme.
+    const paintHeat = (node, value) => {
+        const fill = divergingFill(value);
+        node.dataset.heat = String(value);
+        node.style.background = fill;
+        node.style.color = inkOn(fill);
+        return node;
+    };
+    const paintRamp = node => {
+        node.dataset.heatRamp = "";
+        node.style.background = `linear-gradient(90deg, ${[0, 25, 50, 75, 100].map(divergingFill).join(", ")})`;
+        return node;
+    };
+    document.addEventListener("site:themechange", () => {
+        document.querySelectorAll("[data-heat]").forEach(node => paintHeat(node, Number(node.dataset.heat)));
+        document.querySelectorAll("[data-heat-ramp]").forEach(paintRamp);
+    });
 
     /* ---------- tooltip ---------- */
     let tip;
@@ -504,7 +524,7 @@ const Lab = (() => {
         IS_LOCAL, PAGE_EXT, ROOT, el, svgEl, scanHref, pageHref,
         loadJSON, loadCsv, loadMarkets, loadConfig, loadHistory, num,
         formatDate, formatUpdated, signed, pct, fixed,
-        divergingFill, inkOn, mix, BULL, BEAR, SERIES,
+        divergingFill, inkOn, paintHeat, paintRamp, mix, BULL, BEAR, SERIES,
         showTip, hideTip, withTip, lineChart, upDownBars, scatter,
         renderNav, fillMarketSelect, allMarkets, failMessage, rangeStart, percentileRank, lastValue, extent
     };

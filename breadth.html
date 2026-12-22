@@ -6,7 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Market Breadth | Apex Investor System</title>
     <meta name="description" content="How each market's symbols split between bullish and bearish Ichimoku Cloud, TK Cross and Chikou scores, on 1H, 1D and across timeframes.">
+    <meta name="color-scheme" content="light dark">
     <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
+    <script src="assets/site.js"></script>
     <style>
         :root {
             --ink: #111a22;
@@ -30,7 +32,7 @@
             margin: 0;
             color: var(--ink);
             background: var(--paper);
-            font: 15px/1.5 var(--font);
+            font: .9375rem/1.5 var(--font);
             -webkit-font-smoothing: antialiased;
         }
 
@@ -539,29 +541,29 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="assets/site.css">
 </head>
 
 <body>
     <header class="masthead">
         <div class="wrap">
-            <a class="brand" href="index.html">
-                <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
-                    <rect width="26" height="26" rx="6" fill="#2a9d8f" />
-                    <path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                Apex Investor System
-            </a>
-            <nav aria-label="Site links">
-                <a class="quiet-link" href="index.html">Market scans</a>
-                <a class="quiet-link" href="lab/">Lab</a>
-                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+            <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+            <nav class="site-nav" aria-label="Site">
+                <a href="screener.html">Screener</a>
+                <a href="breadth.html" aria-current="page">Breadth</a>
+                <a href="lab/">Lab</a>
+                <a href="status.html">Status</a>
             </nav>
+            <div class="masthead-end">
+                <div data-site-controls></div>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+            </div>
         </div>
     </header>
 
     <main class="wrap">
         <section class="intro">
-            <p class="back"><a href="index.html">&larr; Market scans</a></p>
+            <p class="back"><a href="screener.html">&larr; Screener</a></p>
             <h1>Market breadth</h1>
             <p class="lede">How each market's symbols split between bullish and bearish Cloud, TK Cross and Chikou scores, on every timeframe from 1H to 1M.</p>
         </section>

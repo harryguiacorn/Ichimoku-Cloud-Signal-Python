@@ -4,9 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Apex Investor System | Tabulator</title>
+    <title>Screener | Apex Investor System</title>
     <meta name="description" content="Daily Ichimoku Cloud, TK Cross and Chikou scans across global markets, sectors and ETFs.">
+    <meta name="color-scheme" content="light dark">
     <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
+    <script src="assets/site.js"></script>
     <style>
         :root {
             --ink: #111a22;
@@ -18,42 +20,43 @@
             --accent-soft: #e6f2f3;
             --paper: #f5f7f8;
             --surface: #ffffff;
-            --radius: 10px;
+            --radius: 12px;
             --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
             color: var(--ink);
             background: var(--paper);
-            font: 15px/1.5 var(--font);
+            font: .9375rem/1.5 var(--font);
             -webkit-font-smoothing: antialiased;
         }
 
-        a {
-            color: var(--accent);
-        }
+        a { color: var(--accent); }
 
         .wrap {
             width: min(1080px, calc(100% - 40px));
             margin: 0 auto;
         }
 
-        /* Masthead */
-        .masthead {
-            background: var(--ink);
-            color: #fff;
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
         }
+
+        /* ---------- masthead ---------- */
+        .masthead { color: #fff; }
 
         .masthead .wrap {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 16px;
+            gap: 20px;
             min-height: 60px;
         }
 
@@ -66,209 +69,266 @@
             font-size: 1.02rem;
             letter-spacing: .01em;
             text-decoration: none;
+            white-space: nowrap;
         }
 
-        .brand-mark {
-            width: 26px;
-            height: 26px;
-            flex: none;
-        }
+        .brand-mark { width: 26px; height: 26px; flex: none; }
 
-        .masthead nav {
+        .site-nav {
             display: flex;
             align-items: center;
-            gap: 18px;
+            gap: 4px;
+            margin-right: auto;
             font-size: .875rem;
         }
 
-        .masthead .quiet-link {
-            color: #b8c4cc;
+        .site-nav a {
+            color: var(--masthead-ink);
+            padding: 6px 10px;
+            border-radius: 6px;
             text-decoration: none;
         }
 
-        .masthead .quiet-link:hover,
-        .masthead .quiet-link:focus-visible {
-            color: #fff;
+        .site-nav a:hover,
+        .site-nav a:focus-visible { color: #fff; background: rgba(255, 255, 255, .06); }
+
+        .masthead-end {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .subscribe-link {
             padding: 7px 14px;
-            border-radius: 6px;
-            background: #2a9d8f;
+            border-radius: 8px;
+            background: var(--brand-green);
             color: #fff;
+            font-size: .84rem;
             font-weight: 600;
             text-decoration: none;
             white-space: nowrap;
         }
 
         .subscribe-link:hover,
-        .subscribe-link:focus-visible {
-            background: #33b3a3;
-        }
+        .subscribe-link:focus-visible { background: var(--brand-green-hover); }
 
-        /* Site status strip */
-        .status-strip {
-            border-bottom: 1px solid var(--line);
-            background: var(--surface);
-            font-size: .84rem;
-        }
-
-        .status-strip[hidden] {
-            display: none;
-        }
-
-        .status-strip a {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-height: 40px;
-            color: var(--ink-2);
-            text-decoration: none;
-        }
-
-        .status-strip a:hover .status-more,
-        .status-strip a:focus-visible .status-more {
-            text-decoration: underline;
-        }
-
-        .status-dot {
+        /* ---------- hero ---------- */
+        .hero {
             display: grid;
-            place-items: center;
-            width: 18px;
-            height: 18px;
-            flex: none;
-            border-radius: 50%;
-            background: #9aa5ae;
-            color: #fff;
-            font-size: .66rem;
-            font-weight: 800;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: end;
+            gap: 20px 32px;
+            padding: 40px 0 28px;
         }
 
-        .status-strip[data-state="good"] .status-dot {
-            background: #1d7f48;
-        }
-
-        .status-strip[data-state="warning"] .status-dot {
-            background: #9a6200;
-        }
-
-        .status-strip[data-state="critical"] .status-dot {
-            background: #b8322a;
-        }
-
-        .status-text strong {
-            color: var(--ink);
-        }
-
-        .status-detail {
-            color: var(--muted);
-        }
-
-        .status-more {
-            margin-left: auto;
+        .eyebrow {
+            margin: 0 0 10px;
             color: var(--accent);
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .status-more::after {
-            content: " \2192";
-        }
-
-        /* Intro */
-        .intro {
-            padding: 36px 0 20px;
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
         }
 
         h1 {
             margin: 0;
-            font-size: clamp(1.6rem, 3.5vw, 2.1rem);
-            line-height: 1.15;
-            letter-spacing: -.015em;
+            font-size: clamp(1.7rem, 3.6vw, 2.35rem);
+            line-height: 1.12;
+            letter-spacing: -.02em;
         }
 
         .lede {
-            max-width: 720px;
-            margin: 8px 0 0;
+            max-width: 600px;
+            margin: 10px 0 0;
             color: var(--muted);
-            font-size: 1rem;
+            font-size: 1.02rem;
         }
 
-        .breadth-link {
+        .facts {
+            display: flex;
+            gap: 28px;
+            margin: 0;
+        }
+
+        .facts div { min-width: 64px; }
+
+        .facts dt {
+            color: var(--muted);
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        .facts dd {
+            margin: 2px 0 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -.01em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status-pill {
             display: inline-flex;
             align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+            padding: 5px 12px 5px 8px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--ink-2);
+            font-size: .82rem;
+            text-decoration: none;
+        }
+
+        .status-pill[hidden] { display: none; }
+
+        .status-pill:hover,
+        .status-pill:focus-visible { border-color: var(--accent); }
+
+        .status-dot {
+            display: grid;
+            place-items: center;
+            width: 16px;
+            height: 16px;
+            flex: none;
+            border-radius: 50%;
+            background: var(--muted);
+            color: #fff;
+            font-size: .6rem;
+            font-weight: 800;
+        }
+
+        .status-pill[data-state="good"] .status-dot { background: var(--good); }
+        .status-pill[data-state="warning"] .status-dot { background: var(--warning); }
+        .status-pill[data-state="critical"] .status-dot { background: var(--critical); }
+        :root[data-theme="dark"] .status-dot { color: var(--paper); }
+
+        .status-pill .status-detail { color: var(--muted); }
+
+        /* ---------- tools ---------- */
+        .tools {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 12px;
-            margin-top: 14px;
-            padding: 9px 14px;
+            margin: 0 0 36px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .tool {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            height: 100%;
+            padding: 16px 18px;
             border: 1px solid var(--line);
             border-radius: var(--radius);
             background: var(--surface);
             color: var(--muted);
             font-size: .84rem;
             text-decoration: none;
+            transition: border-color .15s, box-shadow .15s;
         }
 
-        .breadth-link svg {
-            width: 28px;
-            height: 18px;
-            flex: none;
-        }
-
-        .breadth-link strong {
-            margin-right: 6px;
-            color: var(--ink);
-        }
-
-        .breadth-link::after {
-            content: "\2192";
-            color: var(--accent);
-            font-weight: 600;
-        }
-
-        .breadth-link:hover,
-        .breadth-link:focus-visible {
+        .tool:hover,
+        .tool:focus-visible {
             border-color: var(--accent);
-            background: var(--accent-soft);
+            box-shadow: 0 2px 10px var(--shadow);
         }
 
-        /* Scan legend */
-        .legend {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            margin: 0;
-            padding: 0;
-            list-style: none;
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            background: var(--surface);
-        }
+        .tool svg { width: 34px; height: 34px; flex: none; }
 
-        .legend li {
-            padding: 14px 18px;
-            border-left: 1px solid var(--line);
-            font-size: .84rem;
-            color: var(--muted);
-            line-height: 1.45;
-        }
-
-        .legend li:first-child {
-            border-left: 0;
-        }
-
-        .legend strong {
+        .tool strong {
             display: block;
             margin-bottom: 2px;
             color: var(--ink);
-            font-size: .875rem;
+            font-size: .92rem;
         }
 
-        /* Combined picker */
+        .tool strong::after {
+            content: " \2192";
+            color: var(--accent);
+        }
+
+        /* ---------- scan directory ---------- */
+        .directory-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px 24px;
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            letter-spacing: -.01em;
+        }
+
+        .directory-head p {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: .84rem;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 20px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-bottom: 0;
+            border-radius: var(--radius) var(--radius) 0 0;
+            background: var(--head);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tabs button {
+            padding: 6px 12px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--ink-2);
+            font: 600 .84rem var(--font);
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .tabs button:hover { color: var(--ink); background: var(--hover); }
+
+        .tabs button[aria-selected="true"] {
+            border-color: var(--line);
+            background: var(--surface);
+            color: var(--accent);
+            box-shadow: 0 1px 2px var(--shadow);
+        }
+
+        .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+        .tabs .tab-count {
+            margin-left: 6px;
+            color: var(--muted);
+            font-weight: 500;
+            font-size: .75rem;
+        }
+
         .combine-picker {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 8px 10px;
-            margin: 14px 0 0;
+            gap: 6px 8px;
+            margin: 0;
             padding: 0;
             border: 0;
         }
@@ -277,15 +337,12 @@
             float: left;
             margin-right: 4px;
             padding: 0;
-            color: var(--ink-2);
-            font-size: .875rem;
+            color: var(--muted);
+            font-size: .8rem;
             font-weight: 600;
         }
 
-        .chip {
-            position: relative;
-            cursor: pointer;
-        }
+        .chip { position: relative; cursor: pointer; }
 
         .chip input {
             position: absolute;
@@ -297,20 +354,20 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 5px 12px;
+            padding: 3px 10px;
             border: 1px solid var(--line-strong);
             border-radius: 999px;
             background: var(--surface);
             color: var(--ink-2);
-            font-size: .84rem;
+            font-size: .8rem;
             font-weight: 500;
             transition: background .15s, border-color .15s, color .15s;
         }
 
         .chip span::before {
             content: "";
-            width: 12px;
-            height: 12px;
+            width: 11px;
+            height: 11px;
             border: 1.5px solid var(--line-strong);
             border-radius: 3px;
             background: var(--surface) center / 9px no-repeat;
@@ -328,52 +385,20 @@
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
         }
 
-        .chip input:focus-visible + span {
-            outline: 2px solid var(--accent);
-            outline-offset: 2px;
-        }
-
-        .combine-hint {
-            margin: 0;
-            color: var(--muted);
-            font-size: .8rem;
-        }
-
-        /* Scan tables */
-        .scan-section {
-            margin-top: 32px;
-        }
-
-        .section-head {
-            display: flex;
-            align-items: baseline;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        h2 {
-            margin: 0;
-            font-size: 1.05rem;
-            letter-spacing: -.005em;
-        }
-
-        .count {
-            color: var(--muted);
-            font-size: .8rem;
-        }
+        .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 
         .table-card {
             overflow-x: auto;
             border: 1px solid var(--line);
-            border-radius: var(--radius);
+            border-radius: 0 0 var(--radius) var(--radius);
             background: var(--surface);
-            box-shadow: 0 1px 2px rgba(17, 26, 34, .04);
+            box-shadow: 0 1px 2px var(--shadow);
             scrollbar-width: thin;
         }
 
         table {
             width: 100%;
-            min-width: 640px;
+            min-width: 620px;
             border-collapse: separate;
             border-spacing: 0;
             font-size: .9rem;
@@ -381,16 +406,16 @@
 
         th,
         td {
-            padding: 8px 16px;
+            padding: 9px 16px;
             text-align: left;
             white-space: nowrap;
         }
 
         thead th {
             border-bottom: 1px solid var(--line);
-            background: #fafbfc;
+            background: var(--surface);
             color: var(--muted);
-            font-size: .72rem;
+            font-size: .7rem;
             font-weight: 600;
             letter-spacing: .06em;
             text-transform: uppercase;
@@ -398,17 +423,12 @@
 
         thead th:not(:first-child),
         tbody td:not(:first-child) {
-            width: 15%;
+            width: 14%;
             text-align: center;
         }
 
-        tbody tr + tr td {
-            border-top: 1px solid #eef1f3;
-        }
-
-        tbody tr:hover td {
-            background: #f7fafb;
-        }
+        tbody tr + tr td { border-top: 1px solid var(--line-soft); }
+        tbody tr:hover td { background: var(--hover); }
 
         tbody td:first-child {
             position: sticky;
@@ -423,24 +443,21 @@
             min-width: 44px;
             margin-right: 8px;
             color: var(--muted);
-            font-size: .78rem;
+            font-size: .76rem;
             font-weight: 600;
             font-variant-numeric: tabular-nums;
         }
 
         .open-link {
             display: inline-block;
-            padding: 2px 10px;
-            border: 1px solid transparent;
-            border-radius: 6px;
+            padding: 3px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
             color: var(--accent);
-            font-size: .84rem;
+            font-size: .8rem;
             font-weight: 600;
             text-decoration: none;
-        }
-
-        .open-link::after {
-            content: " \2192";
+            transition: background .15s, border-color .15s;
         }
 
         .open-link:hover,
@@ -449,142 +466,240 @@
             background: var(--accent-soft);
         }
 
-        .combine-disabled {
-            color: #9aa5ae;
-            font-size: .8rem;
+        .combine-disabled { color: var(--disabled-ink); font-size: .78rem; }
+
+        .load-note { padding: 18px 16px; color: var(--muted); }
+
+        /* ---------- explainer ---------- */
+        .explainer {
+            margin-top: 28px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
         }
 
+        .explainer summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            font-weight: 600;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .explainer summary::-webkit-details-marker { display: none; }
+
+        .explainer summary::after {
+            content: "+";
+            color: var(--accent);
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .explainer[open] summary::after { content: "\2212"; }
+
+        .explainer summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius); }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            margin: 0;
+            padding: 0 0 4px;
+            list-style: none;
+            border-top: 1px solid var(--line);
+        }
+
+        .legend li {
+            padding: 14px 18px;
+            border-left: 1px solid var(--line);
+            color: var(--muted);
+            font-size: .84rem;
+            line-height: 1.45;
+        }
+
+        .legend li:first-child { border-left: 0; }
+
+        .legend strong {
+            display: block;
+            margin-bottom: 2px;
+            color: var(--ink);
+            font-size: .875rem;
+        }
+
+        /* ---------- footer ---------- */
         footer {
-            margin: 40px 0 32px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px 24px;
+            margin: 44px 0 32px;
             padding-top: 16px;
             border-top: 1px solid var(--line);
             color: var(--muted);
-            font-size: .78rem;
+            font-size: .8rem;
         }
 
-        @media (max-width: 820px) {
-            .legend {
-                grid-template-columns: repeat(2, 1fr);
-            }
+        footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
+        footer a { color: var(--muted); text-decoration: none; }
+        footer a:hover, footer a:focus-visible { color: var(--accent); text-decoration: underline; }
 
-            .legend li:nth-child(3) {
-                border-left: 0;
-            }
+        @media (max-width: 900px) {
+            .site-nav { display: none; }
+            .masthead .wrap { justify-content: space-between; }
+            .brand { margin-right: auto; }
+            .legend { grid-template-columns: repeat(2, 1fr); }
+            .legend li:nth-child(3) { border-left: 0; }
+            .legend li:nth-child(n+3) { border-top: 1px solid var(--line); }
+        }
 
-            .legend li:nth-child(n+3) {
-                border-top: 1px solid var(--line);
-            }
+        @media (max-width: 720px) {
+            .hero { grid-template-columns: 1fr; padding-top: 28px; }
+            .tools { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 560px) {
-            .wrap {
-                width: calc(100% - 24px);
-            }
+            .wrap { width: calc(100% - 24px); }
+            .brand-name { display: none; }
+            .subscribe-link { padding: 7px 10px; }
+            .facts { gap: 20px; }
+            .facts dd { font-size: 1.25rem; }
+            .status-pill .status-detail { display: none; }
+            .legend { grid-template-columns: 1fr; }
+            .legend li { border-left: 0; }
+            .legend li + li { border-top: 1px solid var(--line); }
+            th, td { padding: 9px 12px; }
+        }
 
-            .masthead .quiet-link {
-                display: none;
-            }
-
-            .masthead .quiet-link.lab-link {
-                display: inline;
-            }
-
-            .brand {
-                font-size: .95rem;
-            }
-
-            .status-detail {
-                display: none;
-            }
-
-            .intro {
-                padding-top: 24px;
-            }
-
-            .legend {
-                grid-template-columns: 1fr;
-            }
-
-            .legend li {
-                border-left: 0;
-            }
-
-            .legend li + li {
-                border-top: 1px solid var(--line);
-            }
-
-            th,
-            td {
-                padding: 9px 12px;
-            }
+        @media (prefers-reduced-motion: reduce) {
+            .tool, .open-link, .chip span { transition: none; }
         }
     </style>
+    <link rel="stylesheet" href="assets/site.css">
 </head>
 
 <body>
     <header class="masthead">
         <div class="wrap">
-            <a class="brand" href="index.html">
-                <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
-                    <rect width="26" height="26" rx="6" fill="#2a9d8f" />
-                    <path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                Apex Investor System
-            </a>
-            <nav aria-label="Site links">
-                <a class="quiet-link" href="breadth.html">Market breadth</a>
-                <a class="quiet-link lab-link" href="lab/">Lab</a>
-                <a class="quiet-link" href="index_legacy.html">Legacy index</a>
-                <a class="quiet-link" href="status.html">Status</a>
-                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822" data-formkit-toggle="fdcdb5aa03">Subscribe</a>
+            <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+            <nav class="site-nav" aria-label="Site">
+                <a href="screener.html" aria-current="page">Screener</a>
+                <a href="breadth.html">Breadth</a>
+                <a href="lab/">Lab</a>
+                <a href="status.html">Status</a>
             </nav>
+            <div class="masthead-end">
+                <div data-site-controls></div>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822" data-formkit-toggle="fdcdb5aa03">Subscribe</a>
+            </div>
         </div>
     </header>
 
-    <div class="status-strip" id="status-strip" data-state="unknown" hidden>
-        <a class="wrap" href="status.html">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span class="status-text"></span>
-            <span class="status-more">Site status</span>
-        </a>
-    </div>
-
     <main class="wrap">
-        <section class="intro">
-            <h1>Ichimoku market scans</h1>
-            <p class="lede">Cloud, TK Cross and Chikou signals for global markets, sectors and ETFs, from 1H to 1M.</p>
-            <a class="breadth-link" href="breadth.html">
-                <svg viewBox="0 0 28 18" aria-hidden="true">
-                    <rect x="1" y="11" width="3" height="6" rx="1" fill="#d6453d" />
-                    <rect x="6" y="5" width="3" height="12" rx="1" fill="#d6453d" />
-                    <rect x="11" y="9" width="3" height="8" rx="1" fill="#9aa5ae" />
-                    <rect x="16" y="2" width="3" height="15" rx="1" fill="#2370cd" />
-                    <rect x="21" y="7" width="3" height="10" rx="1" fill="#2370cd" />
-                </svg>
-                <span><strong>Market breadth</strong> How each market's symbols split between bullish and bearish Cloud Scores</span>
-            </a>
+        <section class="hero" aria-labelledby="page-title">
+            <div>
+                <p class="eyebrow">Ichimoku screener</p>
+                <h1 id="page-title">Every market against the cloud</h1>
+                <p class="lede">Cloud, TK Cross and Chikou signals for global indices, US sectors and ETFs, from the hourly to the monthly chart.</p>
+                <a class="status-pill" id="status-pill" href="status.html" data-state="unknown" hidden>
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-text"></span>
+                </a>
+            </div>
+            <dl class="facts" id="facts" aria-label="Coverage">
+                <div><dt>Universes</dt><dd id="fact-universes">–</dd></div>
+                <div><dt>Scans</dt><dd>3</dd></div>
+                <div><dt>Timeframes</dt><dd>1H–1M</dd></div>
+            </dl>
         </section>
 
-        <ul class="legend" aria-label="What each scan shows">
-            <li><strong>Cloud</strong>Price relative to the Ichimoku cloud.</li>
-            <li><strong>TK Cross</strong>Tenkan-sen / Kijun-sen crossover momentum.</li>
-            <li><strong>Chikou</strong>The lagging line against past price.</li>
-            <li><strong>Combined</strong>Score Sums of the scans you choose, in one table.</li>
+        <ul class="tools" aria-label="Tools">
+            <li>
+                <a class="tool" href="breadth.html">
+                    <svg viewBox="0 0 34 34" aria-hidden="true">
+                        <rect width="34" height="34" rx="8" fill="var(--accent-soft)" />
+                        <rect x="7" y="17" width="3.5" height="10" rx="1" fill="var(--bear, #d6453d)" />
+                        <rect x="12.5" y="12" width="3.5" height="15" rx="1" fill="var(--bear, #d6453d)" />
+                        <rect x="18" y="15" width="3.5" height="12" rx="1" fill="var(--flat, #9aa5ae)" />
+                        <rect x="23.5" y="8" width="3.5" height="19" rx="1" fill="var(--bull, #2370cd)" />
+                    </svg>
+                    <span><strong>Market breadth</strong>How each market splits between bullish and bearish Cloud Scores.</span>
+                </a>
+            </li>
+            <li>
+                <a class="tool" href="lab/">
+                    <svg viewBox="0 0 34 34" aria-hidden="true">
+                        <rect width="34" height="34" rx="8" fill="var(--accent-soft)" />
+                        <path d="M8 24 L13.5 17 L18 20.5 L26 10" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="26" cy="10" r="2.4" fill="var(--accent)" />
+                    </svg>
+                    <span><strong>Lab</strong>Heatmap, risk gauge, rotation and trend history across markets.</span>
+                </a>
+            </li>
+            <li>
+                <a class="tool" href="#directory" data-combine-jump>
+                    <svg viewBox="0 0 34 34" aria-hidden="true">
+                        <rect width="34" height="34" rx="8" fill="var(--accent-soft)" />
+                        <circle cx="14" cy="17" r="6" fill="none" stroke="var(--accent)" stroke-width="2.2" />
+                        <circle cx="20" cy="17" r="6" fill="none" stroke="var(--accent)" stroke-width="2.2" />
+                    </svg>
+                    <span><strong>Combined Scan</strong>Add up the scans you choose into one score per symbol.</span>
+                </a>
+            </li>
         </ul>
 
-        <fieldset class="combine-picker" id="combine-picker">
-            <legend>Combined Scan includes</legend>
-            <label class="chip"><input type="checkbox" name="combine-scan" value="cloud" checked><span>Cloud</span></label>
-            <label class="chip"><input type="checkbox" name="combine-scan" value="tk" checked><span>TK Cross</span></label>
-            <label class="chip"><input type="checkbox" name="combine-scan" value="chikou"><span>Chikou</span></label>
-            <p class="combine-hint">Pick two or more.</p>
-        </fieldset>
+        <section id="directory" aria-labelledby="directory-title">
+            <div class="directory-head">
+                <div>
+                    <h2 id="directory-title">Scan directory</h2>
+                    <p>Pick a universe, then open a scan.</p>
+                </div>
+            </div>
 
-        <div id="scan-groups"></div>
+            <div class="toolbar">
+                <div class="tabs" role="tablist" aria-label="Universes" id="group-tabs"></div>
+                <fieldset class="combine-picker" id="combine-picker">
+                    <legend>Combined uses</legend>
+                    <label class="chip"><input type="checkbox" name="combine-scan" value="cloud" checked><span>Cloud</span></label>
+                    <label class="chip"><input type="checkbox" name="combine-scan" value="tk" checked><span>TK Cross</span></label>
+                    <label class="chip"><input type="checkbox" name="combine-scan" value="chikou"><span>Chikou</span></label>
+                </fieldset>
+            </div>
+            <div id="scan-groups" class="table-card"><p class="load-note">Loading scans…</p></div>
+        </section>
 
-        <footer>Scans refresh daily. For research only, not investment advice.</footer>
+        <details class="explainer">
+            <summary>What the scans measure</summary>
+            <ul class="legend">
+                <li><strong>Cloud</strong>Price above, inside or below the Ichimoku cloud on each timeframe.</li>
+                <li><strong>TK Cross</strong>Tenkan-sen against Kijun-sen: short-term momentum.</li>
+                <li><strong>Chikou</strong>The lagging line against price 26 bars back.</li>
+                <li><strong>Combined</strong>Score Sums of the scans you pick, in one table.</li>
+            </ul>
+        </details>
+
+        <footer>
+            <span>Scans refresh daily. For research only, not investment advice.</span>
+            <nav aria-label="More">
+                <a href="status.html">Site status</a>
+                <a href="index_legacy.html">Legacy index</a>
+                <a href="account/" data-account-link>Account</a>
+            </nav>
+        </footer>
     </main>
     <script>
+        // The live site serves clean URLs; opened from disk or a local server, pages need .html.
+        const IS_LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+        const PAGE_EXT = IS_LOCAL ? ".html" : "";
+        if (IS_LOCAL) document.querySelectorAll("[data-account-link]").forEach(a => { a.href = "account/index.html"; });
+
+        const el = (tag, props = {}, children = []) => {
+            const node = Object.assign(document.createElement(tag), props);
+            node.append(...children);
+            return node;
+        };
+
+        /* ---------- Combined Scan picker ---------- */
         const COMBINE_STORAGE_KEY = "combinedScanSelection";
         const combinePicker = document.getElementById("combine-picker");
         const combineInputs = [...combinePicker.querySelectorAll('input[name="combine-scan"]')];
@@ -593,19 +708,11 @@
             if (Array.isArray(saved)) combineInputs.forEach(input => { input.checked = saved.includes(input.value); });
         } catch (error) { /* ignore unreadable saved selection */ }
         const selectedScans = () => combineInputs.filter(input => input.checked).map(input => input.value);
-        // The live site serves clean URLs; opened from disk or a local server, pages need .html.
-        const IS_LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
-        const PAGE_EXT = IS_LOCAL ? ".html" : "";
         const scanHref = (row, scan) => `scans/${row.slug}/${scan}${PAGE_EXT}`;
         const combinedHref = row => `combined${PAGE_EXT}?${new URLSearchParams({ market: row.slug, scans: selectedScans().join(",") })}`;
 
-        const el = (tag, props = {}, children = []) => {
-            const node = Object.assign(document.createElement(tag), props);
-            node.append(...children);
-            return node;
-        };
-        const openLink = (href, label) => {
-            const link = el("a", { className: "open-link", href, textContent: "Open" });
+        const openLink = (href, label, text = "Open") => {
+            const link = el("a", { className: "open-link", href, textContent: text });
             link.setAttribute("aria-label", `Open ${label}`);
             return link;
         };
@@ -622,24 +729,30 @@
                 ? openLink(combinedHref(row), `${row.name} Combined Scan`)
                 : el("span", { className: "combine-disabled", textContent: "Pick 2+ scans" }));
         };
+        combinePicker.addEventListener("change", () => {
+            try { localStorage.setItem(COMBINE_STORAGE_KEY, JSON.stringify(selectedScans())); } catch (error) { /* storage unavailable */ }
+            combinedCells.forEach(([cell, row]) => fillCombinedCell(cell, row));
+        });
 
         const nameCell = name => {
             // "XLK - Technology" -> ticker badge + label
             const match = name.match(/^([A-Z]{2,5}) - (.+)$/);
-            return match
-                ? [el("span", { className: "ticker", textContent: match[1] }), match[2]]
-                : [name];
+            return match ? [el("span", { className: "ticker", textContent: match[1] }), match[2]] : [name];
         };
 
-        const renderGroup = (group, index) => {
-            const headingId = `scan-group-${index}`;
-            const rows = group.items;
+        /* ---------- scan directory ---------- */
+        const GROUP_KEY = "site.scanGroup";
+        const slugOf = title => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        const tabs = document.getElementById("group-tabs");
+        const panels = document.getElementById("scan-groups");
+
+        const renderTable = (group, slug) => {
             const table = el("table");
             table.append(el("thead", {}, [el("tr", {}, [
                 el("th", { scope: "col", textContent: group.column }),
                 ...SCAN_COLUMNS.map(column => el("th", { scope: "col", textContent: column.title }))
             ])]));
-            table.append(el("tbody", {}, rows.map(row => el("tr", {}, [
+            table.append(el("tbody", {}, group.items.map(row => el("tr", {}, [
                 el("td", {}, nameCell(row.name)),
                 ...SCAN_COLUMNS.map(column => {
                     const cell = el("td");
@@ -652,45 +765,81 @@
                     return cell;
                 })
             ]))));
-            const card = el("div", { className: "table-card", tabIndex: 0 }, [table]);
-            card.setAttribute("role", "region");
-            card.setAttribute("aria-labelledby", headingId);
-            const section = el("section", { className: "scan-section" }, [
-                el("div", { className: "section-head" }, [
-                    el("h2", { id: headingId, textContent: group.title }),
-                    el("span", { className: "count", textContent: rows.length > 1 ? `${rows.length}` : "" })
-                ]),
-                card
-            ]);
-            section.setAttribute("aria-labelledby", headingId);
-            return section;
+            const panel = el("div", { id: `panel-${slug}`, role: "tabpanel", tabIndex: 0 }, [table]);
+            panel.setAttribute("aria-labelledby", `tab-${slug}`);
+            return panel;
         };
 
-        const scanGroups = document.getElementById("scan-groups");
+        const renderDirectory = groups => {
+            const slugs = groups.map(group => slugOf(group.title));
+            const fromHash = slugs.find(slug => `#${slug}` === location.hash);
+            let saved = null;
+            try { saved = localStorage.getItem(GROUP_KEY); } catch (error) { /* storage unavailable */ }
+            const initial = fromHash || (slugs.includes(saved) ? saved : slugs[0]);
+
+            const tabButtons = groups.map((group, index) => {
+                const slug = slugs[index];
+                const button = el("button", { type: "button", id: `tab-${slug}`, role: "tab" }, [
+                    group.title,
+                    el("span", { className: "tab-count", textContent: String(group.items.length) })
+                ]);
+                button.setAttribute("aria-controls", `panel-${slug}`);
+                return button;
+            });
+            const tablePanels = groups.map((group, index) => renderTable(group, slugs[index]));
+
+            const select = (slug, focus = false) => {
+                tabButtons.forEach((button, index) => {
+                    const on = slugs[index] === slug;
+                    button.setAttribute("aria-selected", String(on));
+                    button.tabIndex = on ? 0 : -1;
+                    tablePanels[index].hidden = !on;
+                    if (on && focus) button.focus();
+                });
+                try { localStorage.setItem(GROUP_KEY, slug); } catch (error) { /* storage unavailable */ }
+            };
+            tabButtons.forEach((button, index) => {
+                button.addEventListener("click", () => select(slugs[index]));
+                button.addEventListener("keydown", event => {
+                    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+                    if (event.key === "Home" || event.key === "End") {
+                        event.preventDefault();
+                        select(slugs[event.key === "Home" ? 0 : slugs.length - 1], true);
+                    } else if (step) {
+                        event.preventDefault();
+                        select(slugs[(index + step + slugs.length) % slugs.length], true);
+                    }
+                });
+            });
+            tabs.replaceChildren(...tabButtons);
+            panels.replaceChildren(...tablePanels);
+            select(initial);
+
+            const universes = groups.reduce((sum, group) => sum + group.items.length, 0);
+            document.getElementById("fact-universes").textContent = String(universes);
+        };
+
         fetch("scans/markets.json")
-            .then(response => {
-                if (!response.ok) throw new Error(response.status);
-                return response.json();
-            })
-            .then(({ groups }) => scanGroups.replaceChildren(...groups.map(renderGroup)))
+            .then(response => (response.ok ? response.json() : Promise.reject(response.status)))
+            .then(({ groups }) => renderDirectory(groups))
             .catch(() => {
-                scanGroups.replaceChildren(el("p", { className: "lede", textContent: location.protocol === "file:"
+                panels.replaceChildren(el("p", { className: "load-note", textContent: location.protocol === "file:"
                     ? "This browser blocks pages opened from disk from reading scans/markets.json. Preview the site with `python -m http.server` and open http://localhost:8000."
                     : "The scan list could not be loaded. Please refresh the page." }));
             });
 
-        // Site status strip: the latest scan run, from status/latest.json.
+        document.querySelector("[data-combine-jump]").addEventListener("click", event => {
+            event.preventDefault();
+            document.getElementById("directory").scrollIntoView({ behavior: "smooth", block: "start" });
+            const first = combineInputs.find(input => input.checked) || combineInputs[0];
+            first.focus({ preventScroll: true });
+        });
+
+        /* ---------- status pill: the latest scan run, from status/latest.json ---------- */
         (() => {
-            const strip = document.getElementById("status-strip");
-            const ago = when => {
-                const minutes = Math.round((Date.now() - when) / 60e3);
-                if (minutes < 1) return "just now";
-                if (minutes < 60) return `${minutes} min ago`;
-                const hours = minutes / 60;
-                return hours < 36 ? `${Math.round(hours)} h ago` : `${Math.round(hours / 24)} days ago`;
-            };
+            const pill = document.getElementById("status-pill");
             fetch("status/latest.json", { cache: "no-cache" })
-                .then(response => response.ok ? response.json() : Promise.reject(response.status))
+                .then(response => (response.ok ? response.json() : Promise.reject(response.status)))
                 .then(latest => {
                     if (!latest || !Date.parse(latest.finished)) return;
                     const statuses = Object.values(latest.markets || {});
@@ -700,22 +849,18 @@
                             ? ["warning", "!", "Last scan was incomplete"]
                             : ["good", "\u2713", "Scans running normally"];
                     const finished = Date.parse(latest.finished);
-                    strip.dataset.state = state;
-                    strip.querySelector(".status-dot").textContent = icon;
-                    strip.querySelector(".status-text").replaceChildren(
+                    const fresh = Site.freshness(finished);
+                    pill.dataset.state = state;
+                    pill.querySelector(".status-dot").textContent = icon;
+                    pill.querySelector(".status-text").replaceChildren(
                         el("strong", { textContent: headline }),
-                        el("span", { className: "status-detail", textContent: ` · last updated ${ago(finished)}` })
+                        el("span", { className: "status-detail", textContent: ` · ${fresh.detail}` })
                     );
-                    strip.querySelector("a").title = `Last scan finished ${new Date(finished).toLocaleString()}`;
-                    strip.hidden = false;
+                    pill.title = fresh.title;
+                    pill.hidden = false;
                 })
-                .catch(() => { /* no status yet: keep the strip hidden */ });
+                .catch(() => { /* no status yet: keep the pill hidden */ });
         })();
-
-        combinePicker.addEventListener("change", () => {
-            try { localStorage.setItem(COMBINE_STORAGE_KEY, JSON.stringify(selectedScans())); } catch (error) { /* storage unavailable */ }
-            combinedCells.forEach(([cell, row]) => fillCombinedCell(cell, row));
-        });
     </script>
     <script>
         (() => {

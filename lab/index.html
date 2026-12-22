@@ -8,23 +8,26 @@
     <meta name="description" content="Experimental top-down tools built from the daily Ichimoku scans: market heatmap and risk-on / risk-off gauge.">
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/x-icon" href="../favicon/favicon.ico">
+    <meta name="color-scheme" content="light dark">
+    <script src="../assets/site.js"></script>
     <link rel="stylesheet" href="lab.css">
+    <link rel="stylesheet" href="../assets/site.css">
 </head>
 
 <body>
     <header class="masthead">
         <div class="wrap">
-            <a class="brand" href="../index.html">
-                <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
-                    <rect width="26" height="26" rx="6" fill="#2a9d8f" />
-                    <path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                Apex Investor System
-            </a>
-            <nav aria-label="Site links">
-                <a class="quiet-link" href="../index.html">Market scans</a>
-                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+            <a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+            <nav class="site-nav" aria-label="Site">
+                <a href="../screener.html">Screener</a>
+                <a href="../breadth.html">Breadth</a>
+                <a href="../lab/" aria-current="page">Lab</a>
+                <a href="../status.html">Status</a>
             </nav>
+            <div class="masthead-end">
+                <div data-site-controls></div>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+            </div>
         </div>
     </header>
 
@@ -103,8 +106,7 @@
         const { el } = Lab;
         Lab.renderNav("index");
         document.querySelectorAll("[data-page]").forEach(a => { a.href = Lab.pageHref(a.dataset.page); });
-        document.getElementById("ramp").style.background =
-            `linear-gradient(90deg, ${[0, 25, 50, 75, 100].map(v => Lab.divergingFill(v)).join(", ")})`;
+        Lab.paintRamp(document.getElementById("ramp"));
 
         /* ---------- heatmap ---------- */
         const HEAT_SCANS = [["cloud", "Cloud"], ["tk", "TK Cross"], ["chikou", "Chikou"]];
@@ -116,10 +118,7 @@
             const bear = Lab.lastValue(history.get(`${scan}.${tf}.bear`));
             const median = Lab.lastValue(history.get(`${scan}.${tf}.median`));
             if (bull === null) return el("td", { className: "cell empty", textContent: "·" });
-            const fill = Lab.divergingFill(bull);
-            const cell = el("td", { className: "cell", textContent: Math.round(bull) });
-            cell.style.background = fill;
-            cell.style.color = Lab.inkOn(fill);
+            const cell = Lab.paintHeat(el("td", { className: "cell", textContent: Math.round(bull) }), bull);
             return Lab.withTip(cell, { head: `${market.name} · ${scanTitle} ${tf}`, rows: [
                 { label: "bullish", value: Lab.pct(bull) },
                 { label: "bearish", value: Lab.pct(bear) },
@@ -130,10 +129,7 @@
             const bull = Lab.lastValue(history.get("agree.bull")), bear = Lab.lastValue(history.get("agree.bear"));
             if (bull === null || bear === null) return el("td", { className: "cell empty", textContent: "·" });
             const net = bull - bear;
-            const fill = Lab.divergingFill(50 + net / 2);
-            const cell = el("td", { className: "cell", textContent: Lab.signed(net) });
-            cell.style.background = fill;
-            cell.style.color = Lab.inkOn(fill);
+            const cell = Lab.paintHeat(el("td", { className: "cell", textContent: Lab.signed(net) }), 50 + net / 2);
             return Lab.withTip(cell, { head: `${market.name} · all three agree (1D)`, rows: [
                 { label: "all bullish", value: Lab.pct(bull) },
                 { label: "all bearish", value: Lab.pct(bear) },

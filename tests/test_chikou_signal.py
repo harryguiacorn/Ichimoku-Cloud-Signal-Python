@@ -116,7 +116,9 @@ def test_chikou_aggregator_and_merger_write_csv_and_html(tmp_path):
     assert '"title": "1D<br>Count"' in tabulator_source
     assert '"title": "1D<br>State"' in tabulator_source
     assert '"title": "1D<br>Chikou' not in tabulator_source
-    assert '<a href="../../index.html">Home</a>' in tabulator_source
+    assert '<a class="brand" href="../../index.html">' in tabulator_source
+    assert '<a href="../../screener.html">Screener</a>' in tabulator_source
+    assert "<div data-site-controls></div>" in tabulator_source
     assert "data-search-help-dialog" in tabulator_source
     assert "Filter guide</h2>" in tabulator_source
     assert "0+" in tabulator_source

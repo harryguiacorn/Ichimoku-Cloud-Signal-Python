@@ -65,17 +65,27 @@ def tabulator_page_shell(title: str, row_count: int, updated: str) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{safe_title}</title>
   <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" integrity="sha384-p6hY5g6BjbrEVoCLwj4gZMkotMaHdQrPkd4S0vRpErDxL9/kvjyaUIq/S9RAPQfL" crossorigin="anonymous">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../assets/site.js"></script>
   <link rel="stylesheet" href="../../css/scan-page.css">
+  <link rel="stylesheet" href="../../assets/site.css">
   <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
 </head>
 <body>
   <header class="masthead">
     <div class="masthead-inner">
-      <a class="brand" href="../../index.html">{BRAND_MARK_SVG} Apex Investor System</a>
-      <nav class="scan-navigation" aria-label="Page navigation">
-        <a href="../../index.html">Home</a>
-        <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
+      <a class="brand" href="../../index.html">{BRAND_MARK_SVG} <span class="brand-name">Apex Investor System</span></a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="../../screener.html">Screener</a>
+        <a href="../../breadth.html">Breadth</a>
+        <a href="../../lab/">Lab</a>
+        <a href="../../status.html">Status</a>
       </nav>
+      <div class="masthead-end">
+        <button type="button" class="nav-button search-help-button" data-search-help-open>Filter guide</button>
+        <div data-site-controls></div>
+        <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+      </div>
     </div>
   </header>
   <main class="scan-page">
