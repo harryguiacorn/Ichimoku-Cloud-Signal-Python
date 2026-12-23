@@ -75,5 +75,5 @@ compiled to WebAssembly), as part of CI:
 
 ```sh
 cd supabase/tests && npm ci && npm test
-node --test tests/js/    # the watchlist script, from the repository root
+node --test tests/js/*.test.mjs    # the watchlist script, from the repository root
 ```
