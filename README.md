@@ -1,5 +1,7 @@
 # Cloud Signal Python #
 
+A web app for Ichimoku market scans: Cloud, TK Cross and Chikou scores across timeframes for major indices, sectors and ETFs.
+
 [View demo here](https://harryguiacorn.github.io/Ichimoku-Cloud-Signal-Python/ "S&P500 Cloud Scan")
 
 <a target="_blank" href="https://colab.research.google.com/github/harryguiacorn/Cloud-Signal-Python">
@@ -8,7 +10,7 @@
 
 
 ## Status Update [2026.12.17] ##
-A redesign of the whole site, and a new **Combined Scan** that lets you choose which scans make up the total score. See it live at [ichimoku-cloud-signal-python.pages.dev](https://ichimoku-cloud-signal-python.pages.dev/).
+A redesign of the whole web app, and a new **Combined Scan** that lets you choose which scans make up the total score. See it live at [ichimoku-cloud-signal-python.pages.dev](https://ichimoku-cloud-signal-python.pages.dev/).
 
 ### Combined Scan: build your own total score
 Previously the total score was a fixed mix of scans. Now you choose the mix:
