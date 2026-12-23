@@ -16,11 +16,10 @@ runner modules.
 | `python -m cloud_signal.runners.main --markets Russell1000 SPX500 --timeframes 1h --no-symbol-refresh` | The hourly run: 1H only for each market, merged with the last daily, weekly and monthly tables |
 | `python -m cloud_signal.runners.runDJ30_source_russell` | Dow Jones 30 table filtered from the Russell 1000 results |
 | `python -m cloud_signal.runners.validate_asset_lists` | Check the asset lists |
-| `python -m cloud_signal.runners.detect_alerts --markets SPX500 Nas100` | Add the scan's first closed 1H bars above the cloud to `alerts/events.json` (see [Cloud alerts](#cloud-alerts)) |
 
 With Poetry the same commands are available as `cloud-signal`,
 `cloud-signal-market --market <name>`, `cloud-signal-dj30-from-russell`,
-`cloud-signal-validate-assets` and `cloud-signal-detect-alerts`.
+and `cloud-signal-validate-assets`.
 
 `main` runs markets in the order of `config/markets.toml`. The Russell 1000
 runs first, then the Dow, S&P 500 and Nasdaq 100, which reuse the Russell 1000
@@ -56,30 +55,25 @@ columns therefore move only when a daily scan runs.
 All scans share one concurrency group, so an hourly run waits for a running
 daily scan instead of racing it to push.
 
-## Cloud alerts
+## Recent 1H tables
 
-After each scan, `scan.yml` runs `detect_alerts` for the markets it scanned.
-It adds an event to `alerts/events.json` for every symbol whose 1H bar
-**closed** above both cloud spans for the first time (1H Cloud Direction 1,
-Count 1), and lists the new ones in the GitHub Actions run summary. Sending
-notifications is a later step that reads these events.
+Every intraday scan also writes and publishes
+`output/cloud/<prefix>-cloud-1H-recent.csv`: the last 8 bars of every symbol's
+Cloud signal (`Datetime`, `Bar End`, `Closed`, `Symbol`, `Name`, `Close`,
+`Cloud Direction`, `Cloud Count`).
 
-- **Only closed bars.** The providers also return the bar that is still
-  forming, and the latest-row tables (and the pages) include it. So each scan
-  also writes `output/cloud/<prefix>-cloud-1H-recent.csv`, the last few bars
-  of every symbol, and a bar counts only once it has closed. A bar closes an
-  hour after it starts, or earlier at a session end set by `session_timezone`
-  and `session_ends` in `config/markets.toml`: the 15:30 bar of a US stock
-  closes at 16:00 New York time, the 11:30 bar of a Hong Kong stock at the
-  12:00 lunch break.
-- **Recent bars only.** Bars that closed more than 3 hours ago are ignored
-  (`--max-age-hours`), so a scan after a gap does not announce old bars, but
-  a bar whose hourly run was skipped is still caught by the next one.
-- **Once per bar.** An event is one provider, symbol and bar, listing every
-  market the symbol was found in (AAPL is in the S&P 500, Nasdaq 100 and
-  Russell 1000). Reruns add nothing, and the file is rewritten only when its
-  events change, so quiet hourly runs still commit nothing. Events are kept
-  for 7 days.
+- **Closed bars are marked.** The providers also return the bar that is still
+  forming, and the latest-row tables (and the pages) include it. `Closed` is
+  true for a bar that had ended when the scan fetched its bars, so readers
+  can tell final bars from the forming one.
+- **Session ends.** A bar closes an hour after it starts (`Bar End`, UTC), or
+  earlier at a session end set by `session_timezone` and `session_ends` in
+  `config/markets.toml`: the 15:30 bar of a US stock closes at 16:00 New York
+  time, the 11:30 bar of a Hong Kong stock at the 12:00 lunch break.
+- **Downstream notification.** With the `DOWNSTREAM_DISPATCH_TOKEN` and
+  `DOWNSTREAM_REPO` secrets set, `scan.yml` sends a `scan-published`
+  `repository_dispatch` event to that repository after each push. Without
+  them it does nothing.
 
 ## Adding a market
 
