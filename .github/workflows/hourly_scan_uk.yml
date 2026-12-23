@@ -19,6 +19,9 @@ permissions:
 
 jobs:
   scan:
+    # Scans run only in this repo, not in forks or private copies, which would
+    # otherwise run them on their own schedule and Actions minutes.
+    if: github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python'
     uses: ./.github/workflows/scan.yml
     secrets: inherit
     with:
