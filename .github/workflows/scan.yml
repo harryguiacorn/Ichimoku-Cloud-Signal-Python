@@ -116,6 +116,13 @@ jobs:
 
       # The steps below also run when a market fails its coverage check, so
       # the markets that did complete are still saved and published.
+
+      # First closed 1H bars above the cloud -> alerts/events.json, listed in
+      # the run summary. Reads only the tables this scan wrote; a bar already
+      # recorded is not added again, and quiet runs leave the file unchanged.
+      - name: Detect cloud alerts
+        if: ${{ !cancelled() }}
+        run: poetry run python -m cloud_signal.runners.detect_alerts --markets $MARKETS
       - name: Save data cache
         if: ${{ !cancelled() }}
         uses: actions/cache/save@v6

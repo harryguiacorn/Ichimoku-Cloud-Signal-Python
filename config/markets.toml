@@ -13,6 +13,10 @@
 #   lookback       optional per-timeframe override of the provider's lookback
 #   extras         optional extra steps run after the merges
 #   enabled        run by `cloud_signal.runners.main` when true
+#   session_timezone  optional exchange time zone, e.g. "America/New_York"
+#   session_ends      optional local times a session ends (lunch breaks too);
+#                     an intraday bar that runs into one closes there, so the
+#                     alerts know the 15:30 bar of a US stock closes at 16:00
 
 [[market]]
 name = "Russell1000"
@@ -24,6 +28,8 @@ cloud_title = "Russell 1000 Cloud Scan"
 chikou_title = "Russell 1000 Chikou Scan"
 symbols = "GetSymbolRussell1000"
 timeframes = ["1h", "d", "w", "m"]
+session_timezone = "America/New_York"
+session_ends = ["16:00"]
 enabled = true
 
 [[market]]
@@ -36,6 +42,8 @@ cloud_title = "Dow Jones 30 Cloud Scan"
 chikou_title = "Dow Jones 30 Chikou Scan"
 symbols = "GetSymbolDowJones30"
 timeframes = ["1h", "d", "w", "m"]
+session_timezone = "America/New_York"
+session_ends = ["16:00"]
 enabled = true
 
 [[market]]
@@ -48,6 +56,8 @@ cloud_title = "S&P 500 Cloud Scan"
 chikou_title = "S&P 500 Chikou Scan"
 symbols = "GetSymbolSPX500"
 timeframes = ["1h", "d", "w", "m"]
+session_timezone = "America/New_York"
+session_ends = ["16:00"]
 enabled = true
 
 [[market]]
@@ -60,6 +70,8 @@ cloud_title = "Nasdaq 100 Cloud Scan"
 chikou_title = "Nasdaq 100 Chikou Scan"
 symbols = "GetSymbolNAS100"
 timeframes = ["1h", "d", "w", "m"]
+session_timezone = "America/New_York"
+session_ends = ["16:00"]
 enabled = true
 
 [[market]]
@@ -72,6 +84,8 @@ chikou_prefix = "SPDR_ETFs"
 cloud_title = "All Sector SPDR ETFs Cloud Scan"
 chikou_title = "SPDR_ETFs Chikou Scan"
 timeframes = ["1h", "d", "w", "m"]
+session_timezone = "America/New_York"
+session_ends = ["16:00"]
 # Sector pages filter the S&P 500 results, so run this after SPX500.
 extras = ["spdr_sector_pages"]
 enabled = true
@@ -85,6 +99,8 @@ file_prefix = "MajorETFs"
 cloud_title = "Major ETFs Cloud Scan"
 chikou_title = "Major ETFs Chikou Scan"
 timeframes = ["1h", "d", "w", "m"]
+session_timezone = "America/New_York"
+session_ends = ["16:00"]
 enabled = true
 
 [[market]]
@@ -120,6 +136,8 @@ cloud_title = "FTSE 100 Cloud Scan"
 chikou_title = "FTSE 100 Chikou Scan"
 symbols = "GetSymbolFTSE100"
 timeframes = ["1h", "d", "w", "m"]
+session_timezone = "Europe/London"
+session_ends = ["16:30"]
 enabled = true
 
 [[market]]
@@ -132,6 +150,8 @@ cloud_title = "FTSE 250 Cloud Scan"
 chikou_title = "FTSE 250 Chikou Scan"
 symbols = "GetSymbolFTSE250"
 timeframes = ["1h", "d", "w", "m"]
+session_timezone = "Europe/London"
+session_ends = ["16:30"]
 enabled = true
 
 [[market]]
@@ -144,6 +164,8 @@ cloud_title = "Hang Seng Cloud Scan"
 chikou_title = "Hang Seng Index Chikou Scan"
 symbols = "GetSymbolHSI"
 timeframes = ["1h", "d", "w", "m"]
+session_timezone = "Asia/Hong_Kong"
+session_ends = ["12:00", "16:00"]
 enabled = true
 
 [[market]]

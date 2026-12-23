@@ -25,7 +25,9 @@ import time
 import tomllib
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from datetime import time as clock_time
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pandas as pd
 
@@ -43,6 +45,7 @@ from cloud_signal.mvc.core import DataCloudSignalMultiTimeframeMerger as cloud_m
 from cloud_signal.mvc.core import DataSumCloudTKxSignalMultiTimeframeMerger as sum_merger
 from cloud_signal.mvc.core import DataTKxSignalAggregatorMVC as tkx_aggregator
 from cloud_signal.mvc.core import DataTKxSignalMultiTimeframeMerger as tkx_merger
+from cloud_signal.mvc.core._aggregator import read_asset_list
 from cloud_signal.mvc.core._csv_utils import (
     debug_files_enabled,
     flush_latest_signal_store,
@@ -78,6 +81,9 @@ TIMEFRAME_NAMES = {
     "m": ("M", "1M"),
 }
 INTRADAY = {"1h", "4h"}
+# Bars of each symbol kept in the intraday "recent" Cloud tables
+# (output/cloud/<prefix>-cloud-<suffix>-recent.csv) read by the alerts.
+RECENT_BARS = 8
 DEFAULT_MIN_COVERAGE = 0.8
 # A symbol whose last bar is this much older than its market's latest bars has
 # stopped trading (delisted, merged, discontinued) and is left out of the scan.
@@ -125,6 +131,11 @@ class MarketSpec:
     extras: tuple[str, ...] = ()
     enabled: bool = True
     min_coverage: float = DEFAULT_MIN_COVERAGE
+    # Exchange time zone and the local times at which a session ends (lunch
+    # breaks included). An intraday bar that runs into one of these times
+    # closes there, e.g. the 15:30 bar of a US stock at 16:00.
+    session_timezone: str | None = None
+    session_ends: tuple[clock_time, ...] = ()
     raw: dict = field(default_factory=dict, compare=False, repr=False)
 
     def data_path(self, timeframe: Timeframe) -> str:
@@ -175,6 +186,7 @@ def _build_spec(raw: dict) -> MarketSpec:
     unknown_extras = set(raw.get("extras", [])) - EXTRAS.keys()
     if unknown_extras:
         raise ValueError(f"{raw['name']}: unknown extras {sorted(unknown_extras)}")
+    session_timezone, session_ends = _session(raw)
     return MarketSpec(
         name=raw["name"],
         provider=provider,
@@ -189,8 +201,32 @@ def _build_spec(raw: dict) -> MarketSpec:
         extras=tuple(raw.get("extras", [])),
         enabled=raw.get("enabled", True),
         min_coverage=float(raw.get("min_coverage", DEFAULT_MIN_COVERAGE)),
+        session_timezone=session_timezone,
+        session_ends=session_ends,
         raw=dict(raw),
     )
+
+
+def _session(raw: dict) -> tuple[str | None, tuple[clock_time, ...]]:
+    """The market's session time zone and session end times, validated."""
+    timezone = raw.get("session_timezone")
+    ends = raw.get("session_ends", [])
+    if ends and not timezone:
+        raise ValueError(f"{raw['name']}: session_ends needs session_timezone")
+    if timezone:
+        try:
+            ZoneInfo(timezone)
+        except (ZoneInfoNotFoundError, ValueError) as error:
+            raise ValueError(
+                f"{raw['name']}: unknown session_timezone {timezone!r}"
+            ) from error
+    try:
+        times = tuple(sorted(clock_time.fromisoformat(end) for end in ends))
+    except (TypeError, ValueError) as error:
+        raise ValueError(
+            f"{raw['name']}: session_ends must be HH:MM times, got {ends!r}"
+        ) from error
+    return timezone, times
 
 
 def load_markets(config_path: Path | str | None = None) -> list[MarketSpec]:
@@ -349,6 +385,7 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
         lab.remember_daily_closes(frames)
     processed = 0
     date_column = "Datetime" if timeframe.key in INTRADAY else "Date"
+    recent: dict[str, pd.DataFrame] = {}
     for symbol, data in frames.items():
         try:
             if yahoo_model is not None:
@@ -359,9 +396,11 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
             frame, fingerprint = prepare_signal_frame(to_signal_frame(ichimoku))
             date_column = str(frame.index.name)
             for processor in SIGNAL_PROCESSORS:
-                processor(symbol, data_path).process_dataframe(
+                signals = processor(symbol, data_path).process_dataframe(
                     frame, fingerprint=fingerprint
                 )
+                if processor is DataCloudSignal and timeframe.key in INTRADAY:
+                    recent[symbol] = signals.tail(RECENT_BARS)
             processed += 1
         except Exception:
             failed.append(symbol)
@@ -387,6 +426,8 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
             ", ".join(stale) or "none",
         )
     _aggregate(spec, timeframe, date_column == "Datetime")
+    if timeframe.key in INTRADAY:
+        write_recent_cloud(spec, timeframe, recent)
     store_tables(spec, timeframe, keys)
     return TimeframeResult(
         timeframe, len(symbols), processed, date_column, missing, stale
@@ -419,6 +460,45 @@ def _aggregate(spec: MarketSpec, timeframe: Timeframe, use_datetime: bool):
             spec.chikou_title,
         )
     ).main()
+
+
+def recent_cloud_path(spec: MarketSpec, timeframe: Timeframe) -> Path:
+    return Path(f"output/cloud/{spec.file_prefix}-cloud-{timeframe.suffix}-recent.csv")
+
+
+def write_recent_cloud(
+    spec: MarketSpec, timeframe: Timeframe, recent: dict[str, pd.DataFrame]
+) -> Path:
+    """Write the last ``RECENT_BARS`` Cloud signal rows of every symbol.
+
+    The latest-row tables cannot tell whether that row is a closed bar: the
+    providers also return the bar that is still forming. The alerts read this
+    table to find the bars that have closed. It is written for this run's
+    symbols only, and never restored from the cache, so it is never stale.
+    """
+    assets = read_asset_list(spec.asset_list)
+    names = dict(zip(assets["symbol"], assets["name"].fillna("").astype(str)))
+    columns = ["Datetime", "Symbol", "Name", "Close", "Cloud Direction", "Cloud Count"]
+    parts = []
+    for symbol, signals in recent.items():
+        date_column = next(c for c in DATE_COLUMNS if c in signals.columns)
+        parts.append(
+            pd.DataFrame(
+                {
+                    "Datetime": signals[date_column].to_numpy(),
+                    "Symbol": symbol,
+                    "Name": names.get(symbol, ""),
+                    "Close": signals["Close"].to_numpy(),
+                    "Cloud Direction": signals["Cloud Signal"].to_numpy(),
+                    "Cloud Count": signals["Cloud Signal Count"].to_numpy(),
+                }
+            )
+        )
+    table = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=columns)
+    path = recent_cloud_path(spec, timeframe)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(path, index=False)
+    return path
 
 
 # ------------------------------------------------------------------ tables
