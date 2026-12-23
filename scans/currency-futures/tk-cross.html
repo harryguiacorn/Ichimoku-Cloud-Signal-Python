@@ -31,7 +31,7 @@
   <main class="scan-page">
     <div class="page-head">
       <h1>Futures Currency TK Cross Scan</h1>
-      <p class="page-meta"><span>7 symbols</span><span>Last updated: 2026-12-23 20:11:59 [UK]</span></p>
+      <p class="page-meta"><span>7 symbols</span><span>Last updated: 2026-12-23 21:15:13 [UK]</span></p>
     </div>
     <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
       <h2 id="search-help-title">Filter guide</h2>
@@ -47,9 +47,10 @@
     </dialog>
     <div id="dataTableTabulator"></div>
   </main>
+  <script src="../../assets/watchlist.js"></script>
   <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
   <script>
-    const tableData = [{"Symbol":"6B=F","Name":"British Pound Futures","Close":1.2755,"1H TK Cross Score":-15,"1D TK Cross Score":-26,"1W TK Cross Score":-9,"1M TK Cross Score":-12,"TK Cross Score Sum":-62},{"Symbol":"6A=F","Name":"Australian Dollar Futures","Close":0.64945,"1H TK Cross Score":-11,"1D TK Cross Score":-32,"1W TK Cross Score":-13,"1M TK Cross Score":-11,"TK Cross Score Sum":-67},{"Symbol":"6C=F","Name":"Canadian Dollar Futures","Close":0.69865,"1H TK Cross Score":-13,"1D TK Cross Score":-27,"1W TK Cross Score":-31,"1M TK Cross Score":-15,"TK Cross Score Sum":-86},{"Symbol":"6J=F","Name":"Japanese Yen Futures","Close":0.0062205,"1H TK Cross Score":-26,"1D TK Cross Score":-35,"1W TK Cross Score":-4,"1M TK Cross Score":-29,"TK Cross Score Sum":-94},{"Symbol":"6S=F","Name":"Swiss Franc Futures","Close":1.1666,"1H TK Cross Score":-19,"1D TK Cross Score":-27,"1W TK Cross Score":-36,"1M TK Cross Score":-13,"TK Cross Score Sum":-95},{"Symbol":"6N=F","Name":"New Zealand Dollar Futures","Close":0.539,"1H TK Cross Score":-12,"1D TK Cross Score":-34,"1W TK Cross Score":-13,"1M TK Cross Score":-41,"TK Cross Score Sum":-100},{"Symbol":"6E=F","Name":"Euro FX Futures","Close":1.0709,"1H TK Cross Score":-19,"1D TK Cross Score":-74,"1W TK Cross Score":-39,"1M TK Cross Score":-14,"TK Cross Score Sum":-146}];
+    const tableData = [{"Symbol":"6B=F","Name":"British Pound Futures","Close":1.2759,"1H TK Cross Score":-16,"1D TK Cross Score":-26,"1W TK Cross Score":-9,"1M TK Cross Score":-12,"TK Cross Score Sum":-63},{"Symbol":"6A=F","Name":"Australian Dollar Futures","Close":0.65,"1H TK Cross Score":-12,"1D TK Cross Score":-32,"1W TK Cross Score":-13,"1M TK Cross Score":-11,"TK Cross Score Sum":-68},{"Symbol":"6C=F","Name":"Canadian Dollar Futures","Close":0.69895,"1H TK Cross Score":-14,"1D TK Cross Score":-27,"1W TK Cross Score":-31,"1M TK Cross Score":-15,"TK Cross Score Sum":-87},{"Symbol":"6J=F","Name":"Japanese Yen Futures","Close":0.0062215,"1H TK Cross Score":-27,"1D TK Cross Score":-35,"1W TK Cross Score":-4,"1M TK Cross Score":-29,"TK Cross Score Sum":-95},{"Symbol":"6S=F","Name":"Swiss Franc Futures","Close":1.16695,"1H TK Cross Score":-20,"1D TK Cross Score":-27,"1W TK Cross Score":-36,"1M TK Cross Score":-13,"TK Cross Score Sum":-96},{"Symbol":"6N=F","Name":"New Zealand Dollar Futures","Close":0.5393,"1H TK Cross Score":-13,"1D TK Cross Score":-34,"1W TK Cross Score":-13,"1M TK Cross Score":-41,"TK Cross Score Sum":-101},{"Symbol":"6E=F","Name":"Euro FX Futures","Close":1.0712,"1H TK Cross Score":-20,"1D TK Cross Score":-74,"1W TK Cross Score":-39,"1M TK Cross Score":-14,"TK Cross Score Sum":-147}];
     const tableColumns = [{"title": "Symbol<br>&nbsp;", "field": "Symbol", "headerFilter": "input"}, {"title": "Name<br>&nbsp;", "field": "Name", "headerFilter": "input"}, {"title": "Close<br>&nbsp;", "field": "Close", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1H<br>TK Cross Score", "field": "1H TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1D<br>TK Cross Score", "field": "1D TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1W<br>TK Cross Score", "field": "1W TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1M<br>TK Cross Score", "field": "1M TK Cross Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "TK<br>Cross Score Sum", "field": "TK Cross Score Sum", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}];
     const spdrSectorPageScan = null;
     const spdrSectorSymbols = new Set(["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]);
@@ -126,6 +127,8 @@
         return link;
       };
     }
+    // Star column: add or remove the row's symbol from the watchlist.
+    if (window.Watchlist) tableColumns.unshift(Watchlist.starColumn());
     const tabulatorTable = new Tabulator("#dataTableTabulator", {
       data: tableData,
       columns: tableColumns,
