@@ -81,7 +81,8 @@ jobs:
         cache-dependency-path: supabase/tests/package-lock.json
 
     - name: Run JavaScript tests
-      run: node --test tests/js/
+      # Node 22 takes files or glob patterns here, not a directory.
+      run: node --test tests/js/*.test.mjs
 
     - name: Check database access rules
       working-directory: supabase/tests
