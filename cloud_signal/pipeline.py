@@ -82,8 +82,10 @@ TIMEFRAME_NAMES = {
 }
 INTRADAY = {"1h", "4h"}
 # Bars of each symbol kept in the intraday "recent" Cloud tables
-# (output/cloud/<prefix>-cloud-<suffix>-recent.csv) read by the alerts.
+# (output/cloud/<prefix>-cloud-<suffix>-recent.csv), which are published with
+# the scan so that readers can tell closed bars from the one still forming.
 RECENT_BARS = 8
+BAR_LENGTH = {"1h": pd.Timedelta(hours=1), "4h": pd.Timedelta(hours=4)}
 DEFAULT_MIN_COVERAGE = 0.8
 # A symbol whose last bar is this much older than its market's latest bars has
 # stopped trading (delisted, merged, discontinued) and is left out of the scan.
@@ -359,6 +361,9 @@ def split_stale(frames: dict, timeframe: Timeframe) -> tuple[dict, list[str], li
 
 
 def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
+    # Taken before any bar is fetched: a bar that had ended by then was closed
+    # when it was downloaded (see write_recent_cloud).
+    fetched_at = pd.Timestamp.now(tz="UTC")
     data_path = spec.data_path(timeframe)
     Path(data_path).mkdir(parents=True, exist_ok=True)
     symbols = read_symbols(spec.asset_list)
@@ -427,7 +432,7 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
         )
     _aggregate(spec, timeframe, date_column == "Datetime")
     if timeframe.key in INTRADAY:
-        write_recent_cloud(spec, timeframe, recent)
+        write_recent_cloud(spec, timeframe, recent, fetched_at)
     store_tables(spec, timeframe, keys)
     return TimeframeResult(
         timeframe, len(symbols), processed, date_column, missing, stale
@@ -466,26 +471,69 @@ def recent_cloud_path(spec: MarketSpec, timeframe: Timeframe) -> Path:
     return Path(f"output/cloud/{spec.file_prefix}-cloud-{timeframe.suffix}-recent.csv")
 
 
+def bar_end(start: pd.Timestamp, length: pd.Timedelta, spec: MarketSpec) -> pd.Timestamp:
+    """When an intraday bar starting at ``start`` (UTC) closes.
+
+    That is ``start + length``, unless one of the market's session ends falls
+    inside the bar: the 15:30 bar of a US stock closes at 16:00 New York time,
+    the 11:30 bar of a Hong Kong stock at the 12:00 lunch break.
+    """
+    end = start + length
+    if not spec.session_timezone or not spec.session_ends:
+        return end
+    local_start = start.tz_convert(spec.session_timezone)
+    # A bar can span midnight (4H bars), so check its first and last day.
+    days = {local_start.date(), (local_start + length).date()}
+    for day in sorted(days):
+        for clock in spec.session_ends:
+            boundary = pd.Timestamp.combine(day, clock).tz_localize(spec.session_timezone)
+            if start < boundary < end:
+                end = boundary
+    return end
+
+
+RECENT_COLUMNS = [
+    "Datetime", "Bar End", "Closed", "Symbol", "Name", "Close", "Cloud Direction", "Cloud Count",
+]
+
+
 def write_recent_cloud(
-    spec: MarketSpec, timeframe: Timeframe, recent: dict[str, pd.DataFrame]
+    spec: MarketSpec,
+    timeframe: Timeframe,
+    recent: dict[str, pd.DataFrame],
+    fetched_at: pd.Timestamp,
 ) -> Path:
     """Write the last ``RECENT_BARS`` Cloud signal rows of every symbol.
 
     The latest-row tables cannot tell whether that row is a closed bar: the
-    providers also return the bar that is still forming. The alerts read this
-    table to find the bars that have closed. It is written for this run's
-    symbols only, and never restored from the cache, so it is never stale.
+    providers also return the bar that is still forming. So each row here
+    carries its ``Bar End`` (UTC, cut at the market's session ends) and
+    whether the bar had ``Closed`` when the bars were fetched. Bars that had
+    not closed are kept, marked False. Written for this run's symbols only,
+    and never restored from the cache, so it is never stale.
     """
     assets = read_asset_list(spec.asset_list)
     names = dict(zip(assets["symbol"], assets["name"].fillna("").astype(str)))
-    columns = ["Datetime", "Symbol", "Name", "Close", "Cloud Direction", "Cloud Count"]
+    length = BAR_LENGTH[timeframe.key]
+    fetched_at = pd.Timestamp(fetched_at).tz_convert("UTC")
     parts = []
     for symbol, signals in recent.items():
         date_column = next(c for c in DATE_COLUMNS if c in signals.columns)
+        starts = pd.to_datetime(signals[date_column], utc=True, errors="coerce")
+        ends = [
+            pd.NaT
+            if pd.isna(start)
+            else bar_end(pd.Timestamp(start), length, spec).tz_convert("UTC")
+            for start in starts
+        ]
         parts.append(
             pd.DataFrame(
                 {
                     "Datetime": signals[date_column].to_numpy(),
+                    "Bar End": [
+                        "" if pd.isna(end) else end.isoformat(timespec="seconds") for end in ends
+                    ],
+                    "Closed": [not pd.isna(end) and end <= fetched_at for end in ends],
                     "Symbol": symbol,
                     "Name": names.get(symbol, ""),
                     "Close": signals["Close"].to_numpy(),
@@ -494,7 +542,9 @@ def write_recent_cloud(
                 }
             )
         )
-    table = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=columns)
+    table = (
+        pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=RECENT_COLUMNS)
+    )
     path = recent_cloud_path(spec, timeframe)
     path.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(path, index=False)

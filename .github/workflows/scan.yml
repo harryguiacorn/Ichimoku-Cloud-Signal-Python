@@ -119,13 +119,6 @@ jobs:
 
       # The steps below also run when a market fails its coverage check, so
       # the markets that did complete are still saved and published.
-
-      # First closed 1H bars above the cloud -> alerts/events.json, listed in
-      # the run summary. Reads only the tables this scan wrote; a bar already
-      # recorded is not added again, and quiet runs leave the file unchanged.
-      - name: Detect cloud alerts
-        if: ${{ !cancelled() }}
-        run: poetry run python -m cloud_signal.runners.detect_alerts --markets $MARKETS
       - name: Save data cache
         if: ${{ !cancelled() }}
         uses: actions/cache/save@v6
@@ -137,6 +130,7 @@ jobs:
       # that changed nothing else is committed only when it failed, so quiet
       # hourly runs still add no commits but a failure always shows.
       - name: Commit and push scan outputs
+        id: publish
         if: ${{ !cancelled() }}
         env:
           SCAN_OUTCOME: ${{ steps.scan.outcome }}
@@ -153,6 +147,7 @@ jobs:
           git commit -m "$COMMIT_MESSAGE"
           for attempt in 1 2 3; do
             if git push origin HEAD:master; then
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             echo "Push failed (attempt $attempt); rebasing on master"
@@ -160,3 +155,20 @@ jobs:
             sleep 5
           done
           exit 1
+
+      # Optional: tell a downstream repository that new scan output is on
+      # master, so it can read the published tables right away. Set both
+      # secrets to switch it on; without them the step does nothing.
+      - name: Notify downstream
+        if: ${{ !cancelled() && steps.publish.outputs.pushed == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.DOWNSTREAM_DISPATCH_TOKEN }}
+          DOWNSTREAM_REPO: ${{ secrets.DOWNSTREAM_REPO }}
+        run: |
+          if [ -z "$GH_TOKEN" ] || [ -z "$DOWNSTREAM_REPO" ]; then
+            echo "No downstream repository set"
+            exit 0
+          fi
+          gh api "repos/$DOWNSTREAM_REPO/dispatches" -f event_type=scan-published \
+            -f "client_payload[markets]=$MARKETS" -f "client_payload[sha]=$(git rev-parse HEAD)" \
+            || echo "::warning::Could not notify the downstream repository"
