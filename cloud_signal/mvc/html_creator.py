@@ -559,7 +559,7 @@ class TableGenerator:
     if (closeColumn) {{
       closeColumn.formatter = cell => {{
         const value = cell.getValue();
-        if (typeof value !== "number" || !Number.isFinite(value)) return value;
+        if (typeof value !== "number" || !Number.isFinite(value)) return document.createTextNode(value ?? "");
         if (Number(value.toFixed(2)) === value) return value;
         if (Math.abs(value) >= 100) return value.toFixed(2);
         return Number(value.toPrecision(5));
@@ -569,7 +569,7 @@ class TableGenerator:
     if (symbolColumn && spdrSectorPageScan) {{
       symbolColumn.formatter = cell => {{
         const symbol = String(cell.getValue() ?? "").trim();
-        if (!spdrSectorSymbols.has(symbol)) return cell.getValue();
+        if (!spdrSectorSymbols.has(symbol)) return document.createTextNode(String(cell.getValue() ?? ""));
         const link = document.createElement("a");
         link.href = `../${{symbol.toLowerCase()}}/${{spdrSectorPageScan}}${{location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname) ? ".html" : ""}}`;
         link.textContent = symbol;

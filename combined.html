@@ -176,13 +176,13 @@
       const value = cell.getValue();
       const element = cell.getElement();
       element.classList.remove("highlight-positive", "highlight-negative", "highlight-neutral");
-      if (typeof value !== "number") return value ?? "";
+      if (typeof value !== "number") return document.createTextNode(value ?? "");
       element.classList.add(value > 0 ? "highlight-positive" : value < 0 ? "highlight-negative" : "highlight-neutral");
       return value;
     };
     const closeFormatter = cell => {
       const value = cell.getValue();
-      if (typeof value !== "number") return value ?? "";
+      if (typeof value !== "number") return document.createTextNode(value ?? "");
       if (!Number.isFinite(value) || Number(value.toFixed(2)) === value) return value;
       if (Math.abs(value) >= 100) return value.toFixed(2);
       return Number(value.toPrecision(5));
