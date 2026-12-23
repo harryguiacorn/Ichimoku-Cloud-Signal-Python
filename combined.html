@@ -61,6 +61,7 @@
     <p class="combine-status" id="combine-status" hidden></p>
     <div id="combinedTable"></div>
   </main>
+  <script src="assets/watchlist.js"></script>
   <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
   <script>
     const SCANS = {
@@ -251,6 +252,8 @@
       });
 
       const columns = [
+        // Frozen like Symbol, so the star stays next to it when scrolling sideways.
+        ...(window.Watchlist ? [Watchlist.starColumn({ frozen: true })] : []),
         { title: "Symbol", field: "Symbol", frozen: true, headerFilter: "input", headerFilterFunc: textHeaderFilter, minWidth: 90 },
         { title: "Name", field: "Name", headerFilter: "input", headerFilterFunc: textHeaderFilter, minWidth: 160, formatter: "plaintext" },
         { title: "Close", field: "Close", sorter: "number", hozAlign: "right", headerFilter: "input", headerFilterFunc: numericHeaderFilter, formatter: closeFormatter, minWidth: 80 },

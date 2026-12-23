@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account | Apex Investor System</title>
-    <meta name="description" content="Log in to or create an Apex Investor System account.">
+    <meta name="description" content="Log in to or create an Apex Investor System account, and manage your watchlist.">
     <meta name="robots" content="noindex">
     <meta name="color-scheme" content="light dark">
     <link rel="icon" type="image/x-icon" href="../favicon/favicon.ico">
@@ -99,16 +99,29 @@
             <button type="button" class="secondary" id="sign-out" style="width:100%">Sign out</button>
             <p class="note" id="me-plan-note"></p>
         </section>
+
+        <!-- Shown with every view but loading: the watchlist also works without an account. -->
+        <section class="card" id="watchlist-card" hidden aria-labelledby="watch-title">
+            <h2 id="watch-title">Watchlist</h2>
+            <p class="sub">Star a symbol in any scan table to keep it here. The star in a table's header shows only your watchlist.</p>
+            <ul class="chips" id="watch-list" aria-label="Watchlist symbols"></ul>
+            <p class="empty" id="watch-empty">No symbols yet.</p>
+            <p class="sync-state" id="watch-state" aria-live="polite"></p>
+        </section>
     </main>
 
     <footer>For research only, not investment advice.</footer>
 
     <script src="../assets/auth.js"></script>
+    <script src="../assets/watchlist.js"></script>
     <script>
         (() => {
             const $ = id => document.getElementById(id);
             const views = ["view-off", "view-loading", "view-out", "view-in"];
-            const show = id => views.forEach(view => { $(view).hidden = view !== id; });
+            const show = id => {
+                views.forEach(view => { $(view).hidden = view !== id; });
+                $("watchlist-card").hidden = id === "view-loading";
+            };
 
             const say = (form, text, kind = "error") => {
                 const box = form.querySelector(".message");
@@ -121,6 +134,43 @@
                 submit.disabled = on;
             };
             const validEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+            /* ---------- watchlist ---------- */
+            const renderWatchlist = (symbols, { status, detail }) => {
+                const list = $("watch-list");
+                list.replaceChildren(...symbols.map(symbol => {
+                    const item = document.createElement("li");
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.textContent = "\u00d7";
+                    remove.setAttribute("aria-label", `Remove ${symbol}`);
+                    remove.title = `Remove ${symbol}`;
+                    remove.addEventListener("click", () => {
+                        remove.disabled = true;
+                        Watchlist.remove(symbol).catch(error => {
+                            remove.disabled = false;
+                            stateLine(error.message, true);
+                        });
+                    });
+                    item.append(document.createTextNode(symbol), remove);
+                    return item;
+                }));
+                list.hidden = symbols.length === 0;
+                $("watch-empty").hidden = symbols.length > 0;
+                const text = {
+                    guest: Auth.configured ? "Saved in this browser. Log in to keep it on all your devices." : "Saved in this browser.",
+                    syncing: "Syncing with your account\u2026",
+                    synced: `Saved to your account \u00b7 ${symbols.length} symbol${symbols.length === 1 ? "" : "s"}.`,
+                    error: detail
+                }[status] || "";
+                stateLine(text, status === "error");
+            };
+            const stateLine = (text, isError) => {
+                $("watch-state").textContent = text;
+                $("watch-state").className = `sync-state${isError ? " error" : ""}`;
+            };
+            Watchlist.onChange(renderWatchlist);
+            renderWatchlist(Watchlist.list(), Watchlist.status());
 
             /* ---------- tabs and sub-forms ---------- */
             const tabs = [$("tab-login"), $("tab-signup")];

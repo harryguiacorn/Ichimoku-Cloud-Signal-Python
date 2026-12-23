@@ -1,5 +1,6 @@
-/* Accounts, through Supabase Auth. Loaded only by the account pages, after
-   site.js (which holds the project URL and public anon key). The pinned
+/* Accounts, through Supabase Auth. Loaded by the account pages, after
+   site.js (which holds the project URL and public anon key), and by
+   watchlist.js on other pages only when someone is signed in. The pinned
    supabase-js build is fetched only once both keys are set.
 
    Access is not gated yet: everyone sees all content. planOf() is the one
