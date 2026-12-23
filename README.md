@@ -180,3 +180,17 @@ GitHub Actions caches are immutable, size-limited, and subject to eviction and
 retention limits. They provide best-effort reuse between workflow runs, not a
 durable shared database; if an entry is unavailable, the scan downloads and
 calculates it again.
+
+The scan workflows run only in this repository
+(`if: github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python'` on
+`scan.yml` and the six schedules). In a fork they are skipped, including
+manual runs; to scan in a fork, change the repository name in that condition.
+
+## License
+
+Copyright (C) 2026 Harry Gui.
+
+This project is licensed under the [GNU Affero General Public License v3.0](LICENSE)
+(AGPL-3.0-only). You may use, change and share it. If you run a changed version
+as a service that others use over a network, you must offer them its source
+code under the same licence. For other licensing terms, contact the author.

@@ -497,7 +497,8 @@ class TableGenerator:
         page_shell = tabulator_page_shell(
             str_title, len(df), time_finish_formatted
         )
-        return page_shell + f"""  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
+        return page_shell + f"""  <script src="../../assets/watchlist.js"></script>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
   <script>
     const tableData = {data_json};
     const tableColumns = {columns_json};
@@ -576,6 +577,8 @@ class TableGenerator:
         return link;
       }};
     }}
+    // Star column: add or remove the row's symbol from the watchlist.
+    if (window.Watchlist) tableColumns.unshift(Watchlist.starColumn());
     const tabulatorTable = new Tabulator("#dataTableTabulator", {{
       data: tableData,
       columns: tableColumns,

@@ -319,6 +319,8 @@
         setTheme,
         setText,
         refreshAccount,
+        /** The signed-in user from the stored session, or null; no network. */
+        user: storedUser,
         freshness
     });
 })();

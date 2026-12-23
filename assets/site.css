@@ -384,3 +384,60 @@ html[data-text="xl"] { font-size: 125%; }
 @media (prefers-reduced-motion: reduce) {
     .site-controls .ctl-btn { transition: none; }
 }
+
+/* ---------- watchlist stars (assets/watchlist.js) ---------- */
+:root { --star: #c98a00; }
+:root[data-theme="dark"] { --star: #f0b93a; }
+
+.watch-star,
+.watch-filter {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--neutral-ink);
+    cursor: pointer;
+}
+
+.watch-star svg,
+.watch-filter svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.watch-star:hover,
+.watch-filter:hover { color: var(--star); background: var(--hover); }
+
+.watch-star[aria-pressed="true"],
+.watch-filter[aria-pressed="true"] { color: var(--star); }
+
+.watch-star[aria-pressed="true"] svg,
+.watch-filter[aria-pressed="true"] svg { fill: currentColor; }
+
+.watch-star:focus-visible,
+.watch-filter:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.tabulator .tabulator-cell.watch-cell { padding: 2px; }
+
+.watch-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 50;
+    max-width: min(420px, calc(100% - 32px));
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--tip-bg);
+    color: var(--tip-ink);
+    font-size: .875rem;
+    box-shadow: 0 8px 28px var(--shadow-strong);
+    transform: translateX(-50%);
+}

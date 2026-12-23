@@ -264,3 +264,59 @@ footer {
     main { padding-top: 28px; }
     .card { padding: 22px 18px; }
 }
+
+/* Watchlist */
+main { gap: 20px; align-content: start; }
+
+.card h2 {
+    margin: 0 0 4px;
+    font-size: 1.1rem;
+    letter-spacing: -.01em;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 2px 2px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    font: 600 .84rem var(--font);
+}
+
+.chips button {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.chips button:hover,
+.chips button:focus-visible { background: var(--critical-soft); color: var(--critical); }
+
+.empty {
+    margin: 0 0 14px;
+    color: var(--ink-2);
+    font-size: .875rem;
+}
+
+.sync-state { margin: 0; color: var(--muted); font-size: .8rem; }
+.sync-state.error { color: var(--critical); }

@@ -70,3 +70,21 @@ jobs:
 
     - name: Run tests
       run: poetry run python -m pytest -q
+
+    # The site's watchlist script, and the Supabase migrations' Row Level
+    # Security checked in PGlite (Postgres in WebAssembly, no server needed).
+    - name: Set up Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: "22"
+        cache: npm
+        cache-dependency-path: supabase/tests/package-lock.json
+
+    - name: Run JavaScript tests
+      run: node --test tests/js/
+
+    - name: Check database access rules
+      working-directory: supabase/tests
+      run: |
+        npm ci --no-audit --no-fund
+        npm test

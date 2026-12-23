@@ -57,6 +57,9 @@ permissions:
 
 jobs:
   scan:
+    # Scans run only in this repo, not in forks or private copies, which would
+    # otherwise run them on their own schedule and Actions minutes.
+    if: github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     # Job-level so that scans from every workflow queue behind each other
