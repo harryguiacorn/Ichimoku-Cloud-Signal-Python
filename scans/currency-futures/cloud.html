@@ -31,7 +31,7 @@
   <main class="scan-page">
     <div class="page-head">
       <h1>Futures Currency Cloud Scan</h1>
-      <p class="page-meta"><span>7 symbols</span><span>Last updated: 2026-12-23 01:35:54 [UK]</span></p>
+      <p class="page-meta"><span>7 symbols</span><span>Last updated: 2026-12-23 15:43:12 [UK]</span></p>
     </div>
     <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
       <h2 id="search-help-title">Filter guide</h2>
@@ -49,7 +49,7 @@
   </main>
   <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
   <script>
-    const tableData = [{"Symbol":"6A=F","Name":"Australian Dollar Futures","Close":0.6498,"1H Cloud Score":75,"1D Cloud Score":-61,"1W Cloud Score":-7,"1M Cloud Score":-3,"Cloud Score Sum":4},{"Symbol":"6S=F","Name":"Swiss Franc Futures","Close":1.16775,"1H Cloud Score":38,"1D Cloud Score":-31,"1W Cloud Score":-16,"1M Cloud Score":0,"Cloud Score Sum":-9},{"Symbol":"6B=F","Name":"British Pound Futures","Close":1.2793,"1H Cloud Score":16,"1D Cloud Score":-30,"1W Cloud Score":-14,"1M Cloud Score":0,"Cloud Score Sum":-28},{"Symbol":"6C=F","Name":"Canadian Dollar Futures","Close":0.6996,"1H Cloud Score":56,"1D Cloud Score":-33,"1W Cloud Score":-15,"1M Cloud Score":-55,"Cloud Score Sum":-47},{"Symbol":"6N=F","Name":"New Zealand Dollar Futures","Close":0.5402,"1H Cloud Score":75,"1D Cloud Score":-74,"1W Cloud Score":-16,"1M Cloud Score":-69,"Cloud Score Sum":-84},{"Symbol":"6E=F","Name":"Euro FX Futures","Close":1.07325,"1H Cloud Score":-2,"1D Cloud Score":-69,"1W Cloud Score":-14,"1M Cloud Score":-2,"Cloud Score Sum":-87},{"Symbol":"6J=F","Name":"Japanese Yen Futures","Close":0.006227,"1H Cloud Score":-7,"1D Cloud Score":-31,"1W Cloud Score":-15,"1M Cloud Score":-76,"Cloud Score Sum":-129}];
+    const tableData = [{"Symbol":"6B=F","Name":"British Pound Futures","Close":1.2745,"1H Cloud Score":-6,"1D Cloud Score":-30,"1W Cloud Score":-14,"1M Cloud Score":0,"Cloud Score Sum":-50},{"Symbol":"6A=F","Name":"Australian Dollar Futures","Close":0.6482,"1H Cloud Score":0,"1D Cloud Score":-61,"1W Cloud Score":-7,"1M Cloud Score":-3,"Cloud Score Sum":-71},{"Symbol":"6S=F","Name":"Swiss Franc Futures","Close":1.16555,"1H Cloud Score":0,"1D Cloud Score":-31,"1W Cloud Score":-16,"1M Cloud Score":0,"Cloud Score Sum":-47},{"Symbol":"6C=F","Name":"Canadian Dollar Futures","Close":0.6972,"1H Cloud Score":0,"1D Cloud Score":-33,"1W Cloud Score":-15,"1M Cloud Score":-55,"Cloud Score Sum":-103},{"Symbol":"6J=F","Name":"Japanese Yen Futures","Close":0.0062195,"1H Cloud Score":-21,"1D Cloud Score":-31,"1W Cloud Score":-15,"1M Cloud Score":-76,"Cloud Score Sum":-143},{"Symbol":"6E=F","Name":"Euro FX Futures","Close":1.0704,"1H Cloud Score":-16,"1D Cloud Score":-69,"1W Cloud Score":-14,"1M Cloud Score":-2,"Cloud Score Sum":-101},{"Symbol":"6N=F","Name":"New Zealand Dollar Futures","Close":0.5383,"1H Cloud Score":0,"1D Cloud Score":-74,"1W Cloud Score":-16,"1M Cloud Score":-69,"Cloud Score Sum":-159}];
     const tableColumns = [{"title": "Symbol<br>&nbsp;", "field": "Symbol", "headerFilter": "input"}, {"title": "Name<br>&nbsp;", "field": "Name", "headerFilter": "input"}, {"title": "Close<br>&nbsp;", "field": "Close", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1H<br>Cloud Score", "field": "1H Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1D<br>Cloud Score", "field": "1D Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1W<br>Cloud Score", "field": "1W Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1M<br>Cloud Score", "field": "1M Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "Cloud<br>Score Sum", "field": "Cloud Score Sum", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}];
     const spdrSectorPageScan = null;
     const spdrSectorSymbols = new Set(["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]);
@@ -109,7 +109,7 @@
     if (closeColumn) {
       closeColumn.formatter = cell => {
         const value = cell.getValue();
-        if (typeof value !== "number" || !Number.isFinite(value)) return value;
+        if (typeof value !== "number" || !Number.isFinite(value)) return document.createTextNode(value ?? "");
         if (Number(value.toFixed(2)) === value) return value;
         if (Math.abs(value) >= 100) return value.toFixed(2);
         return Number(value.toPrecision(5));
@@ -119,7 +119,7 @@
     if (symbolColumn && spdrSectorPageScan) {
       symbolColumn.formatter = cell => {
         const symbol = String(cell.getValue() ?? "").trim();
-        if (!spdrSectorSymbols.has(symbol)) return cell.getValue();
+        if (!spdrSectorSymbols.has(symbol)) return document.createTextNode(String(cell.getValue() ?? ""));
         const link = document.createElement("a");
         link.href = `../${symbol.toLowerCase()}/${spdrSectorPageScan}${location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname) ? ".html" : ""}`;
         link.textContent = symbol;
