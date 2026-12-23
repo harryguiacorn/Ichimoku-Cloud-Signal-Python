@@ -31,7 +31,7 @@
   <main class="scan-page">
     <div class="page-head">
       <h1>All Sector SPDR ETFs Cloud Scan</h1>
-      <p class="page-meta"><span>11 symbols</span><span>Last updated: 2026-12-23 01:34:29 [UK]</span></p>
+      <p class="page-meta"><span>11 symbols</span><span>Last updated: 2026-12-23 20:11:51 [UK]</span></p>
     </div>
     <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
       <h2 id="search-help-title">Filter guide</h2>
@@ -49,7 +49,7 @@
   </main>
   <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
   <script>
-    const tableData = [{"Symbol":"XLV","Name":"Health Care","Close":178.56,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":63,"1M Cloud Score":193,"Cloud Score Sum":256},{"Symbol":"XLK","Name":"Technology","Close":164.79,"1H Cloud Score":28,"1D Cloud Score":-37,"1W Cloud Score":0,"1M Cloud Score":196,"Cloud Score Sum":187},{"Symbol":"XLP","Name":"Consumer Staples","Close":87.93,"1H Cloud Score":-69,"1D Cloud Score":0,"1W Cloud Score":12,"1M Cloud Score":210,"Cloud Score Sum":153},{"Symbol":"XLF","Name":"Financials","Close":55.23,"1H Cloud Score":11,"1D Cloud Score":-9,"1W Cloud Score":30,"1M Cloud Score":74,"Cloud Score Sum":106},{"Symbol":"XLC","Name":"Communication Services","Close":116.26,"1H Cloud Score":27,"1D Cloud Score":12,"1W Cloud Score":2,"1M Cloud Score":26,"Cloud Score Sum":67},{"Symbol":"XLI","Name":"Industrials","Close":166.43,"1H Cloud Score":13,"1D Cloud Score":-9,"1W Cloud Score":0,"1M Cloud Score":80,"Cloud Score Sum":84},{"Symbol":"XLE","Name":"Energy","Close":61.44,"1H Cloud Score":11,"1D Cloud Score":-24,"1W Cloud Score":43,"1M Cloud Score":63,"Cloud Score Sum":93},{"Symbol":"XLRE","Name":"Real Estate","Close":44.24,"1H Cloud Score":7,"1D Cloud Score":5,"1W Cloud Score":12,"1M Cloud Score":30,"Cloud Score Sum":54},{"Symbol":"XLY","Name":"Consumer Discretionary","Close":118.07,"1H Cloud Score":13,"1D Cloud Score":0,"1W Cloud Score":2,"1M Cloud Score":-1,"Cloud Score Sum":14},{"Symbol":"XLU","Name":"Utilities","Close":43.1,"1H Cloud Score":6,"1D Cloud Score":1,"1W Cloud Score":0,"1M Cloud Score":-2,"Cloud Score Sum":5},{"Symbol":"XLB","Name":"Materials","Close":48.89,"1H Cloud Score":0,"1D Cloud Score":-9,"1W Cloud Score":0,"1M Cloud Score":-2,"Cloud Score Sum":-11}];
+    const tableData = [{"Symbol":"XLV","Name":"Health Care","Close":179.56,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":63,"1M Cloud Score":193,"Cloud Score Sum":256},{"Symbol":"XLP","Name":"Consumer Staples","Close":88.24,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":12,"1M Cloud Score":210,"Cloud Score Sum":222},{"Symbol":"XLK","Name":"Technology","Close":166.308,"1H Cloud Score":34,"1D Cloud Score":-37,"1W Cloud Score":0,"1M Cloud Score":196,"Cloud Score Sum":193},{"Symbol":"XLF","Name":"Financials","Close":55.465,"1H Cloud Score":17,"1D Cloud Score":-9,"1W Cloud Score":30,"1M Cloud Score":74,"Cloud Score Sum":112},{"Symbol":"XLC","Name":"Communication Services","Close":116.41,"1H Cloud Score":33,"1D Cloud Score":12,"1W Cloud Score":2,"1M Cloud Score":26,"Cloud Score Sum":73},{"Symbol":"XLI","Name":"Industrials","Close":168.11,"1H Cloud Score":19,"1D Cloud Score":-9,"1W Cloud Score":0,"1M Cloud Score":80,"Cloud Score Sum":90},{"Symbol":"XLE","Name":"Energy","Close":61.475,"1H Cloud Score":17,"1D Cloud Score":-24,"1W Cloud Score":43,"1M Cloud Score":63,"Cloud Score Sum":99},{"Symbol":"XLRE","Name":"Real Estate","Close":44.555,"1H Cloud Score":13,"1D Cloud Score":5,"1W Cloud Score":12,"1M Cloud Score":30,"Cloud Score Sum":60},{"Symbol":"XLY","Name":"Consumer Discretionary","Close":118.25,"1H Cloud Score":19,"1D Cloud Score":0,"1W Cloud Score":2,"1M Cloud Score":-1,"Cloud Score Sum":20},{"Symbol":"XLU","Name":"Utilities","Close":43.2799,"1H Cloud Score":12,"1D Cloud Score":1,"1W Cloud Score":0,"1M Cloud Score":-2,"Cloud Score Sum":11},{"Symbol":"XLB","Name":"Materials","Close":49.145,"1H Cloud Score":0,"1D Cloud Score":-9,"1W Cloud Score":0,"1M Cloud Score":-2,"Cloud Score Sum":-11}];
     const tableColumns = [{"title": "Symbol<br>&nbsp;", "field": "Symbol", "headerFilter": "input"}, {"title": "Name<br>&nbsp;", "field": "Name", "headerFilter": "input"}, {"title": "Close<br>&nbsp;", "field": "Close", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1H<br>Cloud Score", "field": "1H Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1D<br>Cloud Score", "field": "1D Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1W<br>Cloud Score", "field": "1W Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1M<br>Cloud Score", "field": "1M Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "Cloud<br>Score Sum", "field": "Cloud Score Sum", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}];
     const spdrSectorPageScan = "cloud";
     const spdrSectorSymbols = new Set(["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]);
@@ -109,7 +109,7 @@
     if (closeColumn) {
       closeColumn.formatter = cell => {
         const value = cell.getValue();
-        if (typeof value !== "number" || !Number.isFinite(value)) return value;
+        if (typeof value !== "number" || !Number.isFinite(value)) return document.createTextNode(value ?? "");
         if (Number(value.toFixed(2)) === value) return value;
         if (Math.abs(value) >= 100) return value.toFixed(2);
         return Number(value.toPrecision(5));
@@ -119,7 +119,7 @@
     if (symbolColumn && spdrSectorPageScan) {
       symbolColumn.formatter = cell => {
         const symbol = String(cell.getValue() ?? "").trim();
-        if (!spdrSectorSymbols.has(symbol)) return cell.getValue();
+        if (!spdrSectorSymbols.has(symbol)) return document.createTextNode(String(cell.getValue() ?? ""));
         const link = document.createElement("a");
         link.href = `../${symbol.toLowerCase()}/${spdrSectorPageScan}${location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname) ? ".html" : ""}`;
         link.textContent = symbol;
