@@ -134,6 +134,52 @@ def test_manifest_lists_this_runs_files(tmp_path, monkeypatch):
     assert entry["last_closed_bar"].startswith("2026-12-22")
 
 
+def _futures(symbol, drop=(), half_past=()):
+    """Ten weeks of hourly bars, Sunday 18:00 to Friday 17:00 in New York."""
+    # The weeks span the end of summer time (1 November).
+    hours = pd.date_range("2026-10-04", "2026-12-12", freq="h", tz="America/New_York")
+    day, hour = hours.day_of_week, hours.hour
+    trades = (hour != 17) & (day != 5) & ~((day == 6) & (hour < 18)) & ~((day == 4) & (hour > 17))
+    hours = hours[trades].tz_convert("UTC")
+    for start, end in drop:
+        hours = hours[(hours < _utc(start)) | (hours >= _utc(end))]
+    for text in half_past:
+        hours = hours.where(hours != _utc(text), _utc(text) + pd.Timedelta(minutes=30))
+    return pd.DataFrame({
+        "Symbol": symbol, "Datetime": hours, "Bar End": hours + pd.Timedelta(hours=1),
+    })
+
+
+def test_futures_gaps_lists_missing_hours_not_the_usual_breaks():
+    holiday = ("2026-11-26 05:00", "2026-11-27 14:00")
+    table = pd.concat([
+        # Neither the daily break, weekends, summer time nor two lost hours are gaps.
+        _futures("OK=F", drop=[("2026-11-10 08:00", "2026-11-10 10:00")]),
+        _futures("ES=F", drop=[holiday], half_past=["2026-11-27 14:00"]),
+        _futures("GC=F", drop=[holiday], half_past=["2026-11-27 14:00"]),
+        _futures("AAPL", drop=[holiday]),
+    ])
+    assert shared_bars.futures_gaps(table) == [{
+        "from": "2026-11-26T05:00:00+00:00",
+        "to": "2026-11-27T14:30:00+00:00",
+        "missing_bars": 32,  # 33 hours less the daily break
+        "symbols": ["ES=F", "GC=F"],
+    }]
+
+
+def test_manifest_has_gaps_for_hourly_futures_only(tmp_path, monkeypatch):
+    root = tmp_path / "shared"
+    times = ["2026-12-21 15:00", "2026-12-21 16:00"]
+    futures = _spec("Futures", timezone=None)
+    _write(futures, "1h", {"ES=F": _bars(times)}, tmp_path, monkeypatch)
+    _write(futures, "d", {"ES=F": _bars(["2026-12-21"])}, tmp_path, monkeypatch)
+    _write(US, "1h", {"X": _bars(times)}, tmp_path, monkeypatch)
+    files = json.loads(shared_bars.build_manifest(root, "us").read_text())["files"]
+    assert {name: entry.get("gaps") for name, entry in files.items()} == {
+        "1h/Futures.parquet": [], "1d/Futures.parquet": None, "1h/US.parquet": None,
+    }
+
+
 # -------------------------------------------------------------------- upload
 
 

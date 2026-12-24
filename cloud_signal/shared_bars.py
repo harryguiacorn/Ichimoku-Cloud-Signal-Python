@@ -42,6 +42,11 @@ COLUMNS = ["Symbol", "Datetime", *PRICE_COLUMNS, "Bar End", "Closed"]
 # Closing auctions print after the session end (London 16:35, Hong Kong 16:10),
 # and the day's bar has its final close only then.
 CLOSING_AUCTION = pd.Timedelta(minutes=10)
+# Yahoo drops hours of its futures around US holidays. Shorter gaps than this
+# are thin trading, not missing data.
+FUTURES_SUFFIX = "=F"
+MIN_MISSING_BARS = 3
+USUAL_SHARE = 0.8
 
 
 def shared_bars_dir() -> Path | None:
@@ -171,19 +176,59 @@ def write_shared_bars(
     return path
 
 
+def futures_gaps(table: pd.DataFrame) -> list[dict[str, object]]:
+    """Stretches of hourly futures bars that are missing, oldest first.
+
+    An hour of the week (New York time, so summer time does not move it) is
+    usual for a symbol with a bar there in over ``USUAL_SHARE`` of its weeks. A
+    gap is listed when at least ``MIN_MISSING_BARS`` usual hours fall between
+    two consecutive bars. Exchange holidays are listed too: the bars alone
+    cannot tell them from hours that Yahoo left out.
+    """
+    found: dict[tuple[pd.Timestamp, pd.Timestamp, int], list[str]] = {}
+    futures = table[table["Symbol"].astype(str).str.endswith(FUTURES_SUFFIX)]
+    for symbol, bars in futures.groupby("Symbol", observed=True):
+        bars = bars.sort_values("Datetime")
+        # Half-day bars start at half past; they count for the hour they start in.
+        have = pd.DatetimeIndex(bars["Datetime"]).floor("h").unique()
+        hours = pd.date_range(have[0], have[-1], freq="h")
+        local = hours.tz_convert("America/New_York")
+        present = pd.Series(hours.isin(have), index=hours)
+        share = present.groupby(local.day_of_week * 24 + local.hour).transform("mean")
+        missing = hours[(share > USUAL_SHARE) & ~present]
+        after = pd.DatetimeIndex(bars["Datetime"]).searchsorted(missing)
+        for position, count in pd.Series(after).value_counts().items():
+            if count >= MIN_MISSING_BARS:
+                start = bars["Bar End"].iloc[position - 1]
+                key = (start, bars["Datetime"].iloc[position], int(count))
+                found.setdefault(key, []).append(str(symbol))
+    return [
+        {
+            "from": start.isoformat(),
+            "to": end.isoformat(),
+            "missing_bars": count,
+            "symbols": sorted(symbols),
+        }
+        for (start, end, count), symbols in sorted(found.items())
+    ]
+
+
 def build_manifest(root: Path, scope: str) -> Path | None:
     """List the files of this run in ``manifest/<scope>.json``; None without files."""
     files = {}
     for path in sorted(root.glob("*/*.parquet")):
-        table = pd.read_parquet(path, columns=["Symbol", "Datetime", "Closed"])
+        table = pd.read_parquet(path, columns=["Symbol", "Datetime", "Bar End", "Closed"])
         closed = table.loc[table["Closed"], "Datetime"]
-        files[path.relative_to(root).as_posix()] = {
+        entry: dict[str, object] = {
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             "bytes": path.stat().st_size,
             "rows": len(table),
             "symbols": int(table["Symbol"].nunique()),
             "last_closed_bar": None if closed.empty else closed.max().isoformat(),
         }
+        if path.parent.name == "1h" and table["Symbol"].astype(str).str.endswith(FUTURES_SUFFIX).any():
+            entry["gaps"] = futures_gaps(table)
+        files[path.relative_to(root).as_posix()] = entry
     if not files:
         return None
     manifest = {
