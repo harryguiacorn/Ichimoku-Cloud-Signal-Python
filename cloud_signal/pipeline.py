@@ -67,6 +67,7 @@ from cloud_signal.providers import (
     read_symbols,
 )
 from cloud_signal.sector_pages import EXTRAS
+from cloud_signal.shared_bars import shared_bars_dir, write_shared_bars
 
 logger = logging.getLogger(__name__)
 
@@ -430,6 +431,8 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
             ", ".join(missing) or "none",
             ", ".join(stale) or "none",
         )
+    if shared_bars_dir() is not None:
+        _publish_bars(spec, timeframe, symbols, frames, yahoo_model, fetched_at, processed)
     _aggregate(spec, timeframe, date_column == "Datetime")
     if timeframe.key in INTRADAY:
         write_recent_cloud(spec, timeframe, recent, fetched_at)
@@ -437,6 +440,35 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
     return TimeframeResult(
         timeframe, len(symbols), processed, date_column, missing, stale
     )
+
+
+def _publish_bars(spec, timeframe, symbols, frames, yahoo_model, scan_started, processed):
+    """Write the scanned symbols' bars for the other repositories.
+
+    A failure here is logged and never fails the scan: the readers keep the
+    last published bars.
+    """
+    try:
+        bars, times = {}, {}
+        for key, data in frames.items():
+            fetched = data.attrs.get("fetched_at")
+            if yahoo_model is not None:
+                if key not in yahoo_model.source_bars:
+                    continue  # only old adjusted prices were at hand
+                data = yahoo_model.source_bars[key]
+                fetched = yahoo_model.fetched_at.get(key)
+            bars[key] = data
+            times[key] = pd.Timestamp(fetched) if fetched else scan_started
+        write_shared_bars(
+            spec,
+            timeframe,
+            bars,
+            times,
+            names={symbol.replace("/", ""): symbol for symbol in symbols},
+            coverage=min(processed, len(bars)) / len(symbols) if symbols else 1.0,
+        )
+    except Exception:
+        logger.exception("%s %s: could not write the shared bars", spec.name, timeframe.label)
 
 
 def _aggregate(spec: MarketSpec, timeframe: Timeframe, use_datetime: bool):

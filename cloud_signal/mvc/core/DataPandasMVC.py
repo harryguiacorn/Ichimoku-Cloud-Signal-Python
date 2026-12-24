@@ -4,6 +4,11 @@ Raw bars are kept in the shared cache (``cloud_signal.cache``) and refreshed
 incrementally: only bars after the latest cached one (plus a small overlap
 for corrections) are downloaded. Ichimoku columns are cached per source frame
 and recalculated incrementally when only recent bars changed.
+
+Daily and longer bars are downloaded and cached without dividend adjustment
+(with Yahoo's ``Adj Close``), because the shared bars are published that way;
+the scans get the adjusted prices calculated from them, as yfinance would.
+Yahoo's intraday bars have no dividend adjustment to begin with.
 """
 
 import datetime
@@ -17,6 +22,7 @@ import yfinance as yf
 from tapy import Indicators
 
 from cloud_signal.cache import (
+    discard_cached,
     frame_fingerprint,
     get_cached_dataframe,
     get_latest_dataframe,
@@ -76,6 +82,18 @@ def _parse_time(value):
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=datetime.UTC)
 
 
+def adjust_for_dividends(data: pd.DataFrame) -> pd.DataFrame:
+    """Dividend-adjusted OHLC, the same as yfinance's ``auto_adjust=True``."""
+    if "Adj Close" not in data.columns:
+        return data
+    ratio = data["Adj Close"] / data["Close"]
+    adjusted = data.drop(columns="Adj Close")
+    for column in data.columns.intersection(["Open", "High", "Low"]):
+        adjusted[column] = data[column] * ratio
+    adjusted["Close"] = data["Adj Close"]
+    return adjusted
+
+
 def calculate_ichimoku(data: pd.DataFrame) -> pd.DataFrame:
     indicators = Indicators(data)
     indicators.ichimoku_kinko_hyo()
@@ -101,6 +119,10 @@ class Model:
         self.dataOHLC = None
         self._data_changed_from = {}
         self._previous_raw_data = {}
+        # The last fetch's bars before dividend adjustment, and when each
+        # symbol's bars were downloaded.
+        self.source_bars = {}
+        self.fetched_at = {}
 
     # ----------------------------------------------------------- symbols
 
@@ -144,12 +166,27 @@ class Model:
                 return cached
         return None
 
+    def _load_replaced_raw(self, symbol, interval, lookback):
+        """Bars cached dividend-adjusted, before unadjusted ones were kept.
+
+        Used only when Yahoo has no answer for the first unadjusted download.
+        """
+        cached = get_latest_dataframe(
+            "raw",
+            self._adjusted_identity(symbol, interval, lookback),
+            RAW_CACHE_VERSION,
+        )
+        return cached[0] if cached is not None else None
+
     def getLatestDataFromYahooByYFinance(self, symbols, lookbackPeriods, interval):
         frames = {}
         self._data_changed_from = {}
         self._previous_raw_data = {}
+        self.source_bars = {}
+        self.fetched_at = {}
         overlap_days = OVERLAP_DAYS.get(interval, 14)
         caches = {}
+        replaced = {}
         groups = {}
         cache_ttl = self._raw_cache_ttl(interval)
         max_shared_age = self._shared_max_age(interval)
@@ -161,6 +198,7 @@ class Model:
                 shared = self._load_shared_raw(symbol, interval, lookbackPeriods)
                 if shared is not None:
                     cached_data, metadata = shared
+                    self.fetched_at[symbol] = _parse_time(metadata.get("fetched_at"))
                     if self._cache_is_fresh(
                         metadata.get("fetched_at"),
                         cache_ttl,
@@ -170,6 +208,8 @@ class Model:
                         data = self._trim_to_lookback(
                             cached_data.copy(), lookbackPeriods
                         )
+                        self.source_bars[symbol] = data
+                        data = adjust_for_dividends(data)
                         frames[symbol] = data
                         record_metric("raw.rows", len(data))
                         record_metric("raw.hit")
@@ -181,12 +221,23 @@ class Model:
                     cached_data = self._read_market_data_cache(
                         os.path.join(self.csvPath, symbol + ".csv"), symbol
                     )
+                    if (
+                        cached_data is not None
+                        and not self._is_intraday(interval)
+                        and "Adj Close" not in cached_data.columns
+                    ):
+                        # Adjusted prices: they cannot extend unadjusted ones.
+                        cached_data = None
+                    if cached_data is None and not self._is_intraday(interval):
+                        replaced[symbol] = self._load_replaced_raw(
+                            symbol, interval, lookbackPeriods
+                        )
 
                 caches[symbol] = cached_data
                 if cached_data is None or cached_data.empty:
                     request = ("period", lookbackPeriods)
                 else:
-                    self._previous_raw_data[symbol] = cached_data
+                    self._previous_raw_data[symbol] = adjust_for_dividends(cached_data)
                     start_date = cached_data.index.max() - datetime.timedelta(
                         days=overlap_days
                     )
@@ -200,18 +251,27 @@ class Model:
         for request, request_symbols in groups.items():
             for offset in range(0, len(request_symbols), DOWNLOAD_BATCH_SIZE):
                 tickers = request_symbols[offset : offset + DOWNLOAD_BATCH_SIZE]
+                download_started = datetime.datetime.now(datetime.UTC)
                 batch_data = self._download_batch(tickers, request, interval)
                 for symbol in tickers:
                     data = self._combine(
                         symbol, batch_data.get(symbol), caches.get(symbol)
                     )
                     if data is None:
+                        data = replaced.get(symbol)
+                        if data is not None:
+                            # Good for the scan, but not to publish.
+                            frames[symbol] = self._trim_to_lookback(
+                                data, lookbackPeriods
+                            )
                         continue
                     data = self._trim_to_lookback(data, lookbackPeriods)
-                    frames[symbol] = data
+                    self.source_bars[symbol] = data
+                    frames[symbol] = adjust_for_dividends(data)
                     record_metric("raw.rows", len(data))
                     downloaded = batch_data.get(symbol)
                     if downloaded is not None and not downloaded.empty:
+                        self.fetched_at[symbol] = download_started
                         save_latest_dataframe(
                             "raw",
                             self._raw_cache_identity(
@@ -219,8 +279,17 @@ class Model:
                             ),
                             data,
                             RAW_CACHE_VERSION,
+                            fetched_at=download_started,
                         )
-                    self._write_market_csv(symbol, data)
+                        if not self._is_intraday(interval):
+                            # Replaced by the unadjusted bars saved above.
+                            discard_cached(
+                                "raw",
+                                self._adjusted_identity(
+                                    symbol, interval, lookbackPeriods
+                                ),
+                            )
+                    self._write_market_csv(symbol, frames[symbol])
         return frames
 
     def _download_batch(self, tickers, request, interval):
@@ -230,7 +299,7 @@ class Model:
             try:
                 downloaded = _download_yahoo(
                     tickers=tickers,
-                    auto_adjust=True,
+                    auto_adjust=self._is_intraday(interval),
                     progress=False,
                     threads=True,
                     group_by="ticker",
@@ -260,7 +329,7 @@ class Model:
             try:
                 single = _download_yahoo(
                     tickers=symbol,
-                    auto_adjust=True,
+                    auto_adjust=self._is_intraday(interval),
                     progress=False,
                     **request_kwargs,
                 )
@@ -288,14 +357,27 @@ class Model:
         if cached_data is None or cached_data.empty:
             return downloaded
         self._data_changed_from[symbol] = self._earliest_changed_index(
-            cached_data, downloaded
+            adjust_for_dividends(cached_data), adjust_for_dividends(downloaded)
         )
         data = pd.concat([cached_data, downloaded])
         data = data.loc[~data.index.duplicated(keep="last")]
         return data.sort_index()
 
     @staticmethod
-    def _raw_cache_identity(symbol, interval, lookback):
+    def _is_intraday(interval):
+        return str(interval).lower() in INTRADAY_INTERVALS
+
+    @classmethod
+    def _raw_cache_identity(cls, symbol, interval, lookback):
+        """Cache key of a symbol's downloaded bars."""
+        identity = cls._adjusted_identity(symbol, interval, lookback)
+        if cls._is_intraday(interval):
+            return identity
+        return identity.replace(":auto-adjusted:", ":unadjusted:")
+
+    @staticmethod
+    def _adjusted_identity(symbol, interval, lookback):
+        """Cache key of the dividend-adjusted bars and what is computed from them."""
         return (
             f"yahoo:{str(symbol).strip().upper()}:"
             f"{str(interval).strip().lower()}:"
@@ -320,7 +402,7 @@ class Model:
         Intraday bars can gain a new bar during a run, so they are shared only
         while recent; longer bars are shared for the whole run.
         """
-        if str(interval).lower() in INTRADAY_INTERVALS:
+        if Model._is_intraday(interval):
             return SHARED_INTRADAY_MAX_AGE
         return None
 
@@ -469,7 +551,7 @@ class Model:
 
     def createIchimokuDataTapyForSymbol(self, symbol, data):
         """Ichimoku frame for a symbol, from cache when the bars are unchanged."""
-        identity = "ichimoku:" + self._raw_cache_identity(
+        identity = "ichimoku:" + self._adjusted_identity(
             symbol, self.interval, self.lookbackPeriod
         )
         fingerprint = frame_fingerprint(data)

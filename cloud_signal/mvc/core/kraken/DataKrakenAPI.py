@@ -1,6 +1,7 @@
 import json
 import logging
 import time
+from datetime import UTC, datetime
 
 import pandas as pd
 import requests
@@ -44,6 +45,7 @@ class Model:
     ):
         # Initialize an empty list to store the data
         self.data = []
+        self.fetched_at: datetime | None = None  # when the candles were downloaded
 
         # Define the base url for the Kraken API
         self.base_url = base_url
@@ -98,6 +100,7 @@ class Model:
         )
         if cached is not None and cached[2]:
             self.data = cached[0]
+            self.fetched_at = cached[1]
             return True
 
         since = self.lookbackPeriod
@@ -136,6 +139,7 @@ class Model:
         payload = {}
         headers = {"Accept": "application/json"}
 
+        self.fetched_at = datetime.now(UTC)
         self.response = requests.request(
             "GET", url, headers=headers, data=payload, timeout=30
         )

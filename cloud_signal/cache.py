@@ -12,6 +12,7 @@ import hashlib
 import json
 import logging
 import os
+import shutil
 import tempfile
 from collections import Counter
 from datetime import UTC, datetime
@@ -314,6 +315,11 @@ def get_latest_dataframe(
     if data is None:
         return None
     return data, metadata
+
+
+def discard_cached(namespace: str, identity: str) -> None:
+    """Delete everything cached for ``identity``, e.g. a replaced format."""
+    shutil.rmtree(_identity_directory(namespace, identity), ignore_errors=True)
 
 
 def save_latest_dataframe(
