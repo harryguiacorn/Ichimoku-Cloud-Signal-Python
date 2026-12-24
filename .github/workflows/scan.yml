@@ -107,6 +107,7 @@ jobs:
         env:
           OANDA_ACCESS_TOKEN: ${{ secrets.OANDA_ACCESS_TOKEN }}
           TIMEFRAMES: ${{ inputs.timeframes }}
+          CLOUD_SIGNAL_SHARED_BARS_DIR: ${{ runner.temp }}/shared-bars
         run: |
           if [ -n "$TIMEFRAMES" ]; then
             poetry run python -m cloud_signal.runners.main \
@@ -125,6 +126,26 @@ jobs:
         with:
           path: .cache/cloud_signal
           key: cloud-signal-v2-${{ runner.os }}-${{ env.CACHE_SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # Optional: the scanned bars, for the other repositories that use them
+      # (RUNNERS.md, "Shared bars"). Without the three R2 secrets the step
+      # does nothing. The bucket is private: the bars must not be public.
+      - name: Upload shared bars to R2
+        id: shared
+        if: ${{ !cancelled() }}
+        env:
+          CLOUD_SIGNAL_SHARED_BARS_DIR: ${{ runner.temp }}/shared-bars
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: market-data
+        run: |
+          if [ -z "$R2_ACCOUNT_ID" ] || [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_SECRET_ACCESS_KEY" ]; then
+            echo "No R2 secrets set"
+            exit 0
+          fi
+          poetry run python -m cloud_signal.shared_bars manifest --scope "$CACHE_SCOPE"
+          bash .github/scripts/upload_shared_bars.sh
 
       # status/runs.json (the site status page) changes on every run. A run
       # that changed nothing else is committed only when it failed, so quiet
@@ -156,19 +177,24 @@ jobs:
           done
           exit 1
 
-      # Optional: tell a downstream repository that new scan output is on
-      # master, so it can read the published tables right away. Set both
-      # secrets to switch it on; without them the step does nothing.
+      # Optional: tell the downstream repositories that new scan output is on
+      # master or new bars are in R2, so they can read them right away.
+      # DOWNSTREAM_REPO holds one or more owner/name separated by spaces, and
+      # the token needs access to each. Without both the step does nothing.
       - name: Notify downstream
-        if: ${{ !cancelled() && steps.publish.outputs.pushed == 'true' }}
+        if: ${{ !cancelled() && (steps.publish.outputs.pushed == 'true' || steps.shared.outputs.uploaded == 'true') }}
         env:
           GH_TOKEN: ${{ secrets.DOWNSTREAM_DISPATCH_TOKEN }}
           DOWNSTREAM_REPO: ${{ secrets.DOWNSTREAM_REPO }}
+          SHARED_BARS: ${{ steps.shared.outputs.uploaded == 'true' }}
         run: |
           if [ -z "$GH_TOKEN" ] || [ -z "$DOWNSTREAM_REPO" ]; then
             echo "No downstream repository set"
             exit 0
           fi
-          gh api "repos/$DOWNSTREAM_REPO/dispatches" -f event_type=scan-published \
-            -f "client_payload[markets]=$MARKETS" -f "client_payload[sha]=$(git rev-parse HEAD)" \
-            || echo "::warning::Could not notify the downstream repository"
+          for repo in $DOWNSTREAM_REPO; do
+            gh api "repos/$repo/dispatches" -f event_type=scan-published \
+              -f "client_payload[markets]=$MARKETS" -f "client_payload[sha]=$(git rev-parse HEAD)" \
+              -f "client_payload[scope]=$CACHE_SCOPE" -f "client_payload[shared_bars]=$SHARED_BARS" \
+              || echo "::warning::Could not notify a downstream repository"
+          done

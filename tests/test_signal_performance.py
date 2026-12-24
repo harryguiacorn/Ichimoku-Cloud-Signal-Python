@@ -36,12 +36,13 @@ def debug_files(monkeypatch):
 def test_yahoo_download_refreshes_and_merges_local_cache(tmp_path, monkeypatch):
     dates = pd.date_range("2025-01-01", periods=3, freq="D")
     pd.DataFrame(
-        {"Close": [10.0, 11.0, 12.0]}, index=dates
+        {"Close": [10.0, 11.0, 12.0], "Adj Close": [10.0, 11.0, 12.0]}, index=dates
     ).to_csv(tmp_path / "TEST.csv")
 
     downloaded_dates = pd.date_range("2025-01-02", periods=3, freq="D")
     downloaded = pd.DataFrame(
-        {"Close": [20.0, 21.0, 22.0]}, index=downloaded_dates
+        {"Close": [20.0, 21.0, 22.0], "Adj Close": [20.0, 21.0, 22.0]},
+        index=downloaded_dates,
     )
     calls = []
 
@@ -106,13 +107,13 @@ def test_yahoo_batch_keeps_cached_data_when_ticker_missing(
     tmp_path, monkeypatch
 ):
     dates = pd.date_range("2025-01-01", periods=2, freq="D")
-    pd.DataFrame({"Close": [10.0, 11.0]}, index=dates).to_csv(
-        tmp_path / "TEST1.csv"
-    )
+    pd.DataFrame(
+        {"Close": [10.0, 11.0], "Adj Close": [10.0, 11.0]}, index=dates
+    ).to_csv(tmp_path / "TEST1.csv")
     downloaded = pd.DataFrame(
-        [[12.0]],
+        [[12.0, 12.0]],
         index=pd.DatetimeIndex(["2025-01-03"]),
-        columns=pd.MultiIndex.from_product([["TEST1"], ["Close"]]),
+        columns=pd.MultiIndex.from_product([["TEST1"], ["Close", "Adj Close"]]),
     )
 
     monkeypatch.setattr(

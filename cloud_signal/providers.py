@@ -43,6 +43,13 @@ def _save_debug(frame: pd.DataFrame, data_path: str, key: str, **kwargs) -> None
         frame.to_csv(Path(data_path) / f"{key}.csv", **kwargs)
 
 
+def _mark_fetched(frame: pd.DataFrame, client) -> None:
+    """Note on the frame when its candles were downloaded (see shared_bars)."""
+    fetched_at = getattr(client, "fetched_at", None)
+    if fetched_at is not None:
+        frame.attrs["fetched_at"] = fetched_at.isoformat()
+
+
 def fetch_yahoo(symbols, interval, lookback, data_path, model=None):
     model = model or YahooModel(data_path, "", interval, lookback, True)
     model.symbols = [_key(symbol) for symbol in symbols]
@@ -70,6 +77,7 @@ def fetch_kraken(symbols, interval, lookback, data_path):
         if frame is None or frame.empty:
             logger.warning("No Kraken data for %s", symbol)
             continue
+        _mark_fetched(frame, model)
         frames[_key(symbol)] = frame
         _save_debug(frame, data_path, _key(symbol))
     return frames
@@ -85,6 +93,7 @@ def fetch_oanda(symbols, interval, lookback, data_path):
         except Exception:
             logger.exception("Oanda download failed for %s", symbol)
             continue
+        _mark_fetched(frame, api)
         frames[_key(symbol)] = frame
         _save_debug(frame, data_path, _key(symbol), index=False)
     return frames

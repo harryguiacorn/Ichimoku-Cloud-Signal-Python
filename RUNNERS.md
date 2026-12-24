@@ -73,7 +73,33 @@ Cloud signal (`Datetime`, `Bar End`, `Closed`, `Symbol`, `Name`, `Close`,
 - **Downstream notification.** With the `DOWNSTREAM_DISPATCH_TOKEN` and
   `DOWNSTREAM_REPO` secrets set, `scan.yml` sends a `scan-published`
   `repository_dispatch` event to that repository after each push. Without
-  them it does nothing.
+  them it does nothing. `DOWNSTREAM_REPO` can name several repositories,
+  separated by spaces.
+
+## Shared bars
+
+`scan.yml` also uploads the bars it scanned to the private Cloudflare R2 bucket
+`market-data`, so the other repositories need not download them again. The
+hourly runs refresh `1h/`, the daily runs every folder:
+
+| Object | Holds |
+| --- | --- |
+| `<interval>/<file_prefix>.parquet` | One market's bars (`1h`, `4h`, `1d`, `1wk`, `1mo`), e.g. `1h/SPX500.parquet`, over the scan's lookback |
+| `manifest/<scope>.json` | The files the last `us`, `uk` or `hk` run uploaded, with their SHA-256 and last closed bar. Written last |
+
+- **Columns:** `Symbol`, `Datetime`, `Open`, `High`, `Low`, `Close`,
+  `Adj Close`, `Volume`, `Bar End`, `Closed`. Times are UTC. Yahoo's daily and
+  longer bars carry their trading date at 00:00 UTC.
+- **Prices** are adjusted for splits, not for dividends; `Adj Close` is the
+  dividend-adjusted close. The scans calculate their adjusted prices from it.
+- **`Closed`** is false for a bar that was still forming when it was
+  downloaded.
+- **Every upload replaces the file.** A market below its `min_coverage` is not
+  uploaded, so its last good file stays.
+- **Not published:** Kraken's "monthly" bars, which cover 15 days.
+- **Setup:** the secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and
+  `R2_SECRET_ACCESS_KEY`, from a token with Object Read & Write on that bucket
+  only. Without them nothing is uploaded.
 
 ## Adding a market
 
@@ -117,6 +143,7 @@ CLOUD_SIGNAL_WRITE_DEBUG_FILES=1 python -m cloud_signal.runners.run_market --mar
 | `CLOUD_SIGNAL_RUN_STARTED_AT` | set by `main` | Start of the run: bars downloaded after it are shared between markets |
 | `CLOUD_SIGNAL_YAHOO_BATCH_SIZE` | 50 | Symbols per Yahoo request |
 | `CLOUD_SIGNAL_WRITE_DEBUG_FILES` | off | Write the per-symbol debug files |
+| `CLOUD_SIGNAL_SHARED_BARS_DIR` | off | Write the scanned bars to this folder as Parquet (see Shared bars) |
 | `CLOUD_SIGNAL_MARKETS_CONFIG` | `config/markets.toml` | Use another market config |
 
 ## Logs

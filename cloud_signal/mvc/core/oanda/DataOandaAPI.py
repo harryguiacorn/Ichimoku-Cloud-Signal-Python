@@ -29,6 +29,7 @@ def _load_env_file() -> None:
 class DataOandaAPI:
     def __init__(self):
         self.data = None
+        self.fetched_at: datetime | None = None  # of the last candles returned
 
     @staticmethod
     def _credentials() -> tuple[str, str | None]:
@@ -84,6 +85,7 @@ class DataOandaAPI:
             allow_stale=True,
         )
         if cached is not None and cached[2]:
+            self.fetched_at = cached[1]
             return cached[0]
 
         url = f"{self._base_url()}/instruments/{instrument}/candles"
@@ -117,6 +119,7 @@ class DataOandaAPI:
                         if gap <= max_gap:
                             params["from"] = latest_time
 
+        self.fetched_at = datetime.now(UTC)
         data = self._get_json(
             url,
             params=params,
