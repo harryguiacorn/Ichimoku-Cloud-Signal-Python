@@ -1,364 +1,955 @@
-2026-12-24 21:31:48,464 INFO __main__: Starting runner for Futures
-2026-12-24 21:31:48,466 INFO cloud_signal.pipeline: Futures 1D: reusing the last tables (4.7 hours old)
-2026-12-24 21:31:48,474 INFO cloud_signal.pipeline: Futures 1W: reusing the last tables (4.7 hours old)
-2026-12-24 21:31:48,476 INFO cloud_signal.pipeline: Futures 1M: reusing the last tables (4.7 hours old)
-2026-12-24 21:31:52,176 INFO cloud_signal.pipeline: Futures 1H: processed 37 of 37 symbols
-2026-12-24 21:31:52,176 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futures/1h/
-2026-12-24 21:31:52,188 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-cloud-1H.csv written (37 symbols)
-2026-12-24 21:31:52,188 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futures/1h/
-2026-12-24 21:31:52,197 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-tkx-1H.csv written (37 symbols)
-2026-12-24 21:31:52,209 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:31:52,214 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:31:52
-2026-12-24 21:31:52,214 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:31:52,215 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Futures-chikou-1H.csv.html
-2026-12-24 21:31:52,215 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:31:52,216 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Futures-chikou-1H.csv.tabulator.html
-2026-12-24 21:31:52,250 INFO cloud_signal.pipeline: Futures 1H scan finished in 3.77 seconds
-2026-12-24 21:31:52,259 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 37 rows
-2026-12-24 21:31:52,262 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Futures-cloud-merged.csv
-2026-12-24 21:31:52,270 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 37 rows
-2026-12-24 21:31:52,272 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Futures-tkx-merged.csv
-2026-12-24 21:31:52,273 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-24 22:10:04,221 INFO __main__: Starting runner for Futures
+2026-12-24 22:10:04,223 INFO cloud_signal.mvc.controllers.GetSymbolFutures: Reading symbols from source: https://finance.yahoo.com/markets/commodities/
+2026-12-24 22:10:04,429 INFO cloud_signal.mvc.controllers.GetSymbolFutures: response.status_code:200
+2026-12-24 22:10:04,465 INFO cloud_signal.mvc.controllers.GetSymbolFutures: Web Content::
+[   Symbol  ... Open Interest
+0    ES=F  ...        1.852M
+1    YM=F  ...         73829
+2    NQ=F  ...        251760
+3   RTY=F  ...        384542
+4    ZB=F  ...        1.863M
+5    ZN=F  ...        6.219M
+6    ZF=F  ...        6.654M
+7    ZT=F  ...        3.976M
+8    GC=F  ...        264783
+9   MGC=F  ...         56986
+10   SI=F  ...         85193
+11  SIL=F  ...         13791
+12   PL=F  ...         15041
+13   HG=F  ...        169192
+14   PA=F  ...         27433
+15   CL=F  ...        236844
+16   HO=F  ...         73046
+17   NG=F  ...        202014
+18   RB=F  ...         98428
+19   BZ=F  ...         47053
+20   B0=F  ...         14838
+21   ZC=F  ...        845859
+22   ZO=F  ...          2500
+23   KE=F  ...        163871
+24   ZR=F  ...         12386
+25   ZM=F  ...        247038
+26   ZL=F  ...        240791
+27   ZS=F  ...        370640
+28   GF=F  ...         21836
+29   HE=F  ...        154426
+30   LE=F  ...        100630
+31   CC=F  ...         72401
+32   KC=F  ...         68058
+33   CT=F  ...        155814
+34  LBR=F  ...          2699
+35   OJ=F  ...          8175
+36   SB=F  ...        467421
+
+[37 rows x 9 columns]]
+2026-12-24 22:10:04,466 INFO cloud_signal.mvc.controllers.GetSymbolFutures: Total symbols: 37
+2026-12-24 22:10:04,470 INFO cloud_signal.mvc.controllers.GetSymbolFutures: cleanData::
+   symbol                                        name
+0    ES=F                       E-Mini S&P 500 Mar 27
+1    YM=F             Mini Dow Jones Indus.-$5 Mar 27
+2    NQ=F                           Nasdaq 100 Mar 27
+3   RTY=F             E-mini Russell 2000 Index Futur
+4    ZB=F             U.S. Treasury Bond Futures,Mar-
+5    ZN=F             10-Year T-Note Futures,Mar-2027
+6    ZF=F              5-Year T-Note Futures,Mar-2027
+7    ZT=F              2-Year T-Note Futures,Mar-2027
+8    GC=F                                 Gold Feb 27
+9   MGC=F                 Micro Gold Futures,Feb-2027
+10   SI=F                               Silver Mar 27
+11  SIL=F               Micro Silver Futures,Mar-2027
+12   PL=F                             Platinum Jan 27
+13   HG=F                               Copper Mar 27
+14   PA=F                            Palladium Mar 27
+15   CL=F                            Crude Oil Feb 27
+16   HO=F                          Heating Oil Feb 27
+17   NG=F                          Natural Gas Jan 27
+18   RB=F                        RBOB Gasoline Feb 27
+19   BZ=F  Brent Crude Oil Last Day Financial Futures
+20   B0=F             Mont Belvieu TET Propane (OPIS)
+21   ZC=F                       Corn Futures,Mar-2027
+22   ZO=F                        Oat Futures,Mar-2027
+23   KE=F               KC HRW Wheat Futures,Mar-2027
+24   ZR=F                 Rough Rice Futures,Mar-2027
+25   ZM=F                        Soybean Meal Futures
+26   ZL=F                Soybean Oil Futures,Mar-2027
+27   ZS=F                    Soybean Futures,Mar-2027
+28   GF=F                               Feeder Cattle
+29   HE=F                   Lean Hog Futures,Feb-2027
+30   LE=F                Live Cattle Futures,Feb-2027
+31   CC=F                                Cocoa May 27
+32   KC=F                               Coffee May 27
+33   CT=F                               Cotton Mar 27
+34  LBR=F                     Lumber Futures,Jan-2027
+35   OJ=F                         Orange Juice Mar 27
+36   SB=F                            Sugar #11 Mar 27
+2026-12-24 22:10:04,471 INFO cloud_signal.mvc.controllers.GetSymbolFutures: Table:
+   symbol                                        name
+0    ES=F                       E-Mini S&P 500 Mar 27
+1    YM=F             Mini Dow Jones Indus.-$5 Mar 27
+2    NQ=F                           Nasdaq 100 Mar 27
+3   RTY=F             E-mini Russell 2000 Index Futur
+4    ZB=F             U.S. Treasury Bond Futures,Mar-
+5    ZN=F             10-Year T-Note Futures,Mar-2027
+6    ZF=F              5-Year T-Note Futures,Mar-2027
+7    ZT=F              2-Year T-Note Futures,Mar-2027
+8    GC=F                                 Gold Feb 27
+9   MGC=F                 Micro Gold Futures,Feb-2027
+10   SI=F                               Silver Mar 27
+11  SIL=F               Micro Silver Futures,Mar-2027
+12   PL=F                             Platinum Jan 27
+13   HG=F                               Copper Mar 27
+14   PA=F                            Palladium Mar 27
+15   CL=F                            Crude Oil Feb 27
+16   HO=F                          Heating Oil Feb 27
+17   NG=F                          Natural Gas Jan 27
+18   RB=F                        RBOB Gasoline Feb 27
+19   BZ=F  Brent Crude Oil Last Day Financial Futures
+20   B0=F             Mont Belvieu TET Propane (OPIS)
+21   ZC=F                       Corn Futures,Mar-2027
+22   ZO=F                        Oat Futures,Mar-2027
+23   KE=F               KC HRW Wheat Futures,Mar-2027
+24   ZR=F                 Rough Rice Futures,Mar-2027
+25   ZM=F                        Soybean Meal Futures
+26   ZL=F                Soybean Oil Futures,Mar-2027
+27   ZS=F                    Soybean Futures,Mar-2027
+28   GF=F                               Feeder Cattle
+29   HE=F                   Lean Hog Futures,Feb-2027
+30   LE=F                Live Cattle Futures,Feb-2027
+31   CC=F                                Cocoa May 27
+32   KC=F                               Coffee May 27
+33   CT=F                               Cotton Mar 27
+34  LBR=F                     Lumber Futures,Jan-2027
+35   OJ=F                         Orange Juice Mar 27
+36   SB=F                            Sugar #11 Mar 27
+2026-12-24 22:10:04,474 INFO cloud_signal.pipeline: Futures symbol refresh finished in 0.25 seconds
+2026-12-24 22:10:04,561 INFO yfinance: Failed to create TzCache, reason: Error creating TzCache folder: '/home/runner/.cache/py-yfinance' reason: [Errno 17] File exists: '/home/runner/.cache/py-yfinance'. TzCache will not be used. Tip: You can direct cache to use a different location with 'set_tz_cache_location(mylocation)'
+2026-12-24 22:10:07,220 INFO cloud_signal.pipeline: Futures 1H: processed 37 of 37 symbols
+2026-12-24 22:10:07,220 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futures/1h/
+2026-12-24 22:10:07,231 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-cloud-1H.csv written (37 symbols)
+2026-12-24 22:10:07,231 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futures/1h/
+2026-12-24 22:10:07,240 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-tkx-1H.csv written (37 symbols)
+2026-12-24 22:10:07,251 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:07,256 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:07
+2026-12-24 22:10:07,256 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:07,256 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Futures-chikou-1H.csv.html
+2026-12-24 22:10:07,256 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:07,258 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Futures-chikou-1H.csv.tabulator.html
+2026-12-24 22:10:07,307 INFO cloud_signal.pipeline: Futures 1H scan finished in 2.83 seconds
+2026-12-24 22:10:11,007 INFO cloud_signal.pipeline: Futures 1D: processed 37 of 37 symbols
+2026-12-24 22:10:11,007 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futures/d/
+2026-12-24 22:10:11,017 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-cloud-D.csv written (37 symbols)
+2026-12-24 22:10:11,017 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futures/d/
+2026-12-24 22:10:11,026 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-tkx-D.csv written (37 symbols)
+2026-12-24 22:10:11,037 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:11,041 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:11
+2026-12-24 22:10:11,041 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:11,041 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Futures-chikou-D.csv.html
+2026-12-24 22:10:11,041 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:11,043 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Futures-chikou-D.csv.tabulator.html
+2026-12-24 22:10:11,044 INFO cloud_signal.pipeline: Futures 1D scan finished in 3.74 seconds
+2026-12-24 22:10:13,332 INFO cloud_signal.pipeline: Futures 1W: processed 37 of 37 symbols
+2026-12-24 22:10:13,332 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futures/w/
+2026-12-24 22:10:13,342 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-cloud-W.csv written (37 symbols)
+2026-12-24 22:10:13,342 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futures/w/
+2026-12-24 22:10:13,351 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-tkx-W.csv written (37 symbols)
+2026-12-24 22:10:13,361 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:13,365 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:13
+2026-12-24 22:10:13,365 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:13,365 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Futures-chikou-W.csv.html
+2026-12-24 22:10:13,365 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:13,366 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Futures-chikou-W.csv.tabulator.html
+2026-12-24 22:10:13,368 INFO cloud_signal.pipeline: Futures 1W scan finished in 2.32 seconds
+2026-12-24 22:10:15,470 INFO cloud_signal.pipeline: Futures 1M: processed 37 of 37 symbols
+2026-12-24 22:10:15,470 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futures/m/
+2026-12-24 22:10:15,482 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-cloud-M.csv written (37 symbols)
+2026-12-24 22:10:15,482 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futures/m/
+2026-12-24 22:10:15,491 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-tkx-M.csv written (37 symbols)
+2026-12-24 22:10:15,502 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:15,505 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:15
+2026-12-24 22:10:15,505 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:15,505 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Futures-chikou-M.csv.html
+2026-12-24 22:10:15,505 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:15,507 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Futures-chikou-M.csv.tabulator.html
+2026-12-24 22:10:15,508 INFO cloud_signal.pipeline: Futures 1M scan finished in 2.14 seconds
+2026-12-24 22:10:15,516 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 37 rows
+2026-12-24 22:10:15,519 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Futures-cloud-merged.csv
+2026-12-24 22:10:15,526 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 37 rows
+2026-12-24 22:10:15,529 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Futures-tkx-merged.csv
+2026-12-24 22:10:15,529 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-24 21:31:52,275 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-24 21:31:52,277 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Futures-sum-cloud-tkx-merged.csv output/sum/Futures-sum-cloud-tkx-merged.csv.html
-2026-12-24 21:31:52,277 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Futures-sum-cloud-tkx-merged.csv
-2026-12-24 21:31:52,278 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:31:52,282 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:31:52
-2026-12-24 21:31:52,282 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:31:52,282 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Futures-sum-cloud-tkx-merged.csv.html
-2026-12-24 21:31:52,282 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:31:52,284 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/futures/cloud.html
-2026-12-24 21:31:52,331 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:31:52,334 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:31:52
-2026-12-24 21:31:52,334 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:31:52,334 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Futures-tk-cross-merged.csv.html
-2026-12-24 21:31:52,334 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:31:52,336 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/futures/tk-cross.html
-2026-12-24 21:31:52,372 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Futures-tk-cross-merged.csv
-2026-12-24 21:31:52,380 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 37 rows
-2026-12-24 21:31:52,382 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:31:52,388 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:31:52
-2026-12-24 21:31:52,388 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:31:52,388 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Futures-chikou-merged.csv.html
-2026-12-24 21:31:52,388 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:31:52,390 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/futures/chikou.html
-2026-12-24 21:31:52,426 INFO cloud_signal.pipeline: Futures multi-timeframe merge finished in 0.18 seconds
-2026-12-24 21:31:52,426 INFO cloud_signal.runners.run_market: Market Futures finished in 3.96 seconds
-2026-12-24 21:31:52,426 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=12255107, cache.bytes_written=16846877, ichimoku.hit=2, ichimoku.incremental_calculations=36, ichimoku.miss=36, ichimoku.write=36, raw.rows=158424, raw.stale=37, raw.write=36, signal_chikou.hit=1, signal_chikou.miss=36, signal_chikou.write=36, signal_cloud.hit=1, signal_cloud.miss=36, signal_cloud.write=36, signal_tkx.hit=1, signal_tkx.miss=36, signal_tkx.write=36, yahoo.download_batches=2, yahoo.download_symbols=37
-2026-12-24 21:31:52,426 INFO __main__: Starting runner for CurrencyFutures
-2026-12-24 21:31:52,428 INFO cloud_signal.pipeline: CurrencyFutures 1D: reusing the last tables (4.7 hours old)
-2026-12-24 21:31:52,430 INFO cloud_signal.pipeline: CurrencyFutures 1W: reusing the last tables (4.7 hours old)
-2026-12-24 21:31:52,431 INFO cloud_signal.pipeline: CurrencyFutures 1M: reusing the last tables (4.7 hours old)
-2026-12-24 21:31:53,076 INFO cloud_signal.pipeline: CurrencyFutures 1H: processed 7 of 7 symbols
-2026-12-24 21:31:53,076 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futurescurrency/1h/
-2026-12-24 21:31:53,081 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-cloud-1H.csv written (7 symbols)
-2026-12-24 21:31:53,081 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futurescurrency/1h/
-2026-12-24 21:31:53,085 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-tkx-1H.csv written (7 symbols)
-2026-12-24 21:31:53,090 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:31:53,093 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:31:53
-2026-12-24 21:31:53,093 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:31:53,093 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FuturesCurrency-chikou-1H.csv.html
-2026-12-24 21:31:53,093 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:31:53,094 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FuturesCurrency-chikou-1H.csv.tabulator.html
-2026-12-24 21:31:53,104 INFO cloud_signal.pipeline: CurrencyFutures 1H scan finished in 0.67 seconds
-2026-12-24 21:31:53,113 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 7 rows
-2026-12-24 21:31:53,115 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/FuturesCurrency-cloud-merged.csv
-2026-12-24 21:31:53,123 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 7 rows
-2026-12-24 21:31:53,126 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/FuturesCurrency-tkx-merged.csv
-2026-12-24 21:31:53,126 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-24 22:10:15,531 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-24 22:10:15,533 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Futures-sum-cloud-tkx-merged.csv output/sum/Futures-sum-cloud-tkx-merged.csv.html
+2026-12-24 22:10:15,533 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Futures-sum-cloud-tkx-merged.csv
+2026-12-24 22:10:15,533 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:15,537 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:15
+2026-12-24 22:10:15,537 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:15,537 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Futures-sum-cloud-tkx-merged.csv.html
+2026-12-24 22:10:15,537 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:15,539 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/futures/cloud.html
+2026-12-24 22:10:18,832 INFO cloud_signal.lab: Lab futures: rebuilt 457 sessions from adjusted closes
+2026-12-24 22:10:18,861 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:18,865 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:18
+2026-12-24 22:10:18,865 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:18,865 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Futures-tk-cross-merged.csv.html
+2026-12-24 22:10:18,865 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:18,866 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/futures/tk-cross.html
+2026-12-24 22:10:18,899 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Futures-tk-cross-merged.csv
+2026-12-24 22:10:18,908 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 37 rows
+2026-12-24 22:10:18,909 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:18,914 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:18
+2026-12-24 22:10:18,914 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:18,914 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Futures-chikou-merged.csv.html
+2026-12-24 22:10:18,914 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:18,916 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/futures/chikou.html
+2026-12-24 22:10:18,949 INFO cloud_signal.pipeline: Futures multi-timeframe merge finished in 3.44 seconds
+2026-12-24 22:10:18,949 INFO cloud_signal.runners.run_market: Market Futures finished in 14.73 seconds
+2026-12-24 22:10:18,949 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=31490294, cache.bytes_written=19768139, ichimoku.hit=74, ichimoku.incremental_calculations=111, ichimoku.miss=111, ichimoku.write=111, raw.rows=303221, raw.stale=148, raw.write=111, signal_chikou.hit=37, signal_chikou.miss=111, signal_chikou.write=111, signal_cloud.hit=37, signal_cloud.miss=111, signal_cloud.write=111, signal_tkx.hit=37, signal_tkx.miss=111, signal_tkx.write=111, yahoo.download_batches=10, yahoo.download_symbols=148
+2026-12-24 22:10:18,949 INFO __main__: Starting runner for CurrencyFutures
+2026-12-24 22:10:18,951 INFO cloud_signal.pipeline: CurrencyFutures symbol refresh finished in 0.00 seconds
+2026-12-24 22:10:19,389 INFO cloud_signal.pipeline: CurrencyFutures 1H: processed 7 of 7 symbols
+2026-12-24 22:10:19,389 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futurescurrency/1h/
+2026-12-24 22:10:19,394 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-cloud-1H.csv written (7 symbols)
+2026-12-24 22:10:19,394 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futurescurrency/1h/
+2026-12-24 22:10:19,398 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-tkx-1H.csv written (7 symbols)
+2026-12-24 22:10:19,403 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:19,406 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:19
+2026-12-24 22:10:19,406 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:19,406 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FuturesCurrency-chikou-1H.csv.html
+2026-12-24 22:10:19,406 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:19,407 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FuturesCurrency-chikou-1H.csv.tabulator.html
+2026-12-24 22:10:19,416 INFO cloud_signal.pipeline: CurrencyFutures 1H scan finished in 0.47 seconds
+2026-12-24 22:10:19,962 INFO cloud_signal.pipeline: CurrencyFutures 1D: processed 7 of 7 symbols
+2026-12-24 22:10:19,962 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futurescurrency/d/
+2026-12-24 22:10:19,966 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-cloud-D.csv written (7 symbols)
+2026-12-24 22:10:19,967 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futurescurrency/d/
+2026-12-24 22:10:19,971 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-tkx-D.csv written (7 symbols)
+2026-12-24 22:10:19,975 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:19,978 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:19
+2026-12-24 22:10:19,978 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:19,978 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FuturesCurrency-chikou-D.csv.html
+2026-12-24 22:10:19,978 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:19,979 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FuturesCurrency-chikou-D.csv.tabulator.html
+2026-12-24 22:10:19,980 INFO cloud_signal.pipeline: CurrencyFutures 1D scan finished in 0.56 seconds
+2026-12-24 22:10:20,459 INFO cloud_signal.pipeline: CurrencyFutures 1W: processed 7 of 7 symbols
+2026-12-24 22:10:20,459 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futurescurrency/w/
+2026-12-24 22:10:20,463 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-cloud-W.csv written (7 symbols)
+2026-12-24 22:10:20,463 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futurescurrency/w/
+2026-12-24 22:10:20,468 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-tkx-W.csv written (7 symbols)
+2026-12-24 22:10:20,472 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:20,475 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:20
+2026-12-24 22:10:20,475 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:20,475 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FuturesCurrency-chikou-W.csv.html
+2026-12-24 22:10:20,475 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:20,476 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FuturesCurrency-chikou-W.csv.tabulator.html
+2026-12-24 22:10:20,477 INFO cloud_signal.pipeline: CurrencyFutures 1W scan finished in 0.50 seconds
+2026-12-24 22:10:20,878 INFO cloud_signal.pipeline: CurrencyFutures 1M: processed 7 of 7 symbols
+2026-12-24 22:10:20,878 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futurescurrency/m/
+2026-12-24 22:10:20,883 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-cloud-M.csv written (7 symbols)
+2026-12-24 22:10:20,883 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futurescurrency/m/
+2026-12-24 22:10:20,887 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-tkx-M.csv written (7 symbols)
+2026-12-24 22:10:20,892 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:20,895 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:20
+2026-12-24 22:10:20,895 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:20,895 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FuturesCurrency-chikou-M.csv.html
+2026-12-24 22:10:20,895 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:20,896 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FuturesCurrency-chikou-M.csv.tabulator.html
+2026-12-24 22:10:20,897 INFO cloud_signal.pipeline: CurrencyFutures 1M scan finished in 0.42 seconds
+2026-12-24 22:10:20,904 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 7 rows
+2026-12-24 22:10:20,907 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/FuturesCurrency-cloud-merged.csv
+2026-12-24 22:10:20,914 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 7 rows
+2026-12-24 22:10:20,917 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/FuturesCurrency-tkx-merged.csv
+2026-12-24 22:10:20,917 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-24 21:31:53,128 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-24 21:31:53,130 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv.html
-2026-12-24 21:31:53,130 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv
-2026-12-24 21:31:53,131 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:31:53,134 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:31:53
-2026-12-24 21:31:53,134 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:31:53,134 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv.html
-2026-12-24 21:31:53,134 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:31:53,136 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/currency-futures/cloud.html
-2026-12-24 21:31:53,168 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:31:53,171 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:31:53
-2026-12-24 21:31:53,171 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:31:53,171 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FuturesCurrency-tk-cross-merged.csv.html
-2026-12-24 21:31:53,171 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:31:53,172 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/currency-futures/tk-cross.html
-2026-12-24 21:31:53,201 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/FuturesCurrency-tk-cross-merged.csv
-2026-12-24 21:31:53,210 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 7 rows
-2026-12-24 21:31:53,212 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:31:53,216 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:31:53
-2026-12-24 21:31:53,216 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:31:53,216 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FuturesCurrency-chikou-merged.csv.html
-2026-12-24 21:31:53,216 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:31:53,218 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/currency-futures/chikou.html
-2026-12-24 21:31:53,249 INFO cloud_signal.pipeline: CurrencyFutures multi-timeframe merge finished in 0.14 seconds
-2026-12-24 21:31:53,249 INFO cloud_signal.runners.run_market: Market CurrencyFutures finished in 0.82 seconds
-2026-12-24 21:31:53,249 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=2526221, cache.bytes_written=3677130, ichimoku.incremental_calculations=7, ichimoku.miss=7, ichimoku.write=7, raw.rows=39908, raw.stale=7, raw.write=7, signal_chikou.miss=7, signal_chikou.write=7, signal_cloud.miss=7, signal_cloud.write=7, signal_tkx.miss=7, signal_tkx.write=7, yahoo.download_batches=1, yahoo.download_symbols=7
-2026-12-24 21:31:53,249 INFO __main__: Starting runner for FTSE100
-2026-12-24 21:31:53,250 INFO cloud_signal.pipeline: FTSE100 1D: reusing the last tables (4.7 hours old)
-2026-12-24 21:31:53,252 INFO cloud_signal.pipeline: FTSE100 1W: reusing the last tables (4.7 hours old)
-2026-12-24 21:31:53,253 INFO cloud_signal.pipeline: FTSE100 1M: reusing the last tables (4.7 hours old)
-2026-12-24 21:32:00,855 INFO cloud_signal.pipeline: FTSE100 1H: processed 100 of 100 symbols
-2026-12-24 21:32:00,855 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/ftse100/1h/
-2026-12-24 21:32:00,877 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE100-cloud-1H.csv written (100 symbols)
-2026-12-24 21:32:00,877 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/ftse100/1h/
-2026-12-24 21:32:00,897 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE100-tkx-1H.csv written (100 symbols)
-2026-12-24 21:32:00,924 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:00,930 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:00
-2026-12-24 21:32:00,930 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:00,930 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FTSE100-chikou-1H.csv.html
-2026-12-24 21:32:00,930 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:00,932 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FTSE100-chikou-1H.csv.tabulator.html
-2026-12-24 21:32:01,057 INFO cloud_signal.pipeline: FTSE100 1H scan finished in 7.80 seconds
-2026-12-24 21:32:01,066 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 100 rows
-2026-12-24 21:32:01,069 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/FTSE100-cloud-merged.csv
-2026-12-24 21:32:01,077 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 100 rows
-2026-12-24 21:32:01,080 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/FTSE100-tkx-merged.csv
-2026-12-24 21:32:01,080 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-24 22:10:20,919 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-24 22:10:20,920 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv.html
+2026-12-24 22:10:20,920 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv
+2026-12-24 22:10:20,921 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:20,924 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:20
+2026-12-24 22:10:20,924 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:20,924 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv.html
+2026-12-24 22:10:20,924 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:20,926 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/currency-futures/cloud.html
+2026-12-24 22:10:23,378 INFO cloud_signal.lab: Lab currency-futures: rebuilt 455 sessions from adjusted closes
+2026-12-24 22:10:23,402 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:23,404 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:23
+2026-12-24 22:10:23,404 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:23,405 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FuturesCurrency-tk-cross-merged.csv.html
+2026-12-24 22:10:23,405 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:23,406 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/currency-futures/tk-cross.html
+2026-12-24 22:10:23,433 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/FuturesCurrency-tk-cross-merged.csv
+2026-12-24 22:10:23,441 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 7 rows
+2026-12-24 22:10:23,442 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:23,446 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:23
+2026-12-24 22:10:23,446 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:23,446 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FuturesCurrency-chikou-merged.csv.html
+2026-12-24 22:10:23,446 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:23,448 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/currency-futures/chikou.html
+2026-12-24 22:10:23,474 INFO cloud_signal.pipeline: CurrencyFutures multi-timeframe merge finished in 2.58 seconds
+2026-12-24 22:10:23,474 INFO cloud_signal.runners.run_market: Market CurrencyFutures finished in 4.52 seconds
+2026-12-24 22:10:23,474 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=6666026, cache.bytes_written=4016240, ichimoku.hit=14, ichimoku.incremental_calculations=21, ichimoku.miss=21, ichimoku.write=21, raw.rows=69132, raw.stale=28, raw.write=21, signal_chikou.hit=7, signal_chikou.miss=21, signal_chikou.write=21, signal_cloud.hit=7, signal_cloud.miss=21, signal_cloud.write=21, signal_tkx.hit=7, signal_tkx.miss=21, signal_tkx.write=21, yahoo.download_batches=4, yahoo.download_symbols=28
+2026-12-24 22:10:23,474 INFO __main__: Starting runner for FTSE100
+2026-12-24 22:10:23,477 INFO cloud_signal.mvc.controllers._wikipedia: Reading symbols from source: https://en.wikipedia.org/wiki/FTSE_100_Index
+2026-12-24 22:10:23,645 INFO cloud_signal.mvc.controllers._wikipedia: Total tables read: 3
+2026-12-24 22:10:23,646 INFO cloud_signal.mvc.controllers.GetSymbolFTSE100: Total symbols: 100
+2026-12-24 22:10:23,649 INFO cloud_signal.mvc.controllers.GetSymbolFTSE100: Table:
+    symbol                    name
+0    III.L                      3i
+1   ABDN.L          Aberdeen Group
+2    ADM.L           Admiral Group
+3    AAF.L           Airtel Africa
+4    AMC.L  Airtel Mobile Commerce
+..     ...                     ...
+95    UU.L        United Utilities
+96   VOD.L          Vodafone Group
+97  WEIR.L                    Weir
+98   WTB.L               Whitbread
+99   WPP.L                     WPP
+
+[100 rows x 2 columns]
+2026-12-24 22:10:23,650 INFO cloud_signal.pipeline: FTSE100 symbol refresh finished in 0.18 seconds
+2026-12-24 22:10:29,109 INFO cloud_signal.pipeline: FTSE100 1H: processed 100 of 100 symbols
+2026-12-24 22:10:29,109 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/ftse100/1h/
+2026-12-24 22:10:29,130 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE100-cloud-1H.csv written (100 symbols)
+2026-12-24 22:10:29,130 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/ftse100/1h/
+2026-12-24 22:10:29,149 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE100-tkx-1H.csv written (100 symbols)
+2026-12-24 22:10:29,174 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:29,180 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:29
+2026-12-24 22:10:29,180 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:29,180 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FTSE100-chikou-1H.csv.html
+2026-12-24 22:10:29,180 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:29,181 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FTSE100-chikou-1H.csv.tabulator.html
+2026-12-24 22:10:29,293 INFO cloud_signal.pipeline: FTSE100 1H scan finished in 5.64 seconds
+2026-12-24 22:10:36,537 INFO cloud_signal.pipeline: FTSE100 1D: processed 100 of 100 symbols
+2026-12-24 22:10:36,538 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/ftse100/d/
+2026-12-24 22:10:36,560 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE100-cloud-D.csv written (100 symbols)
+2026-12-24 22:10:36,560 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/ftse100/d/
+2026-12-24 22:10:36,579 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE100-tkx-D.csv written (100 symbols)
+2026-12-24 22:10:36,602 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:36,607 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:36
+2026-12-24 22:10:36,607 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:36,607 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FTSE100-chikou-D.csv.html
+2026-12-24 22:10:36,607 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:36,609 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FTSE100-chikou-D.csv.tabulator.html
+2026-12-24 22:10:36,612 INFO cloud_signal.pipeline: FTSE100 1D scan finished in 7.32 seconds
+2026-12-24 22:10:43,372 INFO cloud_signal.pipeline: FTSE100 1W: processed 100 of 100 symbols
+2026-12-24 22:10:43,372 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/ftse100/w/
+2026-12-24 22:10:43,393 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE100-cloud-W.csv written (100 symbols)
+2026-12-24 22:10:43,393 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/ftse100/w/
+2026-12-24 22:10:43,412 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE100-tkx-W.csv written (100 symbols)
+2026-12-24 22:10:43,436 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:43,441 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:43
+2026-12-24 22:10:43,441 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:43,441 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FTSE100-chikou-W.csv.html
+2026-12-24 22:10:43,441 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:43,443 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FTSE100-chikou-W.csv.tabulator.html
+2026-12-24 22:10:43,446 INFO cloud_signal.pipeline: FTSE100 1W scan finished in 6.83 seconds
+2026-12-24 22:10:49,486 INFO cloud_signal.pipeline: FTSE100 1M: processed 100 of 100 symbols
+2026-12-24 22:10:49,486 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/ftse100/m/
+2026-12-24 22:10:49,507 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE100-cloud-M.csv written (100 symbols)
+2026-12-24 22:10:49,507 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/ftse100/m/
+2026-12-24 22:10:49,526 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE100-tkx-M.csv written (100 symbols)
+2026-12-24 22:10:49,550 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:49,555 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:49
+2026-12-24 22:10:49,555 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:49,555 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FTSE100-chikou-M.csv.html
+2026-12-24 22:10:49,555 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:49,557 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FTSE100-chikou-M.csv.tabulator.html
+2026-12-24 22:10:49,559 INFO cloud_signal.pipeline: FTSE100 1M scan finished in 6.11 seconds
+2026-12-24 22:10:49,568 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 100 rows
+2026-12-24 22:10:49,570 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/FTSE100-cloud-merged.csv
+2026-12-24 22:10:49,578 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 100 rows
+2026-12-24 22:10:49,581 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/FTSE100-tkx-merged.csv
+2026-12-24 22:10:49,581 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-24 21:32:01,083 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-24 21:32:01,084 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/FTSE100-sum-cloud-tkx-merged.csv output/sum/FTSE100-sum-cloud-tkx-merged.csv.html
-2026-12-24 21:32:01,084 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/FTSE100-sum-cloud-tkx-merged.csv
-2026-12-24 21:32:01,085 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:01,091 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:01
-2026-12-24 21:32:01,091 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:01,091 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FTSE100-sum-cloud-tkx-merged.csv.html
-2026-12-24 21:32:01,091 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:01,093 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/ftse100/cloud.html
-2026-12-24 21:32:01,148 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:01,153 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:01
-2026-12-24 21:32:01,153 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:01,153 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FTSE100-tk-cross-merged.csv.html
-2026-12-24 21:32:01,154 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:01,155 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/ftse100/tk-cross.html
-2026-12-24 21:32:01,207 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/FTSE100-tk-cross-merged.csv
-2026-12-24 21:32:01,216 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 100 rows
-2026-12-24 21:32:01,218 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:01,226 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:01
-2026-12-24 21:32:01,226 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:01,227 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FTSE100-chikou-merged.csv.html
-2026-12-24 21:32:01,227 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:01,229 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/ftse100/chikou.html
-2026-12-24 21:32:01,285 INFO cloud_signal.pipeline: FTSE100 multi-timeframe merge finished in 0.23 seconds
-2026-12-24 21:32:01,285 INFO cloud_signal.runners.run_market: Market FTSE100 finished in 8.03 seconds
-2026-12-24 21:32:01,285 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=17439661, cache.bytes_written=23852791, ichimoku.hit=4, ichimoku.incremental_calculations=98, ichimoku.miss=98, ichimoku.write=98, raw.rows=223224, raw.stale=100, raw.write=98, signal_chikou.hit=2, signal_chikou.miss=98, signal_chikou.write=98, signal_cloud.hit=2, signal_cloud.miss=98, signal_cloud.write=98, signal_tkx.hit=2, signal_tkx.miss=98, signal_tkx.write=98, yahoo.download_batches=2, yahoo.download_symbols=100
-2026-12-24 21:32:01,285 INFO __main__: Starting runner for FTSE250
-2026-12-24 21:32:01,287 INFO cloud_signal.pipeline: FTSE250 1D: reusing the last tables (4.6 hours old)
-2026-12-24 21:32:01,288 INFO cloud_signal.pipeline: FTSE250 1W: reusing the last tables (4.6 hours old)
-2026-12-24 21:32:01,290 INFO cloud_signal.pipeline: FTSE250 1M: reusing the last tables (4.6 hours old)
-2026-12-24 21:32:24,407 INFO cloud_signal.pipeline: FTSE250 1H: processed 250 of 250 symbols
-2026-12-24 21:32:24,407 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/ftse250/1h/
-2026-12-24 21:32:24,461 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE250-cloud-1H.csv written (250 symbols)
-2026-12-24 21:32:24,461 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/ftse250/1h/
-2026-12-24 21:32:24,505 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE250-tkx-1H.csv written (250 symbols)
-2026-12-24 21:32:24,564 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:24,574 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:24
-2026-12-24 21:32:24,574 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:24,574 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FTSE250-chikou-1H.csv.html
-2026-12-24 21:32:24,574 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:24,576 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FTSE250-chikou-1H.csv.tabulator.html
-2026-12-24 21:32:24,880 INFO cloud_signal.pipeline: FTSE250 1H scan finished in 23.59 seconds
-2026-12-24 21:32:24,890 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 250 rows
-2026-12-24 21:32:24,893 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/FTSE250-cloud-merged.csv
-2026-12-24 21:32:24,902 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 250 rows
-2026-12-24 21:32:24,905 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/FTSE250-tkx-merged.csv
-2026-12-24 21:32:24,905 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-24 22:10:49,583 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-24 22:10:49,585 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/FTSE100-sum-cloud-tkx-merged.csv output/sum/FTSE100-sum-cloud-tkx-merged.csv.html
+2026-12-24 22:10:49,585 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/FTSE100-sum-cloud-tkx-merged.csv
+2026-12-24 22:10:49,586 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:49,591 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:49
+2026-12-24 22:10:49,591 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:49,591 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FTSE100-sum-cloud-tkx-merged.csv.html
+2026-12-24 22:10:49,591 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:49,593 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/ftse100/cloud.html
+2026-12-24 22:10:53,666 INFO cloud_signal.lab: Lab ftse100: rebuilt 499 sessions from adjusted closes
+2026-12-24 22:10:53,708 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:53,713 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:53
+2026-12-24 22:10:53,713 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:53,713 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FTSE100-tk-cross-merged.csv.html
+2026-12-24 22:10:53,713 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:53,715 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/ftse100/tk-cross.html
+2026-12-24 22:10:53,765 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/FTSE100-tk-cross-merged.csv
+2026-12-24 22:10:53,774 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 100 rows
+2026-12-24 22:10:53,776 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:10:53,783 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:10:53
+2026-12-24 22:10:53,783 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:10:53,783 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FTSE100-chikou-merged.csv.html
+2026-12-24 22:10:53,783 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:10:53,785 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/ftse100/chikou.html
+2026-12-24 22:10:53,834 INFO cloud_signal.pipeline: FTSE100 multi-timeframe merge finished in 4.27 seconds
+2026-12-24 22:10:53,834 INFO cloud_signal.runners.run_market: Market FTSE100 finished in 30.36 seconds
+2026-12-24 22:10:53,834 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=97946651, cache.bytes_written=2627425, ichimoku.hit=780, ichimoku.incremental_calculations=10, ichimoku.miss=10, ichimoku.write=10, raw.rows=662477, raw.stale=400, raw.write=10, signal_chikou.hit=390, signal_chikou.miss=10, signal_chikou.write=10, signal_cloud.hit=390, signal_cloud.miss=10, signal_cloud.write=10, signal_tkx.hit=390, signal_tkx.miss=10, signal_tkx.write=10, yahoo.download_batches=8, yahoo.download_symbols=400
+2026-12-24 22:10:53,834 INFO __main__: Starting runner for FTSE250
+2026-12-24 22:10:53,836 INFO cloud_signal.mvc.controllers._wikipedia: Reading symbols from source: https://en.wikipedia.org/wiki/FTSE_250_Index
+2026-12-24 22:10:53,956 INFO cloud_signal.mvc.controllers._wikipedia: Total tables read: 2
+2026-12-24 22:10:53,957 INFO cloud_signal.mvc.controllers.GetSymbolFTSE250: Total symbols: 250
+2026-12-24 22:10:53,960 INFO cloud_signal.mvc.controllers.GetSymbolFTSE250: Table:
+     symbol                               name
+0     3IN.L                  3i Infrastructure
+1    FOUR.L                           4imprint
+2     AAS.L                Aberdeen Asia Focus
+3     ASL.L  Aberforth Smaller Companies Trust
+4     AEP.L                    AEP Plantations
+..      ...                                ...
+245   WWH.L         Worldwide Healthcare Trust
+246   XPP.L                           XP Power
+247   XPS.L                       XPS Pensions
+248  YNGA.L                            Young's
+249   ZIG.L                              Zigup
+
+[250 rows x 2 columns]
+2026-12-24 22:10:53,962 INFO cloud_signal.pipeline: FTSE250 symbol refresh finished in 0.13 seconds
+2026-12-24 22:11:07,471 INFO cloud_signal.pipeline: FTSE250 1H: processed 250 of 250 symbols
+2026-12-24 22:11:07,471 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/ftse250/1h/
+2026-12-24 22:11:07,521 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE250-cloud-1H.csv written (250 symbols)
+2026-12-24 22:11:07,521 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/ftse250/1h/
+2026-12-24 22:11:07,615 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE250-tkx-1H.csv written (250 symbols)
+2026-12-24 22:11:07,667 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:11:07,676 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:11:07
+2026-12-24 22:11:07,676 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:11:07,676 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FTSE250-chikou-1H.csv.html
+2026-12-24 22:11:07,676 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:11:07,678 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FTSE250-chikou-1H.csv.tabulator.html
+2026-12-24 22:11:07,948 INFO cloud_signal.pipeline: FTSE250 1H scan finished in 13.99 seconds
+2026-12-24 22:11:25,281 INFO cloud_signal.pipeline: FTSE250 1D: processed 250 of 250 symbols
+2026-12-24 22:11:25,282 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/ftse250/d/
+2026-12-24 22:11:25,328 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE250-cloud-D.csv written (250 symbols)
+2026-12-24 22:11:25,328 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/ftse250/d/
+2026-12-24 22:11:25,370 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE250-tkx-D.csv written (250 symbols)
+2026-12-24 22:11:25,423 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:11:25,432 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:11:25
+2026-12-24 22:11:25,432 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:11:25,432 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FTSE250-chikou-D.csv.html
+2026-12-24 22:11:25,432 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:11:25,434 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FTSE250-chikou-D.csv.tabulator.html
+2026-12-24 22:11:25,440 INFO cloud_signal.pipeline: FTSE250 1D scan finished in 17.49 seconds
+2026-12-24 22:11:41,345 INFO cloud_signal.pipeline: FTSE250 1W: processed 250 of 250 symbols
+2026-12-24 22:11:41,345 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/ftse250/w/
+2026-12-24 22:11:41,392 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE250-cloud-W.csv written (250 symbols)
+2026-12-24 22:11:41,393 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/ftse250/w/
+2026-12-24 22:11:41,434 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE250-tkx-W.csv written (250 symbols)
+2026-12-24 22:11:41,487 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:11:41,496 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:11:41
+2026-12-24 22:11:41,496 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:11:41,496 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FTSE250-chikou-W.csv.html
+2026-12-24 22:11:41,496 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:11:41,498 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FTSE250-chikou-W.csv.tabulator.html
+2026-12-24 22:11:41,504 INFO cloud_signal.pipeline: FTSE250 1W scan finished in 16.06 seconds
+2026-12-24 22:11:56,190 INFO cloud_signal.pipeline: FTSE250 1M: processed 250 of 250 symbols
+2026-12-24 22:11:56,190 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/ftse250/m/
+2026-12-24 22:11:56,237 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE250-cloud-M.csv written (250 symbols)
+2026-12-24 22:11:56,237 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/ftse250/m/
+2026-12-24 22:11:56,281 INFO cloud_signal.mvc.core._aggregator: Aggregator FTSE250-tkx-M.csv written (250 symbols)
+2026-12-24 22:11:56,335 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:11:56,344 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:11:56
+2026-12-24 22:11:56,344 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:11:56,344 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FTSE250-chikou-M.csv.html
+2026-12-24 22:11:56,344 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:11:56,346 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FTSE250-chikou-M.csv.tabulator.html
+2026-12-24 22:11:56,352 INFO cloud_signal.pipeline: FTSE250 1M scan finished in 14.85 seconds
+2026-12-24 22:11:56,361 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 250 rows
+2026-12-24 22:11:56,364 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/FTSE250-cloud-merged.csv
+2026-12-24 22:11:56,373 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 250 rows
+2026-12-24 22:11:56,376 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/FTSE250-tkx-merged.csv
+2026-12-24 22:11:56,376 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-24 21:32:24,908 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-24 21:32:24,910 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/FTSE250-sum-cloud-tkx-merged.csv output/sum/FTSE250-sum-cloud-tkx-merged.csv.html
-2026-12-24 21:32:24,910 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/FTSE250-sum-cloud-tkx-merged.csv
-2026-12-24 21:32:24,911 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:24,920 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:24
-2026-12-24 21:32:24,921 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:24,921 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FTSE250-sum-cloud-tkx-merged.csv.html
-2026-12-24 21:32:24,921 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:24,924 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/ftse250/cloud.html
-2026-12-24 21:32:25,019 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:25,028 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:25
-2026-12-24 21:32:25,028 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:25,029 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FTSE250-tk-cross-merged.csv.html
-2026-12-24 21:32:25,029 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:25,031 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/ftse250/tk-cross.html
-2026-12-24 21:32:25,123 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/FTSE250-tk-cross-merged.csv
-2026-12-24 21:32:25,134 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 250 rows
-2026-12-24 21:32:25,136 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:25,151 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:25
-2026-12-24 21:32:25,151 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:25,152 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FTSE250-chikou-merged.csv.html
-2026-12-24 21:32:25,152 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:25,155 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/ftse250/chikou.html
-2026-12-24 21:32:25,323 INFO cloud_signal.pipeline: FTSE250 multi-timeframe merge finished in 0.44 seconds
-2026-12-24 21:32:25,323 INFO cloud_signal.runners.run_market: Market FTSE250 finished in 24.04 seconds
-2026-12-24 21:32:25,323 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=42770934, cache.bytes_written=52618067, ichimoku.hit=50, ichimoku.incremental_calculations=225, ichimoku.miss=225, ichimoku.write=225, raw.rows=558028, raw.stale=250, raw.write=225, signal_chikou.hit=25, signal_chikou.miss=225, signal_chikou.write=225, signal_cloud.hit=25, signal_cloud.miss=225, signal_cloud.write=225, signal_tkx.hit=25, signal_tkx.miss=225, signal_tkx.write=225, yahoo.download_batches=5, yahoo.download_symbols=250
-2026-12-24 21:32:25,323 INFO __main__: Starting runner for Oanda
-2026-12-24 21:32:25,325 INFO cloud_signal.pipeline: Oanda 4H: reusing the last tables (4.6 hours old)
-2026-12-24 21:32:25,328 INFO cloud_signal.pipeline: Oanda 1D: reusing the last tables (4.6 hours old)
-2026-12-24 21:32:25,329 INFO cloud_signal.pipeline: Oanda 1W: reusing the last tables (4.6 hours old)
-2026-12-24 21:32:25,331 INFO cloud_signal.pipeline: Oanda 1M: reusing the last tables (4.6 hours old)
-2026-12-24 21:32:36,358 INFO cloud_signal.pipeline: Oanda 1H: processed 67 of 67 symbols
-2026-12-24 21:32:36,358 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/oanda/1h/
-2026-12-24 21:32:36,374 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-cloud-1H.csv written (67 symbols)
-2026-12-24 21:32:36,374 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/oanda/1h/
-2026-12-24 21:32:36,388 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-tkx-1H.csv written (67 symbols)
-2026-12-24 21:32:36,406 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:36,411 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:36
-2026-12-24 21:32:36,411 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:36,411 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Oanda-chikou-1H.csv.html
-2026-12-24 21:32:36,411 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:36,413 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Oanda-chikou-1H.csv.tabulator.html
-2026-12-24 21:32:36,473 INFO cloud_signal.pipeline: Oanda 1H scan finished in 11.14 seconds
-2026-12-24 21:32:36,484 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 67 rows
-2026-12-24 21:32:36,488 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Oanda-cloud-merged.csv
-2026-12-24 21:32:36,498 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 67 rows
-2026-12-24 21:32:36,501 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Oanda-tkx-merged.csv
-2026-12-24 21:32:36,501 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-24 22:11:56,379 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-24 22:11:56,381 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/FTSE250-sum-cloud-tkx-merged.csv output/sum/FTSE250-sum-cloud-tkx-merged.csv.html
+2026-12-24 22:11:56,381 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/FTSE250-sum-cloud-tkx-merged.csv
+2026-12-24 22:11:56,382 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:11:56,390 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:11:56
+2026-12-24 22:11:56,390 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:11:56,390 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FTSE250-sum-cloud-tkx-merged.csv.html
+2026-12-24 22:11:56,390 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:11:56,393 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/ftse250/cloud.html
+2026-12-24 22:12:03,105 INFO cloud_signal.lab: Lab ftse250: rebuilt 492 sessions from adjusted closes
+2026-12-24 22:12:03,178 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:12:03,186 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:12:03
+2026-12-24 22:12:03,186 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:12:03,186 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FTSE250-tk-cross-merged.csv.html
+2026-12-24 22:12:03,187 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:12:03,188 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/ftse250/tk-cross.html
+2026-12-24 22:12:03,275 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/FTSE250-tk-cross-merged.csv
+2026-12-24 22:12:03,286 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 250 rows
+2026-12-24 22:12:03,288 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:12:03,301 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:12:03
+2026-12-24 22:12:03,301 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:12:03,301 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FTSE250-chikou-merged.csv.html
+2026-12-24 22:12:03,301 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:12:03,303 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/ftse250/chikou.html
+2026-12-24 22:12:03,389 INFO cloud_signal.pipeline: FTSE250 multi-timeframe merge finished in 7.04 seconds
+2026-12-24 22:12:03,389 INFO cloud_signal.runners.run_market: Market FTSE250 finished in 69.55 seconds
+2026-12-24 22:12:03,389 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=219722157, cache.bytes_written=6648896, ichimoku.hit=1936, ichimoku.incremental_calculations=32, ichimoku.miss=32, ichimoku.write=32, raw.rows=1582538, raw.stale=1000, raw.write=32, signal_chikou.hit=968, signal_chikou.miss=32, signal_chikou.write=32, signal_cloud.hit=968, signal_cloud.miss=32, signal_cloud.write=32, signal_tkx.hit=968, signal_tkx.miss=32, signal_tkx.write=32, yahoo.download_batches=20, yahoo.download_symbols=1000
+2026-12-24 22:12:03,389 INFO __main__: Starting runner for Oanda
+2026-12-24 22:12:03,390 INFO cloud_signal.pipeline: Oanda symbol refresh finished in 0.00 seconds
+2026-12-24 22:12:13,456 INFO cloud_signal.pipeline: Oanda 1H: processed 67 of 67 symbols
+2026-12-24 22:12:13,456 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/oanda/1h/
+2026-12-24 22:12:13,471 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-cloud-1H.csv written (67 symbols)
+2026-12-24 22:12:13,471 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/oanda/1h/
+2026-12-24 22:12:13,485 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-tkx-1H.csv written (67 symbols)
+2026-12-24 22:12:13,502 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:12:13,506 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:12:13
+2026-12-24 22:12:13,506 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:12:13,506 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Oanda-chikou-1H.csv.html
+2026-12-24 22:12:13,506 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:12:13,508 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Oanda-chikou-1H.csv.tabulator.html
+2026-12-24 22:12:13,566 INFO cloud_signal.pipeline: Oanda 1H scan finished in 10.18 seconds
+2026-12-24 22:12:23,704 INFO cloud_signal.pipeline: Oanda 4H: processed 67 of 67 symbols
+2026-12-24 22:12:23,704 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/oanda/4h/
+2026-12-24 22:12:23,720 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-cloud-4H.csv written (67 symbols)
+2026-12-24 22:12:23,720 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/oanda/4h/
+2026-12-24 22:12:23,733 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-tkx-4H.csv written (67 symbols)
+2026-12-24 22:12:23,750 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:12:23,754 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:12:23
+2026-12-24 22:12:23,754 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:12:23,754 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Oanda-chikou-4H.csv.html
+2026-12-24 22:12:23,754 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:12:23,756 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Oanda-chikou-4H.csv.tabulator.html
+2026-12-24 22:12:23,810 INFO cloud_signal.pipeline: Oanda 4H scan finished in 10.24 seconds
+2026-12-24 22:12:34,035 INFO cloud_signal.pipeline: Oanda 1D: processed 67 of 67 symbols
+2026-12-24 22:12:34,036 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/oanda/d/
+2026-12-24 22:12:34,051 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-cloud-D.csv written (67 symbols)
+2026-12-24 22:12:34,051 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/oanda/d/
+2026-12-24 22:12:34,064 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-tkx-D.csv written (67 symbols)
+2026-12-24 22:12:34,084 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:12:34,088 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:12:34
+2026-12-24 22:12:34,088 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:12:34,088 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Oanda-chikou-D.csv.html
+2026-12-24 22:12:34,088 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:12:34,090 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Oanda-chikou-D.csv.tabulator.html
+2026-12-24 22:12:34,092 INFO cloud_signal.pipeline: Oanda 1D scan finished in 10.28 seconds
+2026-12-24 22:12:44,162 INFO cloud_signal.pipeline: Oanda 1W: processed 67 of 67 symbols
+2026-12-24 22:12:44,162 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/oanda/w/
+2026-12-24 22:12:44,178 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-cloud-W.csv written (67 symbols)
+2026-12-24 22:12:44,178 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/oanda/w/
+2026-12-24 22:12:44,191 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-tkx-W.csv written (67 symbols)
+2026-12-24 22:12:44,210 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:12:44,215 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:12:44
+2026-12-24 22:12:44,215 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:12:44,215 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Oanda-chikou-W.csv.html
+2026-12-24 22:12:44,215 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:12:44,216 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Oanda-chikou-W.csv.tabulator.html
+2026-12-24 22:12:44,218 INFO cloud_signal.pipeline: Oanda 1W scan finished in 10.13 seconds
+2026-12-24 22:12:55,161 INFO cloud_signal.pipeline: Oanda 1M: processed 67 of 67 symbols
+2026-12-24 22:12:55,161 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/oanda/m/
+2026-12-24 22:12:55,176 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-cloud-M.csv written (67 symbols)
+2026-12-24 22:12:55,176 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/oanda/m/
+2026-12-24 22:12:55,189 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-tkx-M.csv written (67 symbols)
+2026-12-24 22:12:55,206 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:12:55,210 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:12:55
+2026-12-24 22:12:55,210 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:12:55,210 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Oanda-chikou-M.csv.html
+2026-12-24 22:12:55,210 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:12:55,212 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Oanda-chikou-M.csv.tabulator.html
+2026-12-24 22:12:55,214 INFO cloud_signal.pipeline: Oanda 1M scan finished in 11.00 seconds
+2026-12-24 22:12:55,224 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 67 rows
+2026-12-24 22:12:55,227 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Oanda-cloud-merged.csv
+2026-12-24 22:12:55,237 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 67 rows
+2026-12-24 22:12:55,239 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Oanda-tkx-merged.csv
+2026-12-24 22:12:55,239 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-24 21:32:36,504 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-24 21:32:36,505 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Oanda-sum-cloud-tkx-merged.csv output/sum/Oanda-sum-cloud-tkx-merged.csv.html
-2026-12-24 21:32:36,506 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Oanda-sum-cloud-tkx-merged.csv
-2026-12-24 21:32:36,506 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:36,511 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:36
-2026-12-24 21:32:36,511 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:36,512 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Oanda-sum-cloud-tkx-merged.csv.html
-2026-12-24 21:32:36,512 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:36,514 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/oanda/cloud.html
-2026-12-24 21:32:36,569 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:36,573 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:36
-2026-12-24 21:32:36,573 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:36,574 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Oanda-tk-cross-merged.csv.html
-2026-12-24 21:32:36,574 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:36,575 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/oanda/tk-cross.html
-2026-12-24 21:32:36,628 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Oanda-tk-cross-merged.csv
-2026-12-24 21:32:36,639 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 67 rows
-2026-12-24 21:32:36,642 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:36,649 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:36
-2026-12-24 21:32:36,649 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:36,649 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Oanda-chikou-merged.csv.html
-2026-12-24 21:32:36,649 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:36,652 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/oanda/chikou.html
-2026-12-24 21:32:36,705 INFO cloud_signal.pipeline: Oanda multi-timeframe merge finished in 0.23 seconds
-2026-12-24 21:32:36,705 INFO cloud_signal.runners.run_market: Market Oanda finished in 11.38 seconds
-2026-12-24 21:32:36,705 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=4415725, cache.bytes_written=3098796, ichimoku.full_calculations=35, ichimoku.hit=32, ichimoku.miss=35, ichimoku.write=35, oanda_raw.stale=67, signal_chikou.hit=32, signal_chikou.miss=35, signal_chikou.write=35, signal_cloud.hit=32, signal_cloud.miss=35, signal_cloud.write=35, signal_tkx.hit=32, signal_tkx.miss=35, signal_tkx.write=35
-2026-12-24 21:32:36,705 INFO __main__: Starting runner for Kraken
-2026-12-24 21:32:36,707 INFO cloud_signal.pipeline: Kraken 4H: reusing the last tables (4.6 hours old)
-2026-12-24 21:32:36,708 INFO cloud_signal.pipeline: Kraken 1D: reusing the last tables (4.6 hours old)
-2026-12-24 21:32:36,710 INFO cloud_signal.pipeline: Kraken 1W: reusing the last tables (4.6 hours old)
-2026-12-24 21:32:36,711 INFO cloud_signal.pipeline: Kraken 1M: reusing the last tables (4.6 hours old)
-2026-12-24 21:32:36,713 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BTC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BTC/USD&interval=60&since=1798145999
-2026-12-24 21:32:36,994 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ETH/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ETH/USD&interval=60&since=1798145999
-2026-12-24 21:32:37,255 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BNB/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BNB/USD&interval=60&since=1798145999
-2026-12-24 21:32:37,485 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XRP/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XRP/USD&interval=60&since=1798145999
-2026-12-24 21:32:37,750 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SOL/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SOL/USD&interval=60&since=1798145999
-2026-12-24 21:32:38,001 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TRX/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TRX/USD&interval=60&since=1798145999
-2026-12-24 21:32:38,255 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HYPE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HYPE/USD&interval=60&since=1798145999
-2026-12-24 21:32:38,503 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ZEC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ZEC/USD&interval=60&since=1798145999
-2026-12-24 21:32:38,776 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOGE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOGE/USD&interval=60&since=1798145999
-2026-12-24 21:32:39,001 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XMR/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XMR/USD&interval=60&since=1798145999
-2026-12-24 21:32:39,209 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LINK/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LINK/USD&interval=60&since=1798145999
-2026-12-24 21:32:39,438 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WBT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WBT/USD&interval=60&since=1798145999
-2026-12-24 21:32:39,663 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ADA/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ADA/USD&interval=60&since=1798145999
-2026-12-24 21:32:39,905 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XLM/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XLM/USD&interval=60&since=1798145999
-2026-12-24 21:32:40,108 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BCH/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BCH/USD&interval=60&since=1798145999
-2026-12-24 21:32:40,305 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LTC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LTC/USD&interval=60&since=1798145999
-2026-12-24 21:32:40,548 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CC/USD&interval=60&since=1798145999
-2026-12-24 21:32:40,763 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=NEAR/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=NEAR/USD&interval=60&since=1798145999
-2026-12-24 21:32:41,059 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=UNI/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=UNI/USD&interval=60&since=1798145999
-2026-12-24 21:32:41,260 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AVAX/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AVAX/USD&interval=60&since=1798145999
-2026-12-24 21:32:41,475 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SUI/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SUI/USD&interval=60&since=1798145999
-2026-12-24 21:32:41,694 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TON/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TON/USD&interval=60&since=1798145999
-2026-12-24 21:32:41,965 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HBAR/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HBAR/USD&interval=60&since=1798145999
-2026-12-24 21:32:42,177 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TAO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TAO/USD&interval=60&since=1798145999
-2026-12-24 21:32:42,389 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SHIB/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SHIB/USD&interval=60&since=1798145999
-2026-12-24 21:32:42,609 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=OKB/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=OKB/USD&interval=60&since=1798145999
-2026-12-24 21:32:42,811 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CRO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CRO/USD&interval=60&since=1798145999
-2026-12-24 21:32:43,023 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ENA/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ENA/USD&interval=60&since=1798145999
-2026-12-24 21:32:43,259 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=QNT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=QNT/USD&interval=60&since=1798145999
-2026-12-24 21:32:43,479 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=VVV/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=VVV/USD&interval=60&since=1798145999
-2026-12-24 21:32:43,709 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PEPE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PEPE/USD&interval=60&since=1798145999
-2026-12-24 21:32:43,901 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AAVE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AAVE/USD&interval=60&since=1798145999
-2026-12-24 21:32:44,101 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=JST/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=JST/USD&interval=60&since=1798145999
-2026-12-24 21:32:44,300 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=MORPHO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=MORPHO/USD&interval=60&since=1798145999
-2026-12-24 21:32:44,517 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PIEVERSE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PIEVERSE/USD&interval=60&since=1798145999
-2026-12-24 21:32:44,725 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PUMP/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PUMP/USD&interval=60&since=1798145999
-2026-12-24 21:32:44,922 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ASTER/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ASTER/USD&interval=60&since=1798145999
-2026-12-24 21:32:45,154 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ALGO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ALGO/USD&interval=60&since=1798145999
-2026-12-24 21:32:45,374 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WLD/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WLD/USD&interval=60&since=1798145999
-2026-12-24 21:32:45,614 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SKY/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SKY/USD&interval=60&since=1798145999
-2026-12-24 21:32:45,822 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOT/USD&interval=60&since=1798145999
-2026-12-24 21:32:47,199 INFO cloud_signal.pipeline: Kraken 1H: processed 41 of 41 symbols
-2026-12-24 21:32:47,200 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/kraken/1h/
-2026-12-24 21:32:47,211 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-cloud-1H.csv written (41 symbols)
-2026-12-24 21:32:47,211 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/kraken/1h/
-2026-12-24 21:32:47,221 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-tkx-1H.csv written (41 symbols)
-2026-12-24 21:32:47,234 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:47,237 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:47
-2026-12-24 21:32:47,237 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:47,238 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Kraken-chikou-1H.csv.html
-2026-12-24 21:32:47,238 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:47,239 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Kraken-chikou-1H.csv.tabulator.html
-2026-12-24 21:32:47,275 INFO cloud_signal.pipeline: Kraken 1H scan finished in 10.56 seconds
-2026-12-24 21:32:47,285 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 41 rows
-2026-12-24 21:32:47,288 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Kraken-cloud-merged.csv
-2026-12-24 21:32:47,299 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 41 rows
-2026-12-24 21:32:47,302 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Kraken-tkx-merged.csv
-2026-12-24 21:32:47,302 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-24 22:12:55,242 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-24 22:12:55,244 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Oanda-sum-cloud-tkx-merged.csv output/sum/Oanda-sum-cloud-tkx-merged.csv.html
+2026-12-24 22:12:55,244 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Oanda-sum-cloud-tkx-merged.csv
+2026-12-24 22:12:55,244 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:12:55,249 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:12:55
+2026-12-24 22:12:55,249 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:12:55,249 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Oanda-sum-cloud-tkx-merged.csv.html
+2026-12-24 22:12:55,249 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:12:55,251 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/oanda/cloud.html
+2026-12-24 22:12:56,282 INFO cloud_signal.lab: Lab oanda: rebuilt 286 sessions from adjusted closes
+2026-12-24 22:12:56,322 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:12:56,326 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:12:56
+2026-12-24 22:12:56,326 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:12:56,326 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Oanda-tk-cross-merged.csv.html
+2026-12-24 22:12:56,326 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:12:56,328 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/oanda/tk-cross.html
+2026-12-24 22:12:56,375 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Oanda-tk-cross-merged.csv
+2026-12-24 22:12:56,385 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 67 rows
+2026-12-24 22:12:56,387 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:12:56,394 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:12:56
+2026-12-24 22:12:56,394 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:12:56,394 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Oanda-chikou-merged.csv.html
+2026-12-24 22:12:56,394 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:12:56,396 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/oanda/chikou.html
+2026-12-24 22:12:56,443 INFO cloud_signal.pipeline: Oanda multi-timeframe merge finished in 1.23 seconds
+2026-12-24 22:12:56,443 INFO cloud_signal.runners.run_market: Market Oanda finished in 53.05 seconds
+2026-12-24 22:12:56,443 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=18518809, cache.bytes_written=23178182, ichimoku.full_calculations=253, ichimoku.hit=82, ichimoku.miss=253, ichimoku.write=253, oanda_raw.stale=335, signal_chikou.hit=82, signal_chikou.miss=253, signal_chikou.write=253, signal_cloud.hit=82, signal_cloud.miss=253, signal_cloud.write=253, signal_tkx.hit=82, signal_tkx.miss=253, signal_tkx.write=253
+2026-12-24 22:12:56,443 INFO __main__: Starting runner for Kraken
+2026-12-24 22:13:05,771 INFO cloud_signal.mvc.controllers.GetSymbolKraken: Kraken symbols: left out FIGR_HELOC (Figure Heloc): not traded in USD on Kraken
+2026-12-24 22:13:05,772 INFO cloud_signal.mvc.controllers.GetSymbolKraken: Kraken symbols: left out LEO (LEO Token): not traded in USD on Kraken
+2026-12-24 22:13:05,772 INFO cloud_signal.mvc.controllers.GetSymbolKraken: Kraken symbols: left out USYC (Circle USYC): not traded in USD on Kraken
+2026-12-24 22:13:05,772 INFO cloud_signal.mvc.controllers.GetSymbolKraken: Kraken symbols: left out BUIDL (BlackRock USD Institutional Digital Liquidity Fund): not traded in USD on Kraken
+2026-12-24 22:13:05,772 INFO cloud_signal.mvc.controllers.GetSymbolKraken: Kraken symbols: left out EURSAFO (Spiko Amundi Overnight Swap Fund (EUR)): not traded in USD on Kraken
+2026-12-24 22:13:05,772 INFO cloud_signal.mvc.controllers.GetSymbolKraken: Kraken symbols: left out USDY (Ondo US Dollar Yield): not traded in USD on Kraken
+2026-12-24 22:13:05,772 INFO cloud_signal.mvc.controllers.GetSymbolKraken: Kraken symbols: left out HTX (HTX DAO): not traded in USD on Kraken
+2026-12-24 22:13:05,772 INFO cloud_signal.mvc.controllers.GetSymbolKraken: Kraken symbols: left out RAIN (Rain): not traded in USD on Kraken
+2026-12-24 22:13:05,772 INFO cloud_signal.mvc.controllers.GetSymbolKraken: Kraken symbols: left out M (MemeCore): not traded in USD on Kraken
+2026-12-24 22:13:05,772 INFO cloud_signal.mvc.controllers.GetSymbolKraken: Kraken symbols: 41 of the top 50 coins written to asset_list/Kraken.csv
+2026-12-24 22:13:05,773 INFO cloud_signal.pipeline: Kraken symbol refresh finished in 9.33 seconds
+2026-12-24 22:13:05,775 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BTC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BTC/USD&interval=60&since=1798145999
+2026-12-24 22:13:05,983 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ETH/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ETH/USD&interval=60&since=1798145999
+2026-12-24 22:13:06,193 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BNB/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BNB/USD&interval=60&since=1798145999
+2026-12-24 22:13:06,415 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XRP/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XRP/USD&interval=60&since=1798145999
+2026-12-24 22:13:06,641 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SOL/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SOL/USD&interval=60&since=1798145999
+2026-12-24 22:13:06,860 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TRX/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TRX/USD&interval=60&since=1798145999
+2026-12-24 22:13:07,086 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HYPE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HYPE/USD&interval=60&since=1798145999
+2026-12-24 22:13:07,305 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ZEC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ZEC/USD&interval=60&since=1798145999
+2026-12-24 22:13:07,539 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOGE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOGE/USD&interval=60&since=1798145999
+2026-12-24 22:13:07,751 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XMR/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XMR/USD&interval=60&since=1798145999
+2026-12-24 22:13:07,969 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LINK/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LINK/USD&interval=60&since=1798145999
+2026-12-24 22:13:08,200 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WBT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WBT/USD&interval=60&since=1798145999
+2026-12-24 22:13:08,438 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ADA/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ADA/USD&interval=60&since=1798145999
+2026-12-24 22:13:08,646 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XLM/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XLM/USD&interval=60&since=1798145999
+2026-12-24 22:13:08,874 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BCH/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BCH/USD&interval=60&since=1798145999
+2026-12-24 22:13:09,094 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LTC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LTC/USD&interval=60&since=1798145999
+2026-12-24 22:13:09,338 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CC/USD&interval=60&since=1798145999
+2026-12-24 22:13:09,591 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=NEAR/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=NEAR/USD&interval=60&since=1798145999
+2026-12-24 22:13:09,837 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=UNI/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=UNI/USD&interval=60&since=1798145999
+2026-12-24 22:13:10,050 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AVAX/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AVAX/USD&interval=60&since=1798145999
+2026-12-24 22:13:10,260 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SUI/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SUI/USD&interval=60&since=1798145999
+2026-12-24 22:13:10,475 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TON/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TON/USD&interval=60&since=1798145999
+2026-12-24 22:13:10,685 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HBAR/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HBAR/USD&interval=60&since=1798145999
+2026-12-24 22:13:10,910 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TAO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TAO/USD&interval=60&since=1798145999
+2026-12-24 22:13:11,150 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SHIB/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SHIB/USD&interval=60&since=1798145999
+2026-12-24 22:13:11,366 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ENA/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ENA/USD&interval=60&since=1798145999
+2026-12-24 22:13:11,600 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=OKB/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=OKB/USD&interval=60&since=1798145999
+2026-12-24 22:13:11,816 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CRO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CRO/USD&interval=60&since=1798145999
+2026-12-24 22:13:12,042 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=QNT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=QNT/USD&interval=60&since=1798145999
+2026-12-24 22:13:12,279 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=VVV/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=VVV/USD&interval=60&since=1798145999
+2026-12-24 22:13:12,485 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PEPE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PEPE/USD&interval=60&since=1798145999
+2026-12-24 22:13:12,700 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AAVE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AAVE/USD&interval=60&since=1798145999
+2026-12-24 22:13:12,918 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=JST/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=JST/USD&interval=60&since=1798145999
+2026-12-24 22:13:13,145 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=MORPHO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=MORPHO/USD&interval=60&since=1798145999
+2026-12-24 22:13:13,364 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PUMP/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PUMP/USD&interval=60&since=1798145999
+2026-12-24 22:13:13,585 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PIEVERSE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PIEVERSE/USD&interval=60&since=1798145999
+2026-12-24 22:13:13,816 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ALGO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ALGO/USD&interval=60&since=1798145999
+2026-12-24 22:13:14,027 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ASTER/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ASTER/USD&interval=60&since=1798145999
+2026-12-24 22:13:14,240 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WLD/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WLD/USD&interval=60&since=1798145999
+2026-12-24 22:13:14,464 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SKY/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SKY/USD&interval=60&since=1798145999
+2026-12-24 22:13:14,670 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOT/USD&interval=60&since=1798145999
+2026-12-24 22:13:15,947 INFO cloud_signal.pipeline: Kraken 1H: processed 41 of 41 symbols
+2026-12-24 22:13:15,948 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/kraken/1h/
+2026-12-24 22:13:15,958 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-cloud-1H.csv written (41 symbols)
+2026-12-24 22:13:15,959 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/kraken/1h/
+2026-12-24 22:13:15,968 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-tkx-1H.csv written (41 symbols)
+2026-12-24 22:13:15,979 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:13:15,983 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:13:15
+2026-12-24 22:13:15,983 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:13:15,983 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Kraken-chikou-1H.csv.html
+2026-12-24 22:13:15,983 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:13:15,985 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Kraken-chikou-1H.csv.tabulator.html
+2026-12-24 22:13:16,017 INFO cloud_signal.pipeline: Kraken 1H scan finished in 10.24 seconds
+2026-12-24 22:13:16,019 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BTC/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BTC/USD&interval=240&since=1798127999
+2026-12-24 22:13:16,227 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ETH/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ETH/USD&interval=240&since=1798127999
+2026-12-24 22:13:16,451 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BNB/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BNB/USD&interval=240&since=1798127999
+2026-12-24 22:13:16,664 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XRP/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XRP/USD&interval=240&since=1798127999
+2026-12-24 22:13:16,883 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SOL/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SOL/USD&interval=240&since=1798127999
+2026-12-24 22:13:17,103 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TRX/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TRX/USD&interval=240&since=1798127999
+2026-12-24 22:13:17,314 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HYPE/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HYPE/USD&interval=240&since=1798127999
+2026-12-24 22:13:17,548 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ZEC/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ZEC/USD&interval=240&since=1798127999
+2026-12-24 22:13:17,760 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOGE/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOGE/USD&interval=240&since=1798127999
+2026-12-24 22:13:17,978 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XMR/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XMR/USD&interval=240&since=1798127999
+2026-12-24 22:13:18,190 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LINK/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LINK/USD&interval=240&since=1798127999
+2026-12-24 22:13:18,418 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WBT/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WBT/USD&interval=240&since=1798127999
+2026-12-24 22:13:18,652 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ADA/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ADA/USD&interval=240&since=1798127999
+2026-12-24 22:13:18,863 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XLM/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XLM/USD&interval=240&since=1798127999
+2026-12-24 22:13:19,094 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BCH/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BCH/USD&interval=240&since=1798127999
+2026-12-24 22:13:19,328 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LTC/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LTC/USD&interval=240&since=1798127999
+2026-12-24 22:13:19,552 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CC/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CC/USD&interval=240&since=1798127999
+2026-12-24 22:13:19,786 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=NEAR/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=NEAR/USD&interval=240&since=1798127999
+2026-12-24 22:13:20,005 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=UNI/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=UNI/USD&interval=240&since=1798127999
+2026-12-24 22:13:20,211 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AVAX/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AVAX/USD&interval=240&since=1798127999
+2026-12-24 22:13:20,440 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SUI/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SUI/USD&interval=240&since=1798127999
+2026-12-24 22:13:20,659 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TON/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TON/USD&interval=240&since=1798127999
+2026-12-24 22:13:20,881 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HBAR/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HBAR/USD&interval=240&since=1798127999
+2026-12-24 22:13:21,100 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TAO/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TAO/USD&interval=240&since=1798127999
+2026-12-24 22:13:21,324 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SHIB/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SHIB/USD&interval=240&since=1798127999
+2026-12-24 22:13:21,538 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ENA/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ENA/USD&interval=240&since=1798127999
+2026-12-24 22:13:21,760 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=OKB/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=OKB/USD&interval=240&since=1798127999
+2026-12-24 22:13:21,966 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CRO/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CRO/USD&interval=240&since=1798127999
+2026-12-24 22:13:22,202 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=QNT/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=QNT/USD&interval=240&since=1798127999
+2026-12-24 22:13:22,433 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=VVV/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=VVV/USD&interval=240&since=1798127999
+2026-12-24 22:13:22,657 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PEPE/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PEPE/USD&interval=240&since=1798127999
+2026-12-24 22:13:22,868 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AAVE/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AAVE/USD&interval=240&since=1798127999
+2026-12-24 22:13:23,086 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=JST/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=JST/USD&interval=240&since=1798127999
+2026-12-24 22:13:23,311 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=MORPHO/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=MORPHO/USD&interval=240&since=1798127999
+2026-12-24 22:13:23,524 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PUMP/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PUMP/USD&interval=240&since=1798127999
+2026-12-24 22:13:23,761 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PIEVERSE/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PIEVERSE/USD&interval=240&since=1798127999
+2026-12-24 22:13:23,971 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ALGO/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ALGO/USD&interval=240&since=1798127999
+2026-12-24 22:13:24,184 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ASTER/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ASTER/USD&interval=240&since=1798127999
+2026-12-24 22:13:24,401 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WLD/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WLD/USD&interval=240&since=1798127999
+2026-12-24 22:13:24,606 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SKY/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SKY/USD&interval=240&since=1798127999
+2026-12-24 22:13:24,841 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOT/USD time_frame=240 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOT/USD&interval=240&since=1798127999
+2026-12-24 22:13:26,119 INFO cloud_signal.pipeline: Kraken 4H: processed 41 of 41 symbols
+2026-12-24 22:13:26,119 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/kraken/4h/
+2026-12-24 22:13:26,130 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-cloud-4H.csv written (41 symbols)
+2026-12-24 22:13:26,130 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/kraken/4h/
+2026-12-24 22:13:26,139 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-tkx-4H.csv written (41 symbols)
+2026-12-24 22:13:26,151 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:13:26,155 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:13:26
+2026-12-24 22:13:26,155 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:13:26,155 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Kraken-chikou-4H.csv.html
+2026-12-24 22:13:26,155 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:13:26,156 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Kraken-chikou-4H.csv.tabulator.html
+2026-12-24 22:13:26,189 INFO cloud_signal.pipeline: Kraken 4H scan finished in 10.17 seconds
+2026-12-24 22:13:26,190 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BTC/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BTC/USD&interval=1440&since=1798070399
+2026-12-24 22:13:26,395 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ETH/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ETH/USD&interval=1440&since=1798070399
+2026-12-24 22:13:26,614 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BNB/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BNB/USD&interval=1440&since=1798070399
+2026-12-24 22:13:26,852 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XRP/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XRP/USD&interval=1440&since=1798070399
+2026-12-24 22:13:27,060 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SOL/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SOL/USD&interval=1440&since=1798070399
+2026-12-24 22:13:27,284 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TRX/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TRX/USD&interval=1440&since=1798070399
+2026-12-24 22:13:27,494 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HYPE/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HYPE/USD&interval=1440&since=1798070399
+2026-12-24 22:13:27,699 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ZEC/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ZEC/USD&interval=1440&since=1798070399
+2026-12-24 22:13:27,901 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOGE/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOGE/USD&interval=1440&since=1798070399
+2026-12-24 22:13:28,118 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XMR/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XMR/USD&interval=1440&since=1798070399
+2026-12-24 22:13:28,670 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LINK/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LINK/USD&interval=1440&since=1798070399
+2026-12-24 22:13:28,891 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WBT/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WBT/USD&interval=1440&since=1798070399
+2026-12-24 22:13:29,109 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ADA/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ADA/USD&interval=1440&since=1798070399
+2026-12-24 22:13:29,320 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XLM/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XLM/USD&interval=1440&since=1798070399
+2026-12-24 22:13:29,540 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BCH/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BCH/USD&interval=1440&since=1798070399
+2026-12-24 22:13:29,758 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LTC/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LTC/USD&interval=1440&since=1798070399
+2026-12-24 22:13:29,966 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CC/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CC/USD&interval=1440&since=1798070399
+2026-12-24 22:13:30,195 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=NEAR/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=NEAR/USD&interval=1440&since=1798070399
+2026-12-24 22:13:30,415 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=UNI/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=UNI/USD&interval=1440&since=1798070399
+2026-12-24 22:13:30,632 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AVAX/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AVAX/USD&interval=1440&since=1798070399
+2026-12-24 22:13:30,881 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SUI/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SUI/USD&interval=1440&since=1798070399
+2026-12-24 22:13:31,102 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TON/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TON/USD&interval=1440&since=1798070399
+2026-12-24 22:13:31,310 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HBAR/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HBAR/USD&interval=1440&since=1798070399
+2026-12-24 22:13:31,543 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TAO/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TAO/USD&interval=1440&since=1798070399
+2026-12-24 22:13:31,759 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SHIB/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SHIB/USD&interval=1440&since=1798070399
+2026-12-24 22:13:31,966 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ENA/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ENA/USD&interval=1440&since=1798070399
+2026-12-24 22:13:32,179 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=OKB/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=OKB/USD&interval=1440&since=1798070399
+2026-12-24 22:13:32,382 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CRO/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CRO/USD&interval=1440&since=1798070399
+2026-12-24 22:13:32,584 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=QNT/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=QNT/USD&interval=1440&since=1798070399
+2026-12-24 22:13:32,799 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=VVV/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=VVV/USD&interval=1440&since=1798070399
+2026-12-24 22:13:33,007 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PEPE/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PEPE/USD&interval=1440&since=1798070399
+2026-12-24 22:13:33,239 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AAVE/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AAVE/USD&interval=1440&since=1798070399
+2026-12-24 22:13:33,455 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=JST/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=JST/USD&interval=1440&since=1798070399
+2026-12-24 22:13:33,665 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=MORPHO/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=MORPHO/USD&interval=1440&since=1798070399
+2026-12-24 22:13:33,888 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PUMP/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PUMP/USD&interval=1440&since=1798070399
+2026-12-24 22:13:34,108 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PIEVERSE/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PIEVERSE/USD&interval=1440&since=1798070399
+2026-12-24 22:13:34,319 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ALGO/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ALGO/USD&interval=1440&since=1798070399
+2026-12-24 22:13:34,528 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ASTER/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ASTER/USD&interval=1440&since=1798070399
+2026-12-24 22:13:34,751 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WLD/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WLD/USD&interval=1440&since=1798070399
+2026-12-24 22:13:34,960 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SKY/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SKY/USD&interval=1440&since=1798070399
+2026-12-24 22:13:35,175 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOT/USD time_frame=1440 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOT/USD&interval=1440&since=1798070399
+2026-12-24 22:13:36,476 INFO cloud_signal.pipeline: Kraken 1D: processed 41 of 41 symbols
+2026-12-24 22:13:36,476 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/kraken/d/
+2026-12-24 22:13:36,487 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-cloud-D.csv written (41 symbols)
+2026-12-24 22:13:36,487 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/kraken/d/
+2026-12-24 22:13:36,496 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-tkx-D.csv written (41 symbols)
+2026-12-24 22:13:36,508 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:13:36,511 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:13:36
+2026-12-24 22:13:36,511 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:13:36,511 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Kraken-chikou-D.csv.html
+2026-12-24 22:13:36,511 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:13:36,513 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Kraken-chikou-D.csv.tabulator.html
+2026-12-24 22:13:36,515 INFO cloud_signal.pipeline: Kraken 1D scan finished in 10.33 seconds
+2026-12-24 22:13:36,517 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BTC/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BTC/USD&interval=10080&since=1798070399
+2026-12-24 22:13:36,730 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ETH/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ETH/USD&interval=10080&since=1798070399
+2026-12-24 22:13:36,937 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BNB/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BNB/USD&interval=10080&since=1798070399
+2026-12-24 22:13:37,166 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XRP/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XRP/USD&interval=10080&since=1798070399
+2026-12-24 22:13:37,382 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SOL/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SOL/USD&interval=10080&since=1798070399
+2026-12-24 22:13:37,589 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TRX/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TRX/USD&interval=10080&since=1798070399
+2026-12-24 22:13:37,797 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HYPE/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HYPE/USD&interval=10080&since=1798070399
+2026-12-24 22:13:37,994 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ZEC/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ZEC/USD&interval=10080&since=1798070399
+2026-12-24 22:13:38,206 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOGE/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOGE/USD&interval=10080&since=1798070399
+2026-12-24 22:13:38,434 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XMR/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XMR/USD&interval=10080&since=1798070399
+2026-12-24 22:13:38,639 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LINK/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LINK/USD&interval=10080&since=1798070399
+2026-12-24 22:13:38,870 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WBT/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WBT/USD&interval=10080&since=1798070399
+2026-12-24 22:13:39,081 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ADA/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ADA/USD&interval=10080&since=1798070399
+2026-12-24 22:13:39,312 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XLM/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XLM/USD&interval=10080&since=1798070399
+2026-12-24 22:13:39,526 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BCH/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BCH/USD&interval=10080&since=1798070399
+2026-12-24 22:13:39,731 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LTC/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LTC/USD&interval=10080&since=1798070399
+2026-12-24 22:13:39,947 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CC/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CC/USD&interval=10080&since=1798070399
+2026-12-24 22:13:40,161 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=NEAR/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=NEAR/USD&interval=10080&since=1798070399
+2026-12-24 22:13:40,369 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=UNI/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=UNI/USD&interval=10080&since=1798070399
+2026-12-24 22:13:40,587 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AVAX/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AVAX/USD&interval=10080&since=1798070399
+2026-12-24 22:13:40,815 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SUI/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SUI/USD&interval=10080&since=1798070399
+2026-12-24 22:13:41,036 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TON/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TON/USD&interval=10080&since=1798070399
+2026-12-24 22:13:41,289 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HBAR/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HBAR/USD&interval=10080&since=1798070399
+2026-12-24 22:13:41,499 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TAO/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TAO/USD&interval=10080&since=1798070399
+2026-12-24 22:13:41,718 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SHIB/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SHIB/USD&interval=10080&since=1798070399
+2026-12-24 22:13:41,946 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ENA/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ENA/USD&interval=10080&since=1798070399
+2026-12-24 22:13:42,164 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=OKB/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=OKB/USD&interval=10080&since=1798070399
+2026-12-24 22:13:42,369 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CRO/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CRO/USD&interval=10080&since=1798070399
+2026-12-24 22:13:42,575 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=QNT/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=QNT/USD&interval=10080&since=1798070399
+2026-12-24 22:13:42,784 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=VVV/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=VVV/USD&interval=10080&since=1798070399
+2026-12-24 22:13:42,996 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PEPE/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PEPE/USD&interval=10080&since=1798070399
+2026-12-24 22:13:43,205 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AAVE/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AAVE/USD&interval=10080&since=1798070399
+2026-12-24 22:13:43,425 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=JST/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=JST/USD&interval=10080&since=1798070399
+2026-12-24 22:13:43,650 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=MORPHO/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=MORPHO/USD&interval=10080&since=1798070399
+2026-12-24 22:13:43,875 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PUMP/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PUMP/USD&interval=10080&since=1798070399
+2026-12-24 22:13:44,113 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PIEVERSE/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PIEVERSE/USD&interval=10080&since=1798070399
+2026-12-24 22:13:44,345 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ALGO/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ALGO/USD&interval=10080&since=1798070399
+2026-12-24 22:13:44,588 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ASTER/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ASTER/USD&interval=10080&since=1798070399
+2026-12-24 22:13:44,831 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WLD/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WLD/USD&interval=10080&since=1798070399
+2026-12-24 22:13:45,079 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SKY/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SKY/USD&interval=10080&since=1798070399
+2026-12-24 22:13:45,339 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOT/USD time_frame=10080 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOT/USD&interval=10080&since=1798070399
+2026-12-24 22:13:46,567 INFO cloud_signal.pipeline: Kraken 1W: processed 41 of 41 symbols
+2026-12-24 22:13:46,567 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/kraken/w/
+2026-12-24 22:13:46,577 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-cloud-W.csv written (41 symbols)
+2026-12-24 22:13:46,577 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/kraken/w/
+2026-12-24 22:13:46,587 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-tkx-W.csv written (41 symbols)
+2026-12-24 22:13:46,598 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:13:46,602 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:13:46
+2026-12-24 22:13:46,602 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:13:46,602 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Kraken-chikou-W.csv.html
+2026-12-24 22:13:46,602 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:13:46,603 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Kraken-chikou-W.csv.tabulator.html
+2026-12-24 22:13:46,605 INFO cloud_signal.pipeline: Kraken 1W scan finished in 10.09 seconds
+2026-12-24 22:13:46,607 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BTC/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BTC/USD&interval=21600&since=1797551999
+2026-12-24 22:13:46,840 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ETH/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ETH/USD&interval=21600&since=1797551999
+2026-12-24 22:13:47,045 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BNB/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BNB/USD&interval=21600&since=1797551999
+2026-12-24 22:13:47,286 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XRP/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XRP/USD&interval=21600&since=1797551999
+2026-12-24 22:13:47,516 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SOL/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SOL/USD&interval=21600&since=1797551999
+2026-12-24 22:13:47,740 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TRX/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TRX/USD&interval=21600&since=1797551999
+2026-12-24 22:13:47,994 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HYPE/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HYPE/USD&interval=21600&since=1797551999
+2026-12-24 22:13:48,209 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ZEC/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ZEC/USD&interval=21600&since=1797551999
+2026-12-24 22:13:48,417 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOGE/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOGE/USD&interval=21600&since=1797551999
+2026-12-24 22:13:48,620 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XMR/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XMR/USD&interval=21600&since=1797551999
+2026-12-24 22:13:48,822 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LINK/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LINK/USD&interval=21600&since=1797551999
+2026-12-24 22:13:49,028 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WBT/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WBT/USD&interval=21600&since=1797551999
+2026-12-24 22:13:49,253 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ADA/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ADA/USD&interval=21600&since=1797551999
+2026-12-24 22:13:49,467 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XLM/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XLM/USD&interval=21600&since=1797551999
+2026-12-24 22:13:49,673 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BCH/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BCH/USD&interval=21600&since=1797551999
+2026-12-24 22:13:49,890 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LTC/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LTC/USD&interval=21600&since=1797551999
+2026-12-24 22:13:50,095 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CC/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CC/USD&interval=21600&since=1797551999
+2026-12-24 22:13:50,298 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=NEAR/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=NEAR/USD&interval=21600&since=1797551999
+2026-12-24 22:13:50,507 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=UNI/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=UNI/USD&interval=21600&since=1797551999
+2026-12-24 22:13:50,719 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AVAX/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AVAX/USD&interval=21600&since=1797551999
+2026-12-24 22:13:50,931 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SUI/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SUI/USD&interval=21600&since=1797551999
+2026-12-24 22:13:51,147 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TON/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TON/USD&interval=21600&since=1797551999
+2026-12-24 22:13:51,388 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HBAR/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HBAR/USD&interval=21600&since=1797551999
+2026-12-24 22:13:51,606 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TAO/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TAO/USD&interval=21600&since=1797551999
+2026-12-24 22:13:51,822 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SHIB/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SHIB/USD&interval=21600&since=1797551999
+2026-12-24 22:13:52,027 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ENA/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ENA/USD&interval=21600&since=1797551999
+2026-12-24 22:13:52,243 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=OKB/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=OKB/USD&interval=21600&since=1797551999
+2026-12-24 22:13:52,455 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CRO/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CRO/USD&interval=21600&since=1797551999
+2026-12-24 22:13:52,665 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=QNT/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=QNT/USD&interval=21600&since=1797551999
+2026-12-24 22:13:52,868 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=VVV/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=VVV/USD&interval=21600&since=1797551999
+2026-12-24 22:13:53,077 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PEPE/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PEPE/USD&interval=21600&since=1797551999
+2026-12-24 22:13:53,285 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AAVE/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AAVE/USD&interval=21600&since=1797551999
+2026-12-24 22:13:53,502 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=JST/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=JST/USD&interval=21600&since=1797551999
+2026-12-24 22:13:53,724 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=MORPHO/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=MORPHO/USD&interval=21600&since=1797551999
+2026-12-24 22:13:53,933 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PUMP/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PUMP/USD&interval=21600&since=1797551999
+2026-12-24 22:13:54,168 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PIEVERSE/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PIEVERSE/USD&interval=21600&since=1797551999
+2026-12-24 22:13:54,427 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ALGO/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ALGO/USD&interval=21600&since=1797551999
+2026-12-24 22:13:54,696 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ASTER/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ASTER/USD&interval=21600&since=1797551999
+2026-12-24 22:13:54,952 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WLD/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WLD/USD&interval=21600&since=1797551999
+2026-12-24 22:13:55,232 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SKY/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SKY/USD&interval=21600&since=1797551999
+2026-12-24 22:13:55,507 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOT/USD time_frame=21600 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOT/USD&interval=21600&since=1797551999
+2026-12-24 22:13:56,628 INFO cloud_signal.pipeline: Kraken 1M: processed 41 of 41 symbols
+2026-12-24 22:13:56,628 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/kraken/m/
+2026-12-24 22:13:56,639 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-cloud-M.csv written (41 symbols)
+2026-12-24 22:13:56,639 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/kraken/m/
+2026-12-24 22:13:56,649 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-tkx-M.csv written (41 symbols)
+2026-12-24 22:13:56,660 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:13:56,663 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:13:56
+2026-12-24 22:13:56,664 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:13:56,664 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Kraken-chikou-M.csv.html
+2026-12-24 22:13:56,664 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:13:56,665 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Kraken-chikou-M.csv.tabulator.html
+2026-12-24 22:13:56,667 INFO cloud_signal.pipeline: Kraken 1M scan finished in 10.06 seconds
+2026-12-24 22:13:56,677 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 41 rows
+2026-12-24 22:13:56,680 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Kraken-cloud-merged.csv
+2026-12-24 22:13:56,690 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 41 rows
+2026-12-24 22:13:56,692 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Kraken-tkx-merged.csv
+2026-12-24 22:13:56,693 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-24 21:32:47,304 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-24 21:32:47,306 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Kraken-sum-cloud-tkx-merged.csv output/sum/Kraken-sum-cloud-tkx-merged.csv.html
-2026-12-24 21:32:47,306 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Kraken-sum-cloud-tkx-merged.csv
-2026-12-24 21:32:47,307 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:47,311 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:47
-2026-12-24 21:32:47,311 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:47,311 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Kraken-sum-cloud-tkx-merged.csv.html
-2026-12-24 21:32:47,312 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:47,314 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/kraken/cloud.html
-2026-12-24 21:32:47,355 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:47,359 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:47
-2026-12-24 21:32:47,359 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:47,359 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Kraken-tk-cross-merged.csv.html
-2026-12-24 21:32:47,359 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:47,361 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/kraken/tk-cross.html
-2026-12-24 21:32:47,400 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Kraken-tk-cross-merged.csv
-2026-12-24 21:32:47,411 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 41 rows
-2026-12-24 21:32:47,413 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-24 21:32:47,419 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 21:32:47
-2026-12-24 21:32:47,419 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-24 21:32:47,419 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Kraken-chikou-merged.csv.html
-2026-12-24 21:32:47,419 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-24 21:32:47,422 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/kraken/chikou.html
-2026-12-24 21:32:47,461 INFO cloud_signal.pipeline: Kraken multi-timeframe merge finished in 0.19 seconds
-2026-12-24 21:32:47,461 INFO cloud_signal.runners.run_market: Market Kraken finished in 10.75 seconds
-2026-12-24 21:32:47,461 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=2689866, cache.bytes_written=6182366, ichimoku.full_calculations=40, ichimoku.hit=1, ichimoku.miss=40, ichimoku.write=40, kraken_raw.stale=41, signal_chikou.hit=1, signal_chikou.miss=40, signal_chikou.write=40, signal_cloud.hit=1, signal_cloud.miss=40, signal_cloud.write=40, signal_tkx.hit=1, signal_tkx.miss=40, signal_tkx.write=40
-2026-12-24 21:32:47,461 INFO __main__: Selected market runners completed.
-2026-12-24 21:32:47,465 INFO __main__: Run status written to /home/runner/work/Ichimoku-Cloud-Signal-Python/Ichimoku-Cloud-Signal-Python/status/runs.json
-2026-12-24 21:32:47,465 INFO cloud_signal.runners._bootstrap: Workflow stage timing summary:
+2026-12-24 22:13:56,695 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-24 22:13:56,697 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Kraken-sum-cloud-tkx-merged.csv output/sum/Kraken-sum-cloud-tkx-merged.csv.html
+2026-12-24 22:13:56,697 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Kraken-sum-cloud-tkx-merged.csv
+2026-12-24 22:13:56,697 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:13:56,701 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:13:56
+2026-12-24 22:13:56,701 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:13:56,701 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Kraken-sum-cloud-tkx-merged.csv.html
+2026-12-24 22:13:56,701 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:13:56,703 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/kraken/cloud.html
+2026-12-24 22:13:58,447 INFO cloud_signal.lab: Lab kraken: rebuilt 406 sessions from adjusted closes
+2026-12-24 22:13:58,478 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:13:58,481 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:13:58
+2026-12-24 22:13:58,482 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:13:58,482 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Kraken-tk-cross-merged.csv.html
+2026-12-24 22:13:58,482 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:13:58,483 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/kraken/tk-cross.html
+2026-12-24 22:13:58,518 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Kraken-tk-cross-merged.csv
+2026-12-24 22:13:58,529 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 41 rows
+2026-12-24 22:13:58,531 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-24 22:13:58,536 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-24 22:13:58
+2026-12-24 22:13:58,536 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-24 22:13:58,536 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Kraken-chikou-merged.csv.html
+2026-12-24 22:13:58,536 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-24 22:13:58,539 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/kraken/chikou.html
+2026-12-24 22:13:58,613 INFO cloud_signal.pipeline: Kraken multi-timeframe merge finished in 1.95 seconds
+2026-12-24 22:13:58,613 INFO cloud_signal.runners.run_market: Market Kraken finished in 62.17 seconds
+2026-12-24 22:13:58,613 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=9164080, cache.bytes_written=23781423, ichimoku.full_calculations=205, ichimoku.miss=205, ichimoku.write=205, kraken_raw.stale=205, signal_chikou.miss=205, signal_chikou.write=205, signal_cloud.miss=205, signal_cloud.write=205, signal_tkx.miss=205, signal_tkx.write=205
+2026-12-24 22:13:58,613 INFO __main__: Selected market runners completed.
+2026-12-24 22:13:58,617 INFO __main__: Run status written to /home/runner/work/Ichimoku-Cloud-Signal-Python/Ichimoku-Cloud-Signal-Python/status/runs.json
+2026-12-24 22:13:58,617 INFO cloud_signal.runners._bootstrap: Workflow stage timing summary:
 +---------------------------------------+-------+------------+
 | Stage                                 | Calls | Total time |
 +---------------------------------------+-------+------------+
-| FTSE250 1H scan                       |     1 |      23.59s |
-| Oanda 1H scan                         |     1 |      11.14s |
-| Kraken 1H scan                        |     1 |      10.56s |
-| FTSE100 1H scan                       |     1 |       7.80s |
-| Futures 1H scan                       |     1 |       3.77s |
-| CurrencyFutures 1H scan               |     1 |       0.67s |
-| FTSE250 multi-timeframe merge         |     1 |       0.44s |
-| Oanda multi-timeframe merge           |     1 |       0.23s |
-| FTSE100 multi-timeframe merge         |     1 |       0.23s |
-| Kraken multi-timeframe merge          |     1 |       0.19s |
-| Futures multi-timeframe merge         |     1 |       0.18s |
-| CurrencyFutures multi-timeframe merge |     1 |       0.14s |
+| FTSE250 1D scan                       |     1 |      17.49s |
+| FTSE250 1W scan                       |     1 |      16.06s |
+| FTSE250 1M scan                       |     1 |      14.85s |
+| FTSE250 1H scan                       |     1 |      13.99s |
+| Oanda 1M scan                         |     1 |      11.00s |
+| Kraken 1D scan                        |     1 |      10.33s |
+| Oanda 1D scan                         |     1 |      10.28s |
+| Kraken 1H scan                        |     1 |      10.24s |
+| Oanda 4H scan                         |     1 |      10.24s |
+| Oanda 1H scan                         |     1 |      10.18s |
+| Kraken 4H scan                        |     1 |      10.17s |
+| Oanda 1W scan                         |     1 |      10.13s |
+| Kraken 1W scan                        |     1 |      10.09s |
+| Kraken 1M scan                        |     1 |      10.06s |
+| Kraken symbol refresh                 |     1 |       9.33s |
+| FTSE100 1D scan                       |     1 |       7.32s |
+| FTSE250 multi-timeframe merge         |     1 |       7.04s |
+| FTSE100 1W scan                       |     1 |       6.83s |
+| FTSE100 1M scan                       |     1 |       6.11s |
+| FTSE100 1H scan                       |     1 |       5.64s |
+| FTSE100 multi-timeframe merge         |     1 |       4.27s |
+| Futures 1D scan                       |     1 |       3.74s |
+| Futures multi-timeframe merge         |     1 |       3.44s |
+| Futures 1H scan                       |     1 |       2.83s |
+| CurrencyFutures multi-timeframe merge |     1 |       2.58s |
+| Futures 1W scan                       |     1 |       2.32s |
+| Futures 1M scan                       |     1 |       2.14s |
+| Kraken multi-timeframe merge          |     1 |       1.95s |
+| Oanda multi-timeframe merge           |     1 |       1.23s |
+| CurrencyFutures 1D scan               |     1 |       0.56s |
+| CurrencyFutures 1W scan               |     1 |       0.50s |
+| CurrencyFutures 1H scan               |     1 |       0.47s |
+| CurrencyFutures 1M scan               |     1 |       0.42s |
+| Futures symbol refresh                |     1 |       0.25s |
+| FTSE100 symbol refresh                |     1 |       0.18s |
+| FTSE250 symbol refresh                |     1 |       0.13s |
+| CurrencyFutures symbol refresh        |     1 |       0.00s |
+| Oanda symbol refresh                  |     1 |       0.00s |
 +---------------------------------------+-------+------------+
 Nested stages are not additive.
-2026-12-24 21:32:47,465 INFO cloud_signal.runners._bootstrap: Runner class timing summary (TOTAL is the sum of runner execution times):
+2026-12-24 22:13:58,617 INFO cloud_signal.runners._bootstrap: Runner class timing summary (TOTAL is the sum of runner execution times):
 +-----------------+-------+------------+
 | Runner class    | Calls | Total time |
 +-----------------+-------+------------+
-| CurrencyFutures |     1 |       0.82s |
-| FTSE100         |     1 |       8.03s |
-| FTSE250         |     1 |      24.04s |
-| Futures         |     1 |       3.96s |
-| Kraken          |     1 |      10.75s |
-| Oanda           |     1 |      11.38s |
+| CurrencyFutures |     1 |       4.52s |
+| FTSE100         |     1 |      30.36s |
+| FTSE250         |     1 |      69.55s |
+| Futures         |     1 |      14.73s |
+| Kraken          |     1 |      62.17s |
+| Oanda           |     1 |      53.05s |
 +-----------------+-------+------------+
-| TOTAL           |       |      58.99s |
+| TOTAL           |       |     234.39s |
 +-----------------+-------+------------+
