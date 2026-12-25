@@ -84,6 +84,23 @@ def _longer_bar_ends(starts: pd.DatetimeIndex, key: str, spec: MarketSpec) -> pd
     return starts + pd.Timedelta(days=7 if key == "w" else 1)
 
 
+def bar_ends(starts: pd.DatetimeIndex, key: str, spec: MarketSpec) -> pd.DatetimeIndex:
+    """Ends (UTC) of the bars of timeframe ``key`` starting at ``starts`` (UTC)."""
+    from cloud_signal.pipeline import INTRADAY
+
+    if key in INTRADAY:
+        return pd.DatetimeIndex([_intraday_bar_end(start, key, spec) for start in starts])
+    return _longer_bar_ends(starts, key, spec)
+
+
+def final_from(ends: pd.DatetimeIndex, key: str) -> pd.DatetimeIndex:
+    """When bars ending at ``ends`` have their final values: daily and longer
+    bars wait for the closing auction."""
+    from cloud_signal.pipeline import INTRADAY
+
+    return ends if key in INTRADAY else ends + CLOSING_AUCTION
+
+
 def shared_frame(
     symbol: str,
     bars: pd.DataFrame,
@@ -92,22 +109,14 @@ def shared_frame(
     fetched_at: pd.Timestamp,
 ) -> pd.DataFrame:
     """One symbol's bars in the published columns, oldest first."""
-    from cloud_signal.pipeline import INTRADAY
-
     if isinstance(bars.index, pd.DatetimeIndex):
         dates = bars.index
     else:
         column = next(c for c in DATE_COLUMNS if c in bars.columns)
         dates = pd.DatetimeIndex(pd.to_datetime(bars[column], utc=True))
     starts = pd.DatetimeIndex(pd.to_datetime(dates, utc=True)).as_unit("us")
-    if timeframe.key in INTRADAY:
-        ends = pd.DatetimeIndex(
-            [_intraday_bar_end(start, timeframe.key, spec) for start in starts]
-        )
-        closed = ends <= fetched_at
-    else:
-        ends = _longer_bar_ends(starts, timeframe.key, spec)
-        closed = ends + CLOSING_AUCTION <= fetched_at
+    ends = bar_ends(starts, timeframe.key, spec)
+    closed = final_from(ends, timeframe.key) <= fetched_at
 
     data: dict[str, object] = {"Symbol": symbol, "Datetime": starts}
     for name in PRICE_COLUMNS:
