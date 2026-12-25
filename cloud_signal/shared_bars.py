@@ -254,6 +254,26 @@ def build_manifest(root: Path, scope: str) -> Path | None:
     return path
 
 
+def build_daily_manifest(manifest: Path) -> Path | None:
+    """Also list the run's 4-hour and longer files in ``<scope>_daily.json``.
+
+    The next hourly run replaces ``<scope>.json`` with only its own files; this
+    copy keeps the others' checksums. None when the run had only hourly files.
+    """
+    content = json.loads(manifest.read_text(encoding="utf-8"))
+    content["files"] = {
+        name: entry
+        for name, entry in content["files"].items()
+        if not name.startswith("1h/")
+    }
+    if not content["files"]:
+        return None
+    content["scope"] = f"{content['scope']}_daily"
+    path = manifest.with_name(f"{content['scope']}.json")
+    path.write_text(json.dumps(content, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
 def cli(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Shared bars for the other repositories.")
     parser.add_argument("command", choices=["manifest"])
@@ -264,6 +284,8 @@ def cli(argv: list[str] | None = None) -> int:
         parser.error(f"{DIRECTORY_VARIABLE} is not set")
     path = build_manifest(root, args.scope)
     print(path or "No shared bars were written")
+    if path is not None:
+        print(build_daily_manifest(path) or "Only hourly files")
     return 0
 
 

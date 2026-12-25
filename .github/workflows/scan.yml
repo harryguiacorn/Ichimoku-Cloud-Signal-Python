@@ -207,6 +207,7 @@ jobs:
           GH_TOKEN: ${{ secrets.DOWNSTREAM_DISPATCH_TOKEN }}
           DOWNSTREAM_REPO: ${{ secrets.DOWNSTREAM_REPO }}
           SHARED_BARS: ${{ steps.shared.outputs.uploaded == 'true' }}
+          TIMEFRAMES: ${{ inputs.timeframes || 'all' }}
         run: |
           if [ -z "$GH_TOKEN" ] || [ -z "$DOWNSTREAM_REPO" ]; then
             echo "No downstream repository set"
@@ -216,5 +217,6 @@ jobs:
             gh api "repos/$repo/dispatches" -f event_type=scan-published \
               -f "client_payload[markets]=$MARKETS" -f "client_payload[sha]=$(git rev-parse HEAD)" \
               -f "client_payload[scope]=$CACHE_SCOPE" -f "client_payload[shared_bars]=$SHARED_BARS" \
+              -f "client_payload[timeframes]=$TIMEFRAMES" \
               || echo "::warning::Could not notify a downstream repository"
           done
