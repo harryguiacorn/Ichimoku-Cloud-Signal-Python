@@ -56,6 +56,10 @@ All scans share one concurrency group, so an hourly run waits for a running
 daily scan instead of racing it to push. Any number up to 100 can wait
 (`queue: max`); by default GitHub cancels a waiting run when a newer one comes.
 
+GitHub often starts scheduled runs hours late or skips them. The Cloudflare
+Worker in [`scan-clock/`](scan-clock/README.md) is meant to start them on time
+instead; for now it only logs what it would start.
+
 ## Full refresh and full history
 
 The scans only add new bars, but a split or dividend changes the older prices
