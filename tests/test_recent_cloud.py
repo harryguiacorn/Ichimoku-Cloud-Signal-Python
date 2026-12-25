@@ -91,7 +91,7 @@ def test_bad_session_config_is_rejected(extra, message):
 # ------------------------------------------------------------- pipeline
 
 
-def test_scan_writes_recent_cloud_table_for_intraday_only(tmp_path, monkeypatch):
+def test_scan_writes_recent_signal_tables_for_every_timeframe(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("CLOUD_SIGNAL_CACHE_DIR", str(tmp_path / "cache"))
     monkeypatch.delenv("CLOUD_SIGNAL_WRITE_DEBUG_FILES", raising=False)
@@ -121,7 +121,6 @@ def test_scan_writes_recent_cloud_table_for_intraday_only(tmp_path, monkeypatch)
     pipeline.run(spec, update_symbols=False)
 
     hourly = pd.read_csv(tmp_path / "output/cloud/TestMarket-cloud-1H-recent.csv")
-    assert not (tmp_path / "output/cloud/TestMarket-cloud-D-recent.csv").exists()
     assert list(hourly.columns) == pipeline.RECENT_COLUMNS
     assert hourly.groupby("Symbol").size().to_dict() == {
         "DOWNUSD": pipeline.RECENT_BARS,
@@ -139,6 +138,21 @@ def test_scan_writes_recent_cloud_table_for_intraday_only(tmp_path, monkeypatch)
     assert (
         pd.to_datetime(hourly["Bar End"]) - pd.to_datetime(hourly["Datetime"], utc=True)
         == pd.Timedelta(hours=1)
+    ).all()
+    # TK Cross and Chikou ride along, matching their latest-row tables.
+    assert set(up["TKx Direction"]) == {1}
+    assert set(hourly[hourly["Symbol"] == "DOWNUSD"]["Chikou Direction"]) == {-1}
+    tkx = pd.read_csv(tmp_path / "output/tkx/TestMarket-tkx-1H.csv").set_index("Symbol")
+    assert up.iloc[-1]["TKx Count"] == tkx.loc["UPUSD", "1H TKx Count"]
+
+    # Daily bars too, each ending a day after it starts (Kraken: UTC days).
+    daily = pd.read_csv(tmp_path / "output/cloud/TestMarket-cloud-D-recent.csv")
+    assert list(daily.columns) == pipeline.RECENT_COLUMNS
+    assert len(daily) == 2 * pipeline.RECENT_BARS
+    assert daily["Closed"].all()
+    assert (
+        pd.to_datetime(daily["Bar End"]) - pd.to_datetime(daily["Datetime"], utc=True)
+        == pd.Timedelta(days=1)
     ).all()
 
 
@@ -163,3 +177,29 @@ def test_forming_bar_is_not_closed(tmp_path, monkeypatch):
     assert table["Closed"].tolist() == [True, False]
     assert table["Bar End"].tolist() == ["2026-12-21T20:30:00+00:00", "2026-12-21T21:00:00+00:00"]
     assert table["Name"].tolist() == ["Apple", "Apple"]
+
+
+def test_daily_rows_end_at_the_session_close(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "assets.csv").write_text("symbol,name\nAAPL,Apple\n", encoding="utf-8")
+    spec = _spec("US", timezone="America/New_York", ends=["16:00"], timeframes=("1h", "d"))
+    daily = next(t for t in spec.timeframes if t.key == "d")
+    signals = pd.DataFrame(
+        {
+            "Date": pd.to_datetime(["2026-12-18", "2026-12-21"]),
+            "Close": [1.0, 2.0],
+            "Cloud Signal": [-1, 1],
+            "Cloud Signal Count": [3, 1],
+        }
+    )
+    # Fetched at 21:05 UTC: the 21 December bar ended at the 16:00 New York
+    # close (21:00 UTC) but its closing auction is not final until 21:10.
+    path = pipeline.write_recent_cloud(
+        spec, daily, {"AAPL": signals}, pd.Timestamp("2026-12-21 21:05", tz="UTC")
+    )
+    table = pd.read_csv(path)
+    assert path.name == "US-cloud-D-recent.csv"
+    assert table["Bar End"].tolist() == ["2026-12-18T21:00:00+00:00", "2026-12-21T21:00:00+00:00"]
+    assert table["Closed"].tolist() == [True, False]
+    # Signals the frame lacks are left blank.
+    assert table[["TKx Direction", "Chikou Count"]].isna().all().all()

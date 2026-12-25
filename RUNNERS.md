@@ -108,21 +108,30 @@ python -m cloud_signal.patches --markets Russell1000 HSI --start 2026-07-08 --en
 Start and end on complete days. The bars both sides have show whether a split
 changed the prices since, and the patch is rescaled to match.
 
-## Recent 1H tables
+## Recent signal tables
 
-Every intraday scan also writes and publishes
-`output/cloud/<prefix>-cloud-1H-recent.csv`: the last 8 bars of every symbol's
-Cloud signal (`Datetime`, `Bar End`, `Closed`, `Symbol`, `Name`, `Close`,
-`Cloud Direction`, `Cloud Count`).
+Every scan also writes and publishes
+`output/cloud/<prefix>-cloud-<suffix>-recent.csv` for each timeframe it scans
+(`1H`, `4H`, `D`, `W`, `M`): the last 8 bars of every symbol's signals
+(`Datetime`, `Bar End`, `Closed`, `Symbol`, `Name`, `Close`, `Cloud Direction`,
+`Cloud Count`, `TKx Direction`, `TKx Count`, `Chikou Direction`,
+`Chikou Count`). Directions are 1 (above), -1 (below) or 0 (inside the cloud);
+a count of 1 is the first bar of a state. The hourly runs refresh the 1H
+tables only.
 
-- **Closed bars are marked.** The providers also return the bar that is still
-  forming, and the latest-row tables (and the pages) include it. `Closed` is
-  true for a bar that had ended when the scan fetched its bars, so readers
-  can tell final bars from the forming one.
-- **Session ends.** A bar closes an hour after it starts (`Bar End`, UTC), or
-  earlier at a session end set by `session_timezone` and `session_ends` in
+- **Closed bars only.** The providers also return the bar that is still
+  forming; the scan sets it aside before reading any signal, so every row (and
+  every latest-row table) is a closed bar. `Closed` stays in the table, true
+  for a bar that had ended when the scan fetched its bars.
+- **Bar ends.** `Bar End` (UTC) follows the shared bars' `Bar End`. An
+  intraday bar closes an hour (or four) after it starts, or earlier at a
+  session end set by `session_timezone` and `session_ends` in
   `config/markets.toml`: the 15:30 bar of a US stock closes at 16:00 New York
-  time, the 11:30 bar of a Hong Kong stock at the 12:00 lunch break.
+  time, the 11:30 bar of a Hong Kong stock at the 12:00 lunch break. A daily
+  bar ends at the day's last session end, a weekly bar on Friday's and a
+  monthly bar on the month's last weekday's; it counts as closed 10 minutes
+  later, after the closing auction. Markets without sessions use whole UTC
+  days, weeks and months (Oanda's start at 17:00 New York time).
 - **Downstream notification.** With the `DOWNSTREAM_DISPATCH_TOKEN` and
   `DOWNSTREAM_REPO` secrets set, `scan.yml` sends a `scan-published`
   `repository_dispatch` event to that repository after each push. Without
