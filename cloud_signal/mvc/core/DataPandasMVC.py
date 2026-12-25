@@ -218,8 +218,17 @@ class Model:
                 RAW_CACHE_VERSION,
             )
             if cached is not None:
-                return cached
+                data, metadata = cached
+                return self._without_intraday_adj_close(data, interval), metadata
         return None
+
+    @classmethod
+    def _without_intraday_adj_close(cls, data, interval):
+        """Intraday bars have no dividend adjustment, but some old saved ones
+        hold an empty ``Adj Close``, which would empty every price."""
+        if data is None or not cls._is_intraday(interval):
+            return data
+        return data.drop(columns="Adj Close", errors="ignore")
 
     def _load_replaced_raw(self, symbol, interval, lookback):
         """Bars cached dividend-adjusted, before unadjusted ones were kept.
@@ -276,8 +285,11 @@ class Model:
                     record_metric("raw.stale")
                 else:
                     record_metric("raw.miss")
-                    cached_data = self._read_market_data_cache(
-                        os.path.join(self.csvPath, symbol + ".csv"), symbol
+                    cached_data = self._without_intraday_adj_close(
+                        self._read_market_data_cache(
+                            os.path.join(self.csvPath, symbol + ".csv"), symbol
+                        ),
+                        interval,
                     )
                     if (
                         cached_data is not None
@@ -318,6 +330,11 @@ class Model:
                     batch_data = self.download_full(tickers, request[1], interval)
                 else:
                     batch_data = self._download_batch(tickers, request, interval)
+                # A refused symbol comes back as empty rows: not an answer.
+                batch_data = {
+                    symbol: None if _no_bars(data) else data
+                    for symbol, data in batch_data.items()
+                }
                 self._replace_restated(
                     batch_data, caches, lookbackPeriods, interval, request
                 )

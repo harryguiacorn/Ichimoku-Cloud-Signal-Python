@@ -108,6 +108,38 @@ def test_corrected_bars_are_not_a_split(yahoo):
     assert yahoo.periods() == []
 
 
+@pytest.mark.parametrize("full", ["", "1"])
+def test_an_empty_adj_close_in_saved_hourly_bars_is_ignored(
+    yahoo, tmp_path, monkeypatch, full
+):
+    monkeypatch.setenv(DataPandasMVC.FULL_REFRESH_VARIABLE, full)
+    hours = pd.date_range(end=pd.Timestamp.now(tz="UTC").floor("h"), periods=30, freq="h")
+    saved = _bars(hours[:-1]).assign(**{"Adj Close": float("nan")})
+    key = Model._raw_cache_identity("X", "1h", "1y")
+    save_latest_dataframe("raw", key, saved, RAW_CACHE_VERSION)
+    yahoo.answers = {"X": _bars(hours).drop(columns="Adj Close")}
+    model = Model(str(tmp_path), "", "1h", "1y", True)
+    frame = model.getLatestDataFromYahooByYFinance(["X"], "1y", "1h")["X"]
+    assert frame["Close"].tolist() == [100.0] * 30
+    assert "Adj Close" not in model.source_bars["X"]
+
+
+def test_a_refused_symbol_keeps_its_hourly_prices(yahoo, tmp_path):
+    # For a symbol it refuses, yfinance returns empty rows with an Adj Close.
+    hours = pd.date_range(end=pd.Timestamp.now(tz="UTC").floor("h"), periods=30, freq="h")
+    bars = _bars(hours).drop(columns="Adj Close")
+    key = Model._raw_cache_identity("X", "1h", "1y")
+    save_latest_dataframe("raw", key, bars[:-1], RAW_CACHE_VERSION)
+    saved_at = get_latest_dataframe("raw", key, RAW_CACHE_VERSION)[1]["fetched_at"]
+    yahoo.answers = {"X": _bars(hours) * float("nan"), "Y": bars}
+    model = Model(str(tmp_path), "", "1h", "1y", True)
+    frames = model.getLatestDataFromYahooByYFinance(["X", "Y"], "1y", "1h")
+    assert frames["X"]["Close"].tolist() == [100.0] * 29
+    assert "Adj Close" not in model.source_bars["X"]
+    # It was not refreshed, so the next market or run asks again.
+    assert get_latest_dataframe("raw", key, RAW_CACHE_VERSION)[1]["fetched_at"] == saved_at
+
+
 def test_full_refresh_fills_holes_and_keeps_what_yahoo_leaves_out(yahoo, monkeypatch):
     monkeypatch.setenv(DataPandasMVC.FULL_REFRESH_VARIABLE, "1")
     yahoo.save("HOLE", _bars(DAYS.delete(slice(10, 15))))
