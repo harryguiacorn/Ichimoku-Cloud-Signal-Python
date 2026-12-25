@@ -37,6 +37,7 @@ from cloud_signal.cache import (
 )
 from cloud_signal.mvc import Util
 from cloud_signal.mvc.core._csv_utils import debug_files_enabled
+from cloud_signal.patches import apply_patch
 
 logger = logging.getLogger(__name__)
 
@@ -219,8 +220,14 @@ class Model:
             )
             if cached is not None:
                 data, metadata = cached
-                return self._without_intraday_adj_close(data, interval), metadata
+                data = self._without_intraday_adj_close(data, interval)
+                return self._patched(symbol, interval, data), metadata
         return None
+
+    @classmethod
+    def _patched(cls, symbol, interval, data):
+        """Hourly bars with those Yahoo leaves out filled in (see patches)."""
+        return apply_patch(symbol, interval, data) if cls._is_intraday(interval) else data
 
     @classmethod
     def _without_intraday_adj_close(cls, data, interval):
@@ -329,7 +336,9 @@ class Model:
                 if full_refresh:
                     batch_data = self.download_full(tickers, request[1], interval)
                 else:
-                    batch_data = self._download_batch(tickers, request, interval)
+                    batch_data = self._download_batch(
+                        tickers, {request[0]: request[1]}, interval
+                    )
                 # A refused symbol comes back as empty rows: not an answer.
                 batch_data = {
                     symbol: None if _no_bars(data) else data
@@ -350,6 +359,7 @@ class Model:
                                 data, lookbackPeriods
                             )
                         continue
+                    data = self._patched(symbol, interval, data)
                     data = self._trim_to_lookback(data, lookbackPeriods)
                     self.source_bars[symbol] = data
                     frames[symbol] = adjust_for_dividends(data)
@@ -379,6 +389,18 @@ class Model:
 
     def download_full(self, symbols, lookback, interval):
         """Every symbol's bars over ``lookback``, asking again for missing ones."""
+        return self._download_all(symbols, {"period": lookback}, interval)
+
+    def download_window(self, symbols, start, end, interval):
+        """The bars of every symbol Yahoo answers for, in UTC, ``end`` excluded."""
+        frames = self._download_all(symbols, {"start": start, "end": end}, interval)
+        return {
+            symbol: _utc_index(data).dropna()
+            for symbol, data in frames.items()
+            if not _no_bars(data)
+        }
+
+    def _download_all(self, symbols, window, interval):
         frames = {}
         missing = list(symbols)
         for attempt in range(1 + MISSING_RETRIES):
@@ -386,9 +408,7 @@ class Model:
                 time.sleep(MISSING_RETRY_SECONDS)
             for offset in range(0, len(missing), DOWNLOAD_BATCH_SIZE):
                 batch = missing[offset : offset + DOWNLOAD_BATCH_SIZE]
-                frames.update(
-                    self._download_batch(batch, ("period", lookback), interval)
-                )
+                frames.update(self._download_batch(batch, window, interval))
             missing = [s for s in missing if _no_bars(frames.get(s))]
             if not missing:
                 break
@@ -424,7 +444,7 @@ class Model:
         histories = (
             batch_data
             if request == full_request
-            else self._download_batch(restated, full_request, interval)
+            else self._download_batch(restated, {"period": lookback}, interval)
         )
         for symbol in restated:
             history = histories.get(symbol)
@@ -443,9 +463,12 @@ class Model:
             )
             batch_data[symbol] = None
 
-    def _download_batch(self, tickers, request, interval):
-        """Download one batch, retrying with backoff, then per symbol."""
-        request_kwargs = {request[0]: request[1], "interval": interval}
+    def _download_batch(self, tickers, window, interval):
+        """Download one batch, retrying with backoff, then per symbol.
+
+        ``window`` holds yfinance's ``period``, or ``start`` and maybe ``end``.
+        """
+        request_kwargs = {**window, "interval": interval}
         for attempt in range(DOWNLOAD_ATTEMPTS):
             try:
                 downloaded = _download_yahoo(
