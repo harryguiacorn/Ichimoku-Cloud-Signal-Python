@@ -1,0 +1,21 @@
+{
+  // Deployed by hand from this folder; see README.md.
+  "name": "scan-clock",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-05-01",
+  // No public address: only the cron trigger can run it.
+  "workers_dev": false,
+  "preview_urls": false,
+  // UTC. Use day names: Cloudflare counts Sunday as 1, GitHub as 0.
+  // The Worker decides which scan is due at each of these times.
+  "triggers": {
+    "crons": ["7,37 2-21 * * MON-FRI"]
+  },
+  // "true" only logs what would start. "false" starts the scans.
+  "vars": {
+    "DRY_RUN": "true"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
