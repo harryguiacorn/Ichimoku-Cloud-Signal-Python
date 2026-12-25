@@ -109,3 +109,27 @@ def test_oanda_http_errors_are_not_silently_discarded(monkeypatch):
 
     with pytest.raises(requests.HTTPError, match="OANDA request failed"):
         DataOandaAPI().get_oanda_data()
+
+
+def test_prices_keep_their_names_after_the_cache(monkeypatch):
+    monkeypatch.setenv("OANDA_ACCESS_TOKEN", "test-token")
+    monkeypatch.setattr(
+        "cloud_signal.mvc.core.oanda.DataOandaAPI.RAW_CACHE_TTL_SECONDS", 0
+    )
+    prices = {"o": "1.1", "h": "1.4", "l": "1.0", "c": "1.3"}
+    times = iter(["2026-12-24T00:00:00Z", "2026-12-24T01:00:00Z"])
+
+    monkeypatch.setattr(
+        "cloud_signal.mvc.core.oanda.DataOandaAPI.requests.get",
+        lambda url, **kwargs: FakeResponse(
+            {"candles": [{"mid": dict(prices), "time": next(times)}]}
+        ),
+    )
+
+    # The second run merges the cached candle with the new one.
+    for bars in (1, 2):
+        api = DataOandaAPI()
+        frame = api.candles_to_frame(api.get_oanda_data("EUR_USD", 300, "H1"))
+        assert frame[["Open", "High", "Low", "Close"]].to_numpy().tolist() == [
+            ["1.1", "1.4", "1.0", "1.3"]
+        ] * bars

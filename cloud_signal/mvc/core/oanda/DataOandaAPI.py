@@ -199,11 +199,14 @@ class DataOandaAPI:
     @staticmethod
     def candles_to_frame(data: dict[str, Any]) -> pd.DataFrame:
         candles = data["candles"]
-        df = pd.DataFrame([candle["mid"] for candle in candles])
+        # Name the prices by key: Oanda sends o, h, l, c but the cache stores
+        # each candle with sorted keys (c, h, l, o).
+        df = pd.DataFrame([candle["mid"] for candle in candles]).rename(
+            columns={"o": "Open", "h": "High", "l": "Low", "c": "Close"}
+        )
         df["Datetime"] = pd.to_datetime(
             [candle["time"] for candle in candles], utc=True
         )
-        df.columns = ["Open", "High", "Low", "Close", "Datetime"]
         return df[["Datetime", "Open", "High", "Low", "Close"]]
 
 
