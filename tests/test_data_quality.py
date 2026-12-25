@@ -62,6 +62,7 @@ def test_run_timeframe_counts_only_symbols_with_bars(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     spec = SimpleNamespace(
         name="Test", provider="kraken", asset_list="list.csv",
+        session_timezone=None, session_ends=(),
         data_path=lambda timeframe: str(tmp_path / "d") + "/",
     )
     frames = {"AAA": bars("2026-12-18"), "BBB": bars("2026-12-18"),

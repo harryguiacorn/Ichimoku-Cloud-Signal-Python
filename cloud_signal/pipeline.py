@@ -3,6 +3,8 @@
 For every timeframe of a market:
 
 1. fetch OHLC bars for all symbols (provider caches make refreshes incremental)
+   and set aside each symbol's last bar if it had not closed when the scan
+   started (``drop_forming_bar``), so every signal is read from closed bars
 2. calculate Ichimoku columns once per symbol (cached per source frame)
 3. derive the Cloud, TK Cross and Chikou signals in memory from that frame
 4. aggregate each signal's latest row per symbol into one table
@@ -67,7 +69,7 @@ from cloud_signal.providers import (
     read_symbols,
 )
 from cloud_signal.sector_pages import EXTRAS
-from cloud_signal.shared_bars import shared_bars_dir, write_shared_bars
+from cloud_signal.shared_bars import bar_ends, final_from, shared_bars_dir, write_shared_bars
 
 logger = logging.getLogger(__name__)
 
@@ -322,14 +324,19 @@ class TimeframeResult:
 
 def bar_times(frame: pd.DataFrame) -> pd.Series:
     """Timestamps (UTC) of a provider frame's bars, from its index or date column."""
+    return _row_times(frame).dropna()
+
+
+def _row_times(frame: pd.DataFrame) -> pd.Series:
+    # One timestamp (UTC) or NaT per row, in row order.
     if isinstance(frame.index, pd.DatetimeIndex):
         values = frame.index.to_series()
     else:
         column = next((c for c in DATE_COLUMNS if c in frame.columns), None)
         if column is None:
-            return pd.Series(dtype="datetime64[ns, UTC]")
+            return pd.Series(pd.NaT, index=frame.index, dtype="datetime64[ns, UTC]")
         values = frame[column]
-    return pd.to_datetime(values, utc=True, errors="coerce").dropna()
+    return pd.to_datetime(values, utc=True, errors="coerce")
 
 
 def split_stale(frames: dict, timeframe: Timeframe) -> tuple[dict, list[str], list[str]]:
@@ -394,6 +401,12 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
     recent: dict[str, pd.DataFrame] = {}
     for symbol, data in frames.items():
         try:
+            # Signals from closed bars only: the providers also return the bar
+            # still forming, whose values change until it closes. The frames
+            # themselves are kept whole for the shared bars and the Lab.
+            data = drop_forming_bar(data, timeframe, spec, fetched_at)
+            if data.empty:
+                raise ValueError("no closed bars")
             if yahoo_model is not None:
                 ichimoku = yahoo_model.createIchimokuDataTapyForSymbol(symbol, data)
             else:
@@ -524,6 +537,25 @@ def bar_end(start: pd.Timestamp, length: pd.Timedelta, spec: MarketSpec) -> pd.T
     return end
 
 
+def drop_forming_bar(
+    frame: pd.DataFrame, timeframe: Timeframe, spec: MarketSpec, now: pd.Timestamp
+) -> pd.DataFrame:
+    """``frame`` without its last bar if that bar was still forming at ``now``.
+
+    Providers also return the bar in progress, whose values change until it
+    closes, so a signal read from it can vanish when it does. Bars count as
+    closed when the shared bars mark them ``Closed`` (``shared_bars.bar_ends``).
+    """
+    times = bar_times(frame)
+    if times.empty:
+        return frame
+    last_start = times.max()
+    end = bar_ends(pd.DatetimeIndex([last_start]), timeframe.key, spec)
+    if final_from(end, timeframe.key)[0] <= pd.Timestamp(now).tz_convert("UTC"):
+        return frame
+    return frame.iloc[(_row_times(frame) != last_start).to_numpy()]
+
+
 RECENT_COLUMNS = [
     "Datetime", "Bar End", "Closed", "Symbol", "Name", "Close", "Cloud Direction", "Cloud Count",
 ]
@@ -537,11 +569,11 @@ def write_recent_cloud(
 ) -> Path:
     """Write the last ``RECENT_BARS`` Cloud signal rows of every symbol.
 
-    The latest-row tables cannot tell whether that row is a closed bar: the
-    providers also return the bar that is still forming. So each row here
-    carries its ``Bar End`` (UTC, cut at the market's session ends) and
-    whether the bar had ``Closed`` when the bars were fetched. Bars that had
-    not closed are kept, marked False. Written for this run's symbols only,
+    Each row carries its ``Bar End`` (UTC, cut at the market's session ends)
+    and whether the bar had ``Closed`` when the bars were fetched. The scan
+    sets aside the bar still forming before it reads any signal
+    (``drop_forming_bar``), so every row is closed; the column stays so that
+    readers can keep checking it. Written for this run's symbols only,
     and never restored from the cache, so it is never stale.
     """
     assets = read_asset_list(spec.asset_list)
