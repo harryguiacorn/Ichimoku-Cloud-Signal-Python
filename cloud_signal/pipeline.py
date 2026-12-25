@@ -84,9 +84,9 @@ TIMEFRAME_NAMES = {
     "m": ("M", "1M"),
 }
 INTRADAY = {"1h", "4h"}
-# Bars of each symbol kept in the intraday "recent" Cloud tables
+# Bars of each symbol kept in the "recent" signal tables of every timeframe
 # (output/cloud/<prefix>-cloud-<suffix>-recent.csv), which are published with
-# the scan so that readers can tell closed bars from the one still forming.
+# the scan so that readers know each signal's bar and when it closed.
 RECENT_BARS = 8
 BAR_LENGTH = {"1h": pd.Timedelta(hours=1), "4h": pd.Timedelta(hours=4)}
 DEFAULT_MIN_COVERAGE = 0.8
@@ -414,12 +414,14 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
                 _write_debug_ichimoku(data_path, symbol, ichimoku)
             frame, fingerprint = prepare_signal_frame(to_signal_frame(ichimoku))
             date_column = str(frame.index.name)
+            tails = []
             for processor in SIGNAL_PROCESSORS:
                 signals = processor(symbol, data_path).process_dataframe(
                     frame, fingerprint=fingerprint
                 )
-                if processor is DataCloudSignal and timeframe.key in INTRADAY:
-                    recent[symbol] = signals.tail(RECENT_BARS)
+                tails.append(signals.tail(RECENT_BARS))
+            if tails:
+                recent[symbol] = _joined(tails)
             processed += 1
         except Exception:
             failed.append(symbol)
@@ -447,8 +449,7 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
     if shared_bars_dir() is not None:
         _publish_bars(spec, timeframe, symbols, frames, yahoo_model, fetched_at, processed)
     _aggregate(spec, timeframe, date_column == "Datetime")
-    if timeframe.key in INTRADAY:
-        write_recent_cloud(spec, timeframe, recent, fetched_at)
+    write_recent_cloud(spec, timeframe, recent, fetched_at)
     store_tables(spec, timeframe, keys)
     return TimeframeResult(
         timeframe, len(symbols), processed, date_column, missing, stale
@@ -558,7 +559,28 @@ def drop_forming_bar(
 
 RECENT_COLUMNS = [
     "Datetime", "Bar End", "Closed", "Symbol", "Name", "Close", "Cloud Direction", "Cloud Count",
+    "TKx Direction", "TKx Count", "Chikou Direction", "Chikou Count",
 ]
+# Recent table column: signal frame column. Directions are +1 (above), -1
+# (below) or 0 (inside the cloud); a count of 1 is the first bar of a state.
+RECENT_SIGNALS = {
+    "Cloud Direction": "Cloud Signal",
+    "Cloud Count": "Cloud Signal Count",
+    "TKx Direction": "TKx Signal",
+    "TKx Count": "TKx Signal Count",
+    "Chikou Direction": "Chikou Signal",
+    "Chikou Count": "Chikou Signal Count",
+}
+
+
+def _joined(frames: list[pd.DataFrame]) -> pd.DataFrame:
+    # The signal frames of one symbol share their bars: add each frame's
+    # columns the first one lacks.
+    joined = frames[0].copy()
+    for frame in frames[1:]:
+        for column in frame.columns.difference(joined.columns):
+            joined[column] = frame[column]
+    return joined
 
 
 def write_recent_cloud(
@@ -567,45 +589,44 @@ def write_recent_cloud(
     recent: dict[str, pd.DataFrame],
     fetched_at: pd.Timestamp,
 ) -> Path:
-    """Write the last ``RECENT_BARS`` Cloud signal rows of every symbol.
+    """Write the last ``RECENT_BARS`` rows of every symbol's Cloud, TK Cross
+    and Chikou signals.
 
-    Each row carries its ``Bar End`` (UTC, cut at the market's session ends)
-    and whether the bar had ``Closed`` when the bars were fetched. The scan
-    sets aside the bar still forming before it reads any signal
-    (``drop_forming_bar``), so every row is closed; the column stays so that
-    readers can keep checking it. Written for this run's symbols only,
-    and never restored from the cache, so it is never stale.
+    Each row carries its ``Bar End`` (UTC: cut at the market's session ends;
+    for daily and longer bars, the session close of the day, Friday or the
+    month's last weekday) and whether the bar had ``Closed`` when the bars were
+    fetched (``shared_bars.bar_ends``). The scan sets aside the bar still
+    forming before it reads any signal (``drop_forming_bar``), so every row is
+    closed; the column stays so that readers can keep checking it. Written for
+    this run's symbols only, and never restored from the cache, so it is never
+    stale. A signal missing from a frame is left blank.
     """
     assets = read_asset_list(spec.asset_list)
     names = dict(zip(assets["symbol"], assets["name"].fillna("").astype(str)))
-    length = BAR_LENGTH[timeframe.key]
     fetched_at = pd.Timestamp(fetched_at).tz_convert("UTC")
     parts = []
     for symbol, signals in recent.items():
+        if not any(c in signals.columns for c in DATE_COLUMNS):
+            signals = signals.reset_index()
         date_column = next(c for c in DATE_COLUMNS if c in signals.columns)
-        starts = pd.to_datetime(signals[date_column], utc=True, errors="coerce")
-        ends = [
-            pd.NaT
-            if pd.isna(start)
-            else bar_end(pd.Timestamp(start), length, spec).tz_convert("UTC")
-            for start in starts
-        ]
-        parts.append(
-            pd.DataFrame(
-                {
-                    "Datetime": signals[date_column].to_numpy(),
-                    "Bar End": [
-                        "" if pd.isna(end) else end.isoformat(timespec="seconds") for end in ends
-                    ],
-                    "Closed": [not pd.isna(end) and end <= fetched_at for end in ends],
-                    "Symbol": symbol,
-                    "Name": names.get(symbol, ""),
-                    "Close": signals["Close"].to_numpy(),
-                    "Cloud Direction": signals["Cloud Signal"].to_numpy(),
-                    "Cloud Count": signals["Cloud Signal Count"].to_numpy(),
-                }
-            )
-        )
+        starts = pd.DatetimeIndex(pd.to_datetime(signals[date_column], utc=True, errors="coerce"))
+        valid = starts.notna()
+        filled = pd.Series(pd.NaT, index=range(len(starts)), dtype="datetime64[us, UTC]")
+        if valid.any():
+            filled[valid] = bar_ends(starts[valid], timeframe.key, spec).as_unit("us")
+        ends = pd.DatetimeIndex(filled)
+        closed = ends.notna() & (final_from(ends, timeframe.key) <= fetched_at)
+        part = {
+            "Datetime": signals[date_column].to_numpy(),
+            "Bar End": ["" if pd.isna(end) else end.isoformat(timespec="seconds") for end in ends],
+            "Closed": closed,
+            "Symbol": symbol,
+            "Name": names.get(symbol, ""),
+            "Close": signals["Close"].to_numpy(),
+        }
+        for column, source in RECENT_SIGNALS.items():
+            part[column] = signals[source].to_numpy() if source in signals else pd.NA
+        parts.append(pd.DataFrame(part, columns=RECENT_COLUMNS))
     table = (
         pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=RECENT_COLUMNS)
     )

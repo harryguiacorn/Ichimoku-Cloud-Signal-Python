@@ -75,6 +75,7 @@ def test_run_timeframe_counts_only_symbols_with_bars(monkeypatch, tmp_path):
     monkeypatch.setattr(pipeline, "_aggregate", lambda *args: None)
     monkeypatch.setattr(pipeline, "store_tables", lambda *args: None)
     monkeypatch.setattr(pipeline, "flush_latest_signal_store", lambda: None)
+    monkeypatch.setattr(pipeline, "write_recent_cloud", lambda *args: None)
     timeframe = pipeline.Timeframe("d", "D", "1D", "1440", "720")
 
     result = pipeline.run_timeframe(spec, timeframe)
