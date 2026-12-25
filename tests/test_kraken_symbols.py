@@ -142,6 +142,46 @@ def test_refresh_writes_symbols_in_market_cap_order(monkeypatch, tmp_path):
     assert list(written["symbol"]) == [f"C{i}/USD" for i in range(len(coins))]
 
 
+def test_kept_coins_are_added_once_and_only_when_kraken_trades_them(monkeypatch, caplog):
+    monkeypatch.setattr(
+        kraken_symbols, "KEPT_COINS", {"BTC": "Bitcoin", "POL": "Polygon", "MATIC": "Old"}
+    )
+    table = pd.DataFrame([{"symbol": "BTC/USD", "name": "Bitcoin"}])
+
+    with caplog.at_level(logging.WARNING):
+        kept = kraken_symbols.add_kept_coins(table, {"BTC": "XXBTZUSD", "POL": "POLUSD"})
+
+    assert list(kept["symbol"]) == ["BTC/USD", "POL/USD"]
+    [record] = caplog.records
+    assert "MATIC" in record.getMessage()
+
+
+def test_refresh_writes_kept_coins_after_the_top_coins(monkeypatch, tmp_path):
+    asset_list = tmp_path / "Kraken.csv"
+    tickers = [f"C{i}" for i in range(kraken_symbols.MIN_SYMBOLS)]
+    coins = [dict(coin(t.lower(), t, 1.0), ticker=t) for t in tickers]
+    pairs = {t: t + "USD" for t in [*tickers, "POL"]}
+    monkeypatch.setattr(kraken_symbols, "KEPT_COINS", {"C0": "Coin", "POL": "Polygon"})
+    monkeypatch.setattr(kraken_symbols, "top_coins", lambda count: coins)
+    monkeypatch.setattr(kraken_symbols, "kraken_usd_pairs", lambda: pairs)
+    monkeypatch.setattr(kraken_symbols, "kraken_prices", lambda names: dict.fromkeys(names, 1.0))
+
+    kraken_symbols.refresh(str(asset_list))
+
+    written = list(pd.read_csv(asset_list)["symbol"])
+    assert written == [f"{t}/USD" for t in [*tickers, "POL"]]
+
+
+def test_kept_coins_do_not_replace_the_too_few_coins_check(monkeypatch, tmp_path):
+    monkeypatch.setattr(kraken_symbols, "top_coins", lambda count: [])
+    monkeypatch.setattr(
+        kraken_symbols, "kraken_usd_pairs", lambda: {t: t for t in kraken_symbols.KEPT_COINS}
+    )
+
+    with pytest.raises(RuntimeError, match="keeping"):
+        kraken_symbols.refresh(str(tmp_path / "Kraken.csv"))
+
+
 def test_kraken_market_refreshes_its_symbols():
     from cloud_signal.pipeline import get_market
 

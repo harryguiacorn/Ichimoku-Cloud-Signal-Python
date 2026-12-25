@@ -6,6 +6,7 @@
 2. Keep the top ``TOP_COINS`` of those.
 3. Remove every coin that Kraken does not trade against USD, or whose Kraken
    price is far from CoinGecko's (the same ticker is a different coin).
+4. Add the ``KEPT_COINS`` that are not in the list yet, whatever their size.
 
 The scans run this before the full daily Kraken scan. If a source fails, or
 too few coins are left, the existing list is kept.
@@ -40,6 +41,37 @@ EXCLUDED_CATEGORIES = (
 )
 # Kraken's names for some bases, and our names for them in the asset list.
 KRAKEN_BASE_NAMES = {"XBT": "BTC", "XDG": "DOGE"}
+# Always listed, even outside the top coins: the backtester reads these pairs
+# from the shared price files. Keep in step with its asset_list/Kraken.csv.
+KEPT_COINS = {
+    "BTC": "Bitcoin",
+    "ETH": "Ethereum",
+    "XRP": "XRP",
+    "SOL": "Solana",
+    "TRX": "TRON",
+    "DOGE": "Dogecoin",
+    "XMR": "Monero",
+    "LINK": "Chainlink",
+    "ADA": "Cardano",
+    "XLM": "Stellar",
+    "BCH": "Bitcoin Cash",
+    "LTC": "Litecoin",
+    "NEAR": "NEAR Protocol",
+    "UNI": "Uniswap",
+    "AVAX": "Avalanche",
+    "TON": "Gram (prev. Toncoin)",
+    "SHIB": "Shiba Inu",
+    "PEPE": "Pepe",
+    "DOT": "Polkadot",
+    "DAI": "Dai",
+    "ETC": "Ethereum Classic",
+    "ICP": "Internet Computer",
+    "POL": "POL (ex-MATIC)",
+    "KAS": "Kaspa",
+    "APT": "Aptos",
+    "FET": "Artificial Superintelligence Alliance",
+    "STX": "Stacks",
+}
 # CoinGecko id -> ticker, where CoinGecko's ticker differs from Kraken's.
 COINGECKO_TICKERS = {"the-open-network": "TON"}
 
@@ -132,6 +164,27 @@ def select_symbols(
     return pd.DataFrame(rows, columns=["symbol", "name"]), removed
 
 
+def add_kept_coins(table: pd.DataFrame, pairs: dict[str, str]) -> pd.DataFrame:
+    """``table`` followed by the ``KEPT_COINS`` it lacks and Kraken trades."""
+    listed = set(table["symbol"])
+    rows = []
+    for ticker, name in KEPT_COINS.items():
+        if f"{ticker}/USD" in listed:
+            continue
+        if ticker not in pairs:
+            logger.warning(
+                "Kraken symbols: %s (%s) should always be listed, but Kraken "
+                "does not trade it in USD",
+                ticker,
+                name,
+            )
+            continue
+        rows.append({"symbol": f"{ticker}/USD", "name": name})
+    if not rows:
+        return table
+    return pd.concat([table, pd.DataFrame(rows)], ignore_index=True)
+
+
 def refresh(asset_list: str = ASSET_LIST, count: int = TOP_COINS) -> pd.DataFrame:
     coins = top_coins(count)
     pairs = kraken_usd_pairs()
@@ -145,12 +198,15 @@ def refresh(asset_list: str = ASSET_LIST, count: int = TOP_COINS) -> pd.DataFram
             f"Only {len(table)} of the top {count} coins trade on Kraken; "
             f"keeping {asset_list}"
         )
+    found = len(table)
+    table = add_kept_coins(table, pairs)
     Path(asset_list).parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(asset_list, index=False)
     logger.info(
-        "Kraken symbols: %d of the top %d coins written to %s",
-        len(table),
+        "Kraken symbols: %d of the top %d coins and %d kept coins written to %s",
+        found,
         count,
+        len(table) - found,
         asset_list,
     )
     return table
