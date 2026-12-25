@@ -61,6 +61,7 @@ on:
         default: false
 
 permissions:
+  actions: write  # delete old data caches
   contents: write
 
 jobs:
@@ -143,11 +144,22 @@ jobs:
       # The steps below also run when a market fails its coverage check, so
       # the markets that did complete are still saved and published.
       - name: Save data cache
+        id: save_cache
         if: ${{ !cancelled() }}
         uses: actions/cache/save@v6
         with:
           path: .cache/cloud_signal
           key: cloud-signal-v2-${{ runner.os }}-${{ env.CACHE_SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # One cache per region: GitHub keeps 10 GB, and each is about 2 GB.
+      - name: Delete the region's older data caches
+        if: ${{ !cancelled() && steps.save_cache.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CACHE_PREFIX: cloud-signal-v2-${{ runner.os }}-${{ env.CACHE_SCOPE }}-
+          CACHE_KEY: cloud-signal-v2-${{ runner.os }}-${{ env.CACHE_SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: bash .github/scripts/delete_old_caches.sh
 
       # Optional: the scanned bars, for the other repositories that use them
       # (RUNNERS.md, "Shared bars"). Without the three R2 secrets the step
