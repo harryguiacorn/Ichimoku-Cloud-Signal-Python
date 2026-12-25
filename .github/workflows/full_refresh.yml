@@ -4,8 +4,7 @@ name: Weekly full refresh
 # daily bars), which fills holes and corrects prices after splits and
 # dividends that the scans missed. See RUNNERS.md, "Full refresh".
 #
-# One region after the other: scans share a concurrency group in which only one
-# run can wait, so three at once would cancel each other.
+# One region after the other, like the scans, which share one queue.
 
 on:
   schedule:

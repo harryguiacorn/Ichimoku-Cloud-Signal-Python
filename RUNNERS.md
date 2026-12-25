@@ -53,7 +53,8 @@ in full first, so a page never lacks a column. Daily, weekly and monthly
 columns therefore move only when a daily scan runs.
 
 All scans share one concurrency group, so an hourly run waits for a running
-daily scan instead of racing it to push.
+daily scan instead of racing it to push. Any number up to 100 can wait
+(`queue: max`); by default GitHub cancels a waiting run when a newer one comes.
 
 ## Full refresh and full history
 

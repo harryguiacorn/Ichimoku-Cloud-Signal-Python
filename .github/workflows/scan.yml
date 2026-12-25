@@ -71,10 +71,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     # Job-level so that scans from every workflow queue behind each other
-    # instead of racing to push to master.
+    # instead of racing to push to master. Without `queue: max` only one scan
+    # can wait, and a newer one cancels it.
     concurrency:
       group: cloud-signal-scans
       cancel-in-progress: false
+      queue: max
     env:
       MARKETS: ${{ inputs.markets || inputs.market }}
       CACHE_SCOPE: ${{ inputs.cache_scope || inputs.market }}
