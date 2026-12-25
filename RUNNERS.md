@@ -80,6 +80,23 @@ in the `market-data` bucket, laid out like the shared bars. It uses the shared
 bars' columns, replaces the earlier download, and does not touch the scans'
 cache.
 
+### Patch bars
+
+Yahoo leaves most hourly bars of 10-15 July 2026 out of its answers to GitHub's
+servers, so no refresh there can fill them. It does send them to other
+computers. `patches/1h.parquet` in the `market-data` bucket holds them, and the
+scans and the history download merge them in. Without the file they run as usual.
+
+To add another period, download the current file first, then run on your own
+computer and upload the result to the same place:
+
+```bash
+python -m cloud_signal.patches --markets Russell1000 HSI --start 2026-07-08 --end 2026-07-18 --out patches/1h.parquet
+```
+
+Start and end on complete days. The bars both sides have show whether a split
+changed the prices since, and the patch is rescaled to match.
+
 ## Recent 1H tables
 
 Every intraday scan also writes and publishes
@@ -177,6 +194,7 @@ CLOUD_SIGNAL_WRITE_DEBUG_FILES=1 python -m cloud_signal.runners.run_market --mar
 | `CLOUD_SIGNAL_YAHOO_BATCH_SIZE` | 50 | Symbols per Yahoo request |
 | `CLOUD_SIGNAL_WRITE_DEBUG_FILES` | off | Write the per-symbol debug files |
 | `CLOUD_SIGNAL_FULL_REFRESH` | off | Set to 1 to download the full lookback of every Yahoo symbol again (see Full refresh and full history) |
+| `CLOUD_SIGNAL_PATCH_DIR` | off | Folder with `1h.parquet`, hourly bars to merge into the saved ones (see Patch bars) |
 | `CLOUD_SIGNAL_SHARED_BARS_DIR` | off | Write the scanned bars to this folder as Parquet (see Shared bars) |
 | `CLOUD_SIGNAL_MARKETS_CONFIG` | `config/markets.toml` | Use another market config |
 

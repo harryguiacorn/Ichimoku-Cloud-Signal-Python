@@ -39,11 +39,23 @@ MAX_LOOKBACK = {
 
 def download_yahoo(symbols, interval: str, lookback: str) -> dict[str, pd.DataFrame]:
     model = DataPandasMVC.Model(interval=interval)
-    frames = model.download_full(symbols, lookback, interval)
+    frames = _with_bars(model.download_full(symbols, lookback, interval))
+    if lookback.endswith("d"):
+        # Yahoo refuses a period longer than the symbol has traded.
+        newer = [symbol for symbol in symbols if symbol not in frames]
+        if newer:
+            frames |= _with_bars(model.download_full(newer, "max", interval))
     return {
-        symbol: data.dropna()
+        symbol: model._patched(symbol, interval, data)
         for symbol, data in frames.items()
-        if data is not None and not data.dropna().empty
+    }
+
+
+def _with_bars(frames) -> dict[str, pd.DataFrame]:
+    return {
+        symbol: DataPandasMVC._utc_index(data).dropna()
+        for symbol, data in frames.items()
+        if not DataPandasMVC._no_bars(data)
     }
 
 

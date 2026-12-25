@@ -140,6 +140,8 @@ they download and process historical data for many symbols.
 not be downloaded again, so keep any older ones you have. (Checked on
 2026-12-25: Yahoo's 1H bars for KO started on 2024-01-30.)
 
+A symbol listed more recently than that gets up to 2 years of 1H bars.
+
 To download the longest history without changing the scans:
 
 ```bash

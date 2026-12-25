@@ -110,11 +110,22 @@ jobs:
             cloud-signal-v2-${{ runner.os }}-
             cloud-signal-${{ runner.os }}-
 
+      # Hourly bars that Yahoo leaves out for GitHub's servers (RUNNERS.md).
+      - name: Download patch bars
+        env:
+          CLOUD_SIGNAL_PATCH_DIR: ${{ runner.temp }}/patches
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: market-data
+        run: bash .github/scripts/download_patches.sh
+
       - name: Scan ${{ env.MARKETS }}
         id: scan
         env:
           OANDA_ACCESS_TOKEN: ${{ secrets.OANDA_ACCESS_TOKEN }}
           TIMEFRAMES: ${{ inputs.timeframes }}
+          CLOUD_SIGNAL_PATCH_DIR: ${{ runner.temp }}/patches
           CLOUD_SIGNAL_FULL_REFRESH: ${{ inputs.full_refresh && '1' || '' }}
           CLOUD_SIGNAL_SHARED_BARS_DIR: ${{ runner.temp }}/shared-bars
         run: |

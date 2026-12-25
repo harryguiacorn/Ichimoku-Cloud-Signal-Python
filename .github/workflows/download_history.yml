@@ -54,11 +54,19 @@ jobs:
       - name: Install locked dependencies
         run: poetry install --only main --no-interaction
 
+      # Hourly bars that Yahoo leaves out for GitHub's servers (RUNNERS.md).
+      - name: Download patch bars
+        env:
+          CLOUD_SIGNAL_PATCH_DIR: ${{ runner.temp }}/patches
+          R2_BUCKET: market-data
+        run: bash .github/scripts/download_patches.sh
+
       - name: Download
         env:
           OANDA_ACCESS_TOKEN: ${{ secrets.OANDA_ACCESS_TOKEN }}
           MARKETS: ${{ inputs.markets }}
           OUT: ${{ runner.temp }}/history
+          CLOUD_SIGNAL_PATCH_DIR: ${{ runner.temp }}/patches
           TIMEFRAMES: ${{ inputs.timeframes }}
         run: |
           poetry run python -m cloud_signal.history --markets $MARKETS \
