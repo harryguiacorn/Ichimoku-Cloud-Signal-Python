@@ -27,6 +27,10 @@ on:
         description: Optional timeframe subset, e.g. "1h"
         type: string
         default: ""
+      full_refresh:
+        description: Download the full lookback again instead of only new bars
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       market:
@@ -51,6 +55,10 @@ on:
         description: Optional timeframe subset, e.g. "1h"; the other timeframes keep their last tables
         type: string
         default: ""
+      full_refresh:
+        description: Download the full lookback again instead of only new bars
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -107,6 +115,7 @@ jobs:
         env:
           OANDA_ACCESS_TOKEN: ${{ secrets.OANDA_ACCESS_TOKEN }}
           TIMEFRAMES: ${{ inputs.timeframes }}
+          CLOUD_SIGNAL_FULL_REFRESH: ${{ inputs.full_refresh && '1' || '' }}
           CLOUD_SIGNAL_SHARED_BARS_DIR: ${{ runner.temp }}/shared-bars
         run: |
           if [ -n "$TIMEFRAMES" ]; then

@@ -1,0 +1,74 @@
+name: Download full history
+
+# By hand only: the longest history the providers serve (see README.md, "How
+# far back the data goes"), saved to history/ in the private R2 bucket. The
+# scans are not affected. Never upload these as an Actions artifact: this
+# repository is public.
+
+on:
+  workflow_dispatch:
+    inputs:
+      markets:
+        description: Space-separated market names from config/markets.toml
+        type: string
+        default: Russell1000 DJ30 SPX500 Nas100 SPDR_ETFs MajorETFs Futures CurrencyFutures FTSE100 FTSE250 HSI Oanda Kraken
+      timeframes:
+        description: Timeframes, any of 1h 4h d w m
+        type: string
+        default: 1h d
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    if: github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    concurrency:
+      group: cloud-signal-history
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - name: Check the R2 secrets
+        run: |
+          if [ -z "$R2_ACCOUNT_ID" ] || [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_SECRET_ACCESS_KEY" ]; then
+            echo "::error::The R2 secrets are not set"
+            exit 1
+          fi
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Poetry
+        run: pipx install "poetry==2.5.1"
+
+      - name: Set up Python 3.14.8
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14.8"
+          cache: poetry
+
+      - name: Install locked dependencies
+        run: poetry install --only main --no-interaction
+
+      - name: Download
+        env:
+          OANDA_ACCESS_TOKEN: ${{ secrets.OANDA_ACCESS_TOKEN }}
+          MARKETS: ${{ inputs.markets }}
+          OUT: ${{ runner.temp }}/history
+          TIMEFRAMES: ${{ inputs.timeframes }}
+        run: |
+          poetry run python -m cloud_signal.history --markets $MARKETS \
+            --timeframes $TIMEFRAMES --out "$OUT"
+
+      # Also after a market failed: the others are complete.
+      - name: Upload to R2
+        if: ${{ !cancelled() }}
+        env:
+          CLOUD_SIGNAL_SHARED_BARS_DIR: ${{ runner.temp }}/history
+          R2_BUCKET: market-data
+          R2_PREFIX: history/
+        run: bash .github/scripts/upload_shared_bars.sh

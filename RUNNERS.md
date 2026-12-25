@@ -55,6 +55,31 @@ columns therefore move only when a daily scan runs.
 All scans share one concurrency group, so an hourly run waits for a running
 daily scan instead of racing it to push.
 
+## Full refresh and full history
+
+The scans only add new bars, but a split or dividend changes the older prices
+too. Three things keep the saved bars right:
+
+| What | When |
+| --- | --- |
+| **Split and dividend check:** if the re-downloaded overlap differs from the saved bars by one steady ratio, that symbol's full lookback is downloaded again | Every scan |
+| **Full refresh** (`full_refresh.yml`): every symbol's full lookback is downloaded again, which also fills holes | Saturday 05:00 UTC, or by hand for one region |
+| `CLOUD_SIGNAL_FULL_REFRESH=1` | The same, for a local run |
+
+- **Saved bars are dropped only when their replacement has arrived.** Yahoo
+  leaves symbols out of long downloads, so a refresh asks again for those. A
+  symbol it still does not get keeps its saved bars.
+- After a split or dividend, old and new prices are never mixed: if the full
+  history does not arrive, the symbol keeps its old bars until the next scan.
+- Bars that Yahoo no longer sends stay, unless a split or dividend replaced them.
+
+**Full history** is separate. `python -m cloud_signal.history` downloads the
+longest history there is (limits in the [README](README.md#how-far-back-the-data-goes))
+to a folder. The manual `download_history.yml` workflow saves it to `history/`
+in the `market-data` bucket, laid out like the shared bars. It uses the shared
+bars' columns, replaces the earlier download, and does not touch the scans'
+cache.
+
 ## Recent 1H tables
 
 Every intraday scan also writes and publishes
@@ -151,6 +176,7 @@ CLOUD_SIGNAL_WRITE_DEBUG_FILES=1 python -m cloud_signal.runners.run_market --mar
 | `CLOUD_SIGNAL_RUN_STARTED_AT` | set by `main` | Start of the run: bars downloaded after it are shared between markets |
 | `CLOUD_SIGNAL_YAHOO_BATCH_SIZE` | 50 | Symbols per Yahoo request |
 | `CLOUD_SIGNAL_WRITE_DEBUG_FILES` | off | Write the per-symbol debug files |
+| `CLOUD_SIGNAL_FULL_REFRESH` | off | Set to 1 to download the full lookback of every Yahoo symbol again (see Full refresh and full history) |
 | `CLOUD_SIGNAL_SHARED_BARS_DIR` | off | Write the scanned bars to this folder as Parquet (see Shared bars) |
 | `CLOUD_SIGNAL_MARKETS_CONFIG` | `config/markets.toml` | Use another market config |
 

@@ -126,6 +126,29 @@ poetry run mypy
 Scans that fetch large markets such as the S&P 500 can take a while because
 they download and process historical data for many symbols.
 
+## How far back the data goes
+
+| Provider | Bars | The scans keep (default) | Longest available | About |
+| --- | --- | --- | --- | --- |
+| Yahoo | 1H | 1 year | 730 trading days | almost 3 years |
+| Yahoo | 1D | 10 years | all | since the listing, or since Yahoo's records start |
+| Yahoo | 1W, 1M | all | all | as 1D |
+| Oanda | any | 300 bars | 5,000 bars per request | 1H: 10 months, 1D: 19 years |
+| Kraken | any | 720 bars | 720 bars | 1H: 30 days, 1D: 2 years |
+
+**Yahoo's 1H limit moves forward every day.** Hourly bars older than that can
+not be downloaded again, so keep any older ones you have. (Checked on
+2026-12-25: Yahoo's 1H bars for KO started on 2024-01-30.)
+
+To download the longest history without changing the scans:
+
+```bash
+python -m cloud_signal.history --markets SPX500 HSI --timeframes 1h d --out history_download
+```
+
+or run the "Download full history" workflow, which saves it to `history/` in the
+private R2 bucket. See [RUNNERS.md](RUNNERS.md#full-refresh-and-full-history).
+
 ## Shared cache and scheduled scans
 
 Yahoo OHLC data is cached in `.cache/cloud_signal`, independently of market

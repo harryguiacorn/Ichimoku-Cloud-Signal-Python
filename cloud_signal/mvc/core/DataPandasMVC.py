@@ -9,6 +9,11 @@ Daily and longer bars are downloaded and cached without dividend adjustment
 (with Yahoo's ``Adj Close``), because the shared bars are published that way;
 the scans get the adjusted prices calculated from them, as yfinance would.
 Yahoo's intraday bars have no dividend adjustment to begin with.
+
+A split or dividend changes all of a symbol's older prices. When the overlap
+shows one, the symbol's full lookback is downloaded again. With
+``CLOUD_SIGNAL_FULL_REFRESH=1`` that is done for every symbol, which also fills
+holes. Saved bars are never dropped before their replacement has arrived.
 """
 
 import datetime
@@ -42,6 +47,15 @@ ICHIMOKU_BACKWARD_SHIFT_BARS = 26
 DOWNLOAD_BATCH_SIZE = int(os.getenv("CLOUD_SIGNAL_YAHOO_BATCH_SIZE", "50"))
 DOWNLOAD_ATTEMPTS = 3
 DOWNLOAD_BACKOFF_SECONDS = 5.0
+FULL_REFRESH_VARIABLE = "CLOUD_SIGNAL_FULL_REFRESH"
+# In a long download Yahoo leaves symbols out; ask again for those, later.
+MISSING_RETRIES = 4
+MISSING_RETRY_SECONDS = 30.0
+# Old and new prices this far apart, by one steady ratio, are a split or
+# dividend and not a corrected bar.
+RESTATED_RATIO = 1e-4
+# Share of the saved bars that a download must hold to replace them.
+REPLACEMENT_COVERAGE = 0.98
 OVERLAP_DAYS = {"1h": 7, "60m": 7, "1d": 14, "1wk": 60, "1mo": 180}
 LOOKBACK_OFFSETS = {
     "1d": pd.DateOffset(days=1),
@@ -92,6 +106,47 @@ def adjust_for_dividends(data: pd.DataFrame) -> pd.DataFrame:
         adjusted[column] = data[column] * ratio
     adjusted["Close"] = data["Adj Close"]
     return adjusted
+
+
+def _no_bars(data) -> bool:
+    return data is None or data.dropna().empty
+
+
+def _utc_index(data: pd.DataFrame) -> pd.DataFrame:
+    if isinstance(data.index, pd.DatetimeIndex):
+        data = data.copy(deep=False)
+        data.index = pd.to_datetime(data.index, utc=True, errors="coerce")
+    return data
+
+
+def full_refresh_requested() -> bool:
+    return os.getenv(FULL_REFRESH_VARIABLE, "").strip().lower() in {"1", "true"}
+
+
+def history_restated(cached: pd.DataFrame, downloaded: pd.DataFrame) -> bool:
+    """Whether a split or dividend changed the prices since ``cached`` was saved.
+
+    The last cached bar is ignored: it may still have been forming.
+    """
+    common = cached.index[:-1].intersection(downloaded.index)
+    for column in ("Close", "Adj Close"):
+        if column not in cached.columns or column not in downloaded.columns:
+            continue
+        ratio = (downloaded.loc[common, column] / cached.loc[common, column]).dropna()
+        if len(ratio) < 3:
+            continue
+        median = ratio.median()
+        steady = ((ratio / median - 1).abs() < RESTATED_RATIO).mean() >= 0.8
+        if steady and abs(median - 1) > RESTATED_RATIO:
+            return True
+    return False
+
+
+def replaces(downloaded: pd.DataFrame, cached: pd.DataFrame) -> bool:
+    """Whether a full download is complete enough to replace the saved bars."""
+    if downloaded.empty or downloaded.index.max() < cached.index[:-1].max():
+        return False
+    return bool(cached.index.isin(downloaded.index).mean() >= REPLACEMENT_COVERAGE)
 
 
 def calculate_ichimoku(data: pd.DataFrame) -> pd.DataFrame:
@@ -191,6 +246,9 @@ class Model:
         cache_ttl = self._raw_cache_ttl(interval)
         max_shared_age = self._shared_max_age(interval)
         run_started_at = _parse_time(os.getenv("CLOUD_SIGNAL_RUN_STARTED_AT"))
+        full_refresh = full_refresh_requested()
+        if full_refresh:
+            max_shared_age = None  # one full download per symbol and run
 
         for symbol in symbols:
             try:
@@ -236,6 +294,9 @@ class Model:
                 caches[symbol] = cached_data
                 if cached_data is None or cached_data.empty:
                     request = ("period", lookbackPeriods)
+                elif full_refresh:
+                    self._previous_raw_data[symbol] = adjust_for_dividends(cached_data)
+                    request = ("period", lookbackPeriods)
                 else:
                     self._previous_raw_data[symbol] = adjust_for_dividends(cached_data)
                     start_date = cached_data.index.max() - datetime.timedelta(
@@ -249,10 +310,17 @@ class Model:
             groups.setdefault(request, []).append(symbol)
 
         for request, request_symbols in groups.items():
-            for offset in range(0, len(request_symbols), DOWNLOAD_BATCH_SIZE):
-                tickers = request_symbols[offset : offset + DOWNLOAD_BATCH_SIZE]
+            step = len(request_symbols) if full_refresh else DOWNLOAD_BATCH_SIZE
+            for offset in range(0, len(request_symbols), step):
+                tickers = request_symbols[offset : offset + step]
                 download_started = datetime.datetime.now(datetime.UTC)
-                batch_data = self._download_batch(tickers, request, interval)
+                if full_refresh:
+                    batch_data = self.download_full(tickers, request[1], interval)
+                else:
+                    batch_data = self._download_batch(tickers, request, interval)
+                self._replace_restated(
+                    batch_data, caches, lookbackPeriods, interval, request
+                )
                 for symbol in tickers:
                     data = self._combine(
                         symbol, batch_data.get(symbol), caches.get(symbol)
@@ -291,6 +359,72 @@ class Model:
                             )
                     self._write_market_csv(symbol, frames[symbol])
         return frames
+
+    def download_full(self, symbols, lookback, interval):
+        """Every symbol's bars over ``lookback``, asking again for missing ones."""
+        frames = {}
+        missing = list(symbols)
+        for attempt in range(1 + MISSING_RETRIES):
+            if attempt:
+                time.sleep(MISSING_RETRY_SECONDS)
+            for offset in range(0, len(missing), DOWNLOAD_BATCH_SIZE):
+                batch = missing[offset : offset + DOWNLOAD_BATCH_SIZE]
+                frames.update(
+                    self._download_batch(batch, ("period", lookback), interval)
+                )
+            missing = [s for s in missing if _no_bars(frames.get(s))]
+            if not missing:
+                break
+        if missing:
+            logger.warning(
+                "Full download (%s): Yahoo sent nothing for %s",
+                interval,
+                ", ".join(missing),
+            )
+        return frames
+
+    def _replace_restated(self, batch_data, caches, lookback, interval, request):
+        """Swap in the full history of symbols with a new split or dividend.
+
+        The saved bars are on the old price scale, so they are never merged
+        with the new ones. If the full history does not arrive, the symbol
+        keeps its saved bars unchanged and the next run finds it again.
+        """
+        restated = []
+        for symbol, data in batch_data.items():
+            cached = caches.get(symbol)
+            if cached is None or cached.empty or _no_bars(data):
+                continue
+            data = _utc_index(data).dropna()
+            if history_restated(cached, data):
+                restated.append(symbol)
+        if not restated:
+            return
+        logger.info(
+            "%s: split or dividend found for %s", interval, ", ".join(restated)
+        )
+        full_request = ("period", lookback)
+        histories = (
+            batch_data
+            if request == full_request
+            else self._download_batch(restated, full_request, interval)
+        )
+        for symbol in restated:
+            history = histories.get(symbol)
+            if not _no_bars(history):
+                history = _utc_index(history).dropna()
+                if replaces(history, self._trim_to_lookback(caches[symbol], lookback)):
+                    batch_data[symbol] = history
+                    caches[symbol] = None
+                    record_metric("raw.restated")
+                    continue
+            logger.warning(
+                "%s %s: its full history did not arrive; keeping the saved bars "
+                "until the next run",
+                symbol,
+                interval,
+            )
+            batch_data[symbol] = None
 
     def _download_batch(self, tickers, request, interval):
         """Download one batch, retrying with backoff, then per symbol."""
@@ -349,11 +483,7 @@ class Model:
                 logger.warning("No Yahoo data returned for symbol %s", symbol)
                 return None
             return cached_data
-        if isinstance(downloaded.index, pd.DatetimeIndex):
-            downloaded.index = pd.to_datetime(
-                downloaded.index, utc=True, errors="coerce"
-            )
-        downloaded = downloaded.dropna()
+        downloaded = _utc_index(downloaded).dropna()
         if cached_data is None or cached_data.empty:
             return downloaded
         self._data_changed_from[symbol] = self._earliest_changed_index(
