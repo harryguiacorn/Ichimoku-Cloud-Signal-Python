@@ -77,8 +77,19 @@ too. Three things keep the saved bars right:
 longest history there is (limits in the [README](README.md#how-far-back-the-data-goes))
 to a folder. The manual `download_history.yml` workflow saves it to `history/`
 in the `market-data` bucket, laid out like the shared bars. It uses the shared
-bars' columns, replaces the earlier download, and does not touch the scans'
-cache.
+bars' columns and does not touch the scans' cache.
+
+Each download starts from the earlier files (`--previous`) and keeps the closed
+bars that did not arrive this time, so hourly history also grows past Yahoo's
+limit:
+
+- A bar in both files is taken from the new download.
+- Kept bars follow a split or dividend since. If a symbol's prices differ in any
+  other way, its earlier bars are not kept, and the log says so.
+- A symbol that sent nothing keeps all its bars. One removed from the market's
+  list is dropped.
+- If an earlier file can not be downloaded or read, the run stops and uploads
+  nothing. Only a file that does not exist yet is fine.
 
 ### Patch bars
 

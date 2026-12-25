@@ -149,7 +149,8 @@ python -m cloud_signal.history --markets SPX500 HSI --timeframes 1h d --out hist
 ```
 
 or run the "Download full history" workflow, which saves it to `history/` in the
-private R2 bucket. See [RUNNERS.md](RUNNERS.md#full-refresh-and-full-history).
+private R2 bucket and keeps the older bars already there (locally:
+`--previous <folder with the earlier files>`). See [RUNNERS.md](RUNNERS.md#full-refresh-and-full-history).
 
 ## Shared cache and scheduled scans
 

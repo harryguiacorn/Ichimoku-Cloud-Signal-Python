@@ -61,8 +61,23 @@ jobs:
           R2_BUCKET: market-data
         run: bash .github/scripts/download_patches.sh
 
+      # Stops the run if it fails: writing new files without the earlier ones
+      # would lose the bars that Yahoo no longer sends.
+      - name: Download the earlier history
+        env:
+          MARKETS: ${{ inputs.markets }}
+          TIMEFRAMES: ${{ inputs.timeframes }}
+          PREVIOUS: ${{ runner.temp }}/previous
+          R2_BUCKET: market-data
+          R2_PREFIX: history/
+        run: |
+          files=$(poetry run python -m cloud_signal.history --markets $MARKETS \
+            --timeframes $TIMEFRAMES --list-files)
+          bash .github/scripts/download_history_files.sh $files
+
       - name: Download
         env:
+          PREVIOUS: ${{ runner.temp }}/previous
           OANDA_ACCESS_TOKEN: ${{ secrets.OANDA_ACCESS_TOKEN }}
           MARKETS: ${{ inputs.markets }}
           OUT: ${{ runner.temp }}/history
@@ -70,7 +85,7 @@ jobs:
           TIMEFRAMES: ${{ inputs.timeframes }}
         run: |
           poetry run python -m cloud_signal.history --markets $MARKETS \
-            --timeframes $TIMEFRAMES --out "$OUT"
+            --timeframes $TIMEFRAMES --out "$OUT" --previous "$PREVIOUS"
 
       # Also after a market failed: the others are complete.
       - name: Upload to R2
