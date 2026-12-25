@@ -205,7 +205,8 @@ the daily scans. See [RUNNERS.md](RUNNERS.md#hourly-runs).
 GitHub Actions caches are immutable, size-limited, and subject to eviction and
 retention limits. They provide best-effort reuse between workflow runs, not a
 durable shared database; if an entry is unavailable, the scan downloads and
-calculates it again.
+calculates it again. Each scan deletes its region's older entries once the
+new one is saved, so the regions do not push each other out of the 10 GB limit.
 
 The scan workflows run only in this repository
 (`if: github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python'` on
