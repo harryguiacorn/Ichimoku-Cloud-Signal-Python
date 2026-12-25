@@ -1,0 +1,61 @@
+name: Weekly full refresh
+
+# Downloads every symbol's full lookback again (1 year of 1H, 10 years of
+# daily bars), which fills holes and corrects prices after splits and
+# dividends that the scans missed. See RUNNERS.md, "Full refresh".
+#
+# One region after the other: scans share a concurrency group in which only one
+# run can wait, so three at once would cancel each other.
+
+on:
+  schedule:
+    - cron: '0 5 * * 6'  # Saturday 05:00 UTC, every market closed
+  workflow_dispatch:
+    inputs:
+      region:
+        description: Which region's markets to refresh
+        type: choice
+        default: all
+        options: [all, hk, uk, us]
+
+permissions:
+  contents: write
+
+jobs:
+  hk:
+    if: >-
+      ${{ !cancelled() && github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python'
+      && (github.event_name == 'schedule' || inputs.region == 'all' || inputs.region == 'hk') }}
+    uses: ./.github/workflows/scan.yml
+    secrets: inherit
+    with:
+      markets: HSI
+      cache_scope: hk
+      full_refresh: true
+      commit_message: Weekly full refresh Github Action - HK markets
+
+  uk:
+    needs: hk
+    if: >-
+      ${{ !cancelled() && github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python'
+      && (github.event_name == 'schedule' || inputs.region == 'all' || inputs.region == 'uk') }}
+    uses: ./.github/workflows/scan.yml
+    secrets: inherit
+    with:
+      markets: FTSE100 FTSE250 Futures CurrencyFutures Oanda Kraken
+      cache_scope: uk
+      full_refresh: true
+      commit_message: Weekly full refresh Github Action - UK markets
+
+  us:
+    needs: uk
+    if: >-
+      ${{ !cancelled() && github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python'
+      && (github.event_name == 'schedule' || inputs.region == 'all' || inputs.region == 'us') }}
+    uses: ./.github/workflows/scan.yml
+    secrets: inherit
+    with:
+      markets: Russell1000 DJ30 SPX500 Nas100 SPDR_ETFs MajorETFs Futures CurrencyFutures Oanda Kraken
+      cache_scope: us
+      full_refresh: true
+      commit_message: Weekly full refresh Github Action - US markets

@@ -132,13 +132,14 @@ def write_shared_bars(
     *,
     names: Mapping[str, str],
     coverage: float,
+    root: Path | None = None,
 ) -> Path | None:
     """Write the timeframe's bars for upload; None when there is nothing to publish.
 
     ``names`` maps the scans' slash-free keys to the provider's symbols, and
     ``fetched_at`` says when each symbol's bars were downloaded.
     """
-    root = shared_bars_dir()
+    root = root or shared_bars_dir()
     if root is None:
         return None
     if spec.provider == "kraken" and timeframe.key == "m":
