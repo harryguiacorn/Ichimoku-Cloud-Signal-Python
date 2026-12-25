@@ -136,7 +136,8 @@ tables only.
   `DOWNSTREAM_REPO` secrets set, `scan.yml` sends a `scan-published`
   `repository_dispatch` event to that repository after each push. Without
   them it does nothing. `DOWNSTREAM_REPO` can name several repositories,
-  separated by spaces.
+  separated by spaces. `timeframes` in the payload is `all` after a full run,
+  or the timeframes scanned (`1h` for the hourly runs).
 
 ## Shared bars
 
@@ -148,6 +149,7 @@ hourly runs refresh `1h/`, the daily runs every folder:
 | --- | --- |
 | `<interval>/<file_prefix>.parquet` | One market's bars (`1h`, `4h`, `1d`, `1wk`, `1mo`), e.g. `1h/SPX500.parquet`, over the scan's lookback |
 | `manifest/<scope>.json` | The files the last `us`, `uk` or `hk` run uploaded, with their SHA-256 and last closed bar. Written last |
+| `manifest/<scope>_daily.json` | The 4-hour and longer files of the last full run. An hourly run does not touch it, so read both; for a file in several manifests, the newest `published_at` counts |
 
 - **Columns:** `Symbol`, `Datetime`, `Open`, `High`, `Low`, `Close`,
   `Adj Close`, `Volume`, `Bar End`, `Closed`. Times are UTC. Yahoo's daily and

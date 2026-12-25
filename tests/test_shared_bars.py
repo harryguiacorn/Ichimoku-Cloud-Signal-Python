@@ -134,6 +134,24 @@ def test_manifest_lists_this_runs_files(tmp_path, monkeypatch):
     assert entry["last_closed_bar"].startswith("2026-12-22")
 
 
+def test_an_hourly_run_leaves_the_daily_files_listed(tmp_path, monkeypatch):
+    root, frames = tmp_path / "shared", {"X": _bars(["2026-12-21", "2026-12-22"])}
+    folder = root / "manifest"
+    for key in ("1h", "d"):
+        _write(US, key, frames, tmp_path, monkeypatch)
+    assert shared_bars.cli(["manifest", "--scope", "us"]) == 0
+    run, daily = (json.loads((folder / f"{name}.json").read_text()) for name in ("us", "us_daily"))
+    assert set(run["files"]) == {"1h/US.parquet", "1d/US.parquet"}
+    assert daily["files"] == {"1d/US.parquet": run["files"]["1d/US.parquet"]}
+    assert (daily["scope"], daily["published_at"]) == ("us_daily", run["published_at"])
+
+    # On the next runner only the hourly file exists: no daily list is uploaded.
+    (root / "1d/US.parquet").unlink()
+    (folder / "us_daily.json").unlink()
+    assert shared_bars.cli(["manifest", "--scope", "us"]) == 0
+    assert [path.name for path in folder.iterdir()] == ["us.json"]
+
+
 def _futures(symbol, drop=(), half_past=()):
     """Ten weeks of hourly bars, Sunday 18:00 to Friday 17:00 in New York."""
     # The weeks span the end of summer time (1 November).
