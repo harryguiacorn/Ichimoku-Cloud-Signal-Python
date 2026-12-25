@@ -10,8 +10,8 @@
        only allows what the project's Row Level Security allows. Leave them
        empty and the account pages say sign-up is not open yet. */
     const CONFIG = {
-        supabaseUrl: "",
-        supabaseAnonKey: ""
+        supabaseUrl: "https://auonapgjmocfzhlqeigp.supabase.co",
+        supabaseAnonKey: "sb_publishable_KTWp1rCVdtBVjNJfwW0eeQ_xwWUwcdk"
     };
     window.APEX_CONFIG = Object.freeze({ ...CONFIG, ...(window.APEX_CONFIG || {}) });
 
