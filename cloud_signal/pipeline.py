@@ -610,12 +610,12 @@ def write_recent_cloud(
             signals = signals.reset_index()
         date_column = next(c for c in DATE_COLUMNS if c in signals.columns)
         starts = pd.DatetimeIndex(pd.to_datetime(signals[date_column], utc=True, errors="coerce"))
-        valid = ~starts.isna()
-        ends = pd.Series(pd.NaT, index=range(len(starts)), dtype="datetime64[us, UTC]")
+        valid = starts.notna()
+        filled = pd.Series(pd.NaT, index=range(len(starts)), dtype="datetime64[us, UTC]")
         if valid.any():
-            ends[valid] = bar_ends(starts[valid], timeframe.key, spec).as_unit("us")
-        ends = pd.DatetimeIndex(ends)
-        closed = ~ends.isna() & (final_from(ends, timeframe.key) <= fetched_at)
+            filled[valid] = bar_ends(starts[valid], timeframe.key, spec).as_unit("us")
+        ends = pd.DatetimeIndex(filled)
+        closed = ends.notna() & (final_from(ends, timeframe.key) <= fetched_at)
         part = {
             "Datetime": signals[date_column].to_numpy(),
             "Bar End": ["" if pd.isna(end) else end.isoformat(timespec="seconds") for end in ends],
