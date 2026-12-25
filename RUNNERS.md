@@ -94,6 +94,14 @@ hourly runs refresh `1h/`, the daily runs every folder:
   dividend-adjusted close. The scans calculate their adjusted prices from it.
 - **`Closed`** is false for a bar that was still forming when it was
   downloaded.
+- **Futures gaps:** Yahoo leaves out hours of its futures around US holidays.
+  In the manifest, each hourly file with futures has `gaps`: a list of `from`
+  (end of the last bar before), `to` (start of the first bar after),
+  `missing_bars` and `symbols`. It counts the hours in which a symbol usually
+  trades (over 80% of weeks), from three upwards, so real exchange holidays
+  are listed too. A gap
+  appears once bars resume. Ichimoku counts bars: a 1H cloud with the 9/26/52
+  settings still reaches across a gap for 78 bars after it.
 - **Every upload replaces the file.** A market below its `min_coverage` is not
   uploaded, so its last good file stays.
 - **Not published:** Kraken's "monthly" bars, which cover 15 days.
