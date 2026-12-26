@@ -4,12 +4,17 @@
 // authenticated roles with Supabase's default grants.
 //
 //   cd supabase/tests && npm ci && npm test
+//
+// A migration whose first line is SKIP is not applied: it belongs to another
+// schema built on this one, with its own tests.
 import { PGlite } from "@electric-sql/pglite";
 import { readdirSync, readFileSync } from "node:fs";
 
+const SKIP = "-- rls_test: skip";
 const MIGRATIONS = new URL("../migrations/", import.meta.url);
 const migrations = readdirSync(MIGRATIONS).filter(name => name.endsWith(".sql")).sort()
-    .map(name => readFileSync(new URL(name, MIGRATIONS), "utf8"));
+    .map(name => readFileSync(new URL(name, MIGRATIONS), "utf8"))
+    .filter(sql => sql.split("\n", 1)[0].trim() !== SKIP);
 const db = new PGlite();
 const ALICE = "11111111-1111-1111-1111-111111111111";
 const BOB = "22222222-2222-2222-2222-222222222222";
