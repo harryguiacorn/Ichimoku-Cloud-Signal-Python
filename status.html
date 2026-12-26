@@ -621,16 +621,21 @@
         const safeRunUrl = url => typeof url === "string" && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+$/.test(url) ? url : null;
 
         // ---- overall + tiles
-        function renderOverall(runs, staleCount) {
+        // statuses: market name -> its current status (status/latest.json). A problem
+        // stays until that market is scanned again, whatever other markets do since.
+        function renderOverall(runs, staleCount, statuses) {
             const box = document.getElementById("overall");
             const latest = runs[0];
+            const titles = new Map(runs.flatMap(run => (run.markets || []).map(m => [m.name, m.title || m.name])));
+            const withStatus = status => Object.keys(statuses).filter(name => statuses[name] === status).map(name => titles.get(name) || name);
+            const failed = withStatus("failed"), incomplete = withStatus("incomplete");
             let state, headline;
             if (!latest) {
                 [state, headline] = ["unknown", "No scan runs recorded yet"];
-            } else if (runState(latest)[0] === "critical") {
-                [state, headline] = ["critical", "The last scan run failed for some markets"];
-            } else if (runState(latest)[0] === "warning" || staleCount) {
-                [state, headline] = ["warning", staleCount ? `${staleCount} scan page${staleCount > 1 ? "s are" : " is"} out of date` : "The last scan run was incomplete"];
+            } else if (failed.length) {
+                [state, headline] = ["critical", `Last scan failed for ${failed.join(", ")}`];
+            } else if (incomplete.length || staleCount) {
+                [state, headline] = ["warning", staleCount ? `${staleCount} scan page${staleCount > 1 ? "s are" : " is"} out of date` : `Last scan incomplete for ${incomplete.join(", ")}`];
             } else {
                 [state, headline] = ["good", "All scans are running normally"];
             }
@@ -666,7 +671,7 @@
         }
 
         // ---- scan time by market
-        function renderMarkets(runs) {
+        function renderMarkets(runs, statuses) {
             const target = document.getElementById("markets");
             const latest = new Map();  // name -> {title, full, hourly}
             for (const run of runs) {
@@ -706,9 +711,10 @@
             };
             const resultCell = row => {
                 const last = [row.full, row.hourly].filter(Boolean).sort((a, b) => Date.parse(b.run.finished) - Date.parse(a.run.finished))[0];
-                const status = last.market.status;
+                const status = statuses[last.market.name] || last.market.status;
                 const cell = el("td", {}, [status === "ok" ? badge("good", "OK") : badge(status === "failed" ? "critical" : "warning", status === "failed" ? "Failed" : "Incomplete")]);
-                if (last.market.error) cell.title = last.market.error;
+                const error = [last, row.full, row.hourly].find(item => item?.market.error && item.market.status === status)?.market.error;
+                if (error) cell.title = error;
                 return cell;
             };
             const table = el("table", {}, [
@@ -950,15 +956,16 @@
                 if (location.protocol === "file:") throw error;
                 return [];  // no runs recorded yet
             }),
-            loadFreshness()
-        ]).then(([runs, markets]) => {
+            loadFreshness(),
+            getJson("status/latest.json").then(latest => latest.markets || {}).catch(() => ({}))
+        ]).then(([runs, markets, statuses]) => {
             runs = runs.filter(run => run && Date.parse(run.finished) && Date.parse(run.started))
                 .sort((a, b) => Date.parse(b.finished) - Date.parse(a.finished));
             window.statusRuns = runs;
             const stale = renderFreshness(markets);
-            renderOverall(runs, stale);
+            renderOverall(runs, stale, statuses);
             renderTiles(runs);
-            renderMarkets(runs);
+            renderMarkets(runs, statuses);
             renderTrend(runs);
             renderRuns(runs);
         }).catch(() => {

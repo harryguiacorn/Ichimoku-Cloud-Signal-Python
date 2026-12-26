@@ -41,6 +41,7 @@ PRICE_COLUMNS = ["Open", "High", "Low", "Close", "Adj Close", "Volume"]
 COLUMNS = ["Symbol", "Datetime", *PRICE_COLUMNS, "Bar End", "Closed"]
 # Closing auctions print after the session end (London 16:35, Hong Kong 16:10),
 # and the day's bar has its final close only then.
+KRAKEN_LONGEST_BAR = pd.Timedelta(days=15)  # what it returns for "m"
 CLOSING_AUCTION = pd.Timedelta(minutes=10)
 # Yahoo drops hours of its futures around US holidays. Shorter gaps than this
 # are thin trading, not missing data.
@@ -77,6 +78,8 @@ def _longer_bar_ends(starts: pd.DatetimeIndex, key: str, spec: MarketSpec) -> pd
         last = max(spec.session_ends)
         closes = days + pd.Timedelta(hours=last.hour, minutes=last.minute)
         return pd.DatetimeIndex(closes.tz_localize(spec.session_timezone).tz_convert("UTC"))
+    if key == "m" and spec.provider == "kraken":
+        return starts + KRAKEN_LONGEST_BAR
     if key == "m":
         # Oanda's months start on the evening before the 1st (New York time).
         month = (starts + pd.Timedelta(days=2)).tz_localize(None).to_period("M")

@@ -83,6 +83,8 @@ TIMEFRAME_NAMES = {
     "w": ("W", "1W"),
     "m": ("M", "1M"),
 }
+# Kraken's longest interval is 15 days, so its "m" bars are not months.
+PROVIDER_LABELS = {("kraken", "m"): "15D"}
 INTRADAY = {"1h", "4h"}
 # Bars of each symbol kept in the "recent" signal tables of every timeframe
 # (output/cloud/<prefix>-cloud-<suffix>-recent.csv), which are published with
@@ -185,6 +187,7 @@ def _build_spec(raw: dict) -> MarketSpec:
             )
         interval, lookback = provider_timeframes[key]
         suffix, label = TIMEFRAME_NAMES[key]
+        label = PROVIDER_LABELS.get((provider, key), label)
         timeframes.append(
             Timeframe(key, suffix, label, interval, overrides.get(key, lookback))
         )
@@ -391,11 +394,15 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
 
     frames, empty, stale = split_stale(frames, timeframe)
     failed = []
-    if timeframe.key == "d":
-        # Split-adjusted daily closes for the Lab's price history.
+    if timeframe.key in {"1h", "d"}:
         from cloud_signal import lab
 
-        lab.remember_daily_closes(frames)
+        if timeframe.key == "d":
+            # Split-adjusted daily closes for the Lab's price history.
+            lab.remember_daily_closes(frames)
+        else:
+            # The last hourly bars tell the Lab which session this is.
+            lab.remember_last_bars(frames)
     processed = 0
     date_column = "Datetime" if timeframe.key in INTRADAY else "Date"
     recent: dict[str, pd.DataFrame] = {}
@@ -700,8 +707,9 @@ def unscanned_symbols(spec: MarketSpec, timeframe: Timeframe) -> list[str]:
 def restore_tables(spec: MarketSpec, timeframe: Timeframe) -> bool:
     """Make the timeframe's last tables available for the merges.
 
-    Returns False when a table is in neither ``output/`` nor the cache, in
-    which case the timeframe has to be scanned.
+    Returns False when a table is in neither ``output/`` nor the cache, or was
+    stored under another column label, in which case the timeframe has to be
+    scanned.
     """
     for path in table_paths(spec, timeframe):
         stored = _stored_table(path)
@@ -712,6 +720,9 @@ def restore_tables(spec: MarketSpec, timeframe: Timeframe) -> bool:
             shutil.copy2(stored, path)
         if not path.is_file():
             return False
+        columns = pd.read_csv(path, nrows=0).columns
+        if not any(column.startswith(f"{timeframe.label} ") for column in columns):
+            return False  # the merges would leave the timeframe out of the scores
     age_hours = (time.time() - table_paths(spec, timeframe)[0].stat().st_mtime) / 3600
     logger.info(
         "%s %s: reusing the last tables (%.1f hours old)",

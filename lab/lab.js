@@ -24,16 +24,7 @@ const Lab = (() => {
     const pageHref = name => (name === "index" ? `./${IS_LOCAL ? "index.html" : ""}` : `${name}${PAGE_EXT}`);
 
     /* ---------- data ---------- */
-    const cache = new Map();
-    const fetchOnce = (url, parse) => {
-        if (!cache.has(url)) {
-            cache.set(url, fetch(url).then(response => {
-                if (!response.ok) throw new Error(`${url}: ${response.status}`);
-                return parse(response);
-            }));
-        }
-        return cache.get(url);
-    };
+    const fetchOnce = Site.fetchCache();
     const loadJSON = url => fetchOnce(url, response => response.json());
     const loadText = url => fetchOnce(url, response => response.text());
 

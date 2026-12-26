@@ -80,7 +80,7 @@
     let selected = (params.get("scans") || "cloud,tk").split(",").filter(key => key in SCANS);
     selected = SCAN_ORDER.filter(key => selected.includes(key));
     const expanded = new Set();
-    const csvCache = new Map();
+    const fetchOnce = Site.fetchCache();
     let table = null;
 
     const statusElement = document.getElementById("combine-status");
@@ -137,15 +137,7 @@
       };
     };
 
-    const loadCsv = async path => {
-      if (!csvCache.has(path)) {
-        csvCache.set(path, fetch(path, { cache: "no-cache" }).then(response => {
-          if (!response.ok) throw new Error(`${path} (${response.status})`);
-          return response.text();
-        }).then(parseCsv));
-      }
-      return csvCache.get(path);
-    };
+    const loadCsv = path => fetchOnce(path, response => response.text().then(parseCsv), { cache: "no-cache" });
 
     const textHeaderFilter = (headerValue, rowValue) =>
       String(rowValue ?? "").toLowerCase().includes(String(headerValue ?? "").trim().toLowerCase());

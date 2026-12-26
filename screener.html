@@ -844,9 +844,9 @@
                     if (!latest || !Date.parse(latest.finished)) return;
                     const statuses = Object.values(latest.markets || {});
                     const [state, icon, headline] = statuses.includes("failed")
-                        ? ["critical", "\u2715", "Last scan had failures"]
+                        ? ["critical", "\u2715", "Some markets failed to scan"]
                         : statuses.includes("incomplete")
-                            ? ["warning", "!", "Last scan was incomplete"]
+                            ? ["warning", "!", "Some scans are incomplete"]
                             : ["good", "\u2713", "Scans running normally"];
                     const finished = Date.parse(latest.finished);
                     const fresh = Site.freshness(finished);

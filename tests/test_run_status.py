@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from cloud_signal import run_status
-from cloud_signal.run_status import RunStatus, append_run, read_runs
+from cloud_signal.run_status import RunStatus, append_run, market_statuses, read_runs
 from cloud_signal.runners import _bootstrap
 from cloud_signal.runners import main as main_runner
 
@@ -152,3 +152,44 @@ def test_cli_writes_status_only_when_asked(monkeypatch, tmp_path):
 
     main_runner.cli(["--markets", "A", "--timeframes", "1H", "--record-status"])
     assert [status.timeframes for status in written] == [["1h"]]
+
+
+def _run(timeframes=None, **markets):
+    return {
+        "timeframes": timeframes,
+        "markets": [{"name": name, "status": status} for name, status in markets.items()],
+    }
+
+
+def test_a_later_run_of_other_markets_does_not_hide_a_failure():
+    runs = [_run(FTSE100="ok"), _run(SPX500="failed", DJ30="ok")]  # newest first
+
+    assert market_statuses(runs) == {"FTSE100": "ok", "SPX500": "failed", "DJ30": "ok"}
+
+
+@pytest.mark.parametrize(
+    ("runs", "expected"),
+    [
+        # A good 1H refresh does not repair the daily, weekly and monthly tables.
+        ([_run(["1h"], A="ok"), _run(A="failed")], "failed"),
+        # A good full scan repairs everything before it.
+        ([_run(A="ok"), _run(["1h"], A="failed"), _run(A="failed")], "ok"),
+        # A good 1H refresh repairs an earlier 1H failure.
+        ([_run(["1h"], A="ok"), _run(["1h"], A="failed"), _run(A="ok")], "ok"),
+        ([_run(["1h"], A="failed"), _run(A="incomplete")], "failed"),
+        ([_run(["1h"], A="incomplete"), _run(A="ok")], "incomplete"),
+    ],
+)
+def test_a_problem_lasts_until_its_timeframes_are_scanned_again(runs, expected):
+    assert market_statuses(runs) == {"A": expected}
+
+
+def test_latest_file_keeps_an_earlier_market_failure(tmp_path):
+    path = tmp_path / "runs.json"
+    append_run({"id": "us", "finished": "a", **_run(SPX500="failed")}, path)
+    append_run({"id": "uk", "finished": "b", **_run(FTSE100="ok")}, path)
+
+    latest = json.loads((tmp_path / "latest.json").read_text())
+
+    assert latest["id"] == "uk"
+    assert latest["markets"] == {"FTSE100": "ok", "SPX500": "failed"}

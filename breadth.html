@@ -591,7 +591,7 @@
                 <li><strong>Cloud:</strong> price above (+) or below (−) the cloud, times the number of bars since price last crossed it.</li>
                 <li><strong>TK Cross:</strong> Tenkan-sen above (+) or below (−) Kijun-sen, times the number of bars since they last crossed.</li>
                 <li><strong>Chikou:</strong> the number of bars the lagging line has been above (+) or below (−) past price.</li>
-                <li><strong>Score Sum</strong> adds the scores of every timeframe a market has (1H, 1D, 1W and 1M, plus 4H for Oanda and Kraken), so long-running monthly trends weigh most in it. Each chart's scale runs to the 95th percentile of its absolute scores; the end bars include anything beyond. Markets with fewer than 40 symbols draw one block per symbol, so you can hover each one.</li>
+                <li><strong>Score Sum</strong> adds the scores of every timeframe a market has (1H, 1D, 1W and 1M, plus 4H for Oanda and Kraken; Kraken has 15-day bars, 15D, instead of 1M), so long-running monthly trends weigh most in it. Each chart's scale runs to the 95th percentile of its absolute scores; the end bars include anything beyond. Markets with fewer than 40 symbols draw one block per symbol, so you can hover each one.</li>
             </ul>
             <div class="breadth-tip" id="breadth-tip" role="tooltip" hidden></div>
         </section>
@@ -634,7 +634,7 @@
         ];
         // Timeframes in column order; "Sum" is always last. Each market shows the timeframes its
         // data has, so only Oanda and Kraken get a 4H column.
-        const TIMEFRAMES = ["1H", "4H", "1D", "1W", "1M"];
+        const TIMEFRAMES = ["1H", "4H", "1D", "1W", "15D", "1M"];
         const columnFor = (scan, tf) => (tf === "Sum" ? scan.sum : scan.column(tf));
         const timeframeLabel = tf => (tf === "Sum" ? "Score Sum" : tf);
         const BLOCKS_MAX = 40;   // below this many symbols, stack one block per symbol in each bar
@@ -674,30 +674,14 @@
             return body.map(cells => Object.fromEntries(header.map((name, i) => [name.trim(), cells[i]])));
         };
 
-        const csvCache = new Map();
-        const loadCsv = file => {
-            if (!csvCache.has(file)) {
-                csvCache.set(file, fetch(`output/sum/${encodeURIComponent(file)}`)
-                    .then(response => {
-                        if (!response.ok) throw new Error(response.status);
-                        return response.text();
-                    })
-                    .then(parseCsv));
-            }
-            return csvCache.get(file);
-        };
+        const fetchOnce = Site.fetchCache();
+        const loadCsv = file => fetchOnce(`output/sum/${encodeURIComponent(file)}`,
+            response => response.text().then(parseCsv));
 
         // When each market's scans last ran, written by the daily scans next to the scan pages.
         // Missing or unreadable -> no time shown.
-        const updatedCache = new Map();
-        const loadUpdated = market => {
-            if (!updatedCache.has(market.slug)) {
-                updatedCache.set(market.slug, fetch(`scans/${encodeURIComponent(market.slug)}/updated.json`)
-                    .then(response => (response.ok ? response.json() : {}))
-                    .catch(() => ({})));
-            }
-            return updatedCache.get(market.slug);
-        };
+        const loadUpdated = market => fetchOnce(`scans/${encodeURIComponent(market.slug)}/updated.json`,
+            response => response.json()).catch(() => ({}));
         const UK_TIME = new Intl.DateTimeFormat("en-GB", {
             timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
         });

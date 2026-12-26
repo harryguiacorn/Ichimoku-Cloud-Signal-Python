@@ -52,7 +52,9 @@ CONFIG_FILE = LAB_DIR / "config.json"
 HISTORY_DIR = LAB_DIR / "data" / "history"
 PRICES_DIR = LAB_DIR / "data" / "prices"
 
-TIMEFRAMES = ("1H", "4H", "1D", "1W", "1M", "Sum")
+TIMEFRAMES = ("1H", "4H", "1D", "1W", "15D", "1M", "Sum")
+# Timeframes stored under an earlier label: Kraken's 15-day bars were "1M".
+RENAMED_TIMEFRAMES = {"kraken": {"1M": "15D"}}
 # scan key -> (CSV kind, per-timeframe column pattern, sum column)
 SCANS = {
     "cloud": ("cloud", "{tf} Cloud Score", "Cloud Score Sum"),
@@ -104,6 +106,30 @@ def trading_day(date: str, weekends: bool = False) -> str:
     if weekends or day.weekday() < 5:
         return date
     return (day - timedelta(days=day.weekday() - 4)).isoformat()
+
+
+def last_session(symbols, timezone: str = DEFAULT_TIMEZONE, weekends: bool = False) -> str | None:
+    """The newest session these symbols traded in, from this run's hourly bars."""
+    last = sorted(_LAST_BARS[s] for s in map(str, symbols) if s in _LAST_BARS)
+    if not last:
+        return None
+    # As in pipeline.split_stale: one odd timestamp must not decide.
+    return session_date(last[int(0.75 * (len(last) - 1))].to_pydatetime(), timezone, weekends)
+
+
+def drop_closed_days(history: dict, prices: pd.DataFrame) -> int:
+    """Remove entries for days inside the price window on which nothing traded."""
+    if prices.empty:
+        return 0
+    traded = set(prices.index)
+    first, last = min(traded), max(traded)
+    closed = [d for d in history["dates"] if first <= d <= last and d not in traded]
+    for date in closed:
+        index = history["dates"].index(date)
+        history["dates"].pop(index)
+        for column in history["series"].values():
+            column.pop(index)
+    return len(closed)
 
 
 def fold_weekends(history: dict, weekends: bool = False) -> int:
@@ -288,6 +314,9 @@ _DAILY_CLOSES: dict[str, pd.Series] = {}
 # Markets already rebuilt in this run: each scan page write calls
 # update_market(), and one rebuild per run is enough.
 _REBUILT: set[str] = set()
+# symbol -> start (UTC) of its newest hourly bar in this run. On a market holiday
+# it is still the previous session's.
+_LAST_BARS: dict[str, pd.Timestamp] = {}
 MIN_ADJUSTED_SHARE = 0.5  # rebuild only when most of a market's symbols are known
 
 
@@ -309,6 +338,20 @@ def daily_closes(frame: pd.DataFrame) -> pd.Series:
     series = pd.Series(closes.to_numpy(), index=dates.to_numpy(), dtype=float)
     series = series[series > 0]
     return series[~series.index.duplicated(keep="last")]
+
+
+def remember_last_bars(frames: dict) -> None:
+    """Keep the newest hourly bar of each symbol for update_market()."""
+    from cloud_signal.pipeline import bar_times
+
+    for symbol, frame in frames.items():
+        try:
+            times = bar_times(frame)
+        except Exception:  # noqa: BLE001 - the Lab is optional
+            logger.exception("Could not read the last bar of %s", symbol)
+            continue
+        if not times.empty:
+            _LAST_BARS[str(symbol)] = times.max()
 
 
 def remember_daily_closes(frames: dict) -> None:
@@ -376,6 +419,11 @@ def empty_history(slug: str) -> dict:
 # with one session per line, so a daily update changes one line in git.
 # In memory it is {"market", "updated", "dates": [...], "series": {key: [...]}}.
 
+def _current_key(slug: str, key: str) -> str:
+    renamed = RENAMED_TIMEFRAMES.get(slug, {})
+    return ".".join(renamed.get(part, part) for part in key.split("."))
+
+
 def read_history(slug: str, root: Path = REPO_ROOT) -> dict:
     path = root / HISTORY_DIR / f"{slug}.json"
     try:
@@ -386,7 +434,9 @@ def read_history(slug: str, root: Path = REPO_ROOT) -> dict:
     history = empty_history(slug)
     history["updated"] = stored.get("updated")
     history["dates"] = [row[0] for row in rows]
-    history["series"] = {key: [row[i] for row in rows] for i, key in enumerate(keys) if i}
+    history["series"] = {
+        _current_key(slug, key): [row[i] for row in rows] for i, key in enumerate(keys) if i
+    }
     return history
 
 
@@ -485,15 +535,23 @@ def update_market(slug: str, root: Path = REPO_ROOT, when: datetime | None = Non
         tracked = []
     weekends = trades_weekends(market)
     date = session_date(when or datetime.now(UTC), market_timezone(market), weekends)
+    symbols = closes(cloud).index if cloud is not None else []
+    # On a holiday the scan sees the previous session's bars: file it there.
+    traded = last_session(symbols, market_timezone(market), weekends)
+    if traded is not None:
+        date = min(date, traded)
     history = read_history(slug, root)
     fold_weekends(history, weekends)
     prices = fold_weekend_prices(read_prices(slug, root), weekends)
-    symbols = closes(cloud).index if cloud is not None else []
     adjusted = adjusted_prices(symbols) if slug not in _REBUILT else None
     if adjusted is not None:
         _REBUILT.add(slug)
         # Replace the stored window (raw closes, possibly across splits).
         prices = adjusted.loc[adjusted.index < date]
+        # Holidays recorded as sessions before scans checked for them.
+        dropped = drop_closed_days(history, fold_weekend_prices(prices, weekends))
+        if dropped:
+            logger.info("Lab %s: removed %d days without trading", slug, dropped)
         rebuilt = rebuild_from_prices(history, prices)
         logger.info("Lab %s: rebuilt %d sessions from adjusted closes", slug, rebuilt)
     prices = add_session(history, prices, date, cloud, chikou, tracked)

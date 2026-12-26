@@ -74,6 +74,24 @@
         return SITE_ROOT + (path.endsWith("/") ? `${path}index.html` : `${path}.html`);
     };
 
+    /* ---------- downloads shared within a page ----------
+       fetchCache() returns load(url, parse, options): one request per URL, and a
+       failed one is forgotten, so the next call tries again. */
+    const fetchCache = () => {
+        const cache = new Map();
+        return (url, parse, options) => {
+            if (!cache.has(url)) {
+                const loading = fetch(url, options).then(response => {
+                    if (!response.ok) throw new Error(`${url} (${response.status})`);
+                    return parse(response);
+                });
+                cache.set(url, loading);
+                loading.catch(() => cache.delete(url));
+            }
+            return cache.get(url);
+        };
+    };
+
     /* ---------- signed-in user, without loading the Supabase library ---------- */
     const storedUser = () => {
         const url = window.APEX_CONFIG.supabaseUrl;
@@ -89,6 +107,7 @@
 
     /* ---------- header controls ---------- */
     const ICONS = {
+        menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
         sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
         moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"/></svg>',
         user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>'
@@ -204,7 +223,43 @@
         syncControls();
     };
 
+    /* ---------- page links on narrow screens ----------
+       site.css hides .site-nav there and shows this button, which opens the
+       same links in a menu. Built here, so every page gets it. */
+    const buildNavMenu = nav => {
+        const wrap = document.createElement("div");
+        wrap.className = "site-controls ctl-menu-wrap nav-menu";
+        const toggle = button("ctl-btn", ICONS.menu, {
+            "aria-label": "Site menu", title: "Site menu",
+            "aria-expanded": "false", "aria-controls": "site-nav-menu"
+        });
+        // Not a <nav>: some pages style every nav in the masthead as a row.
+        const menu = document.createElement("div");
+        menu.setAttribute("role", "navigation");
+        menu.className = "ctl-menu nav-menu-list";
+        menu.id = "site-nav-menu";
+        menu.hidden = true;
+        menu.setAttribute("aria-label", "Site");
+        menu.append(...[...nav.querySelectorAll("a")].map(link => link.cloneNode(true)));
+        wrap.append(toggle, menu);
+
+        const setOpen = open => { menu.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); };
+        toggle.addEventListener("click", () => {
+            setOpen(menu.hidden);
+            if (!menu.hidden) menu.querySelector("a")?.focus();
+        });
+        document.addEventListener("click", event => { if (!wrap.contains(event.target)) setOpen(false); });
+        wrap.addEventListener("keydown", event => {
+            if (event.key !== "Escape" || menu.hidden) return;
+            setOpen(false);
+            toggle.focus();
+        });
+        nav.after(wrap);
+    };
+
     const mount = () => {
+        const siteNav = document.querySelector(".masthead .site-nav");
+        if (siteNav) buildNavMenu(siteNav);
         let slots = [...document.querySelectorAll("[data-site-controls]")];
         if (!slots.length) {
             const nav = document.querySelector(".masthead nav");
@@ -319,6 +374,7 @@
         setTheme,
         setText,
         refreshAccount,
+        fetchCache,
         /** The signed-in user from the stored session, or null; no network. */
         user: storedUser,
         freshness

@@ -175,13 +175,19 @@ html[data-text="xl"] { font-size: 125%; }
 .masthead .subscribe-link:hover,
 .masthead .subscribe-link:focus-visible { background: var(--brand-green-hover); }
 
+/* The same links behind a button on narrow screens (built by site.js). */
+.masthead .nav-menu { display: none; }
+
 @media (max-width: 900px) {
     .masthead .site-nav { display: none; }
+    .masthead .nav-menu { display: block; }
 }
 
 @media (max-width: 560px) {
     .masthead .wrap,
-    .masthead .masthead-inner { width: calc(100% - 24px); }
+    .masthead .masthead-inner { width: calc(100% - 24px); gap: 10px; }
+    .masthead .masthead-end { gap: 4px; }
+    .masthead .masthead-end .nav-button { padding: 6px 4px; white-space: nowrap; }
     .masthead .brand-name { display: none; }
     .masthead .subscribe-link { padding: 7px 10px; }
 }
@@ -329,6 +335,29 @@ html[data-text="xl"] { font-size: 125%; }
 
 .ctl-menu[hidden] { display: none; }
 
+/* Page links on narrow screens: opens under its button, from the left. */
+.masthead .nav-menu-list {
+    right: auto;
+    left: 0;
+    width: 200px;
+    padding: 6px;
+}
+
+.nav-menu-list a {
+    display: block;
+    padding: 11px 12px;
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: .95rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.nav-menu-list a:hover,
+.nav-menu-list a:focus-visible { background: var(--hover); color: var(--accent); }
+
+.nav-menu-list a[aria-current="page"] { color: var(--accent); font-weight: 700; }
+
 .ctl-menu h3 {
     margin: 0 0 6px;
     color: var(--muted);
@@ -379,6 +408,8 @@ html[data-text="xl"] { font-size: 125%; }
 
 @media (max-width: 560px) {
     .ctl-account .ctl-label { display: none; }
+    /* Room for the menu button; the theme is also in the Aa menu. */
+    .site-controls .ctl-theme { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

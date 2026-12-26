@@ -57,6 +57,10 @@ def _kept(spec, key, frame, now):
         (FX, "4h", ["2026-12-22 18:00+00:00", "2026-12-22 22:00+00:00"], "2026-12-23 02:00"),
         # Kraken: UTC days and hours.
         (CRYPTO, "d", ["2026-12-22", "2026-12-23"], "2026-12-24 00:10"),
+        # Its longest bar is 15 days, not a month: neither held back until the
+        # month ends nor closed early because one did.
+        (CRYPTO, "m", ["2026-11-18", "2026-12-03"], "2026-12-18 00:10"),
+        (CRYPTO, "m", ["2026-12-03", "2026-12-18"], "2027-01-02 00:10"),
         (CRYPTO, "1h", ["2026-12-24 09:00", "2026-12-24 10:00"], "2026-12-24 11:00"),
     ],
 )
@@ -130,3 +134,25 @@ def test_the_scan_reads_closed_bars_but_publishes_every_bar(monkeypatch, tmp_pat
     assert published == {"AAA": [1.0, 2.0, 3.0], "NEW": [1.0]}
     assert result.processed == 1
     assert result.missing == ["NEW"]
+
+
+def test_kraken_15_day_bars_are_not_labelled_monthly():
+    assert _timeframe(CRYPTO, "m").label == "15D"
+    assert _timeframe(CRYPTO, "m").suffix == "M"  # file names stay the same
+    assert _timeframe(FX, "m").label == _timeframe(US, "m").label == "1M"
+
+
+def test_tables_stored_under_an_old_label_are_scanned_again(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("CLOUD_SIGNAL_CACHE_DIR", str(tmp_path / "cache"))
+    monthly = _timeframe(CRYPTO, "m")
+
+    def store(label):
+        for path in pipeline.table_paths(CRYPTO, monthly):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"Symbol,{label} Direction,{label} Count\nAAA,1,2\n")
+
+    store("1M Cloud")
+    assert not pipeline.restore_tables(CRYPTO, monthly)
+    store("15D Cloud")
+    assert pipeline.restore_tables(CRYPTO, monthly)

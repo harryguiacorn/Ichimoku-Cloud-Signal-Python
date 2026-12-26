@@ -136,7 +136,9 @@ tables only.
   bar ends at the day's last session end, a weekly bar on Friday's and a
   monthly bar on the month's last weekday's; it counts as closed 10 minutes
   later, after the closing auction. Markets without sessions use whole UTC
-  days, weeks and months (Oanda's start at 17:00 New York time).
+  days, weeks and months (Oanda's start at 17:00 New York time). Kraken's
+  longest bar covers 15 days, so its `M` files hold 15-day bars and their
+  columns are labelled `15D`.
 - **Downstream notification.** With the `DOWNSTREAM_DISPATCH_TOKEN` and
   `DOWNSTREAM_REPO` secrets set, `scan.yml` sends a `scan-published`
   `repository_dispatch` event to that repository after each push. Without
