@@ -81,10 +81,20 @@ check("501st symbol rejected", /at most 500/.test(r.error ?? ""), r);
 r = await as("authenticated", BOB, `insert into watchlist_items (symbol) values ('AMZN')`);
 check("bob is not affected by alice's count", !r.error, r);
 
-// Account deletion cascades.
-await db.exec(`delete from auth.users where id = '${ALICE}'`);
+// Account deletion: delete_my_account() deletes the caller's auth.users
+// row, and the cascade deletes their rows.
+r = await as("anon", null, `select public.delete_my_account()`);
+check("anon cannot call delete_my_account", /permission denied/.test(r.error ?? ""), r);
+r = await as("authenticated", null, `select public.delete_my_account()`);
+check("delete_my_account needs a signed-in user", /Sign in to delete/.test(r.error ?? ""), r);
+r = await as("authenticated", ALICE, `select public.delete_my_account()`);
+check("alice deletes her own account", !r.error, r);
+r = await db.query(`select id from auth.users`);
+check("only alice's user row is gone", r.rows.length === 1 && r.rows[0].id === BOB, r.rows);
 r = await db.query(`select count(*) w from watchlist_items where user_id = '${ALICE}'`);
 check("deleting the account deletes its rows", Number(r.rows[0].w) === 0, r.rows);
+r = await db.query(`select count(*) w from watchlist_items where user_id = '${BOB}'`);
+check("bob's rows stay", Number(r.rows[0].w) > 0, r.rows);
 
 console.log(failures ? `${failures} FAILED` : "all passed");
 process.exit(failures ? 1 : 0);
