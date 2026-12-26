@@ -20,7 +20,7 @@ scan corrects it. The start times allow for that:
 | US hourly | 7 minutes; the last one 20, because a futures bar closes with it |
 
 The daily scans start on each market's own clock, so they move with summer time.
-These are the times of the cron-job.org jobs that the Worker is to replace:
+These are the times of the cron-job.org jobs that the Worker replaces:
 
 | Daily scan | Starts at | UTC in winter | UTC in summer |
 |---|---|---|---|
@@ -28,8 +28,8 @@ These are the times of the cron-job.org jobs that the Worker is to replace:
 | UK | 16:50 London | 16:50 | 15:50 |
 | US | 16:15 New York | 21:15 | 20:15 |
 
-Pause those three jobs when `DRY_RUN` is set to `"false"`, or every daily scan
-runs an extra time.
+Keep those three jobs paused while the Worker is live, or every daily scan runs
+an extra time.
 
 The weekly full refresh of every market starts on Saturday at 05:00 UTC.
 
@@ -43,9 +43,9 @@ no scan starts twice.
 
 ## Dry run
 
-`DRY_RUN` in [`wrangler.jsonc`](wrangler.jsonc) is `"true"`: the Worker only logs
-the scans it would start, and needs no token. It starts them only when the value
-is exactly `"false"`.
+The Worker starts scans only when `DRY_RUN` in [`wrangler.jsonc`](wrangler.jsonc)
+is exactly `"false"`, as it is now. With any other value it only logs the scans it
+would start, and needs no token. To stop it, set the value to `"true"` and deploy.
 
 ## Deploy
 
@@ -55,8 +55,8 @@ npx wrangler deploy
 npx wrangler tail     # watch its log
 ```
 
-Before setting `DRY_RUN` to `"false"`, create a fine-grained GitHub token for this
-repository only, with **Actions: Read and write** and nothing else, and store it:
+It needs a fine-grained GitHub token for this repository only, with **Actions:
+Read and write** and nothing else. To store or replace it:
 
 ```bash
 npx wrangler secret put GITHUB_TOKEN
