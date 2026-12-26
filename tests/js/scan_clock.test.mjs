@@ -3,7 +3,7 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import worker, { SCHEDULE, dueScans } from "../../scan-clock/worker.mjs";
+import worker, { DAILY, HOURLY, dueScans } from "../../scan-clock/worker.mjs";
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const workflowPath = name => `.github/workflows/${name}`;
@@ -51,7 +51,7 @@ test("hourly scans wait for Yahoo's delayed prices after each bar's close", () =
     // The workflows' own times are 7 minutes after each close.
     const closes = name => githubTimes(name).map(time => minutesOf(time) - 7);
     const waits = name => {
-        const starts = SCHEDULE[name].map(minutesOf).sort((a, b) => a - b);
+        const starts = HOURLY[name].map(minutesOf).sort((a, b) => a - b);
         assert.equal(starts.length, closes(name).length, name);
         return closes(name).map((close, i) => starts[i] - close);
     };
@@ -61,18 +61,18 @@ test("hourly scans wait for Yahoo's delayed prices after each bar's close", () =
     assert.deepEqual(waits("hourly_scan_us.yml"), [...Array(7).fill(7), 20]);
 });
 
-test("daily scans start within half an hour after their workflow's time", () => {
-    for (const region of ["hk", "uk", "us"]) {
-        const name = `daily_scan_${region}.yml`;
-        assert.equal(SCHEDULE[name].length, 1);
-        const [planned] = githubTimes(name);
-        const delay = minutesOf(SCHEDULE[name][0]) - minutesOf(planned);
-        assert.ok(delay >= 0 && delay < 30, `${name}: ${delay} minutes`);
-    }
+test("daily scans start when the cron-job.org jobs did, in winter and summer", () => {
+    const times = cronTimes(config.triggers.crons[0]);
+    const starts = day => Object.keys(DAILY).map(name =>
+        times.filter(time => dueScans(at(time, day)).includes(name)).join());
+    assert.deepEqual(starts("2026-12-21"), ["08:30", "16:50", "21:15"]);
+    assert.deepEqual(starts("2026-10-22"), ["08:30", "15:50", "20:15"]);
+    // London has changed its clocks, New York not yet.
+    assert.deepEqual(starts("2026-10-28"), ["08:30", "16:50", "20:15"]);
 });
 
 test("every scheduled workflow exists and can be started by request", () => {
-    for (const name of Object.keys(SCHEDULE)) {
+    for (const name of [...Object.keys(DAILY), ...Object.keys(HOURLY)]) {
         assert.ok(existsSync(new URL(`../../${workflowPath(name)}`, import.meta.url)), name);
         assert.match(read(workflowPath(name)), /^ {2}workflow_dispatch:/m, name);
     }
@@ -83,7 +83,7 @@ test("the cron trigger fires at every scheduled time, on weekdays", () => {
     assert.deepEqual(others, []);
     assert.ok(cron.endsWith(" * * MON-FRI"));
     const fires = new Set(cronTimes(cron));
-    for (const time of Object.values(SCHEDULE).flat()) assert.ok(fires.has(time), time);
+    for (const time of Object.values(HOURLY).flat()) assert.ok(fires.has(time), time);
 });
 
 test("a weekday starts 24 hourly and 3 daily scans, a weekend none", () => {
@@ -106,7 +106,7 @@ test("a dry run logs the due scans and calls nothing", async () => {
     for (const DRY_RUN of ["true", undefined, "", "False", "no"]) {
         const calls = fakeGitHub();
         const lines = captureLog();
-        await run("17:37", { DRY_RUN, GITHUB_TOKEN: "secret" });
+        await run("16:50", { DRY_RUN, GITHUB_TOKEN: "secret" });
         assert.equal(calls.length, 0);
         assert.equal(lines.length, 2);
         assert.match(lines[0], /Dry run: daily_scan_uk\.yml/);
@@ -116,8 +116,8 @@ test("a dry run logs the due scans and calls nothing", async () => {
 test("a live run asks GitHub to start each due scan on master", async () => {
     const calls = fakeGitHub();
     const lines = captureLog();
-    await run("17:37", { DRY_RUN: "false", GITHUB_TOKEN: "secret" });
-    assert.deepEqual(calls.map(c => c.workflow), ["daily_scan_uk.yml", "hourly_scan_us.yml"]);
+    await run("16:50", { DRY_RUN: "false", GITHUB_TOKEN: "secret" });
+    assert.deepEqual(calls.map(c => c.workflow), ["daily_scan_uk.yml", "hourly_scan_uk.yml"]);
     const { url, options } = calls[0];
     assert.equal(
         url,
@@ -138,9 +138,9 @@ test("nothing is sent when no scan is due", async () => {
 test("one refused scan does not stop the next, and the run fails", async () => {
     const calls = fakeGitHub(n => (n === 1 ? { ok: false, status: 401 } : { ok: true, status: 200 }));
     captureLog();
-    await assert.rejects(run("17:37", { DRY_RUN: "false", GITHUB_TOKEN: "secret" }), error => {
+    await assert.rejects(run("16:50", { DRY_RUN: "false", GITHUB_TOKEN: "secret" }), error => {
         assert.match(error.message, /daily_scan_uk\.yml: GitHub answered 401/);
-        assert.ok(!error.message.includes("hourly_scan_us") && !error.message.includes("secret"));
+        assert.ok(!error.message.includes("hourly_scan_uk") && !error.message.includes("secret"));
         return true;
     });
     assert.equal(calls.length, 2);
@@ -148,6 +148,6 @@ test("one refused scan does not stop the next, and the run fails", async () => {
 
 test("a missing token fails without calling GitHub", async () => {
     const calls = fakeGitHub();
-    await assert.rejects(run("21:37", { DRY_RUN: "false" }), /GITHUB_TOKEN secret is not set/);
+    await assert.rejects(run("21:15", { DRY_RUN: "false" }), /GITHUB_TOKEN secret is not set/);
     assert.equal(calls.length, 0);
 });
