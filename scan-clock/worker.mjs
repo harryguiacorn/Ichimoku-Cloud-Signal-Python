@@ -6,30 +6,45 @@ const REPO = "harryguiacorn/Ichimoku-Cloud-Signal-Python";
 const BRANCH = "master";
 const TIMEOUT_MS = 20_000;
 
-// Workflow file -> start times, UTC, Monday to Friday. Every time must be one
-// at which the cron trigger in wrangler.jsonc fires (minute 20, 37 or 50).
+// Every start time below must be one at which the cron trigger in wrangler.jsonc
+// fires (minute 15, 20, 30, 37 or 50). All run Monday to Friday.
+
+// Daily scans: workflow file -> start time on the market's own clock, so they move
+// with summer time. The same times as the cron-job.org jobs that they replace.
+export const DAILY = {
+    "daily_scan_hk.yml": { time: "16:30", zone: "Asia/Hong_Kong" },
+    "daily_scan_uk.yml": { time: "16:50", zone: "Europe/London" },
+    "daily_scan_us.yml": { time: "16:15", zone: "America/New_York" },
+};
+
+// Hourly scans: workflow file -> start times, UTC.
 //
 // Yahoo's UK and HK prices are 15 minutes late and its futures 10, but a scan
 // counts a bar as closed by the clock. So UK and HK scans start 20 minutes after
 // the bar's close, and so does the last US one: a futures bar ends with it. The
 // other US scans need 7: stock quotes are real time, and futures close on the hour.
-export const SCHEDULE = {
+export const HOURLY = {
     "hourly_scan_hk.yml": ["02:50", "03:50", "04:20", "06:20", "07:20", "08:20"],
-    "daily_scan_hk.yml": ["08:37"],
     "hourly_scan_uk.yml": [
         "08:20", "09:20", "10:20", "11:20", "12:20", "13:20", "14:20", "15:20", "16:20", "16:50",
     ],
-    "daily_scan_uk.yml": ["17:37"],
     "hourly_scan_us.yml": ["14:37", "15:37", "16:37", "17:37", "18:37", "19:37", "20:37", "21:20"],
-    "daily_scan_us.yml": ["21:37"],
 };
+
+/** "16:50" on the clock of a time zone. */
+const clockIn = (zone, date) => new Intl.DateTimeFormat("en-GB", {
+    timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+}).format(date);
 
 /** Workflow files to start at this moment. */
 export function dueScans(date) {
     const weekday = date.getUTCDay(); // 0 is Sunday
     if (weekday === 0 || weekday === 6) return [];
     const time = date.toISOString().slice(11, 16);
-    return Object.keys(SCHEDULE).filter(workflow => SCHEDULE[workflow].includes(time));
+    return [
+        ...Object.keys(DAILY).filter(name => clockIn(DAILY[name].zone, date) === DAILY[name].time),
+        ...Object.keys(HOURLY).filter(name => HOURLY[name].includes(time)),
+    ];
 }
 
 /** Ask GitHub to start one workflow. Throws when it does not accept. */
