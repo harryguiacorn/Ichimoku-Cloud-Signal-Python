@@ -9,6 +9,10 @@
     --masthead-line: rgba(255, 255, 255, .14);
     --brand-green: #2a9d8f;
     --brand-green-hover: #33b3a3;
+    /* Green for buttons with white text: 5.2:1 and 6.3:1 contrast, where the
+       brand green itself is 3.3:1 (WCAG AA needs 4.5:1). */
+    --button-green: #1f7a6f;
+    --button-green-hover: #1a6b61;
     --head: #fafbfc;
     --line-soft: #eef1f3;
     --hover: #f7fafb;
@@ -165,7 +169,7 @@ html[data-text="xl"] { font-size: 125%; }
 .masthead .subscribe-link {
     padding: 7px 14px;
     border-radius: 8px;
-    background: var(--brand-green);
+    background: var(--button-green);
     color: #fff;
     font-size: .84rem;
     font-weight: 600;
@@ -174,7 +178,7 @@ html[data-text="xl"] { font-size: 125%; }
 }
 
 .masthead .subscribe-link:hover,
-.masthead .subscribe-link:focus-visible { background: var(--brand-green-hover); }
+.masthead .subscribe-link:focus-visible { background: var(--button-green-hover); }
 
 /* The same links behind a button on narrow screens (built by site.js). */
 .masthead .nav-menu { display: none; }
