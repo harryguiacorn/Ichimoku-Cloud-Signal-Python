@@ -187,3 +187,55 @@ def test_gauge_components_point_at_symbols_the_scans_produce():
         market = by_slug[component["market"]]
         cloud = pd.read_csv(lab.csv_paths(market, REPO)["cloud"])
         assert component["symbol"] in set(cloud["Symbol"].astype(str).str.strip()), component
+
+
+def _hourly(*starts):
+    index = pd.DatetimeIndex(starts, tz="UTC", name="Datetime")
+    return pd.DataFrame({"Close": 1.0}, index=index)
+
+
+def test_a_holiday_scan_is_filed_under_the_last_session(tmp_path, monkeypatch):
+    monkeypatch.setattr(lab, "_LAST_BARS", {})
+    christmas = datetime(2026, 12, 25, 8, 30, tzinfo=UTC)
+    write_market_csvs(tmp_path, [10, 20, 40], [1, -2, 1])
+    lab.remember_last_bars({s: _hourly("2026-12-24 02:30") for s in ("AAA", "BBB", "CCC")})
+    lab.update_market("hang-seng", tmp_path, datetime(2026, 12, 24, 8, 30, tzinfo=UTC))
+    lab.update_market("hang-seng", tmp_path, christmas)
+
+    assert lab.read_history("hang-seng", tmp_path)["dates"] == ["2026-12-24"]
+
+    # A normal session has bars of its own day.
+    lab.remember_last_bars({s: _hourly("2026-12-28 01:30") for s in ("AAA", "BBB", "CCC")})
+    lab.update_market("hang-seng", tmp_path, datetime(2026, 12, 28, 8, 30, tzinfo=UTC))
+    assert lab.read_history("hang-seng", tmp_path)["dates"] == ["2026-12-24", "2026-12-28"]
+
+
+def test_one_odd_timestamp_does_not_decide_the_session(monkeypatch):
+    monkeypatch.setattr(lab, "_LAST_BARS", {})
+    frames = {f"S{i}": _hourly("2026-12-24 15:30") for i in range(9)}
+    lab.remember_last_bars({**frames, "ODD": _hourly("2026-12-25 15:30")})
+
+    assert lab.last_session([*frames, "ODD"]) == "2026-12-24"
+    assert lab.last_session(["UNKNOWN"]) is None
+
+
+def test_recorded_holidays_are_removed_but_days_outside_the_prices_stay():
+    history = lab.empty_history("x")
+    for i, date in enumerate(["2025-01-01", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30"]):
+        lab.put_entry(history, date, {"n": i})
+    prices = pd.DataFrame({"A": [1.0, 2.0]}, index=["2026-11-25", "2026-11-27"])
+
+    assert lab.drop_closed_days(history, prices) == 1
+
+    assert history["dates"] == ["2025-01-01", "2026-11-25", "2026-11-27", "2026-11-30"]
+    assert history["series"]["n"] == [0, 1, 3, 4]
+
+
+def test_kraken_history_moves_from_1m_to_15d(tmp_path):
+    for slug in ("kraken", "oanda"):
+        history = lab.empty_history(slug)
+        lab.put_entry(history, "2026-12-18", {"cloud.1M.bull": 40.0, "cloud.1D.bull": 50.0})
+        lab.write_history(history, tmp_path)
+
+    assert set(lab.read_history("kraken", tmp_path)["series"]) == {"cloud.15D.bull", "cloud.1D.bull"}
+    assert set(lab.read_history("oanda", tmp_path)["series"]) == {"cloud.1M.bull", "cloud.1D.bull"}

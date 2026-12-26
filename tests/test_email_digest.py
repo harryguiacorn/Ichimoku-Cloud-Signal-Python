@@ -195,3 +195,26 @@ def test_digest_schedules_one_tagged_kit_broadcast(tmp_path, monkeypatch):
     assert "A &amp; B" in payload["content"]
     assert "{{ unsubscribe_url }}" in payload["content"]
     assert model.broadcast_for_date("2026-10-08") == 123
+
+
+def test_only_upward_breakouts_in_a_weekly_uptrend_match(tmp_path):
+    # Counts are positive below the cloud too, so each side is told by direction.
+    for name, label, date in (("D", "1D", "2026-12-24"), ("W", "1W", "2026-12-21")):
+        direction, count = f"{label} Cloud Direction", f"{label} Cloud Count"
+        sides = {"UP-UP": (1, 1), "DOWN-UP": (-1, 1), "UP-DOWN": (1, -1), "DOWN-DOWN": (-1, -1)}
+        _write_csv(
+            tmp_path / f"SPX500-cloud-{name}.csv",
+            ["Date", "Symbol", "Name", "Close", direction, count],
+            [
+                {
+                    "Date": date, "Symbol": symbol, "Name": symbol, "Close": "10",
+                    direction: str(daily if name == "D" else weekly),
+                    count: "1" if name == "D" else "9",
+                }
+                for symbol, (daily, weekly) in sides.items()
+            ],
+        )
+
+    matches = EmailDigestController(None, tmp_path).find_matches()
+
+    assert [row["symbol"] for row in matches] == ["UP-UP"]

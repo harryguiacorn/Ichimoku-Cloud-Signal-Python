@@ -184,7 +184,7 @@ def _wrap_header_label(label: str, column_index: int, is_chikou: bool) -> str:
             "date",
         }:
             if parts[0].startswith(
-                ("1H", "4H", "1D", "1W", "1M", "3M", "6M", "1Y")
+                ("1H", "4H", "1D", "1W", "15D", "1M", "3M", "6M", "1Y")
             ):
                 return f"{parts[0]}<br>{' '.join(parts[1:])}"
             if parts[0].lower() in {

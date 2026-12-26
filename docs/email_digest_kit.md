@@ -1,7 +1,8 @@
 # Kit Digest Setup
 
-The scanner creates a Kit broadcast for stocks whose daily cloud count is 1 and
-weekly cloud count is greater than 0. Kit manages subscriber consent,
+The scanner creates a Kit broadcast for fresh breakouts: stocks that crossed
+above their daily cloud on the last bar (direction 1, count 1) while already
+above their weekly cloud (direction 1). Kit manages subscriber consent,
 unsubscription, and broadcast delivery. The scanner does not store subscriber
 email addresses.
 

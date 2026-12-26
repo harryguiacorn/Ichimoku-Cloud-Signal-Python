@@ -59,6 +59,12 @@ class EmailDigestController:
             return None
 
     def find_matches(self) -> list[dict[str, str]]:
+        """Fresh breakouts: the daily close crossed above the cloud on the last
+        bar while the weekly close is already above its cloud.
+
+        Counts are positive on both sides of the cloud, so the directions are
+        checked as well.
+        """
         matches: list[dict[str, str]] = []
         for daily_path in sorted(self.output_directory.glob("*-cloud-D.csv")):
             market = daily_path.name[: -len("-cloud-D.csv")]
@@ -72,13 +78,22 @@ class EmailDigestController:
                 row.get("Symbol", "").strip(): row
                 for row in self._read_csv(weekly_path)
                 if row.get("Symbol", "").strip()
+                and self._integer(row.get("1W Cloud Direction", "")) == 1
                 and (self._integer(row.get("1W Cloud Count", "")) or 0) > 0
             }
             for daily in self._read_csv(daily_path):
                 symbol = daily.get("Symbol", "").strip()
                 daily_count = self._integer(daily.get("1D Cloud Count", ""))
                 weekly = weekly_rows.get(symbol)
-                if not symbol or daily_count != 1 or weekly is None:
+                daily_direction = self._integer(
+                    daily.get("1D Cloud Direction", "")
+                )
+                if (
+                    not symbol
+                    or daily_direction != 1
+                    or daily_count != 1
+                    or weekly is None
+                ):
                     continue
                 matches.append(
                     {
@@ -115,8 +130,8 @@ class EmailDigestController:
             rows.append(f"<tr>{cells}</tr>")
 
         return (
-            "<h2>Stocks matching 1D Cloud Count = 1 and "
-            "1W Cloud Count &gt; 0</h2>"
+            "<h2>Stocks that just crossed above their daily cloud, "
+            "with the weekly trend already up</h2>"
             "<table><thead><tr><th>Market</th><th>Symbol</th><th>Name</th>"
             "<th>Close</th><th>1D direction/count</th>"
             "<th>1W direction/count</th></tr></thead><tbody>"
@@ -150,7 +165,7 @@ class EmailDigestController:
         payload = {
             "subject": f"Cloud Signal stock digest - {digest_date}",
             "preview_text": (
-                "Stocks matching 1D Cloud Count = 1 and 1W Cloud Count > 0"
+                "Fresh breakouts above the daily cloud, weekly trend up"
             ),
             "description": f"Cloud Signal stock digest for {digest_date}",
             "content": self._format_digest_html(matches),
