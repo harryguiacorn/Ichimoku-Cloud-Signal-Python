@@ -6,7 +6,7 @@ from cloud_signal.mvc.core._timeframe_merger import (
     merge_timeframe_tables,
     read_timeframe_table,
 )
-from cloud_signal.mvc.html_creator import TableGenerator
+from cloud_signal.mvc.html_creator import TableGenerator, chikou_detail_columns
 
 
 class Model:
@@ -48,15 +48,13 @@ class Model:
             merged["Chikou Score Sum"] = 0
         os.makedirs(os.path.dirname(self.output_path), exist_ok=True)
         merged.to_csv(self.output_path, index=False)
-        html = TableGenerator(self.output_path).generate_html_table(
-            self.title,
-            hidden_columns=[
-                direction for direction, _count in self.direction_count_names
-            ],
+        # One generator for both calls: it carries the hidden columns over to
+        # the site page that save_html_table() writes.
+        generator = TableGenerator(self.output_path)
+        html = generator.generate_html_table(
+            self.title, hidden_columns=chikou_detail_columns(merged.columns)
         )
-        TableGenerator(self.output_path).save_html_table(
-            html, self.output_path + ".html"
-        )
+        generator.save_html_table(html, self.output_path + ".html")
 
 
 class Control:

@@ -19,15 +19,20 @@ Previously the total score was a fixed mix of scans. Now you choose the mix:
 - On the Combined Scan page you can change the mix at any time. The **Combined Score Sum** is recalculated straight away and the table re-sorts by it.
 - Each scan shows its Score Sum. Press **+** in a scan's header to show its 1H, 1D, 1W and 1M scores, or use **Show all timeframes** / **Hide all timeframes**.
 - Every column can be sorted and filtered, e.g. `>100`, `0+` or `50-200` (see **Filter guide**).
+- Sorting and filters are kept in the address, on this page and on every scan page. **Copy link** shares the view and **Download CSV** saves the rows it shows.
 
 ![Combined Scan with Cloud, TK Cross and Chikou](docs/screenshots/combined-scan.png)
 
 ![Combined Scan with the Cloud timeframes expanded](docs/screenshots/combined-scan-timeframes.png)
 
+### Find setups on the Screener page
+- Search every market by symbol or name, or start from a preset: fresh breakouts, fresh breakdowns, all timeframes bullish or bearish, or a pullback in an uptrend.
+- Each result links to that symbol in its market's Cloud Scan.
+
 ### A cleaner, more consistent look
 - **Home page:** a short intro, a one-line explanation of each scan, and compact tables of Markets, Sectors and Major ETFs with a link to every scan.
-- **Scan pages:** the same header as the home page, with the symbol count and last update time under the title. Scores are tinted green or red, and the page is centred.
-- **Phones:** tables scroll sideways inside their box. The market name stays in view on the home page, and the Symbol column does on the Combined Scan.
+- **Scan pages:** the same header as the home page, with the symbol count and last update time under the title. Scores are tinted blue (bullish) or red (bearish), like the charts, and the page is centred.
+- **Phones:** tables scroll sideways inside their box. The star and symbol stay in view on every scan page, with the Score Sum right next to them.
 
 ![Home page](docs/screenshots/home.png)
 

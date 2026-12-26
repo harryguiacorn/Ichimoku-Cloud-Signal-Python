@@ -104,13 +104,8 @@ def test_chikou_aggregator_and_merger_write_csv_and_html(tmp_path):
     assert tabulator_html.exists()
     tabulator_source = tabulator_html.read_text(encoding="utf-8")
     assert "tabulator-tables@6.3.1" in tabulator_source
-    assert '"headerFilter": "input"' in tabulator_source
-    assert "responsiveLayout: false" in tabulator_source
-    assert "textHeaderFilter" in tabulator_source
-    assert (
-        '.includes(String(headerValue ?? "").trim().toLowerCase())'
-        in tabulator_source
-    )
+    assert '<script src="../../assets/scan-table.js"></script>' in tabulator_source
+    assert "ScanTable.page({" in tabulator_source
     assert "<title>Test Chikou Scan</title>" in tabulator_source
     assert '"title": "1D<br>Direction"' in tabulator_source
     assert '"title": "1D<br>Count"' in tabulator_source
@@ -157,7 +152,15 @@ def test_chikou_aggregator_and_merger_write_csv_and_html(tmp_path):
     html = (output_path / "merged.csv.html").read_text(encoding="utf-8")
     assert "1D Chikou Direction" not in html
     assert "1D<br>Count" in html
-    assert "1D<br>State" in html
+    # The signed count says it all: no Direction or State on the merged pages.
+    site_page = (output_path / "merged.csv.tabulator.html").read_text(encoding="utf-8")
+    for source in (html, site_page):
+        assert "1D<br>Count" in source
+        assert "1D<br>Direction" not in source
+        assert "1D<br>State" not in source
+        assert "above chikou" not in source
+    # The CSV keeps them.
+    assert {"1D Chikou Direction", "1D Chikou State"} <= set(pd.read_csv(merged_csv).columns)
     assert "Score<br>Sum" in html
     assert "<th>1D<br>Chikou" not in html
     assert '<a href="../../index.html">Home</a>' in html
@@ -273,41 +276,18 @@ def test_scan_html_styles_wrap_headers_and_highlight_numeric_values(tmp_path):
     tabulator_html = TableGenerator(
         str(csv_path)
     ).generate_tabulator_html_table("Cloud Test")
-    assert "if (field.includes('close')) return;" in tabulator_html
     assert '"title": "Total<br>Score Sum"' in tabulator_html
     assert "data-search-help-dialog" in tabulator_html
-    assert "event.target !== searchHelpDialog" in tabulator_html
-    assert "event.clientY > bounds.bottom" in tabulator_html
     assert (
         "<code>0-3</code> matches values from 0 through 3, inclusive"
-        in tabulator_html
-    )
-    assert "const numericHeaderFilter" in tabulator_html
-    assert "value >= lowerBound && value <= upperBound" in tabulator_html
-    assert "closeColumn.formatter = cell =>" in tabulator_html
-    assert (
-        "if (Math.abs(value) >= 100) return value.toFixed(2);"
         in tabulator_html
     )
     assert '"Close":7.7049999237' in tabulator_html
     assert (
         tabulator_html.index('"field": "Name"')
-        < tabulator_html.index('"field": "Close"')
-        < tabulator_html.index('"field": "Cloud Score"')
+        < tabulator_html.index('"field": "Close", "sorter": "number"')
+        < tabulator_html.index('"field": "Cloud Score", "sorter": "number"')
     )
-    assert "textHeaderFilter" in tabulator_html
-    assert (
-        '.includes(String(headerValue ?? "").trim().toLowerCase())'
-        in tabulator_html
-    )
-    assert "value > threshold" in tabulator_html
-    assert (
-        'suffix === "+" ? value > threshold : value < threshold'
-        in tabulator_html
-    )
-    assert 'case ">=": return value >= threshold;' in tabulator_html
-    assert 'case "=":' not in tabulator_html
-    assert 'column.sorter === "number"' in tabulator_html
     assert ".highlight-positive" in css_text
     assert ".highlight-negative" in css_text
     assert (
@@ -350,15 +330,13 @@ def test_spdr_sector_symbols_link_to_matching_cloud_and_chikou_scans(tmp_path):
         in cloud_html
     )
     assert "AAPL</a>" not in cloud_html
-    assert 'const spdrSectorPageScan = "cloud";' in cloud_tabulator_html
-    assert "../${symbol.toLowerCase()}/${spdrSectorPageScan}${location.protocol" in cloud_tabulator_html
+    assert 'sectorScan: "cloud"' in cloud_tabulator_html
 
     assert (
         '<a href="SPDR_ETF-XLV-chikou-merged.csv.html">XLV</a>'
         in chikou_html
     )
-    assert 'const spdrSectorPageScan = "chikou";' in chikou_tabulator_html
-    assert "../${symbol.toLowerCase()}/${spdrSectorPageScan}${location.protocol" in chikou_tabulator_html
+    assert 'sectorScan: "chikou"' in chikou_tabulator_html
 
 
 def test_cloud_scan_excludes_tkx_and_tk_cross_scan_gets_own_page(tmp_path):
@@ -408,7 +386,7 @@ def test_cloud_scan_excludes_tkx_and_tk_cross_scan_gets_own_page(tmp_path):
         encoding="utf-8"
     )
     assert "<title>SPDR ETFs TK Cross Scan</title>" in tk_page
-    assert 'const spdrSectorPageScan = "tk-cross";' in tk_page
+    assert 'sectorScan: "tk-cross"' in tk_page
     assert "Cloud Score" not in tk_page
     assert (tmp_path / "SPDR_ETFS-tk-cross-merged.csv.html").exists()
 

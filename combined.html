@@ -55,7 +55,7 @@
         <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
         <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
       </ul>
-      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case; <code>=AAPL</code> matches the whole value.</p>
       <form method="dialog"><button type="submit" class="button">Close</button></form>
     </dialog>
     <p class="combine-status" id="combine-status" hidden></p>
@@ -63,6 +63,8 @@
   </main>
   <script src="assets/watchlist.js"></script>
   <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
+  <script src="assets/scan-data.js"></script>
+  <script src="assets/scan-table.js"></script>
   <script>
     const SCANS = {
       cloud: { label: "Cloud", param: "cloud", file: stem => `output/sum/${stem}-sum-cloud-tkx-merged.csv`, tfPattern: /^(\w+) Cloud Score$/, sum: "Cloud Score Sum" },
@@ -79,9 +81,12 @@
     let marketName = params.get("name") || stems.cloud || "";
     let selected = (params.get("scans") || "cloud,tk").split(",").filter(key => key in SCANS);
     selected = SCAN_ORDER.filter(key => selected.includes(key));
-    const expanded = new Set();
+    // Open the timeframes of a scan that a shared link sorts or filters by.
+    const expanded = new Set(SCAN_ORDER.filter(key => [...params].some(([name, value]) =>
+      [name.replace(/^f\./, ""), name === "sort" ? value : ""].some(text =>
+        text.startsWith(`${key}_`) && !text.startsWith(`${key}_sum`)))));
     const fetchOnce = Site.fetchCache();
-    let table = null;
+    let view = null;     // the table, from ScanTable.create()
 
     const statusElement = document.getElementById("combine-status");
     const showStatus = message => {
@@ -109,82 +114,9 @@
       } catch (error) { /* falls through to "No market chosen" */ }
     };
 
-    const parseCsv = text => {
-      const rows = [];
-      let row = [], field = "", quoted = false;
-      for (let i = 0; i < text.length; i++) {
-        const char = text[i];
-        if (quoted) {
-          if (char === '"' && text[i + 1] === '"') { field += '"'; i++; }
-          else if (char === '"') quoted = false;
-          else field += char;
-        } else if (char === '"') quoted = true;
-        else if (char === ",") { row.push(field); field = ""; }
-        else if (char === "\n" || char === "\r") {
-          if (char === "\r" && text[i + 1] === "\n") i++;
-          row.push(field); rows.push(row); row = []; field = "";
-        } else field += char;
-      }
-      if (field || row.length) { row.push(field); rows.push(row); }
-      const [header = [], ...body] = rows.filter(r => r.some(cell => cell !== ""));
-      return {
-        columns: header,
-        records: body.map(values => Object.fromEntries(header.map((name, index) => {
-          const raw = (values[index] ?? "").trim();
-          const number = raw === "" ? NaN : Number(raw);
-          return [name, raw === "" ? null : (Number.isFinite(number) ? number : raw)];
-        })))
-      };
-    };
+    const loadCsv = path => fetchOnce(path, response => response.text().then(ScanData.parseCsv), { cache: "no-cache" });
 
-    const loadCsv = path => fetchOnce(path, response => response.text().then(parseCsv), { cache: "no-cache" });
-
-    const textHeaderFilter = (headerValue, rowValue) =>
-      String(rowValue ?? "").toLowerCase().includes(String(headerValue ?? "").trim().toLowerCase());
-    const numericHeaderFilter = (headerValue, rowValue) => {
-      const query = String(headerValue ?? "").trim();
-      const value = Number(String(rowValue ?? "").replace(/,/g, ""));
-      if (!query) return true;
-      if (rowValue === null || rowValue === "" || !Number.isFinite(value)) return false;
-      const rangeMatch = query.match(/^([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *- *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+))$/);
-      if (rangeMatch) return value >= Number(rangeMatch[1]) && value <= Number(rangeMatch[2]);
-      const match = query.match(/^(>=|<=|>|<|=)? *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *([+-]?)$/);
-      if (!match) return false;
-      const [, operator, thresholdText, suffix] = match;
-      const threshold = Number(thresholdText);
-      if (suffix) {
-        if (operator) return false;
-        return suffix === "+" ? value > threshold : value < threshold;
-      }
-      switch (operator || "=") {
-        case ">": return value > threshold;
-        case ">=": return value >= threshold;
-        case "<": return value < threshold;
-        case "<=": return value <= threshold;
-        default: return value === threshold;
-      }
-    };
-
-    const scoreFormatter = cell => {
-      const value = cell.getValue();
-      const element = cell.getElement();
-      element.classList.remove("highlight-positive", "highlight-negative", "highlight-neutral");
-      if (typeof value !== "number") return document.createTextNode(value ?? "");
-      element.classList.add(value > 0 ? "highlight-positive" : value < 0 ? "highlight-negative" : "highlight-neutral");
-      return value;
-    };
-    const closeFormatter = cell => {
-      const value = cell.getValue();
-      if (typeof value !== "number") return document.createTextNode(value ?? "");
-      if (!Number.isFinite(value) || Number(value.toFixed(2)) === value) return value;
-      if (Math.abs(value) >= 100) return value.toFixed(2);
-      return Number(value.toPrecision(5));
-    };
-
-    const numberColumn = (title, field, extra = {}) => ({
-      title, field, sorter: "number", hozAlign: "right", headerFilter: "input",
-      headerFilterFunc: numericHeaderFilter, formatter: scoreFormatter, minWidth: 70, ...extra
-    });
+    const { textColumn, numberColumn, closeFormatter } = ScanTable;
 
     const buildTable = async () => {
       showStatus("");
@@ -194,7 +126,7 @@
       }
       if (selected.length === 0) {
         showStatus("Choose at least one scan to combine.");
-        if (table) { table.destroy(); table = null; }
+        if (view) { view.destroy(); view = null; }
         return;
       }
 
@@ -227,14 +159,14 @@
           timeframeColumns.forEach(({ name, match }) => { row[`${key}_${match[1]}`] = record[name]; });
           row[`${key}_sum`] = record[scan.sum];
         });
-        groups.push({
+        groups.push(() => ({
           title: `${scan.label} <button type="button" class="tf-toggle" data-scan="${key}" aria-expanded="${expanded.has(key)}" title="Show or hide ${scan.label} 1H–1M columns">${expanded.has(key) ? "−" : "+"}</button>`,
           headerHozAlign: "center",
           columns: [
-            ...timeframeColumns.map(({ match }) => numberColumn(match[1], `${key}_${match[1]}`, { visible: expanded.has(key) })),
-            numberColumn("Score Sum", `${key}_sum`, { minWidth: 90 })
+            ...timeframeColumns.map(({ match }) => numberColumn(match[1], `${key}_${match[1]}`, { visible: expanded.has(key), minWidth: 70, titleDownload: `${match[1]} ${scan.label}` })),
+            numberColumn("Score Sum", `${key}_sum`, { minWidth: 90, titleDownload: scan.sum })
           ]
-        });
+        }));
       });
 
       const data = [...rowsBySymbol.values()].map(row => {
@@ -243,35 +175,29 @@
         return row;
       });
 
-      const columns = [
-        // Frozen like Symbol, so the star stays next to it when scrolling sideways.
-        ...(window.Watchlist ? [Watchlist.starColumn({ frozen: true })] : []),
-        { title: "Symbol", field: "Symbol", frozen: true, headerFilter: "input", headerFilterFunc: textHeaderFilter, minWidth: 90 },
-        { title: "Name", field: "Name", headerFilter: "input", headerFilterFunc: textHeaderFilter, minWidth: 160, formatter: "plaintext" },
-        { title: "Close", field: "Close", sorter: "number", hozAlign: "right", headerFilter: "input", headerFilterFunc: numericHeaderFilter, formatter: closeFormatter, minWidth: 80 },
-        ...groups,
-        numberColumn(selected.length > 1 ? "Combined<br>Score Sum" : "Score Sum", COMBINED_FIELD, { cssClass: "combined-cell", minWidth: 110 })
+      const columns = () => [
+        textColumn("Symbol", "Symbol", { minWidth: 90 }),
+        textColumn("Name", "Name", { minWidth: 160 }),
+        numberColumn("Close", "Close", { formatter: closeFormatter, minWidth: 80 }),
+        ...groups.map(group => group()),
+        numberColumn(selected.length > 1 ? "Combined<br>Score Sum" : "Score Sum", COMBINED_FIELD,
+          { cssClass: "combined-cell", minWidth: 90, titleDownload: "Combined Score Sum" })
       ];
 
       document.getElementById("page-meta").textContent = `${data.length.toLocaleString()} symbol${data.length === 1 ? "" : "s"}`;
-      if (table) table.destroy();
-      table = new Tabulator("#combinedTable", {
+      if (view) view.destroy();
+      view = ScanTable.create({
+        element: "#combinedTable",
         data,
         columns,
-        layout: "fitDataTable",
-        responsiveLayout: false,
-        pagination: true,
-        paginationSize: 50,
-        paginationSizeSelector: [25, 50, 100, true],
-        initialSort: [{ column: COMBINED_FIELD, dir: "desc" }],
-        placeholder: "No matching rows"
+        defaultSort: { column: COMBINED_FIELD, dir: "desc" }
       });
     };
 
     const setExpanded = (key, isExpanded) => {
       if (isExpanded) expanded.add(key); else expanded.delete(key);
-      if (!table) return;
-      table.getColumns(true).forEach(group => {
+      if (!view) return;
+      view.table.getColumns(true).forEach(group => {
         const definition = group.getDefinition();
         if (!definition.columns) return;
         group.getSubColumns().forEach(column => {
@@ -300,20 +226,13 @@
     controls.querySelectorAll('input[name="scan"]').forEach(input => { input.checked = selected.includes(input.value); });
     controls.addEventListener("change", () => {
       selected = [...controls.querySelectorAll('input[name="scan"]:checked')].map(input => input.value);
-      params.set("scans", selected.join(","));
-      history.replaceState(null, "", `${location.pathname}?${params}`);
+      const next = new URLSearchParams(location.search);
+      next.set("scans", selected.join(","));
+      history.replaceState(null, "", `${location.pathname}?${next}`);
       buildTable();
     });
 
-    const searchHelpDialog = document.querySelector("[data-search-help-dialog]");
-    document.querySelector("[data-search-help-open]").addEventListener("click", () => searchHelpDialog.showModal());
-    searchHelpDialog.addEventListener("click", event => {
-      if (event.target !== searchHelpDialog) return;
-      const bounds = searchHelpDialog.getBoundingClientRect();
-      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
-        searchHelpDialog.close();
-      }
-    });
+    ScanTable.wireFilterGuide();
 
     loadMarket().then(() => { setTitle(); buildTable(); });
   </script>
