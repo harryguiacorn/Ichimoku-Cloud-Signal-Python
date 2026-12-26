@@ -3,7 +3,7 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import worker, { DAILY, HOURLY, dueScans } from "../../scan-clock/worker.mjs";
+import worker, { DAILY, HOURLY, SATURDAY, dueScans } from "../../scan-clock/worker.mjs";
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const workflowPath = name => `.github/workflows/${name}`;
@@ -72,28 +72,37 @@ test("daily scans start when the cron-job.org jobs did, in winter and summer", (
 });
 
 test("every scheduled workflow exists and can be started by request", () => {
-    for (const name of [...Object.keys(DAILY), ...Object.keys(HOURLY)]) {
+    for (const name of [...Object.keys(DAILY), ...Object.keys(HOURLY), ...Object.keys(SATURDAY)]) {
         assert.ok(existsSync(new URL(`../../${workflowPath(name)}`, import.meta.url)), name);
         assert.match(read(workflowPath(name)), /^ {2}workflow_dispatch:/m, name);
     }
 });
 
 test("the cron trigger fires at every scheduled time, on weekdays", () => {
-    const [cron, ...others] = config.triggers.crons;
+    const [cron, saturday, ...others] = config.triggers.crons;
+    assert.equal(saturday, "0 5 * * SAT");
     assert.deepEqual(others, []);
     assert.ok(cron.endsWith(" * * MON-FRI"));
     const fires = new Set(cronTimes(cron));
     for (const time of Object.values(HOURLY).flat()) assert.ok(fires.has(time), time);
 });
 
-test("a weekday starts 24 hourly and 3 daily scans, a weekend none", () => {
+test("a weekday starts 24 hourly and 3 daily scans, a Sunday none", () => {
     const times = cronTimes(config.triggers.crons[0]);
     const count = day => times.flatMap(time => dueScans(at(time, day)));
     const started = count(MONDAY);
     assert.equal(started.filter(name => name.startsWith("hourly")).length, 24);
     assert.equal(started.filter(name => name.startsWith("daily")).length, 3);
-    assert.deepEqual(count("2027-01-02"), []);
     assert.deepEqual(count("2027-01-03"), []);
+});
+
+test("Saturday starts the full refresh once, at its workflow's own time", () => {
+    const times = config.triggers.crons.flatMap(cronTimes);
+    const started = times.filter(time => dueScans(at(time, "2027-01-02")).length > 0);
+    assert.deepEqual(started, githubTimes("full_refresh.yml"));
+    assert.deepEqual(dueScans(at("05:00", "2027-01-02")), ["full_refresh.yml"]);
+    assert.deepEqual(dueScans(at("05:00")), []);
+    assert.deepEqual(dueScans(at("05:00", "2027-01-03")), []);
 });
 
 test("it is deployed as a dry run without a public address", () => {

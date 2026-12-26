@@ -6,8 +6,8 @@ const REPO = "harryguiacorn/Ichimoku-Cloud-Signal-Python";
 const BRANCH = "master";
 const TIMEOUT_MS = 20_000;
 
-// Every start time below must be one at which the cron trigger in wrangler.jsonc
-// fires (minute 15, 20, 30, 37 or 50). All run Monday to Friday.
+// Every start time below must be one at which a cron trigger in wrangler.jsonc
+// fires. Daily and hourly scans run Monday to Friday.
 
 // Daily scans: workflow file -> start time on the market's own clock, so they move
 // with summer time. The same times as the cron-job.org jobs that they replace.
@@ -31,6 +31,11 @@ export const HOURLY = {
     "hourly_scan_us.yml": ["14:37", "15:37", "16:37", "17:37", "18:37", "19:37", "20:37", "21:20"],
 };
 
+// Saturday: workflow file -> start time, UTC. Every market but crypto is closed.
+export const SATURDAY = {
+    "full_refresh.yml": "05:00",
+};
+
 /** "16:50" on the clock of a time zone. */
 const clockIn = (zone, date) => new Intl.DateTimeFormat("en-GB", {
     timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
@@ -39,8 +44,9 @@ const clockIn = (zone, date) => new Intl.DateTimeFormat("en-GB", {
 /** Workflow files to start at this moment. */
 export function dueScans(date) {
     const weekday = date.getUTCDay(); // 0 is Sunday
-    if (weekday === 0 || weekday === 6) return [];
     const time = date.toISOString().slice(11, 16);
+    if (weekday === 0) return [];
+    if (weekday === 6) return Object.keys(SATURDAY).filter(name => SATURDAY[name] === time);
     return [
         ...Object.keys(DAILY).filter(name => clockIn(DAILY[name].zone, date) === DAILY[name].time),
         ...Object.keys(HOURLY).filter(name => HOURLY[name].includes(time)),
