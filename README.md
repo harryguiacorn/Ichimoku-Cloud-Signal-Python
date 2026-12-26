@@ -15,7 +15,7 @@ A redesign of the whole web app, and a new **Combined Scan** that lets you choos
 ### Combined Scan: build your own total score
 Previously the total score was a fixed mix of scans. Now you choose the mix:
 
-- Tick any two or more of **Cloud**, **TK Cross** and **Chikou** on the home page, then open a market's Combined Scan. Your choice is remembered next time.
+- Tick any two or more of **Cloud**, **TK Cross** and **Chikou** on the [Screener page](https://ichimoku-cloud-signal-python.pages.dev/screener), then open a market's Combined Scan. Your choice is remembered next time.
 - On the Combined Scan page you can change the mix at any time. The **Combined Score Sum** is recalculated straight away and the table re-sorts by it.
 - Each scan shows its Score Sum. Press **+** in a scan's header to show its 1H, 1D, 1W and 1M scores, or use **Show all timeframes** / **Hide all timeframes**.
 - Every column can be sorted and filtered, e.g. `>100`, `0+` or `50-200` (see **Filter guide**).
@@ -30,7 +30,8 @@ Previously the total score was a fixed mix of scans. Now you choose the mix:
 - Each result links to that symbol in its market's Cloud Scan.
 
 ### A cleaner, more consistent look
-- **Home page:** a short intro, a one-line explanation of each scan, and compact tables of Markets, Sectors and Major ETFs with a link to every scan.
+- **Home page:** a short intro with a live S&P 500 summary: how many stocks are above their daily cloud, and the latest fresh breakouts.
+- **Screener page:** compact tables of Markets, Sectors and Major ETFs with a link to every scan, and a short explanation of each scan.
 - **Scan pages:** the same header as the home page, with the symbol count and last update time under the title. Scores are tinted blue (bullish) or red (bearish), like the charts, and the page is centred.
 - **Phones:** tables scroll sideways inside their box. The star and symbol stay in view on every scan page, with the Score Sum right next to them.
 
