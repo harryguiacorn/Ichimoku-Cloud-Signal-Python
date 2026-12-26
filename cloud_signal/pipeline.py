@@ -455,7 +455,7 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
         )
     if shared_bars_dir() is not None:
         _publish_bars(spec, timeframe, symbols, frames, yahoo_model, fetched_at, processed)
-    _aggregate(spec, timeframe, date_column == "Datetime")
+    _aggregate(spec, timeframe, date_column == "Datetime", list(recent))
     write_recent_cloud(spec, timeframe, recent, fetched_at)
     store_tables(spec, timeframe, keys)
     return TimeframeResult(
@@ -492,7 +492,14 @@ def _publish_bars(spec, timeframe, symbols, frames, yahoo_model, scan_started, p
         logger.exception("%s %s: could not write the shared bars", spec.name, timeframe.label)
 
 
-def _aggregate(spec: MarketSpec, timeframe: Timeframe, use_datetime: bool):
+def _aggregate(
+    spec: MarketSpec, timeframe: Timeframe, use_datetime: bool, symbols: list[str]
+):
+    """Write the timeframe's tables for the ``symbols`` processed in this run.
+
+    The latest-signal store in the data folder outlives a run, so it can still
+    hold old rows of symbols that have since stopped trading.
+    """
     data_path = spec.data_path(timeframe)
     for module, kind, prefix in (
         (cloud_aggregator, "cloud", spec.file_prefix),
@@ -506,6 +513,7 @@ def _aggregate(spec: MarketSpec, timeframe: Timeframe, use_datetime: bool):
                 f"{prefix}-{kind}-{timeframe.suffix}",
                 timeframe.label,
                 use_datetime,
+                symbols,
             )
         ).main()
     chikou_aggregator.Control(
@@ -516,6 +524,7 @@ def _aggregate(spec: MarketSpec, timeframe: Timeframe, use_datetime: bool):
             f"{spec.chikou_name}-chikou-{timeframe.suffix}",
             timeframe.label,
             spec.chikou_title,
+            symbols,
         )
     ).main()
 

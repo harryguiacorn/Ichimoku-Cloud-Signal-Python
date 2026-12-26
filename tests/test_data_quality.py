@@ -86,6 +86,39 @@ def test_run_timeframe_counts_only_symbols_with_bars(monkeypatch, tmp_path):
     assert result.coverage == pytest.approx(0.4)
 
 
+def test_symbols_left_out_of_a_scan_do_not_return_from_an_earlier_one(monkeypatch, tmp_path):
+    # Locally the latest-signal store in the data folder outlives a run.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("CLOUD_SIGNAL_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.delenv("CLOUD_SIGNAL_SHARED_BARS_DIR", raising=False)
+    (tmp_path / "list.csv").write_text("symbol,name\nAA/A,A\nBBB,B\nOLD,Old\nGONE,Gone\nBAD,Bad\n")
+    spec = pipeline._build_spec({
+        "name": "Test", "provider": "kraken", "asset_list": "list.csv", "data_dir": "d",
+        "file_prefix": "Test", "cloud_title": "t", "chikou_title": "t", "timeframes": ["d"],
+    })
+
+    def daily(end):
+        index = pd.date_range(end=end, periods=120, freq="D", name="Datetime")
+        close = pd.Series(range(100, 220), index=index, dtype=float)
+        return pd.DataFrame({"Open": close, "High": close + 1, "Low": close - 1, "Close": close})
+
+    today = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
+    frames = {symbol: daily(today) for symbol in ("AAA", "BBB", "OLD", "GONE", "BAD")}
+    monkeypatch.setitem(pipeline.FETCHERS, "kraken", lambda *args: frames)
+
+    def scanned():
+        pipeline.run_timeframe(spec, spec.timeframes[0])
+        return [set(pd.read_csv(path)["Symbol"]) for path in pipeline.table_paths(spec, spec.timeframes[0])]
+
+    assert scanned() == [{"AAA", "BBB", "OLD", "GONE", "BAD"}] * 3
+
+    frames["OLD"] = daily(today - pd.Timedelta(days=60))  # stopped trading
+    frames["BAD"] = frames["BAD"].drop(columns="High")    # cannot be processed
+    del frames["GONE"]                                    # no longer offered
+
+    assert scanned() == [{"AAA", "BBB"}] * 3
+
+
 def test_run_status_lists_missing_and_stale_symbols():
     result = SimpleNamespace(
         timeframe=SimpleNamespace(label="1D"), symbols=5, processed=2,

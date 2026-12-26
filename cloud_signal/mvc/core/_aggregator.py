@@ -12,10 +12,11 @@ from cloud_signal.mvc.core._csv_utils import read_latest_signal_data
 logger = logging.getLogger(__name__)
 
 
-def read_asset_list(path, column="symbol") -> pd.DataFrame:
+def read_asset_list(path, column="symbol", only=None) -> pd.DataFrame:
     """Asset list with clean symbols: no blanks, NaNs, slashes or repeats.
 
     A repeated symbol would otherwise be multiplied by every timeframe merge.
+    ``only`` limits the list to these (slash-free) symbols.
     """
     assets = pd.read_csv(path).dropna(subset=[column])
     assets[column] = (
@@ -27,6 +28,8 @@ def read_asset_list(path, column="symbol") -> pd.DataFrame:
     valid = assets[column].ne("") & ~assets[column].str.lower().str.startswith(
         "nan"
     )
+    if only is not None:
+        valid &= assets[column].isin(list(only))
     return assets[valid].drop_duplicates(subset=[column])
 
 
@@ -46,13 +49,16 @@ class LatestSignalAggregatorModel:
         assetClassName="",
         csvColumnPrefix="",
         use_datetime_format=False,
+        symbols=None,
     ):
+        """symbols: those scanned in this run; None takes every stored signal."""
         self.csvPath = csvPath
         self.assetListPath = assetListPath
         self.outputPath = outputPath
         self.assetClassName = assetClassName
         self.csvColumnPrefix = csvColumnPrefix
         self.use_datetime_format = use_datetime_format
+        self.symbols = symbols
         self.resultList = None
         self.resultDataFrame = None
 
@@ -74,7 +80,7 @@ class LatestSignalAggregatorModel:
         ]
 
     def getData(self) -> list[list]:
-        assets = read_asset_list(self.assetListPath)
+        assets = read_asset_list(self.assetListPath, only=self.symbols)
         names = dict(zip(assets["symbol"], assets["name"]))
         latest_by_symbol = read_latest_signal_data(
             assets["symbol"].tolist(), self.csvPath, self.file_suffix, self.signal
