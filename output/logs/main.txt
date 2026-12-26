@@ -1,824 +1,823 @@
-2026-12-26 00:31:27,100 INFO __main__: Starting runner for Russell1000
-2026-12-26 00:31:27,101 INFO cloud_signal.pipeline: Russell1000 1D: reusing the last tables (3.2 hours old)
-2026-12-26 00:31:27,110 INFO cloud_signal.pipeline: Russell1000 1W: reusing the last tables (3.2 hours old)
-2026-12-26 00:31:27,114 INFO cloud_signal.pipeline: Russell1000 1M: reusing the last tables (3.1 hours old)
-2026-12-26 00:31:30,614 INFO yfinance: Failed to create TzCache, reason: Error creating TzCache folder: '/home/runner/.cache/py-yfinance' reason: [Errno 17] File exists: '/home/runner/.cache/py-yfinance'. TzCache will not be used. Tip: You can direct cache to use a different location with 'set_tz_cache_location(mylocation)'
-2026-12-26 00:32:49,756 WARNING cloud_signal.pipeline: 1H: IRDM last traded 2026-12-16; left out as stale
-2026-12-26 00:32:49,756 WARNING cloud_signal.pipeline: 1H: KVUE last traded 2026-10-30; left out as stale
-2026-12-26 00:32:49,756 WARNING cloud_signal.pipeline: 1H: LBRDA last traded 2026-08-19; left out as stale
-2026-12-26 00:32:49,756 WARNING cloud_signal.pipeline: 1H: LBRDK last traded 2026-08-19; left out as stale
-2026-12-26 00:32:49,756 WARNING cloud_signal.pipeline: 1H: MKTX last traded 2026-12-17; left out as stale
-2026-12-26 00:32:49,756 WARNING cloud_signal.pipeline: 1H: OGN last traded 2026-12-10; left out as stale
-2026-12-26 00:32:49,756 WARNING cloud_signal.pipeline: 1H: QRVO last traded 2026-10-02; left out as stale
-2026-12-26 00:32:49,756 WARNING cloud_signal.pipeline: 1H: WBS last traded 2026-08-19; left out as stale
-2026-12-26 00:33:01,177 INFO cloud_signal.pipeline: Russell1000 1H: processed 1016 of 1024 symbols
-2026-12-26 00:33:01,177 WARNING cloud_signal.pipeline: Russell1000 1H: no data for none; stale IRDM, KVUE, LBRDA, LBRDK, MKTX, OGN, QRVO, WBS
-2026-12-26 00:33:05,658 INFO cloud_signal.shared_bars: Russell1000 1H: 1750185 shared bars of 1016 symbols (35.7 MB)
-2026-12-26 00:33:05,676 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/russell1000/1h/
-2026-12-26 00:33:05,821 INFO cloud_signal.mvc.core._aggregator: Aggregator Russell1000-cloud-1H.csv written (1016 symbols)
-2026-12-26 00:33:05,822 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/russell1000/1h/
-2026-12-26 00:33:05,950 INFO cloud_signal.mvc.core._aggregator: Aggregator Russell1000-tkx-1H.csv written (1016 symbols)
-2026-12-26 00:33:06,120 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:06,145 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:06
-2026-12-26 00:33:06,145 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:06,146 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Russell1000-chikou-1H.csv.html
-2026-12-26 00:33:06,146 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:06,148 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Russell1000-chikou-1H.csv.tabulator.html
-2026-12-26 00:33:07,400 INFO cloud_signal.pipeline: Russell1000 1H scan finished in 100.28 seconds
-2026-12-26 00:33:07,411 WARNING cloud_signal.mvc.core._timeframe_merger: Cloud merge left out symbols missing on some timeframe: BEPC, IRDM, KVUE, MKTX, OGN, QRVO
-2026-12-26 00:33:07,411 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 1015 rows
-2026-12-26 00:33:07,415 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Russell1000-cloud-merged.csv
-2026-12-26 00:33:07,424 WARNING cloud_signal.mvc.core._timeframe_merger: TKx merge left out symbols missing on some timeframe: BEPC, IRDM, KVUE, MKTX, OGN, QRVO
-2026-12-26 00:33:07,424 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 1015 rows
-2026-12-26 00:33:07,427 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Russell1000-tkx-merged.csv
-2026-12-26 00:33:07,427 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-26 01:06:10,238 INFO __main__: Starting runner for Russell1000
+2026-12-26 01:06:10,240 INFO cloud_signal.pipeline: Russell1000 1D: reusing the last tables (3.8 hours old)
+2026-12-26 01:06:10,250 INFO cloud_signal.pipeline: Russell1000 1W: reusing the last tables (3.7 hours old)
+2026-12-26 01:06:10,254 INFO cloud_signal.pipeline: Russell1000 1M: reusing the last tables (3.7 hours old)
+2026-12-26 01:07:24,848 WARNING cloud_signal.pipeline: 1H: IRDM last traded 2026-12-16; left out as stale
+2026-12-26 01:07:24,848 WARNING cloud_signal.pipeline: 1H: KVUE last traded 2026-10-30; left out as stale
+2026-12-26 01:07:24,848 WARNING cloud_signal.pipeline: 1H: LBRDA last traded 2026-08-19; left out as stale
+2026-12-26 01:07:24,848 WARNING cloud_signal.pipeline: 1H: LBRDK last traded 2026-08-19; left out as stale
+2026-12-26 01:07:24,848 WARNING cloud_signal.pipeline: 1H: MKTX last traded 2026-12-17; left out as stale
+2026-12-26 01:07:24,848 WARNING cloud_signal.pipeline: 1H: OGN last traded 2026-12-10; left out as stale
+2026-12-26 01:07:24,848 WARNING cloud_signal.pipeline: 1H: QRVO last traded 2026-10-02; left out as stale
+2026-12-26 01:07:24,848 WARNING cloud_signal.pipeline: 1H: WBS last traded 2026-08-19; left out as stale
+2026-12-26 01:07:38,680 INFO cloud_signal.pipeline: Russell1000 1H: processed 1016 of 1024 symbols
+2026-12-26 01:07:38,680 WARNING cloud_signal.pipeline: Russell1000 1H: no data for none; stale IRDM, KVUE, LBRDA, LBRDK, MKTX, OGN, QRVO, WBS
+2026-12-26 01:07:44,660 INFO cloud_signal.shared_bars: Russell1000 1H: 1750185 shared bars of 1016 symbols (35.7 MB)
+2026-12-26 01:07:44,678 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/russell1000/1h/
+2026-12-26 01:07:44,889 INFO cloud_signal.mvc.core._aggregator: Aggregator Russell1000-cloud-1H.csv written (1016 symbols)
+2026-12-26 01:07:44,889 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/russell1000/1h/
+2026-12-26 01:07:45,067 INFO cloud_signal.mvc.core._aggregator: Aggregator Russell1000-tkx-1H.csv written (1016 symbols)
+2026-12-26 01:07:45,304 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:07:45,339 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:07:45
+2026-12-26 01:07:45,339 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:07:45,339 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Russell1000-chikou-1H.csv.html
+2026-12-26 01:07:45,339 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:07:45,342 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Russell1000-chikou-1H.csv.tabulator.html
+2026-12-26 01:07:47,003 INFO cloud_signal.pipeline: Russell1000 1H scan finished in 96.75 seconds
+2026-12-26 01:07:47,017 WARNING cloud_signal.mvc.core._timeframe_merger: Cloud merge left out symbols missing on some timeframe: BEPC, IRDM, KVUE, MKTX, OGN, QRVO
+2026-12-26 01:07:47,017 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 1015 rows
+2026-12-26 01:07:47,022 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Russell1000-cloud-merged.csv
+2026-12-26 01:07:47,034 WARNING cloud_signal.mvc.core._timeframe_merger: TKx merge left out symbols missing on some timeframe: BEPC, IRDM, KVUE, MKTX, OGN, QRVO
+2026-12-26 01:07:47,035 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 1015 rows
+2026-12-26 01:07:47,039 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Russell1000-tkx-merged.csv
+2026-12-26 01:07:47,039 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-26 00:33:07,430 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-26 00:33:07,433 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Russell1000-sum-cloud-tkx-merged.csv output/sum/Russell1000-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:07,433 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Russell1000-sum-cloud-tkx-merged.csv
-2026-12-26 00:33:07,434 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:07,459 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:07
-2026-12-26 00:33:07,459 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:07,460 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Russell1000-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:07,460 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:07,464 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/russell1000/cloud.html
-2026-12-26 00:33:07,699 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:07,724 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:07
-2026-12-26 00:33:07,724 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:07,725 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Russell1000-tk-cross-merged.csv.html
-2026-12-26 00:33:07,725 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:07,728 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/russell1000/tk-cross.html
-2026-12-26 00:33:07,955 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Russell1000-tk-cross-merged.csv
-2026-12-26 00:33:07,967 WARNING cloud_signal.mvc.core._timeframe_merger: Chikou merge left out symbols missing on some timeframe: BEPC, IRDM, KVUE, MKTX, OGN, QRVO
-2026-12-26 00:33:07,967 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 1015 rows
-2026-12-26 00:33:07,971 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:08,010 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:08
-2026-12-26 00:33:08,010 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:08,011 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Russell1000-chikou-merged.csv.html
-2026-12-26 00:33:08,011 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:08,015 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/russell1000/chikou.html
-2026-12-26 00:33:08,231 INFO cloud_signal.pipeline: Russell1000 multi-timeframe merge finished in 0.83 seconds
-2026-12-26 00:33:08,232 INFO cloud_signal.runners.run_market: Market Russell1000 finished in 101.13 seconds
-2026-12-26 00:33:08,232 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=242371592, ichimoku.hit=2032, raw.rows=1758596, raw.stale=1024, signal_chikou.hit=1016, signal_cloud.hit=1016, signal_tkx.hit=1016, yahoo.download_batches=28, yahoo.download_symbols=1024
-2026-12-26 00:33:08,232 INFO __main__: Starting runner for DJ30
-2026-12-26 00:33:08,233 INFO cloud_signal.pipeline: DJ30 1D: reusing the last tables (3.2 hours old)
-2026-12-26 00:33:08,235 INFO cloud_signal.pipeline: DJ30 1W: reusing the last tables (3.2 hours old)
-2026-12-26 00:33:08,236 INFO cloud_signal.pipeline: DJ30 1M: reusing the last tables (3.2 hours old)
-2026-12-26 00:33:08,692 INFO cloud_signal.pipeline: DJ30 1H: processed 30 of 30 symbols
-2026-12-26 00:33:08,873 INFO cloud_signal.shared_bars: DJ30 1H: 52234 shared bars of 30 symbols (1.5 MB)
-2026-12-26 00:33:08,874 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/dowjones30/1h/
-2026-12-26 00:33:08,882 INFO cloud_signal.mvc.core._aggregator: Aggregator DowJones30-cloud-1H.csv written (30 symbols)
-2026-12-26 00:33:08,882 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/dowjones30/1h/
-2026-12-26 00:33:08,888 INFO cloud_signal.mvc.core._aggregator: Aggregator DowJones30-tkx-1H.csv written (30 symbols)
-2026-12-26 00:33:08,895 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:08,898 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:08
-2026-12-26 00:33:08,898 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:08,899 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/DowJones30-chikou-1H.csv.html
-2026-12-26 00:33:08,899 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:08,900 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/DowJones30-chikou-1H.csv.tabulator.html
-2026-12-26 00:33:08,934 INFO cloud_signal.pipeline: DJ30 1H scan finished in 0.70 seconds
-2026-12-26 00:33:08,941 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 30 rows
-2026-12-26 00:33:08,943 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/DowJones30-cloud-merged.csv
-2026-12-26 00:33:08,948 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 30 rows
-2026-12-26 00:33:08,950 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/DowJones30-tkx-merged.csv
-2026-12-26 00:33:08,951 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-26 01:07:47,043 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-26 01:07:47,047 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Russell1000-sum-cloud-tkx-merged.csv output/sum/Russell1000-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:07:47,047 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Russell1000-sum-cloud-tkx-merged.csv
+2026-12-26 01:07:47,048 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:07:47,082 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:07:47
+2026-12-26 01:07:47,082 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:07:47,083 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Russell1000-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:07:47,083 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:07:47,087 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/russell1000/cloud.html
+2026-12-26 01:07:47,399 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:07:47,432 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:07:47
+2026-12-26 01:07:47,432 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:07:47,433 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Russell1000-tk-cross-merged.csv.html
+2026-12-26 01:07:47,433 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:07:47,436 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/russell1000/tk-cross.html
+2026-12-26 01:07:47,734 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Russell1000-tk-cross-merged.csv
+2026-12-26 01:07:47,747 WARNING cloud_signal.mvc.core._timeframe_merger: Chikou merge left out symbols missing on some timeframe: BEPC, IRDM, KVUE, MKTX, OGN, QRVO
+2026-12-26 01:07:47,748 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 1015 rows
+2026-12-26 01:07:47,753 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:07:47,805 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:07:47
+2026-12-26 01:07:47,806 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:07:47,806 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Russell1000-chikou-merged.csv.html
+2026-12-26 01:07:47,806 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:07:47,811 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/russell1000/chikou.html
+2026-12-26 01:07:48,104 INFO cloud_signal.pipeline: Russell1000 multi-timeframe merge finished in 1.10 seconds
+2026-12-26 01:07:48,104 INFO cloud_signal.runners.run_market: Market Russell1000 finished in 97.86 seconds
+2026-12-26 01:07:48,104 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=242200080, cache.bytes_written=72325877, ichimoku.hit=2032, raw.rows=1758596, raw.stale=1024, raw.write=1016, signal_chikou.hit=1013, signal_chikou.miss=3, signal_chikou.write=3, signal_cloud.hit=1013, signal_cloud.miss=3, signal_cloud.write=3, signal_tkx.hit=1013, signal_tkx.miss=3, signal_tkx.write=3, yahoo.download_batches=28, yahoo.download_symbols=1024
+2026-12-26 01:07:48,104 INFO __main__: Starting runner for DJ30
+2026-12-26 01:07:48,106 INFO cloud_signal.pipeline: DJ30 1D: reusing the last tables (3.7 hours old)
+2026-12-26 01:07:48,108 INFO cloud_signal.pipeline: DJ30 1W: reusing the last tables (3.7 hours old)
+2026-12-26 01:07:48,109 INFO cloud_signal.pipeline: DJ30 1M: reusing the last tables (3.7 hours old)
+2026-12-26 01:07:48,668 INFO cloud_signal.pipeline: DJ30 1H: processed 30 of 30 symbols
+2026-12-26 01:07:48,927 INFO cloud_signal.shared_bars: DJ30 1H: 52234 shared bars of 30 symbols (1.5 MB)
+2026-12-26 01:07:48,928 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/dowjones30/1h/
+2026-12-26 01:07:48,938 INFO cloud_signal.mvc.core._aggregator: Aggregator DowJones30-cloud-1H.csv written (30 symbols)
+2026-12-26 01:07:48,938 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/dowjones30/1h/
+2026-12-26 01:07:48,948 INFO cloud_signal.mvc.core._aggregator: Aggregator DowJones30-tkx-1H.csv written (30 symbols)
+2026-12-26 01:07:48,959 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:07:48,963 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:07:48
+2026-12-26 01:07:48,963 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:07:48,963 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/DowJones30-chikou-1H.csv.html
+2026-12-26 01:07:48,963 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:07:48,964 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/DowJones30-chikou-1H.csv.tabulator.html
+2026-12-26 01:07:49,011 INFO cloud_signal.pipeline: DJ30 1H scan finished in 0.90 seconds
+2026-12-26 01:07:49,020 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 30 rows
+2026-12-26 01:07:49,023 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/DowJones30-cloud-merged.csv
+2026-12-26 01:07:49,031 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 30 rows
+2026-12-26 01:07:49,034 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/DowJones30-tkx-merged.csv
+2026-12-26 01:07:49,034 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-26 00:33:08,953 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-26 00:33:08,954 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/DowJones30-sum-cloud-tkx-merged.csv output/sum/DowJones30-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:08,954 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/DowJones30-sum-cloud-tkx-merged.csv
-2026-12-26 00:33:08,955 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:08,957 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:08
-2026-12-26 00:33:08,957 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:08,958 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/DowJones30-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:08,958 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:08,959 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/dow30/cloud.html
-2026-12-26 00:33:08,994 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:08,997 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:08
-2026-12-26 00:33:08,997 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:08,997 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/DowJones30-tk-cross-merged.csv.html
-2026-12-26 00:33:08,997 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:08,999 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/dow30/tk-cross.html
-2026-12-26 00:33:09,037 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/DowJones30-tk-cross-merged.csv
-2026-12-26 00:33:09,045 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 30 rows
-2026-12-26 00:33:09,046 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:09,050 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:09
-2026-12-26 00:33:09,050 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:09,051 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/DowJones30-chikou-merged.csv.html
-2026-12-26 00:33:09,051 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:09,052 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/dow30/chikou.html
-2026-12-26 00:33:09,084 INFO cloud_signal.pipeline: DJ30 multi-timeframe merge finished in 0.15 seconds
-2026-12-26 00:33:09,084 INFO cloud_signal.runners.run_market: Market DJ30 finished in 0.85 seconds
-2026-12-26 00:33:09,084 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=7472530, ichimoku.hit=60, raw.hit=30, raw.rows=52234, signal_chikou.hit=30, signal_cloud.hit=30, signal_tkx.hit=30
-2026-12-26 00:33:09,084 INFO __main__: Starting runner for SPX500
-2026-12-26 00:33:09,085 INFO cloud_signal.pipeline: SPX500 1D: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:09,087 INFO cloud_signal.pipeline: SPX500 1W: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:09,089 INFO cloud_signal.pipeline: SPX500 1M: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:16,494 INFO cloud_signal.pipeline: SPX500 1H: processed 503 of 503 symbols
-2026-12-26 00:33:18,655 INFO cloud_signal.shared_bars: SPX500 1H: 868528 shared bars of 503 symbols (18.1 MB)
-2026-12-26 00:33:18,664 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/spx500/1h/
-2026-12-26 00:33:18,740 INFO cloud_signal.mvc.core._aggregator: Aggregator SPX500-cloud-1H.csv written (503 symbols)
-2026-12-26 00:33:18,740 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/spx500/1h/
-2026-12-26 00:33:18,803 INFO cloud_signal.mvc.core._aggregator: Aggregator SPX500-tkx-1H.csv written (503 symbols)
-2026-12-26 00:33:18,889 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:18,902 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:18
-2026-12-26 00:33:18,902 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:18,903 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/SPX500-chikou-1H.csv.html
-2026-12-26 00:33:18,903 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:18,905 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/SPX500-chikou-1H.csv.tabulator.html
-2026-12-26 00:33:19,413 INFO cloud_signal.pipeline: SPX500 1H scan finished in 10.32 seconds
-2026-12-26 00:33:19,423 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 503 rows
-2026-12-26 00:33:19,426 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/SPX500-cloud-merged.csv
-2026-12-26 00:33:19,434 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 503 rows
-2026-12-26 00:33:19,436 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/SPX500-tkx-merged.csv
-2026-12-26 00:33:19,436 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-26 01:07:49,037 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-26 01:07:49,038 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/DowJones30-sum-cloud-tkx-merged.csv output/sum/DowJones30-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:07:49,038 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/DowJones30-sum-cloud-tkx-merged.csv
+2026-12-26 01:07:49,039 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:07:49,042 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:07:49
+2026-12-26 01:07:49,042 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:07:49,043 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/DowJones30-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:07:49,043 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:07:49,045 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/dow30/cloud.html
+2026-12-26 01:07:49,084 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:07:49,087 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:07:49
+2026-12-26 01:07:49,087 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:07:49,087 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/DowJones30-tk-cross-merged.csv.html
+2026-12-26 01:07:49,087 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:07:49,089 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/dow30/tk-cross.html
+2026-12-26 01:07:49,125 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/DowJones30-tk-cross-merged.csv
+2026-12-26 01:07:49,134 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 30 rows
+2026-12-26 01:07:49,136 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:07:49,141 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:07:49
+2026-12-26 01:07:49,141 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:07:49,141 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/DowJones30-chikou-merged.csv.html
+2026-12-26 01:07:49,141 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:07:49,143 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/dow30/chikou.html
+2026-12-26 01:07:49,181 INFO cloud_signal.pipeline: DJ30 multi-timeframe merge finished in 0.17 seconds
+2026-12-26 01:07:49,181 INFO cloud_signal.runners.run_market: Market DJ30 finished in 1.08 seconds
+2026-12-26 01:07:49,181 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=7472528, ichimoku.hit=60, raw.hit=30, raw.rows=52234, signal_chikou.hit=30, signal_cloud.hit=30, signal_tkx.hit=30
+2026-12-26 01:07:49,182 INFO __main__: Starting runner for SPX500
+2026-12-26 01:07:49,183 INFO cloud_signal.pipeline: SPX500 1D: reusing the last tables (3.7 hours old)
+2026-12-26 01:07:49,186 INFO cloud_signal.pipeline: SPX500 1W: reusing the last tables (3.7 hours old)
+2026-12-26 01:07:49,188 INFO cloud_signal.pipeline: SPX500 1M: reusing the last tables (3.7 hours old)
+2026-12-26 01:07:58,526 INFO cloud_signal.pipeline: SPX500 1H: processed 503 of 503 symbols
+2026-12-26 01:08:01,453 INFO cloud_signal.shared_bars: SPX500 1H: 868528 shared bars of 503 symbols (18.1 MB)
+2026-12-26 01:08:01,462 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/spx500/1h/
+2026-12-26 01:08:01,563 INFO cloud_signal.mvc.core._aggregator: Aggregator SPX500-cloud-1H.csv written (503 symbols)
+2026-12-26 01:08:01,563 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/spx500/1h/
+2026-12-26 01:08:01,652 INFO cloud_signal.mvc.core._aggregator: Aggregator SPX500-tkx-1H.csv written (503 symbols)
+2026-12-26 01:08:01,771 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:01,790 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:01
+2026-12-26 01:08:01,790 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:01,790 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/SPX500-chikou-1H.csv.html
+2026-12-26 01:08:01,790 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:01,792 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/SPX500-chikou-1H.csv.tabulator.html
+2026-12-26 01:08:02,623 INFO cloud_signal.pipeline: SPX500 1H scan finished in 13.43 seconds
+2026-12-26 01:08:02,635 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 503 rows
+2026-12-26 01:08:02,639 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/SPX500-cloud-merged.csv
+2026-12-26 01:08:02,649 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 503 rows
+2026-12-26 01:08:02,653 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/SPX500-tkx-merged.csv
+2026-12-26 01:08:02,653 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-26 00:33:19,439 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-26 00:33:19,441 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/SPX500-sum-cloud-tkx-merged.csv output/sum/SPX500-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:19,441 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/SPX500-sum-cloud-tkx-merged.csv
-2026-12-26 00:33:19,442 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:19,455 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:19
-2026-12-26 00:33:19,455 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:19,456 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPX500-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:19,456 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:19,458 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/sp500/cloud.html
-2026-12-26 00:33:19,589 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:19,602 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:19
-2026-12-26 00:33:19,602 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:19,602 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPX500-tk-cross-merged.csv.html
-2026-12-26 00:33:19,602 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:19,604 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/sp500/tk-cross.html
-2026-12-26 00:33:19,802 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPX500-tk-cross-merged.csv
-2026-12-26 00:33:19,811 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 503 rows
-2026-12-26 00:33:19,813 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:19,834 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:19
-2026-12-26 00:33:19,834 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:19,835 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPX500-chikou-merged.csv.html
-2026-12-26 00:33:19,835 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:19,839 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/sp500/chikou.html
-2026-12-26 00:33:19,959 INFO cloud_signal.pipeline: SPX500 multi-timeframe merge finished in 0.55 seconds
-2026-12-26 00:33:19,959 INFO cloud_signal.runners.run_market: Market SPX500 finished in 10.87 seconds
-2026-12-26 00:33:19,959 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=121579140, ichimoku.hit=1006, raw.hit=497, raw.rows=868528, raw.stale=6, signal_chikou.hit=503, signal_cloud.hit=503, signal_tkx.hit=503, yahoo.download_batches=1, yahoo.download_symbols=6
-2026-12-26 00:33:19,959 INFO __main__: Starting runner for Nas100
-2026-12-26 00:33:19,961 INFO cloud_signal.pipeline: Nas100 1D: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:19,962 INFO cloud_signal.pipeline: Nas100 1W: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:19,966 INFO cloud_signal.pipeline: Nas100 1M: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:21,978 INFO cloud_signal.pipeline: Nas100 1H: processed 101 of 101 symbols
-2026-12-26 00:33:22,439 INFO cloud_signal.shared_bars: Nas100 1H: 172686 shared bars of 101 symbols (4.6 MB)
-2026-12-26 00:33:22,441 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/nasdaq100/1h/
-2026-12-26 00:33:22,459 INFO cloud_signal.mvc.core._aggregator: Aggregator Nasdaq100-cloud-1H.csv written (101 symbols)
-2026-12-26 00:33:22,459 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/nasdaq100/1h/
-2026-12-26 00:33:22,474 INFO cloud_signal.mvc.core._aggregator: Aggregator Nasdaq100-tkx-1H.csv written (101 symbols)
-2026-12-26 00:33:22,491 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:22,496 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:22
-2026-12-26 00:33:22,496 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:22,496 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Nasdaq100-chikou-1H.csv.html
-2026-12-26 00:33:22,496 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:22,497 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Nasdaq100-chikou-1H.csv.tabulator.html
-2026-12-26 00:33:22,602 INFO cloud_signal.pipeline: Nas100 1H scan finished in 2.63 seconds
-2026-12-26 00:33:22,609 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 101 rows
-2026-12-26 00:33:22,611 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Nasdaq100-cloud-merged.csv
-2026-12-26 00:33:22,617 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 101 rows
-2026-12-26 00:33:22,619 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Nasdaq100-tkx-merged.csv
-2026-12-26 00:33:22,620 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-26 01:08:02,656 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-26 01:08:02,659 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/SPX500-sum-cloud-tkx-merged.csv output/sum/SPX500-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:02,659 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/SPX500-sum-cloud-tkx-merged.csv
+2026-12-26 01:08:02,659 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:02,677 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:02
+2026-12-26 01:08:02,677 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:02,678 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPX500-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:02,678 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:02,681 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/sp500/cloud.html
+2026-12-26 01:08:02,851 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:02,868 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:02
+2026-12-26 01:08:02,868 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:02,868 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPX500-tk-cross-merged.csv.html
+2026-12-26 01:08:02,868 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:02,871 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/sp500/tk-cross.html
+2026-12-26 01:08:03,036 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPX500-tk-cross-merged.csv
+2026-12-26 01:08:03,048 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 503 rows
+2026-12-26 01:08:03,051 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:03,079 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:03
+2026-12-26 01:08:03,079 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:03,079 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPX500-chikou-merged.csv.html
+2026-12-26 01:08:03,080 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:03,083 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/sp500/chikou.html
+2026-12-26 01:08:03,248 INFO cloud_signal.pipeline: SPX500 multi-timeframe merge finished in 0.62 seconds
+2026-12-26 01:08:03,248 INFO cloud_signal.runners.run_market: Market SPX500 finished in 14.07 seconds
+2026-12-26 01:08:03,249 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=121579028, cache.bytes_written=342889, ichimoku.hit=1006, raw.hit=497, raw.rows=868528, raw.stale=6, raw.write=6, signal_chikou.hit=503, signal_cloud.hit=503, signal_tkx.hit=503, yahoo.download_batches=1, yahoo.download_symbols=6
+2026-12-26 01:08:03,249 INFO __main__: Starting runner for Nas100
+2026-12-26 01:08:03,250 INFO cloud_signal.pipeline: Nas100 1D: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:03,253 INFO cloud_signal.pipeline: Nas100 1W: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:03,254 INFO cloud_signal.pipeline: Nas100 1M: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:05,905 INFO cloud_signal.pipeline: Nas100 1H: processed 101 of 101 symbols
+2026-12-26 01:08:06,556 INFO cloud_signal.shared_bars: Nas100 1H: 172686 shared bars of 101 symbols (4.6 MB)
+2026-12-26 01:08:06,558 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/nasdaq100/1h/
+2026-12-26 01:08:06,583 INFO cloud_signal.mvc.core._aggregator: Aggregator Nasdaq100-cloud-1H.csv written (101 symbols)
+2026-12-26 01:08:06,583 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/nasdaq100/1h/
+2026-12-26 01:08:06,603 INFO cloud_signal.mvc.core._aggregator: Aggregator Nasdaq100-tkx-1H.csv written (101 symbols)
+2026-12-26 01:08:06,629 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:06,635 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:06
+2026-12-26 01:08:06,635 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:06,635 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Nasdaq100-chikou-1H.csv.html
+2026-12-26 01:08:06,635 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:06,637 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Nasdaq100-chikou-1H.csv.tabulator.html
+2026-12-26 01:08:06,785 INFO cloud_signal.pipeline: Nas100 1H scan finished in 3.53 seconds
+2026-12-26 01:08:06,794 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 101 rows
+2026-12-26 01:08:06,797 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Nasdaq100-cloud-merged.csv
+2026-12-26 01:08:06,806 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 101 rows
+2026-12-26 01:08:06,809 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Nasdaq100-tkx-merged.csv
+2026-12-26 01:08:06,809 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-26 00:33:22,622 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-26 00:33:22,623 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Nasdaq100-sum-cloud-tkx-merged.csv output/sum/Nasdaq100-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:22,623 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Nasdaq100-sum-cloud-tkx-merged.csv
-2026-12-26 00:33:22,624 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:22,628 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:22
-2026-12-26 00:33:22,628 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:22,628 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Nasdaq100-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:22,628 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:22,630 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/nasdaq100/cloud.html
-2026-12-26 00:33:22,677 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:22,681 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:22
-2026-12-26 00:33:22,681 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:22,682 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Nasdaq100-tk-cross-merged.csv.html
-2026-12-26 00:33:22,682 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:22,683 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/nasdaq100/tk-cross.html
-2026-12-26 00:33:22,729 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Nasdaq100-tk-cross-merged.csv
-2026-12-26 00:33:22,737 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 101 rows
-2026-12-26 00:33:22,741 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:22,747 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:22
-2026-12-26 00:33:22,747 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:22,748 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Nasdaq100-chikou-merged.csv.html
-2026-12-26 00:33:22,748 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:22,750 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/nasdaq100/chikou.html
-2026-12-26 00:33:22,796 INFO cloud_signal.pipeline: Nas100 multi-timeframe merge finished in 0.19 seconds
-2026-12-26 00:33:22,797 INFO cloud_signal.runners.run_market: Market Nas100 finished in 2.84 seconds
-2026-12-26 00:33:22,797 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=24730643, ichimoku.hit=202, raw.hit=92, raw.rows=172686, raw.stale=9, signal_chikou.hit=101, signal_cloud.hit=101, signal_tkx.hit=101, yahoo.download_batches=1, yahoo.download_symbols=9
-2026-12-26 00:33:22,797 INFO __main__: Starting runner for SPDR_ETFs
-2026-12-26 00:33:22,798 INFO cloud_signal.pipeline: SPDR_ETFs 1D: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:22,800 INFO cloud_signal.pipeline: SPDR_ETFs 1W: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:22,801 INFO cloud_signal.pipeline: SPDR_ETFs 1M: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:23,756 INFO cloud_signal.pipeline: SPDR_ETFs 1H: processed 11 of 11 symbols
-2026-12-26 00:33:23,855 INFO cloud_signal.shared_bars: SPDR_ETFs 1H: 19140 shared bars of 11 symbols (0.5 MB)
-2026-12-26 00:33:23,856 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/spdr_etfs/1h/
-2026-12-26 00:33:23,861 INFO cloud_signal.mvc.core._aggregator: Aggregator SPDR_ETFS-cloud-1H.csv written (11 symbols)
-2026-12-26 00:33:23,861 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/spdr_etfs/1h/
-2026-12-26 00:33:23,865 INFO cloud_signal.mvc.core._aggregator: Aggregator SPDR_ETFS-tkx-1H.csv written (11 symbols)
-2026-12-26 00:33:23,869 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:23,871 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:23
-2026-12-26 00:33:23,872 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:23,872 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/SPDR_ETFs-chikou-1H.csv.html
-2026-12-26 00:33:23,872 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:23,873 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/SPDR_ETFs-chikou-1H.csv.tabulator.html
-2026-12-26 00:33:23,888 INFO cloud_signal.pipeline: SPDR_ETFs 1H scan finished in 1.09 seconds
-2026-12-26 00:33:23,895 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 11 rows
-2026-12-26 00:33:23,897 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/SPDR_ETFS-cloud-merged.csv
-2026-12-26 00:33:23,902 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 11 rows
-2026-12-26 00:33:23,904 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/SPDR_ETFS-tkx-merged.csv
-2026-12-26 00:33:23,904 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-26 01:08:06,811 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-26 01:08:06,813 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Nasdaq100-sum-cloud-tkx-merged.csv output/sum/Nasdaq100-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:06,813 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Nasdaq100-sum-cloud-tkx-merged.csv
+2026-12-26 01:08:06,814 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:06,820 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:06
+2026-12-26 01:08:06,820 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:06,820 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Nasdaq100-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:06,820 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:06,823 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/nasdaq100/cloud.html
+2026-12-26 01:08:06,880 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:06,886 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:06
+2026-12-26 01:08:06,886 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:06,886 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Nasdaq100-tk-cross-merged.csv.html
+2026-12-26 01:08:06,886 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:06,888 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/nasdaq100/tk-cross.html
+2026-12-26 01:08:06,943 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Nasdaq100-tk-cross-merged.csv
+2026-12-26 01:08:06,953 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 101 rows
+2026-12-26 01:08:06,955 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:06,963 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:06
+2026-12-26 01:08:06,963 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:06,964 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Nasdaq100-chikou-merged.csv.html
+2026-12-26 01:08:06,964 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:06,966 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/nasdaq100/chikou.html
+2026-12-26 01:08:07,022 INFO cloud_signal.pipeline: Nas100 multi-timeframe merge finished in 0.24 seconds
+2026-12-26 01:08:07,022 INFO cloud_signal.runners.run_market: Market Nas100 finished in 3.77 seconds
+2026-12-26 01:08:07,022 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=24730524, cache.bytes_written=681276, ichimoku.hit=202, raw.hit=92, raw.rows=172686, raw.stale=9, raw.write=9, signal_chikou.hit=101, signal_cloud.hit=101, signal_tkx.hit=101, yahoo.download_batches=1, yahoo.download_symbols=9
+2026-12-26 01:08:07,022 INFO __main__: Starting runner for SPDR_ETFs
+2026-12-26 01:08:07,023 INFO cloud_signal.pipeline: SPDR_ETFs 1D: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:07,025 INFO cloud_signal.pipeline: SPDR_ETFs 1W: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:07,027 INFO cloud_signal.pipeline: SPDR_ETFs 1M: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:08,342 INFO cloud_signal.pipeline: SPDR_ETFs 1H: processed 11 of 11 symbols
+2026-12-26 01:08:08,490 INFO cloud_signal.shared_bars: SPDR_ETFs 1H: 19140 shared bars of 11 symbols (0.5 MB)
+2026-12-26 01:08:08,490 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/spdr_etfs/1h/
+2026-12-26 01:08:08,497 INFO cloud_signal.mvc.core._aggregator: Aggregator SPDR_ETFS-cloud-1H.csv written (11 symbols)
+2026-12-26 01:08:08,497 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/spdr_etfs/1h/
+2026-12-26 01:08:08,502 INFO cloud_signal.mvc.core._aggregator: Aggregator SPDR_ETFS-tkx-1H.csv written (11 symbols)
+2026-12-26 01:08:08,508 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:08,511 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:08
+2026-12-26 01:08:08,511 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:08,511 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/SPDR_ETFs-chikou-1H.csv.html
+2026-12-26 01:08:08,511 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:08,513 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/SPDR_ETFs-chikou-1H.csv.tabulator.html
+2026-12-26 01:08:08,533 INFO cloud_signal.pipeline: SPDR_ETFs 1H scan finished in 1.51 seconds
+2026-12-26 01:08:08,542 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 11 rows
+2026-12-26 01:08:08,545 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/SPDR_ETFS-cloud-merged.csv
+2026-12-26 01:08:08,553 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 11 rows
+2026-12-26 01:08:08,555 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/SPDR_ETFS-tkx-merged.csv
+2026-12-26 01:08:08,555 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-26 00:33:23,906 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-26 00:33:23,907 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/SPDR_ETFS-sum-cloud-tkx-merged.csv output/sum/SPDR_ETFS-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:23,907 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/SPDR_ETFS-sum-cloud-tkx-merged.csv
-2026-12-26 00:33:23,908 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:23,910 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:23
-2026-12-26 00:33:23,911 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:23,911 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETFS-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:23,911 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:23,912 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/sectors/cloud.html
-2026-12-26 00:33:23,942 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:23,944 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:23
-2026-12-26 00:33:23,945 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:23,945 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETFS-tk-cross-merged.csv.html
-2026-12-26 00:33:23,945 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:23,946 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/sectors/tk-cross.html
-2026-12-26 00:33:23,977 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETFS-tk-cross-merged.csv
-2026-12-26 00:33:23,984 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 11 rows
-2026-12-26 00:33:23,985 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:23,988 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:23
-2026-12-26 00:33:23,988 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:23,989 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETFs-chikou-merged.csv.html
-2026-12-26 00:33:23,989 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:23,990 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/sectors/chikou.html
-2026-12-26 00:33:24,018 INFO cloud_signal.pipeline: SPDR_ETFs multi-timeframe merge finished in 0.13 seconds
-2026-12-26 00:33:24,024 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,026 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,027 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,027 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLC-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:24,027 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,028 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlc/cloud.html
-2026-12-26 00:33:24,056 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,059 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,059 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,059 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLC-tk-cross-merged.csv.html
-2026-12-26 00:33:24,059 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,061 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlc/tk-cross.html
-2026-12-26 00:33:24,088 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLC-tk-cross-merged.csv
-2026-12-26 00:33:24,088 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLC-sum-cloud-tkx-merged.csv (22 of 22 symbols)
-2026-12-26 00:33:24,090 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,094 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,094 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,094 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLC-chikou-merged.csv.html
-2026-12-26 00:33:24,094 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,096 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlc/chikou.html
-2026-12-26 00:33:24,124 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,127 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,127 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,127 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLY-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:24,127 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,129 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xly/cloud.html
-2026-12-26 00:33:24,162 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,165 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,165 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,166 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLY-tk-cross-merged.csv.html
-2026-12-26 00:33:24,166 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,167 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xly/tk-cross.html
-2026-12-26 00:33:24,202 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLY-tk-cross-merged.csv
-2026-12-26 00:33:24,202 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLY-sum-cloud-tkx-merged.csv (48 of 48 symbols)
-2026-12-26 00:33:24,205 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,209 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,210 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,210 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLY-chikou-merged.csv.html
-2026-12-26 00:33:24,210 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,212 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xly/chikou.html
-2026-12-26 00:33:24,249 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,252 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,252 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,253 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLP-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:24,253 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,254 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlp/cloud.html
-2026-12-26 00:33:24,291 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,294 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,294 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,294 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLP-tk-cross-merged.csv.html
-2026-12-26 00:33:24,294 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,296 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlp/tk-cross.html
-2026-12-26 00:33:24,327 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLP-tk-cross-merged.csv
-2026-12-26 00:33:24,328 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLP-sum-cloud-tkx-merged.csv (33 of 33 symbols)
-2026-12-26 00:33:24,331 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,337 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,337 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,337 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLP-chikou-merged.csv.html
-2026-12-26 00:33:24,337 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,340 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlp/chikou.html
-2026-12-26 00:33:24,377 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,379 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,380 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,380 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLE-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:24,380 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,382 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xle/cloud.html
-2026-12-26 00:33:24,411 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,413 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,413 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,414 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLE-tk-cross-merged.csv.html
-2026-12-26 00:33:24,414 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,415 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xle/tk-cross.html
-2026-12-26 00:33:24,443 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLE-tk-cross-merged.csv
-2026-12-26 00:33:24,443 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLE-sum-cloud-tkx-merged.csv (22 of 22 symbols)
-2026-12-26 00:33:24,445 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,449 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,449 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,449 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLE-chikou-merged.csv.html
-2026-12-26 00:33:24,449 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,451 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xle/chikou.html
-2026-12-26 00:33:24,482 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,486 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,487 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,487 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLF-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:24,487 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,489 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlf/cloud.html
-2026-12-26 00:33:24,529 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,533 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,533 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,533 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLF-tk-cross-merged.csv.html
-2026-12-26 00:33:24,533 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,535 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlf/tk-cross.html
-2026-12-26 00:33:24,572 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLF-tk-cross-merged.csv
-2026-12-26 00:33:24,572 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLF-sum-cloud-tkx-merged.csv (77 of 77 symbols)
-2026-12-26 00:33:24,575 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,580 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,580 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,581 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLF-chikou-merged.csv.html
-2026-12-26 00:33:24,581 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,583 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlf/chikou.html
-2026-12-26 00:33:24,625 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,628 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,628 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,628 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLV-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:24,628 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,630 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlv/cloud.html
-2026-12-26 00:33:24,668 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,672 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,672 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,672 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLV-tk-cross-merged.csv.html
-2026-12-26 00:33:24,672 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,674 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlv/tk-cross.html
-2026-12-26 00:33:24,710 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLV-tk-cross-merged.csv
-2026-12-26 00:33:24,710 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLV-sum-cloud-tkx-merged.csv (60 of 60 symbols)
-2026-12-26 00:33:24,714 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,719 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,719 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,720 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLV-chikou-merged.csv.html
-2026-12-26 00:33:24,720 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,722 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlv/chikou.html
-2026-12-26 00:33:24,761 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,765 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,765 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,765 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLI-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:24,765 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,767 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xli/cloud.html
-2026-12-26 00:33:24,809 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,813 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,813 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,813 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLI-tk-cross-merged.csv.html
-2026-12-26 00:33:24,813 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,815 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xli/tk-cross.html
-2026-12-26 00:33:24,855 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLI-tk-cross-merged.csv
-2026-12-26 00:33:24,855 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLI-sum-cloud-tkx-merged.csv (83 of 83 symbols)
-2026-12-26 00:33:24,858 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,864 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,864 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,865 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLI-chikou-merged.csv.html
-2026-12-26 00:33:24,865 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,867 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xli/chikou.html
-2026-12-26 00:33:24,910 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,913 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,913 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,913 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLB-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:24,913 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,915 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlb/cloud.html
-2026-12-26 00:33:24,945 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,947 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,947 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,948 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLB-tk-cross-merged.csv.html
-2026-12-26 00:33:24,948 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,953 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlb/tk-cross.html
-2026-12-26 00:33:24,983 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLB-tk-cross-merged.csv
-2026-12-26 00:33:24,983 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLB-sum-cloud-tkx-merged.csv (23 of 23 symbols)
-2026-12-26 00:33:24,986 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:24,989 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:24
-2026-12-26 00:33:24,989 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:24,990 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLB-chikou-merged.csv.html
-2026-12-26 00:33:24,990 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:24,992 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlb/chikou.html
-2026-12-26 00:33:25,024 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:25,026 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:25
-2026-12-26 00:33:25,027 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:25,027 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLRE-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:25,027 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:25,029 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlre/cloud.html
-2026-12-26 00:33:25,060 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:25,063 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:25
-2026-12-26 00:33:25,063 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:25,063 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLRE-tk-cross-merged.csv.html
-2026-12-26 00:33:25,063 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:25,065 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlre/tk-cross.html
-2026-12-26 00:33:25,095 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLRE-tk-cross-merged.csv
-2026-12-26 00:33:25,095 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLRE-sum-cloud-tkx-merged.csv (29 of 29 symbols)
-2026-12-26 00:33:25,098 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:25,102 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:25
-2026-12-26 00:33:25,102 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:25,102 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLRE-chikou-merged.csv.html
-2026-12-26 00:33:25,102 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:25,104 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlre/chikou.html
-2026-12-26 00:33:25,135 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:25,139 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:25
-2026-12-26 00:33:25,139 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:25,139 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLK-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:25,139 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:25,141 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlk/cloud.html
-2026-12-26 00:33:25,180 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:25,184 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:25
-2026-12-26 00:33:25,184 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:25,184 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLK-tk-cross-merged.csv.html
-2026-12-26 00:33:25,184 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:25,186 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlk/tk-cross.html
-2026-12-26 00:33:25,223 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLK-tk-cross-merged.csv
-2026-12-26 00:33:25,224 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLK-sum-cloud-tkx-merged.csv (76 of 76 symbols)
-2026-12-26 00:33:25,226 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:25,232 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:25
-2026-12-26 00:33:25,232 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:25,232 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLK-chikou-merged.csv.html
-2026-12-26 00:33:25,232 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:25,234 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlk/chikou.html
-2026-12-26 00:33:25,278 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:25,281 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:25
-2026-12-26 00:33:25,281 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:25,282 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLU-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:25,282 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:25,283 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlu/cloud.html
-2026-12-26 00:33:25,317 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:25,319 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:25
-2026-12-26 00:33:25,319 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:25,320 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLU-tk-cross-merged.csv.html
-2026-12-26 00:33:25,320 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:25,321 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlu/tk-cross.html
-2026-12-26 00:33:25,351 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLU-tk-cross-merged.csv
-2026-12-26 00:33:25,352 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLU-sum-cloud-tkx-merged.csv (30 of 30 symbols)
-2026-12-26 00:33:25,354 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:25,360 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:25
-2026-12-26 00:33:25,360 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:25,360 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLU-chikou-merged.csv.html
-2026-12-26 00:33:25,360 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:25,363 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlu/chikou.html
-2026-12-26 00:33:25,401 INFO cloud_signal.pipeline: SPDR_ETFs spdr_sector_pages finished in 1.38 seconds
-2026-12-26 00:33:25,401 INFO cloud_signal.runners.run_market: Market SPDR_ETFs finished in 2.60 seconds
-2026-12-26 00:33:25,401 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=2531886, ichimoku.hit=22, raw.rows=19140, raw.stale=11, signal_chikou.hit=11, signal_cloud.hit=11, signal_tkx.hit=11, yahoo.download_batches=1, yahoo.download_symbols=11
-2026-12-26 00:33:25,402 INFO __main__: Starting runner for MajorETFs
-2026-12-26 00:33:25,403 INFO cloud_signal.pipeline: MajorETFs 1D: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:25,404 INFO cloud_signal.pipeline: MajorETFs 1W: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:25,406 INFO cloud_signal.pipeline: MajorETFs 1M: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:28,327 INFO cloud_signal.pipeline: MajorETFs 1H: processed 37 of 37 symbols
-2026-12-26 00:33:28,693 INFO cloud_signal.shared_bars: MajorETFs 1H: 66200 shared bars of 37 symbols (1.6 MB)
-2026-12-26 00:33:28,694 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/major_etfs/1h/
-2026-12-26 00:33:28,703 INFO cloud_signal.mvc.core._aggregator: Aggregator MajorETFs-cloud-1H.csv written (37 symbols)
-2026-12-26 00:33:28,704 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/major_etfs/1h/
-2026-12-26 00:33:28,711 INFO cloud_signal.mvc.core._aggregator: Aggregator MajorETFs-tkx-1H.csv written (37 symbols)
-2026-12-26 00:33:28,719 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:28,722 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:28
-2026-12-26 00:33:28,722 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:28,722 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/MajorETFs-chikou-1H.csv.html
-2026-12-26 00:33:28,722 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:28,723 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/MajorETFs-chikou-1H.csv.tabulator.html
-2026-12-26 00:33:28,764 INFO cloud_signal.pipeline: MajorETFs 1H scan finished in 3.36 seconds
-2026-12-26 00:33:28,770 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 37 rows
-2026-12-26 00:33:28,773 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/MajorETFs-cloud-merged.csv
-2026-12-26 00:33:28,778 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 37 rows
-2026-12-26 00:33:28,780 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/MajorETFs-tkx-merged.csv
-2026-12-26 00:33:28,780 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-26 01:08:08,558 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-26 01:08:08,560 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/SPDR_ETFS-sum-cloud-tkx-merged.csv output/sum/SPDR_ETFS-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:08,560 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/SPDR_ETFS-sum-cloud-tkx-merged.csv
+2026-12-26 01:08:08,560 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:08,563 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:08
+2026-12-26 01:08:08,564 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:08,564 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETFS-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:08,564 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:08,566 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/sectors/cloud.html
+2026-12-26 01:08:08,603 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:08,606 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:08
+2026-12-26 01:08:08,606 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:08,606 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETFS-tk-cross-merged.csv.html
+2026-12-26 01:08:08,606 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:08,608 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/sectors/tk-cross.html
+2026-12-26 01:08:08,642 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETFS-tk-cross-merged.csv
+2026-12-26 01:08:08,651 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 11 rows
+2026-12-26 01:08:08,653 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:08,657 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:08
+2026-12-26 01:08:08,658 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:08,658 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETFs-chikou-merged.csv.html
+2026-12-26 01:08:08,658 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:08,660 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/sectors/chikou.html
+2026-12-26 01:08:08,696 INFO cloud_signal.pipeline: SPDR_ETFs multi-timeframe merge finished in 0.16 seconds
+2026-12-26 01:08:08,704 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:08,707 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:08
+2026-12-26 01:08:08,707 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:08,708 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLC-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:08,708 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:08,710 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlc/cloud.html
+2026-12-26 01:08:08,744 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:08,747 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:08
+2026-12-26 01:08:08,747 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:08,748 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLC-tk-cross-merged.csv.html
+2026-12-26 01:08:08,748 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:08,749 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlc/tk-cross.html
+2026-12-26 01:08:08,781 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLC-tk-cross-merged.csv
+2026-12-26 01:08:08,781 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLC-sum-cloud-tkx-merged.csv (22 of 22 symbols)
+2026-12-26 01:08:08,784 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:08,789 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:08
+2026-12-26 01:08:08,789 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:08,789 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLC-chikou-merged.csv.html
+2026-12-26 01:08:08,789 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:08,791 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlc/chikou.html
+2026-12-26 01:08:08,827 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:08,831 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:08
+2026-12-26 01:08:08,831 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:08,832 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLY-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:08,832 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:08,834 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xly/cloud.html
+2026-12-26 01:08:08,875 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:08,879 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:08
+2026-12-26 01:08:08,879 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:08,879 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLY-tk-cross-merged.csv.html
+2026-12-26 01:08:08,880 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:08,881 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xly/tk-cross.html
+2026-12-26 01:08:08,921 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLY-tk-cross-merged.csv
+2026-12-26 01:08:08,921 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLY-sum-cloud-tkx-merged.csv (48 of 48 symbols)
+2026-12-26 01:08:08,924 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:08,930 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:08
+2026-12-26 01:08:08,930 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:08,931 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLY-chikou-merged.csv.html
+2026-12-26 01:08:08,931 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:08,933 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xly/chikou.html
+2026-12-26 01:08:08,976 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:08,980 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:08
+2026-12-26 01:08:08,980 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:08,981 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLP-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:08,981 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:08,983 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlp/cloud.html
+2026-12-26 01:08:09,020 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,023 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,023 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,024 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLP-tk-cross-merged.csv.html
+2026-12-26 01:08:09,024 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,025 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlp/tk-cross.html
+2026-12-26 01:08:09,061 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLP-tk-cross-merged.csv
+2026-12-26 01:08:09,062 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLP-sum-cloud-tkx-merged.csv (33 of 33 symbols)
+2026-12-26 01:08:09,064 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,070 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,070 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,070 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLP-chikou-merged.csv.html
+2026-12-26 01:08:09,070 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,072 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlp/chikou.html
+2026-12-26 01:08:09,112 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,115 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,115 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,116 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLE-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:09,116 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,118 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xle/cloud.html
+2026-12-26 01:08:09,152 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,155 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,155 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,155 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLE-tk-cross-merged.csv.html
+2026-12-26 01:08:09,155 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,157 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xle/tk-cross.html
+2026-12-26 01:08:09,188 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLE-tk-cross-merged.csv
+2026-12-26 01:08:09,188 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLE-sum-cloud-tkx-merged.csv (22 of 22 symbols)
+2026-12-26 01:08:09,191 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,196 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,196 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,196 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLE-chikou-merged.csv.html
+2026-12-26 01:08:09,196 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,198 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xle/chikou.html
+2026-12-26 01:08:09,234 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,239 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,239 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,240 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLF-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:09,240 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,242 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlf/cloud.html
+2026-12-26 01:08:09,293 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,298 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,298 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,298 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLF-tk-cross-merged.csv.html
+2026-12-26 01:08:09,298 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,300 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlf/tk-cross.html
+2026-12-26 01:08:09,348 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLF-tk-cross-merged.csv
+2026-12-26 01:08:09,348 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLF-sum-cloud-tkx-merged.csv (77 of 77 symbols)
+2026-12-26 01:08:09,351 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,359 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,359 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,359 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLF-chikou-merged.csv.html
+2026-12-26 01:08:09,359 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,362 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlf/chikou.html
+2026-12-26 01:08:09,415 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,421 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,422 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,422 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLV-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:09,422 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,425 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlv/cloud.html
+2026-12-26 01:08:09,470 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,474 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,474 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,474 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLV-tk-cross-merged.csv.html
+2026-12-26 01:08:09,474 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,476 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlv/tk-cross.html
+2026-12-26 01:08:09,518 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLV-tk-cross-merged.csv
+2026-12-26 01:08:09,518 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLV-sum-cloud-tkx-merged.csv (60 of 60 symbols)
+2026-12-26 01:08:09,521 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,528 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,528 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,528 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLV-chikou-merged.csv.html
+2026-12-26 01:08:09,528 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,531 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlv/chikou.html
+2026-12-26 01:08:09,577 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,582 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,582 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,582 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLI-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:09,582 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,585 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xli/cloud.html
+2026-12-26 01:08:09,636 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,641 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,641 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,641 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLI-tk-cross-merged.csv.html
+2026-12-26 01:08:09,641 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,643 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xli/tk-cross.html
+2026-12-26 01:08:09,692 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLI-tk-cross-merged.csv
+2026-12-26 01:08:09,692 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLI-sum-cloud-tkx-merged.csv (83 of 83 symbols)
+2026-12-26 01:08:09,696 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,704 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,704 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,704 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLI-chikou-merged.csv.html
+2026-12-26 01:08:09,704 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,707 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xli/chikou.html
+2026-12-26 01:08:09,762 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,765 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,765 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,766 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLB-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:09,766 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,768 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlb/cloud.html
+2026-12-26 01:08:09,802 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,805 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,805 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,805 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLB-tk-cross-merged.csv.html
+2026-12-26 01:08:09,805 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,807 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlb/tk-cross.html
+2026-12-26 01:08:09,839 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLB-tk-cross-merged.csv
+2026-12-26 01:08:09,839 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLB-sum-cloud-tkx-merged.csv (23 of 23 symbols)
+2026-12-26 01:08:09,842 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,846 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,846 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,847 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLB-chikou-merged.csv.html
+2026-12-26 01:08:09,847 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,849 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlb/chikou.html
+2026-12-26 01:08:09,884 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,888 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,888 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,888 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLRE-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:09,888 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,890 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlre/cloud.html
+2026-12-26 01:08:09,927 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,930 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,930 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,930 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLRE-tk-cross-merged.csv.html
+2026-12-26 01:08:09,930 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,932 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlre/tk-cross.html
+2026-12-26 01:08:09,966 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLRE-tk-cross-merged.csv
+2026-12-26 01:08:09,966 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLRE-sum-cloud-tkx-merged.csv (29 of 29 symbols)
+2026-12-26 01:08:09,969 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:09,974 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:09
+2026-12-26 01:08:09,974 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:09,974 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLRE-chikou-merged.csv.html
+2026-12-26 01:08:09,974 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:09,977 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlre/chikou.html
+2026-12-26 01:08:10,015 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:10,020 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:10
+2026-12-26 01:08:10,020 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:10,020 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLK-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:10,020 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:10,022 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlk/cloud.html
+2026-12-26 01:08:10,072 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:10,076 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:10
+2026-12-26 01:08:10,076 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:10,077 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLK-tk-cross-merged.csv.html
+2026-12-26 01:08:10,077 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:10,079 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlk/tk-cross.html
+2026-12-26 01:08:10,125 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLK-tk-cross-merged.csv
+2026-12-26 01:08:10,125 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLK-sum-cloud-tkx-merged.csv (76 of 76 symbols)
+2026-12-26 01:08:10,128 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:10,136 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:10
+2026-12-26 01:08:10,136 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:10,136 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLK-chikou-merged.csv.html
+2026-12-26 01:08:10,136 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:10,139 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlk/chikou.html
+2026-12-26 01:08:10,190 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:10,193 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:10
+2026-12-26 01:08:10,193 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:10,194 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLU-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:10,194 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:10,196 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlu/cloud.html
+2026-12-26 01:08:10,232 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:10,235 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:10
+2026-12-26 01:08:10,235 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:10,236 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLU-tk-cross-merged.csv.html
+2026-12-26 01:08:10,236 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:10,237 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlu/tk-cross.html
+2026-12-26 01:08:10,272 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/SPDR_ETF-XLU-tk-cross-merged.csv
+2026-12-26 01:08:10,272 INFO cloud_signal.sector_pages: Wrote output/sum/SPDR_ETF-XLU-sum-cloud-tkx-merged.csv (30 of 30 symbols)
+2026-12-26 01:08:10,275 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:10,281 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:10
+2026-12-26 01:08:10,281 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:10,281 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/SPDR_ETF-XLU-chikou-merged.csv.html
+2026-12-26 01:08:10,281 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:10,284 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/xlu/chikou.html
+2026-12-26 01:08:10,319 INFO cloud_signal.pipeline: SPDR_ETFs spdr_sector_pages finished in 1.62 seconds
+2026-12-26 01:08:10,319 INFO cloud_signal.runners.run_market: Market SPDR_ETFs finished in 3.30 seconds
+2026-12-26 01:08:10,320 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=2531869, cache.bytes_written=742434, ichimoku.hit=22, raw.rows=19140, raw.stale=11, raw.write=11, signal_chikou.hit=11, signal_cloud.hit=11, signal_tkx.hit=11, yahoo.download_batches=1, yahoo.download_symbols=11
+2026-12-26 01:08:10,320 INFO __main__: Starting runner for MajorETFs
+2026-12-26 01:08:10,321 INFO cloud_signal.pipeline: MajorETFs 1D: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:10,323 INFO cloud_signal.pipeline: MajorETFs 1W: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:10,324 INFO cloud_signal.pipeline: MajorETFs 1M: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:14,238 INFO cloud_signal.pipeline: MajorETFs 1H: processed 37 of 37 symbols
+2026-12-26 01:08:14,772 INFO cloud_signal.shared_bars: MajorETFs 1H: 66200 shared bars of 37 symbols (1.6 MB)
+2026-12-26 01:08:14,774 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/major_etfs/1h/
+2026-12-26 01:08:14,785 INFO cloud_signal.mvc.core._aggregator: Aggregator MajorETFs-cloud-1H.csv written (37 symbols)
+2026-12-26 01:08:14,785 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/major_etfs/1h/
+2026-12-26 01:08:14,795 INFO cloud_signal.mvc.core._aggregator: Aggregator MajorETFs-tkx-1H.csv written (37 symbols)
+2026-12-26 01:08:14,807 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:14,811 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:14
+2026-12-26 01:08:14,811 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:14,811 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/MajorETFs-chikou-1H.csv.html
+2026-12-26 01:08:14,811 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:14,813 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/MajorETFs-chikou-1H.csv.tabulator.html
+2026-12-26 01:08:14,871 INFO cloud_signal.pipeline: MajorETFs 1H scan finished in 4.55 seconds
+2026-12-26 01:08:14,879 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 37 rows
+2026-12-26 01:08:14,882 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/MajorETFs-cloud-merged.csv
+2026-12-26 01:08:14,891 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 37 rows
+2026-12-26 01:08:14,893 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/MajorETFs-tkx-merged.csv
+2026-12-26 01:08:14,893 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-26 00:33:28,782 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-26 00:33:28,783 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/MajorETFs-sum-cloud-tkx-merged.csv output/sum/MajorETFs-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:28,784 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/MajorETFs-sum-cloud-tkx-merged.csv
-2026-12-26 00:33:28,784 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:28,787 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:28
-2026-12-26 00:33:28,787 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:28,787 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/MajorETFs-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:28,787 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:28,789 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/major-etfs/cloud.html
-2026-12-26 00:33:28,813 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:28,815 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:28
-2026-12-26 00:33:28,815 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:28,816 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/MajorETFs-tk-cross-merged.csv.html
-2026-12-26 00:33:28,816 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:28,817 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/major-etfs/tk-cross.html
-2026-12-26 00:33:28,839 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/MajorETFs-tk-cross-merged.csv
-2026-12-26 00:33:28,846 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 37 rows
-2026-12-26 00:33:28,847 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:28,851 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:28
-2026-12-26 00:33:28,851 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:28,852 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/MajorETFs-chikou-merged.csv.html
-2026-12-26 00:33:28,852 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:28,853 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/major-etfs/chikou.html
-2026-12-26 00:33:28,876 INFO cloud_signal.pipeline: MajorETFs multi-timeframe merge finished in 0.11 seconds
-2026-12-26 00:33:28,876 INFO cloud_signal.runners.run_market: Market MajorETFs finished in 3.47 seconds
-2026-12-26 00:33:28,876 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=7954242, cache.bytes_written=542712, ichimoku.hit=68, ichimoku.incremental_calculations=3, ichimoku.miss=3, ichimoku.write=3, raw.rows=66200, raw.stale=37, raw.write=3, signal_chikou.hit=34, signal_chikou.miss=3, signal_chikou.write=3, signal_cloud.hit=34, signal_cloud.miss=3, signal_cloud.write=3, signal_tkx.hit=34, signal_tkx.miss=3, signal_tkx.write=3, yahoo.download_batches=1, yahoo.download_symbols=37
-2026-12-26 00:33:28,877 INFO __main__: Starting runner for Futures
-2026-12-26 00:33:28,878 INFO cloud_signal.pipeline: Futures 1D: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:28,879 INFO cloud_signal.pipeline: Futures 1W: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:28,880 INFO cloud_signal.pipeline: Futures 1M: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:31,965 INFO cloud_signal.pipeline: Futures 1H: processed 37 of 37 symbols
-2026-12-26 00:33:32,302 INFO cloud_signal.shared_bars: Futures 1H: 158512 shared bars of 37 symbols (3.3 MB)
-2026-12-26 00:33:32,303 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futures/1h/
-2026-12-26 00:33:32,312 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-cloud-1H.csv written (37 symbols)
-2026-12-26 00:33:32,312 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futures/1h/
-2026-12-26 00:33:32,319 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-tkx-1H.csv written (37 symbols)
-2026-12-26 00:33:32,328 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:32,331 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:32
-2026-12-26 00:33:32,331 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:32,331 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Futures-chikou-1H.csv.html
-2026-12-26 00:33:32,331 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:32,332 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Futures-chikou-1H.csv.tabulator.html
-2026-12-26 00:33:32,376 INFO cloud_signal.pipeline: Futures 1H scan finished in 3.49 seconds
-2026-12-26 00:33:32,383 WARNING cloud_signal.mvc.core._timeframe_merger: Cloud merge left out symbols missing on some timeframe: B0=F, CC=F
-2026-12-26 00:33:32,383 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 35 rows
-2026-12-26 00:33:32,385 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Futures-cloud-merged.csv
-2026-12-26 00:33:32,391 WARNING cloud_signal.mvc.core._timeframe_merger: TKx merge left out symbols missing on some timeframe: B0=F, CC=F
-2026-12-26 00:33:32,391 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 35 rows
-2026-12-26 00:33:32,393 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Futures-tkx-merged.csv
-2026-12-26 00:33:32,394 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-26 01:08:14,896 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-26 01:08:14,898 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/MajorETFs-sum-cloud-tkx-merged.csv output/sum/MajorETFs-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:14,898 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/MajorETFs-sum-cloud-tkx-merged.csv
+2026-12-26 01:08:14,898 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:14,902 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:14
+2026-12-26 01:08:14,902 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:14,903 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/MajorETFs-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:14,903 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:14,905 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/major-etfs/cloud.html
+2026-12-26 01:08:14,936 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:14,940 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:14
+2026-12-26 01:08:14,940 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:14,940 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/MajorETFs-tk-cross-merged.csv.html
+2026-12-26 01:08:14,940 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:14,942 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/major-etfs/tk-cross.html
+2026-12-26 01:08:14,970 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/MajorETFs-tk-cross-merged.csv
+2026-12-26 01:08:14,979 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 37 rows
+2026-12-26 01:08:14,981 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:14,986 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:14
+2026-12-26 01:08:14,986 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:14,987 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/MajorETFs-chikou-merged.csv.html
+2026-12-26 01:08:14,987 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:14,989 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/major-etfs/chikou.html
+2026-12-26 01:08:15,017 INFO cloud_signal.pipeline: MajorETFs multi-timeframe merge finished in 0.15 seconds
+2026-12-26 01:08:15,018 INFO cloud_signal.runners.run_market: Market MajorETFs finished in 4.70 seconds
+2026-12-26 01:08:15,018 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=7954259, cache.bytes_written=2459607, ichimoku.hit=68, ichimoku.incremental_calculations=3, ichimoku.miss=3, ichimoku.write=3, raw.rows=66200, raw.stale=37, raw.write=33, signal_chikou.hit=34, signal_chikou.miss=3, signal_chikou.write=3, signal_cloud.hit=34, signal_cloud.miss=3, signal_cloud.write=3, signal_tkx.hit=34, signal_tkx.miss=3, signal_tkx.write=3, yahoo.download_batches=1, yahoo.download_symbols=37
+2026-12-26 01:08:15,018 INFO __main__: Starting runner for Futures
+2026-12-26 01:08:15,019 INFO cloud_signal.pipeline: Futures 1D: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:15,021 INFO cloud_signal.pipeline: Futures 1W: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:15,022 INFO cloud_signal.pipeline: Futures 1M: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:18,529 INFO cloud_signal.pipeline: Futures 1H: processed 37 of 37 symbols
+2026-12-26 01:08:18,973 INFO cloud_signal.shared_bars: Futures 1H: 158512 shared bars of 37 symbols (3.3 MB)
+2026-12-26 01:08:18,974 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futures/1h/
+2026-12-26 01:08:18,985 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-cloud-1H.csv written (37 symbols)
+2026-12-26 01:08:18,985 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futures/1h/
+2026-12-26 01:08:18,995 INFO cloud_signal.mvc.core._aggregator: Aggregator Futures-tkx-1H.csv written (37 symbols)
+2026-12-26 01:08:19,007 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:19,011 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:19
+2026-12-26 01:08:19,011 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:19,011 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Futures-chikou-1H.csv.html
+2026-12-26 01:08:19,011 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:19,012 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Futures-chikou-1H.csv.tabulator.html
+2026-12-26 01:08:19,070 INFO cloud_signal.pipeline: Futures 1H scan finished in 4.05 seconds
+2026-12-26 01:08:19,079 WARNING cloud_signal.mvc.core._timeframe_merger: Cloud merge left out symbols missing on some timeframe: B0=F, CC=F
+2026-12-26 01:08:19,080 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 35 rows
+2026-12-26 01:08:19,082 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Futures-cloud-merged.csv
+2026-12-26 01:08:19,090 WARNING cloud_signal.mvc.core._timeframe_merger: TKx merge left out symbols missing on some timeframe: B0=F, CC=F
+2026-12-26 01:08:19,091 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 35 rows
+2026-12-26 01:08:19,093 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Futures-tkx-merged.csv
+2026-12-26 01:08:19,093 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-26 00:33:32,396 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-26 00:33:32,397 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Futures-sum-cloud-tkx-merged.csv output/sum/Futures-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:32,397 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Futures-sum-cloud-tkx-merged.csv
-2026-12-26 00:33:32,398 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:32,401 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:32
-2026-12-26 00:33:32,401 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:32,401 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Futures-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:32,401 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:32,403 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/futures/cloud.html
-2026-12-26 00:33:32,437 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:32,440 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:32
-2026-12-26 00:33:32,440 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:32,441 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Futures-tk-cross-merged.csv.html
-2026-12-26 00:33:32,441 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:32,442 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/futures/tk-cross.html
-2026-12-26 00:33:32,472 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Futures-tk-cross-merged.csv
-2026-12-26 00:33:32,479 WARNING cloud_signal.mvc.core._timeframe_merger: Chikou merge left out symbols missing on some timeframe: B0=F, CC=F
-2026-12-26 00:33:32,480 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 35 rows
-2026-12-26 00:33:32,481 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:32,485 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:32
-2026-12-26 00:33:32,485 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:32,487 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Futures-chikou-merged.csv.html
-2026-12-26 00:33:32,487 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:32,489 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/futures/chikou.html
-2026-12-26 00:33:32,520 INFO cloud_signal.pipeline: Futures multi-timeframe merge finished in 0.14 seconds
-2026-12-26 00:33:32,520 INFO cloud_signal.runners.run_market: Market Futures finished in 3.64 seconds
-2026-12-26 00:33:32,520 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=16876502, ichimoku.hit=74, raw.rows=158512, raw.stale=37, signal_chikou.hit=37, signal_cloud.hit=37, signal_tkx.hit=37, yahoo.download_batches=2, yahoo.download_symbols=37
-2026-12-26 00:33:32,520 INFO __main__: Starting runner for CurrencyFutures
-2026-12-26 00:33:32,521 INFO cloud_signal.pipeline: CurrencyFutures 1D: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:32,523 INFO cloud_signal.pipeline: CurrencyFutures 1W: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:32,524 INFO cloud_signal.pipeline: CurrencyFutures 1M: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:33,134 INFO cloud_signal.pipeline: CurrencyFutures 1H: processed 7 of 7 symbols
-2026-12-26 00:33:33,227 INFO cloud_signal.shared_bars: CurrencyFutures 1H: 39930 shared bars of 7 symbols (0.7 MB)
-2026-12-26 00:33:33,228 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futurescurrency/1h/
-2026-12-26 00:33:33,232 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-cloud-1H.csv written (7 symbols)
-2026-12-26 00:33:33,233 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futurescurrency/1h/
-2026-12-26 00:33:33,236 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-tkx-1H.csv written (7 symbols)
-2026-12-26 00:33:33,239 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:33,242 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:33
-2026-12-26 00:33:33,242 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:33,242 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FuturesCurrency-chikou-1H.csv.html
-2026-12-26 00:33:33,242 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:33,243 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FuturesCurrency-chikou-1H.csv.tabulator.html
-2026-12-26 00:33:33,254 INFO cloud_signal.pipeline: CurrencyFutures 1H scan finished in 0.73 seconds
-2026-12-26 00:33:33,260 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 7 rows
-2026-12-26 00:33:33,262 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/FuturesCurrency-cloud-merged.csv
-2026-12-26 00:33:33,268 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 7 rows
-2026-12-26 00:33:33,270 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/FuturesCurrency-tkx-merged.csv
-2026-12-26 00:33:33,270 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-26 01:08:19,096 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-26 01:08:19,098 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Futures-sum-cloud-tkx-merged.csv output/sum/Futures-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:19,098 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Futures-sum-cloud-tkx-merged.csv
+2026-12-26 01:08:19,098 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:19,102 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:19
+2026-12-26 01:08:19,102 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:19,103 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Futures-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:19,103 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:19,105 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/futures/cloud.html
+2026-12-26 01:08:19,145 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:19,148 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:19
+2026-12-26 01:08:19,149 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:19,149 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Futures-tk-cross-merged.csv.html
+2026-12-26 01:08:19,149 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:19,151 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/futures/tk-cross.html
+2026-12-26 01:08:19,187 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Futures-tk-cross-merged.csv
+2026-12-26 01:08:19,196 WARNING cloud_signal.mvc.core._timeframe_merger: Chikou merge left out symbols missing on some timeframe: B0=F, CC=F
+2026-12-26 01:08:19,197 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 35 rows
+2026-12-26 01:08:19,198 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:19,204 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:19
+2026-12-26 01:08:19,204 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:19,204 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Futures-chikou-merged.csv.html
+2026-12-26 01:08:19,204 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:19,206 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/futures/chikou.html
+2026-12-26 01:08:19,243 INFO cloud_signal.pipeline: Futures multi-timeframe merge finished in 0.17 seconds
+2026-12-26 01:08:19,244 INFO cloud_signal.runners.run_market: Market Futures finished in 4.22 seconds
+2026-12-26 01:08:19,244 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=16876633, cache.bytes_written=4717706, ichimoku.hit=74, raw.rows=158512, raw.stale=37, raw.write=36, signal_chikou.hit=37, signal_cloud.hit=37, signal_tkx.hit=37, yahoo.download_batches=2, yahoo.download_symbols=37
+2026-12-26 01:08:19,244 INFO __main__: Starting runner for CurrencyFutures
+2026-12-26 01:08:19,245 INFO cloud_signal.pipeline: CurrencyFutures 1D: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:19,247 INFO cloud_signal.pipeline: CurrencyFutures 1W: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:19,248 INFO cloud_signal.pipeline: CurrencyFutures 1M: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:19,970 INFO cloud_signal.pipeline: CurrencyFutures 1H: processed 7 of 7 symbols
+2026-12-26 01:08:20,094 INFO cloud_signal.shared_bars: CurrencyFutures 1H: 39930 shared bars of 7 symbols (0.7 MB)
+2026-12-26 01:08:20,095 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/futurescurrency/1h/
+2026-12-26 01:08:20,100 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-cloud-1H.csv written (7 symbols)
+2026-12-26 01:08:20,101 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/futurescurrency/1h/
+2026-12-26 01:08:20,105 INFO cloud_signal.mvc.core._aggregator: Aggregator FuturesCurrency-tkx-1H.csv written (7 symbols)
+2026-12-26 01:08:20,110 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:20,113 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:20
+2026-12-26 01:08:20,113 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:20,113 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/FuturesCurrency-chikou-1H.csv.html
+2026-12-26 01:08:20,113 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:20,115 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/FuturesCurrency-chikou-1H.csv.tabulator.html
+2026-12-26 01:08:20,130 INFO cloud_signal.pipeline: CurrencyFutures 1H scan finished in 0.88 seconds
+2026-12-26 01:08:20,138 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 7 rows
+2026-12-26 01:08:20,141 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/FuturesCurrency-cloud-merged.csv
+2026-12-26 01:08:20,149 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 7 rows
+2026-12-26 01:08:20,152 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/FuturesCurrency-tkx-merged.csv
+2026-12-26 01:08:20,152 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-26 00:33:33,272 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-26 00:33:33,273 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:33,273 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv
-2026-12-26 00:33:33,274 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:33,276 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:33
-2026-12-26 00:33:33,276 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:33,276 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:33,276 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:33,278 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/currency-futures/cloud.html
-2026-12-26 00:33:33,305 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:33,307 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:33
-2026-12-26 00:33:33,307 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:33,307 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FuturesCurrency-tk-cross-merged.csv.html
-2026-12-26 00:33:33,307 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:33,308 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/currency-futures/tk-cross.html
-2026-12-26 00:33:33,333 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/FuturesCurrency-tk-cross-merged.csv
-2026-12-26 00:33:33,340 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 7 rows
-2026-12-26 00:33:33,341 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:33,344 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:33
-2026-12-26 00:33:33,344 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:33,345 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FuturesCurrency-chikou-merged.csv.html
-2026-12-26 00:33:33,345 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:33,346 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/currency-futures/chikou.html
-2026-12-26 00:33:33,374 INFO cloud_signal.pipeline: CurrencyFutures multi-timeframe merge finished in 0.12 seconds
-2026-12-26 00:33:33,375 INFO cloud_signal.runners.run_market: Market CurrencyFutures finished in 0.85 seconds
-2026-12-26 00:33:33,375 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=3673925, ichimoku.hit=14, raw.rows=39930, raw.stale=7, signal_chikou.hit=7, signal_cloud.hit=7, signal_tkx.hit=7, yahoo.download_batches=1, yahoo.download_symbols=7
-2026-12-26 00:33:33,375 INFO __main__: Starting runner for Oanda
-2026-12-26 00:33:33,376 INFO cloud_signal.pipeline: Oanda 4H: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:33,377 INFO cloud_signal.pipeline: Oanda 1D: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:33,378 INFO cloud_signal.pipeline: Oanda 1W: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:33,379 INFO cloud_signal.pipeline: Oanda 1M: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:46,370 INFO cloud_signal.pipeline: Oanda 1H: processed 67 of 67 symbols
-2026-12-26 00:33:46,532 INFO cloud_signal.shared_bars: Oanda 1H: 20100 shared bars of 67 symbols (0.6 MB)
-2026-12-26 00:33:46,534 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/oanda/1h/
-2026-12-26 00:33:46,547 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-cloud-1H.csv written (67 symbols)
-2026-12-26 00:33:46,547 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/oanda/1h/
-2026-12-26 00:33:46,557 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-tkx-1H.csv written (67 symbols)
-2026-12-26 00:33:46,570 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:46,573 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:46
-2026-12-26 00:33:46,573 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:46,573 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Oanda-chikou-1H.csv.html
-2026-12-26 00:33:46,573 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:46,575 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Oanda-chikou-1H.csv.tabulator.html
-2026-12-26 00:33:46,658 INFO cloud_signal.pipeline: Oanda 1H scan finished in 13.28 seconds
-2026-12-26 00:33:46,667 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 67 rows
-2026-12-26 00:33:46,670 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Oanda-cloud-merged.csv
-2026-12-26 00:33:46,677 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 67 rows
-2026-12-26 00:33:46,680 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Oanda-tkx-merged.csv
-2026-12-26 00:33:46,680 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-26 01:08:20,155 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-26 01:08:20,156 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:20,156 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv
+2026-12-26 01:08:20,157 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:20,160 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:20
+2026-12-26 01:08:20,160 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:20,160 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FuturesCurrency-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:20,160 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:20,162 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/currency-futures/cloud.html
+2026-12-26 01:08:20,196 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:20,199 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:20
+2026-12-26 01:08:20,199 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:20,199 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FuturesCurrency-tk-cross-merged.csv.html
+2026-12-26 01:08:20,199 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:20,201 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/currency-futures/tk-cross.html
+2026-12-26 01:08:20,240 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/FuturesCurrency-tk-cross-merged.csv
+2026-12-26 01:08:20,249 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 7 rows
+2026-12-26 01:08:20,251 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:20,255 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:20
+2026-12-26 01:08:20,255 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:20,255 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/FuturesCurrency-chikou-merged.csv.html
+2026-12-26 01:08:20,255 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:20,257 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/currency-futures/chikou.html
+2026-12-26 01:08:20,290 INFO cloud_signal.pipeline: CurrencyFutures multi-timeframe merge finished in 0.16 seconds
+2026-12-26 01:08:20,290 INFO cloud_signal.runners.run_market: Market CurrencyFutures finished in 1.05 seconds
+2026-12-26 01:08:20,290 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=3673967, cache.bytes_written=954515, ichimoku.hit=14, raw.rows=39930, raw.stale=7, raw.write=7, signal_chikou.hit=7, signal_cloud.hit=7, signal_tkx.hit=7, yahoo.download_batches=1, yahoo.download_symbols=7
+2026-12-26 01:08:20,290 INFO __main__: Starting runner for Oanda
+2026-12-26 01:08:20,292 INFO cloud_signal.pipeline: Oanda 4H: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:20,293 INFO cloud_signal.pipeline: Oanda 1D: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:20,295 INFO cloud_signal.pipeline: Oanda 1W: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:20,296 INFO cloud_signal.pipeline: Oanda 1M: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:28,127 INFO cloud_signal.pipeline: Oanda 1H: processed 67 of 67 symbols
+2026-12-26 01:08:28,346 INFO cloud_signal.shared_bars: Oanda 1H: 20100 shared bars of 67 symbols (0.6 MB)
+2026-12-26 01:08:28,348 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/oanda/1h/
+2026-12-26 01:08:28,365 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-cloud-1H.csv written (67 symbols)
+2026-12-26 01:08:28,365 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/oanda/1h/
+2026-12-26 01:08:28,380 INFO cloud_signal.mvc.core._aggregator: Aggregator Oanda-tkx-1H.csv written (67 symbols)
+2026-12-26 01:08:28,398 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:28,403 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:28
+2026-12-26 01:08:28,403 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:28,403 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Oanda-chikou-1H.csv.html
+2026-12-26 01:08:28,403 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:28,405 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Oanda-chikou-1H.csv.tabulator.html
+2026-12-26 01:08:28,510 INFO cloud_signal.pipeline: Oanda 1H scan finished in 8.21 seconds
+2026-12-26 01:08:28,522 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 67 rows
+2026-12-26 01:08:28,525 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Oanda-cloud-merged.csv
+2026-12-26 01:08:28,536 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 67 rows
+2026-12-26 01:08:28,539 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Oanda-tkx-merged.csv
+2026-12-26 01:08:28,539 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-26 00:33:46,682 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-26 00:33:46,683 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Oanda-sum-cloud-tkx-merged.csv output/sum/Oanda-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:46,683 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Oanda-sum-cloud-tkx-merged.csv
-2026-12-26 00:33:46,684 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:46,688 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:46
-2026-12-26 00:33:46,688 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:46,688 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Oanda-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:33:46,688 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:46,690 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/oanda/cloud.html
-2026-12-26 00:33:46,741 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:46,745 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:46
-2026-12-26 00:33:46,745 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:46,745 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Oanda-tk-cross-merged.csv.html
-2026-12-26 00:33:46,745 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:46,747 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/oanda/tk-cross.html
-2026-12-26 00:33:46,793 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Oanda-tk-cross-merged.csv
-2026-12-26 00:33:46,802 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 67 rows
-2026-12-26 00:33:46,804 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:46,810 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:46
-2026-12-26 00:33:46,810 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:46,810 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Oanda-chikou-merged.csv.html
-2026-12-26 00:33:46,810 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:46,812 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/oanda/chikou.html
-2026-12-26 00:33:46,872 INFO cloud_signal.pipeline: Oanda multi-timeframe merge finished in 0.21 seconds
-2026-12-26 00:33:46,872 INFO cloud_signal.runners.run_market: Market Oanda finished in 13.50 seconds
-2026-12-26 00:33:46,872 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=6009460, ichimoku.hit=67, oanda_raw.stale=67, signal_chikou.hit=67, signal_cloud.hit=67, signal_tkx.hit=67
-2026-12-26 00:33:46,872 INFO __main__: Starting runner for Kraken
-2026-12-26 00:33:46,873 INFO cloud_signal.pipeline: Kraken 4H: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:46,875 INFO cloud_signal.pipeline: Kraken 1D: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:46,876 INFO cloud_signal.pipeline: Kraken 1W: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:46,877 INFO cloud_signal.pipeline: Kraken 1M: reusing the last tables (3.1 hours old)
-2026-12-26 00:33:46,880 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BTC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BTC/USD&interval=60&since=1798232399
-2026-12-26 00:33:47,107 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ETH/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ETH/USD&interval=60&since=1798232399
-2026-12-26 00:33:47,346 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BNB/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BNB/USD&interval=60&since=1798232399
-2026-12-26 00:33:47,564 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XRP/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XRP/USD&interval=60&since=1798232399
-2026-12-26 00:33:47,790 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SOL/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SOL/USD&interval=60&since=1798232399
-2026-12-26 00:33:48,035 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TRX/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TRX/USD&interval=60&since=1798232399
-2026-12-26 00:33:48,265 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HYPE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HYPE/USD&interval=60&since=1798232399
-2026-12-26 00:33:48,492 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ZEC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ZEC/USD&interval=60&since=1798232399
-2026-12-26 00:33:48,743 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOGE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOGE/USD&interval=60&since=1798232399
-2026-12-26 00:33:48,961 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XMR/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XMR/USD&interval=60&since=1798232399
-2026-12-26 00:33:49,168 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LINK/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LINK/USD&interval=60&since=1798232399
-2026-12-26 00:33:49,386 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WBT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WBT/USD&interval=60&since=1798232399
-2026-12-26 00:33:49,630 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ADA/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ADA/USD&interval=60&since=1798232399
-2026-12-26 00:33:49,842 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XLM/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XLM/USD&interval=60&since=1798232399
-2026-12-26 00:33:50,076 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BCH/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BCH/USD&interval=60&since=1798232399
-2026-12-26 00:33:50,320 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CC/USD&interval=60&since=1798232399
-2026-12-26 00:33:50,552 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LTC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LTC/USD&interval=60&since=1798232399
-2026-12-26 00:33:50,797 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=NEAR/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=NEAR/USD&interval=60&since=1798232399
-2026-12-26 00:33:51,024 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=UNI/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=UNI/USD&interval=60&since=1798232399
-2026-12-26 00:33:51,267 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AVAX/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AVAX/USD&interval=60&since=1798232399
-2026-12-26 00:33:51,480 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SUI/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SUI/USD&interval=60&since=1798232399
-2026-12-26 00:33:51,712 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TON/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TON/USD&interval=60&since=1798232399
-2026-12-26 00:33:51,952 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HBAR/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HBAR/USD&interval=60&since=1798232399
-2026-12-26 00:33:52,178 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TAO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TAO/USD&interval=60&since=1798232399
-2026-12-26 00:33:52,481 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SHIB/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SHIB/USD&interval=60&since=1798232399
-2026-12-26 00:33:52,711 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=QNT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=QNT/USD&interval=60&since=1798232399
-2026-12-26 00:33:52,935 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ENA/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ENA/USD&interval=60&since=1798232399
-2026-12-26 00:33:53,160 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CRO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CRO/USD&interval=60&since=1798232399
-2026-12-26 00:33:53,380 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=OKB/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=OKB/USD&interval=60&since=1798232399
-2026-12-26 00:33:53,618 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PEPE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PEPE/USD&interval=60&since=1798232399
-2026-12-26 00:33:53,858 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=VVV/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=VVV/USD&interval=60&since=1798232399
-2026-12-26 00:33:54,084 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AAVE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AAVE/USD&interval=60&since=1798232399
-2026-12-26 00:33:54,316 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=JST/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=JST/USD&interval=60&since=1798232399
-2026-12-26 00:33:54,547 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=MORPHO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=MORPHO/USD&interval=60&since=1798232399
-2026-12-26 00:33:54,764 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PIEVERSE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PIEVERSE/USD&interval=60&since=1798232399
-2026-12-26 00:33:55,011 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PUMP/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PUMP/USD&interval=60&since=1798232399
-2026-12-26 00:33:55,242 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ASTER/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ASTER/USD&interval=60&since=1798232399
-2026-12-26 00:33:55,480 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SKY/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SKY/USD&interval=60&since=1798232399
-2026-12-26 00:33:55,708 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WLD/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WLD/USD&interval=60&since=1798232399
-2026-12-26 00:33:55,933 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ALGO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ALGO/USD&interval=60&since=1798232399
-2026-12-26 00:33:56,183 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOT/USD&interval=60&since=1798232399
-2026-12-26 00:33:56,402 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DAI/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DAI/USD&interval=60&since=1798232399
-2026-12-26 00:33:56,653 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ETC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ETC/USD&interval=60&since=1798232399
-2026-12-26 00:33:56,891 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ICP/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ICP/USD&interval=60&since=1798232399
-2026-12-26 00:33:57,130 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=POL/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=POL/USD&interval=60&since=1798232399
-2026-12-26 00:33:57,365 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=KAS/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=KAS/USD&interval=60&since=1798232399
-2026-12-26 00:33:57,586 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=APT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=APT/USD&interval=60&since=1798232399
-2026-12-26 00:33:57,840 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=FET/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=FET/USD&interval=60&since=1798232399
-2026-12-26 00:33:58,079 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=STX/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=STX/USD&interval=60&since=1798232399
-2026-12-26 00:33:59,765 INFO cloud_signal.pipeline: Kraken 1H: processed 49 of 49 symbols
-2026-12-26 00:33:59,952 INFO cloud_signal.shared_bars: Kraken 1H: 35280 shared bars of 49 symbols (1.4 MB)
-2026-12-26 00:33:59,954 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/kraken/1h/
-2026-12-26 00:33:59,967 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-cloud-1H.csv written (49 symbols)
-2026-12-26 00:33:59,967 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/kraken/1h/
-2026-12-26 00:33:59,976 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-tkx-1H.csv written (49 symbols)
-2026-12-26 00:33:59,987 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:33:59,991 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:33:59
-2026-12-26 00:33:59,991 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:33:59,991 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Kraken-chikou-1H.csv.html
-2026-12-26 00:33:59,991 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:33:59,992 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Kraken-chikou-1H.csv.tabulator.html
-2026-12-26 00:34:00,050 INFO cloud_signal.pipeline: Kraken 1H scan finished in 13.17 seconds
-2026-12-26 00:34:00,060 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 49 rows
-2026-12-26 00:34:00,062 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Kraken-cloud-merged.csv
-2026-12-26 00:34:00,070 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 49 rows
-2026-12-26 00:34:00,073 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Kraken-tkx-merged.csv
-2026-12-26 00:34:00,073 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
+2026-12-26 01:08:28,542 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-26 01:08:28,543 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Oanda-sum-cloud-tkx-merged.csv output/sum/Oanda-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:28,543 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Oanda-sum-cloud-tkx-merged.csv
+2026-12-26 01:08:28,544 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:28,549 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:28
+2026-12-26 01:08:28,549 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:28,550 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Oanda-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:28,550 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:28,552 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/oanda/cloud.html
+2026-12-26 01:08:28,609 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:28,614 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:28
+2026-12-26 01:08:28,614 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:28,614 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Oanda-tk-cross-merged.csv.html
+2026-12-26 01:08:28,615 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:28,616 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/oanda/tk-cross.html
+2026-12-26 01:08:28,671 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Oanda-tk-cross-merged.csv
+2026-12-26 01:08:28,683 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 67 rows
+2026-12-26 01:08:28,685 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:28,693 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:28
+2026-12-26 01:08:28,693 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:28,693 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Oanda-chikou-merged.csv.html
+2026-12-26 01:08:28,693 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:28,695 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/oanda/chikou.html
+2026-12-26 01:08:28,751 INFO cloud_signal.pipeline: Oanda multi-timeframe merge finished in 0.24 seconds
+2026-12-26 01:08:28,751 INFO cloud_signal.runners.run_market: Market Oanda finished in 8.46 seconds
+2026-12-26 01:08:28,751 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=6009460, ichimoku.hit=67, oanda_raw.stale=67, signal_chikou.hit=67, signal_cloud.hit=67, signal_tkx.hit=67
+2026-12-26 01:08:28,751 INFO __main__: Starting runner for Kraken
+2026-12-26 01:08:28,752 INFO cloud_signal.pipeline: Kraken 4H: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:28,754 INFO cloud_signal.pipeline: Kraken 1D: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:28,755 INFO cloud_signal.pipeline: Kraken 1W: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:28,757 INFO cloud_signal.pipeline: Kraken 1M: reusing the last tables (3.7 hours old)
+2026-12-26 01:08:28,759 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BTC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BTC/USD&interval=60&since=1798243199
+2026-12-26 01:08:28,949 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ETH/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ETH/USD&interval=60&since=1798243199
+2026-12-26 01:08:29,128 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BNB/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BNB/USD&interval=60&since=1798243199
+2026-12-26 01:08:29,300 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XRP/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XRP/USD&interval=60&since=1798243199
+2026-12-26 01:08:29,470 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SOL/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SOL/USD&interval=60&since=1798243199
+2026-12-26 01:08:29,639 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TRX/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TRX/USD&interval=60&since=1798243199
+2026-12-26 01:08:29,811 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HYPE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HYPE/USD&interval=60&since=1798243199
+2026-12-26 01:08:29,976 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ZEC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ZEC/USD&interval=60&since=1798243199
+2026-12-26 01:08:30,149 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOGE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOGE/USD&interval=60&since=1798243199
+2026-12-26 01:08:30,331 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XMR/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XMR/USD&interval=60&since=1798243199
+2026-12-26 01:08:30,497 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LINK/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LINK/USD&interval=60&since=1798243199
+2026-12-26 01:08:30,665 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WBT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WBT/USD&interval=60&since=1798243199
+2026-12-26 01:08:30,829 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ADA/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ADA/USD&interval=60&since=1798243199
+2026-12-26 01:08:30,988 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=XLM/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=XLM/USD&interval=60&since=1798243199
+2026-12-26 01:08:31,157 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=BCH/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=BCH/USD&interval=60&since=1798243199
+2026-12-26 01:08:31,337 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CC/USD&interval=60&since=1798243199
+2026-12-26 01:08:31,518 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=LTC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=LTC/USD&interval=60&since=1798243199
+2026-12-26 01:08:31,684 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=NEAR/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=NEAR/USD&interval=60&since=1798243199
+2026-12-26 01:08:31,867 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=UNI/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=UNI/USD&interval=60&since=1798243199
+2026-12-26 01:08:32,033 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AVAX/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AVAX/USD&interval=60&since=1798243199
+2026-12-26 01:08:32,213 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SUI/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SUI/USD&interval=60&since=1798243199
+2026-12-26 01:08:32,388 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TON/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TON/USD&interval=60&since=1798243199
+2026-12-26 01:08:32,562 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=HBAR/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=HBAR/USD&interval=60&since=1798243199
+2026-12-26 01:08:32,736 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=TAO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=TAO/USD&interval=60&since=1798243199
+2026-12-26 01:08:32,889 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SHIB/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SHIB/USD&interval=60&since=1798243199
+2026-12-26 01:08:33,068 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=QNT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=QNT/USD&interval=60&since=1798243199
+2026-12-26 01:08:33,225 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ENA/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ENA/USD&interval=60&since=1798243199
+2026-12-26 01:08:33,403 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=CRO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=CRO/USD&interval=60&since=1798243199
+2026-12-26 01:08:33,570 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=OKB/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=OKB/USD&interval=60&since=1798243199
+2026-12-26 01:08:33,728 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PEPE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PEPE/USD&interval=60&since=1798243199
+2026-12-26 01:08:33,886 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=VVV/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=VVV/USD&interval=60&since=1798243199
+2026-12-26 01:08:34,044 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=AAVE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=AAVE/USD&interval=60&since=1798243199
+2026-12-26 01:08:34,220 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=JST/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=JST/USD&interval=60&since=1798243199
+2026-12-26 01:08:34,390 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=MORPHO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=MORPHO/USD&interval=60&since=1798243199
+2026-12-26 01:08:34,544 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PIEVERSE/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PIEVERSE/USD&interval=60&since=1798243199
+2026-12-26 01:08:34,700 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=PUMP/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=PUMP/USD&interval=60&since=1798243199
+2026-12-26 01:08:34,882 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ASTER/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ASTER/USD&interval=60&since=1798243199
+2026-12-26 01:08:35,046 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=SKY/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=SKY/USD&interval=60&since=1798243199
+2026-12-26 01:08:35,465 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=WLD/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=WLD/USD&interval=60&since=1798243199
+2026-12-26 01:08:35,618 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ALGO/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ALGO/USD&interval=60&since=1798243199
+2026-12-26 01:08:35,775 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DOT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DOT/USD&interval=60&since=1798243199
+2026-12-26 01:08:35,936 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=DAI/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=DAI/USD&interval=60&since=1798243199
+2026-12-26 01:08:36,109 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ETC/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ETC/USD&interval=60&since=1798243199
+2026-12-26 01:08:36,272 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=ICP/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=ICP/USD&interval=60&since=1798243199
+2026-12-26 01:08:36,451 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=POL/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=POL/USD&interval=60&since=1798243199
+2026-12-26 01:08:36,616 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=KAS/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=KAS/USD&interval=60&since=1798243199
+2026-12-26 01:08:36,789 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=APT/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=APT/USD&interval=60&since=1798243199
+2026-12-26 01:08:36,966 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=FET/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=FET/USD&interval=60&since=1798243199
+2026-12-26 01:08:37,137 INFO cloud_signal.mvc.core.kraken.DataKrakenAPI: fetch_data: instrument=STX/USD time_frame=60 lookback=720 url=https://api.kraken.com/0/public/OHLC/?pair=STX/USD&interval=60&since=1798243199
+2026-12-26 01:08:38,999 INFO cloud_signal.pipeline: Kraken 1H: processed 49 of 49 symbols
+2026-12-26 01:08:39,242 INFO cloud_signal.shared_bars: Kraken 1H: 35280 shared bars of 49 symbols (1.3 MB)
+2026-12-26 01:08:39,243 INFO cloud_signal.mvc.core._aggregator: Aggregating latest Cloud signals from data/kraken/1h/
+2026-12-26 01:08:39,257 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-cloud-1H.csv written (49 symbols)
+2026-12-26 01:08:39,257 INFO cloud_signal.mvc.core._aggregator: Aggregating latest TKx signals from data/kraken/1h/
+2026-12-26 01:08:39,269 INFO cloud_signal.mvc.core._aggregator: Aggregator Kraken-tkx-1H.csv written (49 symbols)
+2026-12-26 01:08:39,284 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:39,288 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:39
+2026-12-26 01:08:39,288 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:39,288 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/chikou/Kraken-chikou-1H.csv.html
+2026-12-26 01:08:39,288 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:39,290 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at output/chikou/Kraken-chikou-1H.csv.tabulator.html
+2026-12-26 01:08:39,367 INFO cloud_signal.pipeline: Kraken 1H scan finished in 10.61 seconds
+2026-12-26 01:08:39,378 INFO cloud_signal.mvc.core._timeframe_merger: Merged Cloud timeframes into 49 rows
+2026-12-26 01:08:39,382 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/cloud/Kraken-cloud-merged.csv
+2026-12-26 01:08:39,392 INFO cloud_signal.mvc.core._timeframe_merger: Merged TKx timeframes into 49 rows
+2026-12-26 01:08:39,395 INFO cloud_signal.mvc.core._timeframe_merger: Saved output/tkx/Kraken-tkx-merged.csv
+2026-12-26 01:08:39,395 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: 
 ------------- Merging Multi Timeframe Cloud and TKx Sum -------------
-2026-12-26 00:34:00,075 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
-2026-12-26 00:34:00,077 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Kraken-sum-cloud-tkx-merged.csv output/sum/Kraken-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:34:00,077 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Kraken-sum-cloud-tkx-merged.csv
-2026-12-26 00:34:00,078 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:34:00,081 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:34:00
-2026-12-26 00:34:00,081 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:34:00,082 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Kraken-sum-cloud-tkx-merged.csv.html
-2026-12-26 00:34:00,082 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:34:00,084 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/kraken/cloud.html
-2026-12-26 00:34:00,124 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:34:00,128 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:34:00
-2026-12-26 00:34:00,128 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:34:00,128 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Kraken-tk-cross-merged.csv.html
-2026-12-26 00:34:00,128 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:34:00,130 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/kraken/tk-cross.html
-2026-12-26 00:34:00,234 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Kraken-tk-cross-merged.csv
-2026-12-26 00:34:00,244 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 49 rows
-2026-12-26 00:34:00,246 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
-2026-12-26 00:34:00,251 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 00:34:00
-2026-12-26 00:34:00,251 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
-2026-12-26 00:34:00,251 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Kraken-chikou-merged.csv.html
-2026-12-26 00:34:00,251 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
-2026-12-26 00:34:00,253 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/kraken/chikou.html
-2026-12-26 00:34:00,292 INFO cloud_signal.pipeline: Kraken multi-timeframe merge finished in 0.24 seconds
-2026-12-26 00:34:00,292 INFO cloud_signal.runners.run_market: Market Kraken finished in 13.42 seconds
-2026-12-26 00:34:00,292 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=3108313, cache.bytes_written=7505179, ichimoku.full_calculations=49, ichimoku.miss=49, ichimoku.write=49, kraken_raw.stale=49, signal_chikou.miss=49, signal_chikou.write=49, signal_cloud.miss=49, signal_cloud.write=49, signal_tkx.miss=49, signal_tkx.write=49
-2026-12-26 00:34:00,292 INFO __main__: Selected market runners completed.
-2026-12-26 00:34:00,297 INFO __main__: Run status written to /home/runner/work/Ichimoku-Cloud-Signal-Python/Ichimoku-Cloud-Signal-Python/status/runs.json
-2026-12-26 00:34:00,298 INFO cloud_signal.runners._bootstrap: Workflow stage timing summary:
+2026-12-26 01:08:39,398 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Multi Timeframe Cloud and TKx Signals Merged
+2026-12-26 01:08:39,400 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: Saved data to: output/sum/Kraken-sum-cloud-tkx-merged.csv output/sum/Kraken-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:39,400 INFO cloud_signal.mvc.core.DataSumCloudTKxSignalMultiTimeframeMerger: generate_html output/sum/Kraken-sum-cloud-tkx-merged.csv
+2026-12-26 01:08:39,400 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:39,405 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:39
+2026-12-26 01:08:39,405 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:39,405 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Kraken-sum-cloud-tkx-merged.csv.html
+2026-12-26 01:08:39,405 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:39,408 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/kraken/cloud.html
+2026-12-26 01:08:39,453 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:39,457 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:39
+2026-12-26 01:08:39,457 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:39,457 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Kraken-tk-cross-merged.csv.html
+2026-12-26 01:08:39,457 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:39,459 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/kraken/tk-cross.html
+2026-12-26 01:08:39,501 INFO cloud_signal.mvc.html_creator: TK Cross scan saved at output/sum/Kraken-tk-cross-merged.csv
+2026-12-26 01:08:39,513 INFO cloud_signal.mvc.core._timeframe_merger: Merged Chikou timeframes into 49 rows
+2026-12-26 01:08:39,515 INFO cloud_signal.mvc.html_creator: ------------- Generating Html table -------------
+2026-12-26 01:08:39,522 INFO cloud_signal.mvc.html_creator: Last updated: 2026-12-26 01:08:39
+2026-12-26 01:08:39,522 INFO cloud_signal.mvc.html_creator: HTML Last updated: .
+2026-12-26 01:08:39,522 INFO cloud_signal.mvc.html_creator: HTML data table saved at output/sum/Kraken-chikou-merged.csv.html
+2026-12-26 01:08:39,522 INFO cloud_signal.mvc.html_creator: ------------- Generating Tabulator table -------------
+2026-12-26 01:08:39,525 INFO cloud_signal.mvc.html_creator: Tabulator data table saved at scans/kraken/chikou.html
+2026-12-26 01:08:39,567 INFO cloud_signal.pipeline: Kraken multi-timeframe merge finished in 0.20 seconds
+2026-12-26 01:08:39,567 INFO cloud_signal.runners.run_market: Market Kraken finished in 10.82 seconds
+2026-12-26 01:08:39,567 INFO cloud_signal.cache: Cache and workload metrics: cache.bytes_read=3108296, cache.bytes_written=7506418, ichimoku.full_calculations=49, ichimoku.miss=49, ichimoku.write=49, kraken_raw.stale=49, signal_chikou.miss=49, signal_chikou.write=49, signal_cloud.miss=49, signal_cloud.write=49, signal_tkx.miss=49, signal_tkx.write=49
+2026-12-26 01:08:39,567 INFO __main__: Selected market runners completed.
+2026-12-26 01:08:39,573 INFO __main__: Run status written to /home/runner/work/Ichimoku-Cloud-Signal-Python/Ichimoku-Cloud-Signal-Python/status/runs.json
+2026-12-26 01:08:39,573 INFO cloud_signal.runners._bootstrap: Workflow stage timing summary:
 +---------------------------------------+-------+------------+
 | Stage                                 | Calls | Total time |
 +---------------------------------------+-------+------------+
-| Russell1000 1H scan                   |     1 |     100.28s |
-| Oanda 1H scan                         |     1 |      13.28s |
-| Kraken 1H scan                        |     1 |      13.17s |
-| SPX500 1H scan                        |     1 |      10.32s |
-| Futures 1H scan                       |     1 |       3.49s |
-| MajorETFs 1H scan                     |     1 |       3.36s |
-| Nas100 1H scan                        |     1 |       2.63s |
-| SPDR_ETFs spdr_sector_pages           |     1 |       1.38s |
-| SPDR_ETFs 1H scan                     |     1 |       1.09s |
-| Russell1000 multi-timeframe merge     |     1 |       0.83s |
-| CurrencyFutures 1H scan               |     1 |       0.73s |
-| DJ30 1H scan                          |     1 |       0.70s |
-| SPX500 multi-timeframe merge          |     1 |       0.55s |
-| Kraken multi-timeframe merge          |     1 |       0.24s |
-| Oanda multi-timeframe merge           |     1 |       0.21s |
-| Nas100 multi-timeframe merge          |     1 |       0.19s |
-| DJ30 multi-timeframe merge            |     1 |       0.15s |
-| Futures multi-timeframe merge         |     1 |       0.14s |
-| SPDR_ETFs multi-timeframe merge       |     1 |       0.13s |
-| CurrencyFutures multi-timeframe merge |     1 |       0.12s |
-| MajorETFs multi-timeframe merge       |     1 |       0.11s |
+| Russell1000 1H scan                   |     1 |      96.75s |
+| SPX500 1H scan                        |     1 |      13.43s |
+| Kraken 1H scan                        |     1 |      10.61s |
+| Oanda 1H scan                         |     1 |       8.21s |
+| MajorETFs 1H scan                     |     1 |       4.55s |
+| Futures 1H scan                       |     1 |       4.05s |
+| Nas100 1H scan                        |     1 |       3.53s |
+| SPDR_ETFs spdr_sector_pages           |     1 |       1.62s |
+| SPDR_ETFs 1H scan                     |     1 |       1.51s |
+| Russell1000 multi-timeframe merge     |     1 |       1.10s |
+| DJ30 1H scan                          |     1 |       0.90s |
+| CurrencyFutures 1H scan               |     1 |       0.88s |
+| SPX500 multi-timeframe merge          |     1 |       0.62s |
+| Oanda multi-timeframe merge           |     1 |       0.24s |
+| Nas100 multi-timeframe merge          |     1 |       0.24s |
+| Kraken multi-timeframe merge          |     1 |       0.20s |
+| Futures multi-timeframe merge         |     1 |       0.17s |
+| DJ30 multi-timeframe merge            |     1 |       0.17s |
+| SPDR_ETFs multi-timeframe merge       |     1 |       0.16s |
+| CurrencyFutures multi-timeframe merge |     1 |       0.16s |
+| MajorETFs multi-timeframe merge       |     1 |       0.15s |
 +---------------------------------------+-------+------------+
 Nested stages are not additive.
-2026-12-26 00:34:00,298 INFO cloud_signal.runners._bootstrap: Runner class timing summary (TOTAL is the sum of runner execution times):
+2026-12-26 01:08:39,573 INFO cloud_signal.runners._bootstrap: Runner class timing summary (TOTAL is the sum of runner execution times):
 +-----------------+-------+------------+
 | Runner class    | Calls | Total time |
 +-----------------+-------+------------+
-| CurrencyFutures |     1 |       0.85s |
-| DJ30            |     1 |       0.85s |
-| Futures         |     1 |       3.64s |
-| Kraken          |     1 |      13.42s |
-| MajorETFs       |     1 |       3.47s |
-| Nas100          |     1 |       2.84s |
-| Oanda           |     1 |      13.50s |
-| Russell1000     |     1 |     101.13s |
-| SPDR_ETFs       |     1 |       2.60s |
-| SPX500          |     1 |      10.87s |
+| CurrencyFutures |     1 |       1.05s |
+| DJ30            |     1 |       1.08s |
+| Futures         |     1 |       4.22s |
+| Kraken          |     1 |      10.82s |
+| MajorETFs       |     1 |       4.70s |
+| Nas100          |     1 |       3.77s |
+| Oanda           |     1 |       8.46s |
+| Russell1000     |     1 |      97.86s |
+| SPDR_ETFs       |     1 |       3.30s |
+| SPX500          |     1 |      14.07s |
 +-----------------+-------+------------+
-| TOTAL           |       |     153.18s |
+| TOTAL           |       |     149.32s |
 +-----------------+-------+------------+
