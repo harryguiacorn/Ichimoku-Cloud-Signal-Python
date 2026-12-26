@@ -9,7 +9,7 @@ const SOURCE = readFileSync(new URL("../../assets/watchlist.js", import.meta.url
 const KEY = "site.watchlist";
 
 /** A Supabase client over one in-memory watchlist_items table. */
-const fakeClient = (rows = [], userId = "alice", failures = {}) => {
+const fakeClient = (rows = [], userId = "alice", failures = {}, limit = Infinity) => {
     const calls = [];
     const result = (error, data = null) => Promise.resolve({ data, error });
     return {
@@ -26,6 +26,12 @@ const fakeClient = (rows = [], userId = "alice", failures = {}) => {
                 upsert(items, options) {
                     calls.push(["upsert", items.map(i => i.symbol), options]);
                     if (failures.upsert) return result(failures.upsert);
+                    // Like the database's row limit trigger: one statement, all or nothing.
+                    const mine = rows.filter(r => r.user_id === userId).length;
+                    const added = items.filter(({ symbol }) => !rows.some(r => r.user_id === userId && r.symbol === symbol)).length;
+                    if (mine + added > limit) {
+                        return result({ code: "23514", message: `You can keep at most ${limit} entries here.` });
+                    }
                     items.forEach(({ symbol }) => {
                         if (!rows.some(r => r.user_id === userId && r.symbol === symbol)) rows.push({ user_id: userId, symbol });
                     });
@@ -199,4 +205,35 @@ test("merge rules", async () => {
     assert.deepEqual(merge({ owner: null, symbols: ["A", "B"] }, ["B", "C"], "u"), { symbols: ["A", "B", "C"], upload: ["A"] });
     assert.deepEqual(merge({ owner: "u", symbols: ["A"] }, ["C"], "u"), { symbols: ["C"], upload: [] });
     assert.deepEqual(merge({ owner: "v", symbols: ["A"] }, ["C"], "u"), { symbols: ["C"], upload: [] });
+});
+
+test("over the account's limit, the stars that fit are added and the rest named", async () => {
+    const client = fakeClient([{ user_id: "alice", symbol: "MSFT" }], "alice", {}, 3);
+    const { Watchlist, saved } = await start({
+        stored: { owner: null, symbols: ["AAPL", "AMZN", "GOOG", "MSFT", "NVDA"] },
+        user: { id: "alice" },
+        client
+    });
+    assert.deepEqual(plain(Watchlist.list()), ["AAPL", "AMZN", "MSFT"]);
+    assert.deepEqual(saved(), { owner: "alice", symbols: ["AAPL", "AMZN", "MSFT"] });
+    assert.deepEqual(plain(client.calls.filter(c => c[0] === "upsert").map(c => c[1])), [["AAPL", "AMZN", "GOOG", "NVDA"], ["AAPL", "AMZN"]]);
+    const status = plain(Watchlist.status());
+    assert.equal(status.status, "error");
+    assert.equal(status.detail, "You can keep at most 3 entries here. 2 stars saved in this browser were not added: GOOG, NVDA.");
+});
+
+test("an account already at its limit takes none, and many left out are counted", async () => {
+    const symbols = Array.from({ length: 13 }, (_, i) => `S${String(i).padStart(2, "0")}`);
+    const client = fakeClient([{ user_id: "alice", symbol: "MSFT" }], "alice", {}, 1);
+    const { Watchlist } = await start({ stored: { owner: null, symbols }, user: { id: "alice" }, client });
+    assert.deepEqual(plain(Watchlist.list()), ["MSFT"]);
+    assert.equal(client.calls.filter(c => c[0] === "upsert").length, 1, "no second upload when nothing fits");
+    assert.match(Watchlist.status().detail, /13 stars saved in this browser were not added: S00, S01, .*S09 and 3 more\.$/);
+});
+
+test("other upload errors still stop the sync", async () => {
+    const client = fakeClient([], "alice", { upsert: { message: "network down" } });
+    const { Watchlist, saved } = await start({ stored: { owner: null, symbols: ["AAPL"] }, user: { id: "alice" }, client });
+    assert.equal(Watchlist.status().status, "error");
+    assert.deepEqual(saved(), { owner: null, symbols: ["AAPL"] }, "the browser keeps its stars to try again");
 });
