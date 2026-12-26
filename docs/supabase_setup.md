@@ -77,3 +77,6 @@ compiled to WebAssembly), as part of CI:
 cd supabase/tests && npm ci && npm test
 node --test tests/js/*.test.mjs    # the watchlist script, from the repository root
 ```
+
+A migration whose first line is `-- rls_test: skip` is left out of
+`rls_test.mjs`, for migrations that are tested elsewhere.
