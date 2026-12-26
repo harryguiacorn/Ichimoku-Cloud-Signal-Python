@@ -461,6 +461,10 @@ const Lab = (() => {
         for (let i = values.length - 1; i >= 0; i--) if (values[i] !== null && values[i] !== undefined) return values[i];
         return null;
     };
+    /** The timeframe to show in a market's 1M place: Kraken has 15-day bars instead. */
+    const monthlyOr15D = (history, scan, tf) =>
+        (tf === "1M" && lastValue(history.get(`${scan}.1M.bull`) || []) === null
+            && lastValue(history.get(`${scan}.15D.bull`) || []) !== null ? "15D" : tf);
 
     /* ---------- breadth signals ---------- */
     // Each signal fires at most once per GAP sessions so one episode counts once.
@@ -517,6 +521,6 @@ const Lab = (() => {
         formatDate, formatUpdated, signed, pct, fixed,
         divergingFill, inkOn, paintHeat, paintRamp, mix, BULL, BEAR, SERIES,
         showTip, hideTip, withTip, lineChart, upDownBars, scatter,
-        renderNav, fillMarketSelect, allMarkets, failMessage, rangeStart, percentileRank, lastValue, extent
+        renderNav, fillMarketSelect, allMarkets, failMessage, rangeStart, percentileRank, lastValue, monthlyOr15D, extent
     };
 })();

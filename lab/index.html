@@ -43,7 +43,7 @@
                 <h2 id="heatmap-title">Market heatmap</h2>
                 <span class="count" id="heatmap-asof"></span>
             </div>
-            <p>Each cell is the share of a market's symbols that are bullish on that scan and timeframe. Blue means most are bullish, red means most are bearish, gray means an even split. <strong>Agree</strong> is the share where 1D Cloud, TK Cross and Chikou all point up, minus the share where all three point down. Select a market name for its history.</p>
+            <p>Each cell is the share of a market's symbols that are bullish on that scan and timeframe. Blue means most are bullish, red means most are bearish, gray means an even split. <strong>Agree</strong> is the share where 1D Cloud, TK Cross and Chikou all point up, minus the share where all three point down. Kraken has 15-day bars in the 1M columns. Select a market name for its history.</p>
             <div class="controls">
                 <div class="ramp-key" aria-hidden="true">
                     <span>0% bullish</span><span class="ramp" id="ramp"></span><span>100%</span>
@@ -113,7 +113,8 @@
         const HEAT_TFS = ["1H", "1D", "1W", "1M"];
         const heatmap = document.getElementById("heatmap");
 
-        const heatCell = (history, market, scan, scanTitle, tf) => {
+        const heatCell = (history, market, scan, scanTitle, column) => {
+            const tf = Lab.monthlyOr15D(history, scan, column);
             const bull = Lab.lastValue(history.get(`${scan}.${tf}.bull`));
             const bear = Lab.lastValue(history.get(`${scan}.${tf}.bear`));
             const median = Lab.lastValue(history.get(`${scan}.${tf}.median`));
