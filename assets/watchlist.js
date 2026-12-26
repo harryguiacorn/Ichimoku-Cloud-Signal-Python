@@ -4,7 +4,8 @@
    browser. Once signed in it is kept in the account (Supabase table
    watchlist_items) and this browser only holds a copy, so it follows the
    user to every device. Stars added before signing in are added to the
-   account at the first sign-in; signing out clears the copy.
+   account at the first sign-in, as many as the account's limit allows (the
+   rest are named in a message); signing out clears the copy.
 
    Scan tables get a star column from Watchlist.starColumn(). Its header
    button shows only the starred rows. Other pages read the list with
@@ -45,6 +46,22 @@
             return { symbols: clean([...fromServer, ...upload]), upload };
         }
         return { symbols: fromServer, upload: [] };
+    };
+
+    /* The row limit in a refusal such as "You can keep at most 500 entries
+       here.", or null for any other error. */
+    const rowLimit = error => {
+        const match = /at most (\d+)/.exec((error && error.message) || "");
+        return match ? Number(match[1]) : null;
+    };
+
+    /* When the account cannot take every star: the database's reason and the
+       symbols left out (the first ten, then a count). */
+    const leftOutMessage = (error, leftOut) => {
+        const shown = leftOut.slice(0, 10).join(", ");
+        const more = leftOut.length > 10 ? ` and ${leftOut.length - 10} more` : "";
+        const count = `${leftOut.length} star${leftOut.length === 1 ? "" : "s"} saved in this browser ${leftOut.length === 1 ? "was" : "were"} not added`;
+        return `${error.message} ${count}: ${shown}${more}.`;
     };
 
     let state = load();
@@ -106,15 +123,38 @@
                 if (!client) { setStatus("guest"); return; }
                 const { data, error } = await client.from(TABLE).select("symbol");
                 if (error) throw error;
-                const plan = merge(state, (data || []).map(row => row.symbol), user.id);
+                const server = clean((data || []).map(row => row.symbol));
+                const plan = merge(state, server, user.id);
+                const upload = symbols => client.from(TABLE)
+                    .upsert(symbols.map(symbol => ({ symbol })), { onConflict: "user_id,symbol", ignoreDuplicates: true });
+                let leftOut = [];
+                let refusal = null;
                 if (plan.upload.length) {
-                    const { error: uploadError } = await client.from(TABLE)
-                        .upsert(plan.upload.map(symbol => ({ symbol })), { onConflict: "user_id,symbol", ignoreDuplicates: true });
-                    if (uploadError) throw uploadError;
+                    const { error: uploadError } = await upload(plan.upload);
+                    if (uploadError) {
+                        // Over the account's limit: add the stars that fit and
+                        // say which were left out, rather than not syncing at all.
+                        const limit = rowLimit(uploadError);
+                        if (limit === null) throw uploadError;
+                        const fits = plan.upload.slice(0, Math.max(0, limit - server.length));
+                        if (fits.length) {
+                            const { error: retryError } = await upload(fits);
+                            if (retryError) throw retryError;
+                        }
+                        leftOut = plan.upload.slice(fits.length);
+                        refusal = uploadError;
+                        plan.symbols = clean([...server, ...fits]);
+                    }
                 }
                 state = { owner: user.id, symbols: plan.symbols };
                 save();
-                setStatus("synced");
+                if (leftOut.length) {
+                    const message = leftOutMessage(refusal, leftOut);
+                    setStatus("error", message);
+                    toast(message);
+                } else {
+                    setStatus("synced");
+                }
             } catch (error) {
                 setStatus("error", friendly(error));
             }
