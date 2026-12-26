@@ -95,16 +95,18 @@ def test_every_market_has_the_scores_the_breadth_charts_read():
     # breadth.html reads these columns from each market's committed CSVs in
     # output/sum (see BREADTH_SCANS there).
     root = Path(__file__).resolve().parent.parent
-    expected = {
-        "{cloud}-sum-cloud-tkx-merged.csv": (
-            *(f"{tf} Cloud Score" for tf in ("1H", "1D", "1W", "1M")), "Cloud Score Sum",
-            *(f"{tf} TKx Score" for tf in ("1H", "1D", "1W", "1M")), "TKx Score Sum",
-        ),
-        "{chikou}-chikou-merged.csv": (
-            *(f"{tf} Chikou Count" for tf in ("1H", "1D", "1W", "1M")), "Chikou Score Sum",
-        ),
-    }
     for market in markets():
+        # Kraken has 15-day bars instead of monthly ones.
+        timeframes = ("1H", "1D", "1W", "15D" if market["slug"] == "kraken" else "1M")
+        expected = {
+            "{cloud}-sum-cloud-tkx-merged.csv": (
+                *(f"{tf} Cloud Score" for tf in timeframes), "Cloud Score Sum",
+                *(f"{tf} TKx Score" for tf in timeframes), "TKx Score Sum",
+            ),
+            "{chikou}-chikou-merged.csv": (
+                *(f"{tf} Chikou Count" for tf in timeframes), "Chikou Score Sum",
+            ),
+        }
         for pattern, score_columns in expected.items():
             csv_path = root / "output" / "sum" / pattern.format(**market)
             assert csv_path.exists(), csv_path
