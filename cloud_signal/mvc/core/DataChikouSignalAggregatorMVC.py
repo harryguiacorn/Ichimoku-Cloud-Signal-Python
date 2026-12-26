@@ -18,17 +18,20 @@ class Model:
         assetClassName,
         prefix,
         title=None,
+        symbols=None,
     ):
+        """symbols: those scanned in this run; None takes every stored signal."""
         self.csvPath = csvPath
         self.assetListPath = assetListPath
         self.outputPath = outputPath
         self.assetClassName = assetClassName
         self.prefix = prefix
+        self.symbols = symbols
         market = assetClassName.rsplit("-chikou-", 1)[0]
         self.title = title or f"{market} Chikou Scan"
 
     def main(self):
-        assets = read_asset_list(self.assetListPath)
+        assets = read_asset_list(self.assetListPath, only=self.symbols)
         latest_by_symbol = read_latest_signal_data(
             assets["symbol"].tolist(), self.csvPath, "_chikouCount", "chikou"
         )
