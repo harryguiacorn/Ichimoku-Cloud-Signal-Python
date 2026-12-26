@@ -9,7 +9,7 @@ const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "ut
 const workflowPath = name => `.github/workflows/${name}`;
 const config = JSON.parse(read("scan-clock/wrangler.jsonc").replace(/^\s*\/\/.*$/gm, ""));
 
-/** "7,37 2-4 ..." -> ["02:07", "02:37", ...] (lists and ranges only). */
+/** "20,37 2-4 ..." -> ["02:20", "02:37", ...] (lists and ranges only). */
 const cronTimes = cron => {
     const expand = field => field.split(",").flatMap(part => {
         const [from, to = from] = part.split("-").map(Number);
@@ -47,11 +47,18 @@ const captureLog = () => {
     return lines;
 };
 
-test("hourly scans have the same times as their workflows", () => {
-    for (const region of ["hk", "uk", "us"]) {
-        const name = `hourly_scan_${region}.yml`;
-        assert.deepEqual([...SCHEDULE[name]].sort(), githubTimes(name), name);
-    }
+test("hourly scans wait for Yahoo's delayed prices after each bar's close", () => {
+    // The workflows' own times are 7 minutes after each close.
+    const closes = name => githubTimes(name).map(time => minutesOf(time) - 7);
+    const waits = name => {
+        const starts = SCHEDULE[name].map(minutesOf).sort((a, b) => a - b);
+        assert.equal(starts.length, closes(name).length, name);
+        return closes(name).map((close, i) => starts[i] - close);
+    };
+    assert.deepEqual(waits("hourly_scan_hk.yml"), Array(6).fill(20));
+    assert.deepEqual(waits("hourly_scan_uk.yml"), Array(10).fill(20));
+    // Only the last US bar closes on the hour, together with a futures bar.
+    assert.deepEqual(waits("hourly_scan_us.yml"), [...Array(7).fill(7), 20]);
 });
 
 test("daily scans start within half an hour after their workflow's time", () => {
@@ -99,22 +106,22 @@ test("a dry run logs the due scans and calls nothing", async () => {
     for (const DRY_RUN of ["true", undefined, "", "False", "no"]) {
         const calls = fakeGitHub();
         const lines = captureLog();
-        await run("16:37", { DRY_RUN, GITHUB_TOKEN: "secret" });
+        await run("17:37", { DRY_RUN, GITHUB_TOKEN: "secret" });
         assert.equal(calls.length, 0);
         assert.equal(lines.length, 2);
-        assert.match(lines[0], /Dry run: hourly_scan_uk\.yml/);
+        assert.match(lines[0], /Dry run: daily_scan_uk\.yml/);
     }
 });
 
 test("a live run asks GitHub to start each due scan on master", async () => {
     const calls = fakeGitHub();
     const lines = captureLog();
-    await run("16:37", { DRY_RUN: "false", GITHUB_TOKEN: "secret" });
-    assert.deepEqual(calls.map(c => c.workflow), ["hourly_scan_uk.yml", "hourly_scan_us.yml"]);
+    await run("17:37", { DRY_RUN: "false", GITHUB_TOKEN: "secret" });
+    assert.deepEqual(calls.map(c => c.workflow), ["daily_scan_uk.yml", "hourly_scan_us.yml"]);
     const { url, options } = calls[0];
     assert.equal(
         url,
-        "https://api.github.com/repos/harryguiacorn/Ichimoku-Cloud-Signal-Python/actions/workflows/hourly_scan_uk.yml/dispatches",
+        "https://api.github.com/repos/harryguiacorn/Ichimoku-Cloud-Signal-Python/actions/workflows/daily_scan_uk.yml/dispatches",
     );
     assert.equal(options.method, "POST");
     assert.equal(options.headers.Authorization, "Bearer secret");
@@ -124,15 +131,15 @@ test("a live run asks GitHub to start each due scan on master", async () => {
 
 test("nothing is sent when no scan is due", async () => {
     const calls = fakeGitHub();
-    await run("05:07", { DRY_RUN: "false", GITHUB_TOKEN: "secret" });
+    await run("05:20", { DRY_RUN: "false", GITHUB_TOKEN: "secret" });
     assert.equal(calls.length, 0);
 });
 
 test("one refused scan does not stop the next, and the run fails", async () => {
     const calls = fakeGitHub(n => (n === 1 ? { ok: false, status: 401 } : { ok: true, status: 200 }));
     captureLog();
-    await assert.rejects(run("16:37", { DRY_RUN: "false", GITHUB_TOKEN: "secret" }), error => {
-        assert.match(error.message, /hourly_scan_uk\.yml: GitHub answered 401/);
+    await assert.rejects(run("17:37", { DRY_RUN: "false", GITHUB_TOKEN: "secret" }), error => {
+        assert.match(error.message, /daily_scan_uk\.yml: GitHub answered 401/);
         assert.ok(!error.message.includes("hourly_scan_us") && !error.message.includes("secret"));
         return true;
     });

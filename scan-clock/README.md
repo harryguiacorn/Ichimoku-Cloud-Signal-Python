@@ -4,13 +4,24 @@ A small Cloudflare Worker that starts the scan workflows on time. GitHub's own
 schedule starts them hours late or skips them; a run requested through its API
 starts within seconds.
 
-At minute 07 and 37, from 02:07 to 21:37 UTC, Monday to Friday, it looks up which
+At minute 20, 37 and 50 of the hours 02 to 21 UTC, Monday to Friday, it looks up which
 scans are due (`SCHEDULE` in [`worker.mjs`](worker.mjs)) and asks GitHub to start
 them. It does not download prices or scan anything itself.
 
-The hourly times are the ones in the `hourly_scan_*.yml` workflows. A test fails
-when the two differ, so change them together. The daily scans start at the first
-07 or 37 after the time in their workflow.
+Yahoo's prices are late: 15 minutes for UK and Hong Kong stocks, 10 for futures
+(US stock quotes are real time). A scan counts a bar as closed by the clock, so one
+that starts too early saves a bar without its last minutes as final, until the next
+scan corrects it. The start times allow for that:
+
+| Scan | Starts after the bar's close |
+|---|---|
+| UK and HK hourly | 20 minutes |
+| US hourly | 7 minutes; the last one 20, because a futures bar closes with it |
+| Daily | 37 minutes or more after the market's close |
+
+The `hourly_scan_*.yml` workflows keep their own times, 7 minutes after each close;
+GitHub starts them much later anyway. A test checks that every bar in them has its
+scan here, so change them together.
 
 ## Dry run
 
