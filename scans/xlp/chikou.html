@@ -42,136 +42,21 @@
         <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
         <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
       </ul>
-      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case; <code>=AAPL</code> matches the whole value.</p>
       <form method="dialog"><button type="submit" class="button">Close</button></form>
     </dialog>
     <div id="dataTableTabulator"></div>
   </main>
   <script src="../../assets/watchlist.js"></script>
   <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
+  <script src="../../assets/scan-table.js"></script>
   <script>
-    const tableData = [{"Symbol":"EL","Name":"Est\u00e9e Lauder Companies (The)","Close":104.37,"1H Chikou Count":-96,"1H Chikou State":"below chikou","1D Chikou Count":-7,"1D Chikou State":"below chikou","1W Chikou Count":16,"1W Chikou State":"above chikou","1M Chikou Count":2,"1M Chikou State":"above chikou","Chikou Score Sum":-85},{"Symbol":"STZ","Name":"Constellation Brands","Close":133.87,"1H Chikou Count":-76,"1H Chikou State":"below chikou","1D Chikou Count":-9,"1D Chikou State":"below chikou","1W Chikou Count":-1,"1W Chikou State":"below chikou","1M Chikou Count":-23,"1M Chikou State":"below chikou","Chikou Score Sum":-109},{"Symbol":"CLX","Name":"Clorox","Close":106.18,"1H Chikou Count":-59,"1H Chikou State":"below chikou","1D Chikou Count":-4,"1D Chikou State":"below chikou","1W Chikou Count":8,"1W Chikou State":"above chikou","1M Chikou Count":-19,"1M Chikou State":"below chikou","Chikou Score Sum":-74},{"Symbol":"TGT","Name":"Target Corporation","Close":158.715,"1H Chikou Count":-19,"1H Chikou State":"below chikou","1D Chikou Count":-4,"1D Chikou State":"below chikou","1W Chikou Count":54,"1W Chikou State":"above chikou","1M Chikou Count":4,"1M Chikou State":"above chikou","Chikou Score Sum":35},{"Symbol":"DLTR","Name":"Dollar Tree","Close":147.4,"1H Chikou Count":-11,"1H Chikou State":"below chikou","1D Chikou Count":50,"1D Chikou State":"above chikou","1W Chikou Count":21,"1W Chikou State":"above chikou","1M Chikou Count":5,"1M Chikou State":"above chikou","Chikou Score Sum":65},{"Symbol":"DG","Name":"Dollar General","Close":139.91,"1H Chikou Count":-6,"1H Chikou State":"below chikou","1D Chikou Count":22,"1D Chikou State":"above chikou","1W Chikou Count":12,"1W Chikou State":"above chikou","1M Chikou Count":2,"1M Chikou State":"above chikou","Chikou Score Sum":30},{"Symbol":"VYLR","Name":"Vylor","Close":67.555,"1H Chikou Count":-5,"1H Chikou State":"below chikou","1D Chikou Count":-30,"1D Chikou State":"below chikou","1W Chikou Count":0,"1W Chikou State":"neutral chikou","1M Chikou Count":0,"1M Chikou State":"neutral chikou","Chikou Score Sum":-35},{"Symbol":"SYY","Name":"Sysco","Close":78.49,"1H Chikou Count":-5,"1H Chikou State":"below chikou","1D Chikou Count":5,"1D Chikou State":"above chikou","1W Chikou Count":13,"1W Chikou State":"above chikou","1M Chikou Count":18,"1M Chikou State":"above chikou","Chikou Score Sum":31},{"Symbol":"KDP","Name":"Keurig Dr Pepper","Close":33.42,"1H Chikou Count":-5,"1H Chikou State":"below chikou","1D Chikou Count":-13,"1D Chikou State":"below chikou","1W Chikou Count":38,"1W Chikou State":"above chikou","1M Chikou Count":7,"1M Chikou State":"above chikou","Chikou Score Sum":27},{"Symbol":"MNST","Name":"Monster Beverage","Close":44.53,"1H Chikou Count":-5,"1H Chikou State":"below chikou","1D Chikou Count":-24,"1D Chikou State":"below chikou","1W Chikou Count":-5,"1W Chikou State":"below chikou","1M Chikou Count":79,"1M Chikou State":"above chikou","Chikou Score Sum":45},{"Symbol":"CHD","Name":"Church & Dwight","Close":110.92,"1H Chikou Count":-5,"1H Chikou State":"below chikou","1D Chikou Count":-6,"1D Chikou State":"below chikou","1W Chikou Count":14,"1W Chikou State":"above chikou","1M Chikou Count":2,"1M Chikou State":"above chikou","Chikou Score Sum":5},{"Symbol":"KMB","Name":"Kimberly-Clark","Close":103.4,"1H Chikou Count":1,"1H Chikou State":"above chikou","1D Chikou Count":-9,"1D Chikou State":"below chikou","1W Chikou Count":29,"1W Chikou State":"above chikou","1M Chikou Count":-13,"1M Chikou State":"below chikou","Chikou Score Sum":8},{"Symbol":"GIS","Name":"General Mills","Close":30.995,"1H Chikou Count":3,"1H Chikou State":"above chikou","1D Chikou Count":-13,"1D Chikou State":"below chikou","1W Chikou Count":-2,"1W Chikou State":"below chikou","1M Chikou Count":-26,"1M Chikou State":"below chikou","Chikou Score Sum":-38},{"Symbol":"ADM","Name":"Archer Daniels Midland","Close":62.06,"1H Chikou Count":3,"1H Chikou State":"above chikou","1D Chikou Count":-54,"1D Chikou State":"below chikou","1W Chikou Count":-8,"1W Chikou State":"below chikou","1M Chikou Count":9,"1M Chikou State":"above chikou","Chikou Score Sum":-50},{"Symbol":"KR","Name":"Kroger","Close":69.26,"1H Chikou Count":3,"1H Chikou State":"above chikou","1D Chikou Count":-10,"1D Chikou State":"below chikou","1W Chikou Count":8,"1W Chikou State":"above chikou","1M Chikou Count":29,"1M Chikou State":"above chikou","Chikou Score Sum":30},{"Symbol":"MKC","Name":"McCormick & Company","Close":48.005,"1H Chikou Count":3,"1H Chikou State":"above chikou","1D Chikou Count":1,"1D Chikou State":"above chikou","1W Chikou Count":6,"1W Chikou State":"above chikou","1M Chikou Count":-9,"1M Chikou State":"below chikou","Chikou Score Sum":1},{"Symbol":"BF-B","Name":"Brown\u2013Forman","Close":27.73,"1H Chikou Count":4,"1H Chikou State":"above chikou","1D Chikou Count":-10,"1D Chikou State":"below chikou","1W Chikou Count":16,"1W Chikou State":"above chikou","1M Chikou Count":-48,"1M Chikou State":"below chikou","Chikou Score Sum":-38},{"Symbol":"BG","Name":"Bunge Global","Close":88.02,"1H Chikou Count":4,"1H Chikou State":"above chikou","1D Chikou Count":-67,"1D Chikou State":"below chikou","1W Chikou Count":-22,"1W Chikou State":"below chikou","1M Chikou Count":11,"1M Chikou State":"above chikou","Chikou Score Sum":-74},{"Symbol":"TSN","Name":"Tyson Foods","Close":63.5,"1H Chikou Count":10,"1H Chikou State":"above chikou","1D Chikou Count":53,"1D Chikou State":"above chikou","1W Chikou Count":4,"1W Chikou State":"above chikou","1M Chikou Count":1,"1M Chikou State":"above chikou","Chikou Score Sum":68},{"Symbol":"MDLZ","Name":"Mondelez International","Close":63.9,"1H Chikou Count":13,"1H Chikou State":"above chikou","1D Chikou Count":-10,"1D Chikou State":"below chikou","1W Chikou Count":35,"1W Chikou State":"above chikou","1M Chikou Count":-17,"1M Chikou State":"below chikou","Chikou Score Sum":21},{"Symbol":"HRL","Name":"Hormel Foods","Close":18.765,"1H Chikou Count":14,"1H Chikou State":"above chikou","1D Chikou Count":-16,"1D Chikou State":"below chikou","1W Chikou Count":-4,"1W Chikou State":"below chikou","1M Chikou Count":-50,"1M Chikou State":"below chikou","Chikou Score Sum":-56},{"Symbol":"KO","Name":"Coca-Cola Company (The)","Close":94.145,"1H Chikou Count":16,"1H Chikou State":"above chikou","1D Chikou Count":-9,"1D Chikou State":"below chikou","1W Chikou Count":58,"1W Chikou State":"above chikou","1M Chikou Count":196,"1M Chikou State":"above chikou","Chikou Score Sum":261},{"Symbol":"HSY","Name":"Hershey Company (The)","Close":174.545,"1H Chikou Count":18,"1H Chikou State":"above chikou","1D Chikou Count":-7,"1D Chikou State":"below chikou","1W Chikou Count":-25,"1W Chikou State":"below chikou","1M Chikou Count":-5,"1M Chikou State":"below chikou","Chikou Score Sum":-19},{"Symbol":"KHC","Name":"Kraft Heinz","Close":24.545,"1H Chikou Count":19,"1H Chikou State":"above chikou","1D Chikou Count":-10,"1D Chikou State":"below chikou","1W Chikou Count":27,"1W Chikou State":"above chikou","1M Chikou Count":-26,"1M Chikou State":"below chikou","Chikou Score Sum":10},{"Symbol":"PM","Name":"Philip Morris International","Close":184.2,"1H Chikou Count":20,"1H Chikou State":"above chikou","1D Chikou Count":-28,"1D Chikou State":"below chikou","1W Chikou Count":48,"1W Chikou State":"above chikou","1M Chikou Count":77,"1M Chikou State":"above chikou","Chikou Score Sum":117},{"Symbol":"CL","Name":"Colgate-Palmolive","Close":96.31,"1H Chikou Count":20,"1H Chikou State":"above chikou","1D Chikou Count":-10,"1D Chikou State":"below chikou","1W Chikou Count":14,"1W Chikou State":"above chikou","1M Chikou Count":-3,"1M Chikou State":"below chikou","Chikou Score Sum":21},{"Symbol":"SJM","Name":"J.M. Smucker Company (The)","Close":129.86,"1H Chikou Count":20,"1H Chikou State":"above chikou","1D Chikou Count":-9,"1D Chikou State":"below chikou","1W Chikou Count":31,"1W Chikou State":"above chikou","1M Chikou Count":5,"1M Chikou State":"above chikou","Chikou Score Sum":47},{"Symbol":"PEP","Name":"PepsiCo","Close":141.93,"1H Chikou Count":20,"1H Chikou State":"above chikou","1D Chikou Count":-11,"1D Chikou State":"below chikou","1W Chikou Count":1,"1W Chikou State":"above chikou","1M Chikou Count":-7,"1M Chikou State":"below chikou","Chikou Score Sum":3},{"Symbol":"WMT","Name":"Walmart","Close":124.71,"1H Chikou Count":21,"1H Chikou State":"above chikou","1D Chikou Count":-10,"1D Chikou State":"below chikou","1W Chikou Count":5,"1W Chikou State":"above chikou","1M Chikou Count":113,"1M Chikou State":"above chikou","Chikou Score Sum":129},{"Symbol":"COST","Name":"Costco","Close":1052.38,"1H Chikou Count":30,"1H Chikou State":"above chikou","1D Chikou Count":-8,"1D Chikou State":"below chikou","1W Chikou Count":8,"1W Chikou State":"above chikou","1M Chikou Count":192,"1M Chikou State":"above chikou","Chikou Score Sum":222},{"Symbol":"PG","Name":"Procter & Gamble","Close":175.98,"1H Chikou Count":32,"1H Chikou State":"above chikou","1D Chikou Count":58,"1D Chikou State":"above chikou","1W Chikou Count":14,"1W Chikou State":"above chikou","1M Chikou Count":1,"1M Chikou State":"above chikou","Chikou Score Sum":105},{"Symbol":"MO","Name":"Altria","Close":77.46,"1H Chikou Count":33,"1H Chikou State":"above chikou","1D Chikou Count":-10,"1D Chikou State":"below chikou","1W Chikou Count":145,"1W Chikou State":"above chikou","1M Chikou Count":69,"1M Chikou State":"above chikou","Chikou Score Sum":237},{"Symbol":"CASY","Name":"Casey's","Close":784.1,"1H Chikou Count":103,"1H Chikou State":"above chikou","1D Chikou Count":16,"1D Chikou State":"above chikou","1W Chikou Count":-16,"1W Chikou State":"below chikou","1M Chikou Count":96,"1M Chikou State":"above chikou","Chikou Score Sum":199}];
-    const tableColumns = [{"title": "Symbol<br>&nbsp;", "field": "Symbol", "headerFilter": "input"}, {"title": "Name<br>&nbsp;", "field": "Name", "headerFilter": "input"}, {"title": "Close<br>&nbsp;", "field": "Close", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1H<br>Count", "field": "1H Chikou Count", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1H<br>State", "field": "1H Chikou State", "headerFilter": "input"}, {"title": "1D<br>Count", "field": "1D Chikou Count", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1D<br>State", "field": "1D Chikou State", "headerFilter": "input"}, {"title": "1W<br>Count", "field": "1W Chikou Count", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1W<br>State", "field": "1W Chikou State", "headerFilter": "input"}, {"title": "1M<br>Count", "field": "1M Chikou Count", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1M<br>State", "field": "1M Chikou State", "headerFilter": "input"}, {"title": "Score<br>Sum", "field": "Chikou Score Sum", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}];
-    const spdrSectorPageScan = null;
-    const spdrSectorSymbols = new Set(["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]);
-    const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
-    document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
-    searchHelpDialog.addEventListener('click', (event) => {
-      if (event.target !== searchHelpDialog) return;
-      const bounds = searchHelpDialog.getBoundingClientRect();
-      if (
-        event.clientX < bounds.left || event.clientX > bounds.right ||
-        event.clientY < bounds.top || event.clientY > bounds.bottom
-      ) {
-        searchHelpDialog.close();
-      }
+    ScanTable.page({
+      data: [{"Symbol":"EL","Name":"Est\u00e9e Lauder Companies (The)","Close":104.37,"1H Chikou Count":-96,"1D Chikou Count":-7,"1W Chikou Count":16,"1M Chikou Count":2,"Chikou Score Sum":-85},{"Symbol":"STZ","Name":"Constellation Brands","Close":133.87,"1H Chikou Count":-76,"1D Chikou Count":-9,"1W Chikou Count":-1,"1M Chikou Count":-23,"Chikou Score Sum":-109},{"Symbol":"CLX","Name":"Clorox","Close":106.18,"1H Chikou Count":-59,"1D Chikou Count":-4,"1W Chikou Count":8,"1M Chikou Count":-19,"Chikou Score Sum":-74},{"Symbol":"TGT","Name":"Target Corporation","Close":158.715,"1H Chikou Count":-19,"1D Chikou Count":-4,"1W Chikou Count":54,"1M Chikou Count":4,"Chikou Score Sum":35},{"Symbol":"DLTR","Name":"Dollar Tree","Close":147.4,"1H Chikou Count":-11,"1D Chikou Count":50,"1W Chikou Count":21,"1M Chikou Count":5,"Chikou Score Sum":65},{"Symbol":"DG","Name":"Dollar General","Close":139.91,"1H Chikou Count":-6,"1D Chikou Count":22,"1W Chikou Count":12,"1M Chikou Count":2,"Chikou Score Sum":30},{"Symbol":"VYLR","Name":"Vylor","Close":67.555,"1H Chikou Count":-5,"1D Chikou Count":-30,"1W Chikou Count":0,"1M Chikou Count":0,"Chikou Score Sum":-35},{"Symbol":"SYY","Name":"Sysco","Close":78.49,"1H Chikou Count":-5,"1D Chikou Count":5,"1W Chikou Count":13,"1M Chikou Count":18,"Chikou Score Sum":31},{"Symbol":"KDP","Name":"Keurig Dr Pepper","Close":33.42,"1H Chikou Count":-5,"1D Chikou Count":-13,"1W Chikou Count":38,"1M Chikou Count":7,"Chikou Score Sum":27},{"Symbol":"MNST","Name":"Monster Beverage","Close":44.53,"1H Chikou Count":-5,"1D Chikou Count":-24,"1W Chikou Count":-5,"1M Chikou Count":79,"Chikou Score Sum":45},{"Symbol":"CHD","Name":"Church & Dwight","Close":110.92,"1H Chikou Count":-5,"1D Chikou Count":-6,"1W Chikou Count":14,"1M Chikou Count":2,"Chikou Score Sum":5},{"Symbol":"KMB","Name":"Kimberly-Clark","Close":103.4,"1H Chikou Count":1,"1D Chikou Count":-9,"1W Chikou Count":29,"1M Chikou Count":-13,"Chikou Score Sum":8},{"Symbol":"GIS","Name":"General Mills","Close":30.995,"1H Chikou Count":3,"1D Chikou Count":-13,"1W Chikou Count":-2,"1M Chikou Count":-26,"Chikou Score Sum":-38},{"Symbol":"ADM","Name":"Archer Daniels Midland","Close":62.06,"1H Chikou Count":3,"1D Chikou Count":-54,"1W Chikou Count":-8,"1M Chikou Count":9,"Chikou Score Sum":-50},{"Symbol":"KR","Name":"Kroger","Close":69.26,"1H Chikou Count":3,"1D Chikou Count":-10,"1W Chikou Count":8,"1M Chikou Count":29,"Chikou Score Sum":30},{"Symbol":"MKC","Name":"McCormick & Company","Close":48.005,"1H Chikou Count":3,"1D Chikou Count":1,"1W Chikou Count":6,"1M Chikou Count":-9,"Chikou Score Sum":1},{"Symbol":"BF-B","Name":"Brown\u2013Forman","Close":27.73,"1H Chikou Count":4,"1D Chikou Count":-10,"1W Chikou Count":16,"1M Chikou Count":-48,"Chikou Score Sum":-38},{"Symbol":"BG","Name":"Bunge Global","Close":88.02,"1H Chikou Count":4,"1D Chikou Count":-67,"1W Chikou Count":-22,"1M Chikou Count":11,"Chikou Score Sum":-74},{"Symbol":"TSN","Name":"Tyson Foods","Close":63.5,"1H Chikou Count":10,"1D Chikou Count":53,"1W Chikou Count":4,"1M Chikou Count":1,"Chikou Score Sum":68},{"Symbol":"MDLZ","Name":"Mondelez International","Close":63.9,"1H Chikou Count":13,"1D Chikou Count":-10,"1W Chikou Count":35,"1M Chikou Count":-17,"Chikou Score Sum":21},{"Symbol":"HRL","Name":"Hormel Foods","Close":18.765,"1H Chikou Count":14,"1D Chikou Count":-16,"1W Chikou Count":-4,"1M Chikou Count":-50,"Chikou Score Sum":-56},{"Symbol":"KO","Name":"Coca-Cola Company (The)","Close":94.145,"1H Chikou Count":16,"1D Chikou Count":-9,"1W Chikou Count":58,"1M Chikou Count":196,"Chikou Score Sum":261},{"Symbol":"HSY","Name":"Hershey Company (The)","Close":174.545,"1H Chikou Count":18,"1D Chikou Count":-7,"1W Chikou Count":-25,"1M Chikou Count":-5,"Chikou Score Sum":-19},{"Symbol":"KHC","Name":"Kraft Heinz","Close":24.545,"1H Chikou Count":19,"1D Chikou Count":-10,"1W Chikou Count":27,"1M Chikou Count":-26,"Chikou Score Sum":10},{"Symbol":"PM","Name":"Philip Morris International","Close":184.2,"1H Chikou Count":20,"1D Chikou Count":-28,"1W Chikou Count":48,"1M Chikou Count":77,"Chikou Score Sum":117},{"Symbol":"CL","Name":"Colgate-Palmolive","Close":96.31,"1H Chikou Count":20,"1D Chikou Count":-10,"1W Chikou Count":14,"1M Chikou Count":-3,"Chikou Score Sum":21},{"Symbol":"SJM","Name":"J.M. Smucker Company (The)","Close":129.86,"1H Chikou Count":20,"1D Chikou Count":-9,"1W Chikou Count":31,"1M Chikou Count":5,"Chikou Score Sum":47},{"Symbol":"PEP","Name":"PepsiCo","Close":141.93,"1H Chikou Count":20,"1D Chikou Count":-11,"1W Chikou Count":1,"1M Chikou Count":-7,"Chikou Score Sum":3},{"Symbol":"WMT","Name":"Walmart","Close":124.71,"1H Chikou Count":21,"1D Chikou Count":-10,"1W Chikou Count":5,"1M Chikou Count":113,"Chikou Score Sum":129},{"Symbol":"COST","Name":"Costco","Close":1052.38,"1H Chikou Count":30,"1D Chikou Count":-8,"1W Chikou Count":8,"1M Chikou Count":192,"Chikou Score Sum":222},{"Symbol":"PG","Name":"Procter & Gamble","Close":175.98,"1H Chikou Count":32,"1D Chikou Count":58,"1W Chikou Count":14,"1M Chikou Count":1,"Chikou Score Sum":105},{"Symbol":"MO","Name":"Altria","Close":77.46,"1H Chikou Count":33,"1D Chikou Count":-10,"1W Chikou Count":145,"1M Chikou Count":69,"Chikou Score Sum":237},{"Symbol":"CASY","Name":"Casey's","Close":784.1,"1H Chikou Count":103,"1D Chikou Count":16,"1W Chikou Count":-16,"1M Chikou Count":96,"Chikou Score Sum":199}],
+      columns: [{"title": "Symbol<br>&nbsp;", "field": "Symbol"}, {"title": "Name<br>&nbsp;", "field": "Name"}, {"title": "Close<br>&nbsp;", "field": "Close", "sorter": "number"}, {"title": "1H<br>Count", "field": "1H Chikou Count", "sorter": "number"}, {"title": "1D<br>Count", "field": "1D Chikou Count", "sorter": "number"}, {"title": "1W<br>Count", "field": "1W Chikou Count", "sorter": "number"}, {"title": "1M<br>Count", "field": "1M Chikou Count", "sorter": "number"}, {"title": "Score<br>Sum", "field": "Chikou Score Sum", "sorter": "number"}],
+      sectorScan: null,
+      sectorSymbols: []
     });
-    const textHeaderFilter = (headerValue, rowValue) =>
-      String(rowValue ?? "").toLowerCase().includes(String(headerValue ?? "").trim().toLowerCase());
-    const numericHeaderFilter = (headerValue, rowValue) => {
-      const query = String(headerValue ?? "").trim();
-      const value = Number(String(rowValue ?? "").replace(/,/g, ""));
-      if (!query) return true;
-      if (!Number.isFinite(value)) return false;
-
-      const rangeMatch = query.match(/^([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *- *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+))$/);
-      if (rangeMatch) {
-        const lowerBound = Number(rangeMatch[1].replace(/,/g, ""));
-        const upperBound = Number(rangeMatch[2].replace(/,/g, ""));
-        return Number.isFinite(lowerBound) && Number.isFinite(upperBound)
-          && value >= lowerBound && value <= upperBound;
-      }
-
-      const match = query.match(/^(>=|<=|>|<|=)? *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *([+-]?)$/);
-      if (!match) return false;
-
-      const [, operator, thresholdText, suffix] = match;
-      const threshold = Number(thresholdText.replace(/,/g, ""));
-      if (!Number.isFinite(threshold)) return false;
-      if (suffix) {
-        if (operator) return false;
-        return suffix === "+" ? value > threshold : value < threshold;
-      }
-
-      switch (operator || "=") {
-        case ">": return value > threshold;
-        case ">=": return value >= threshold;
-        case "<": return value < threshold;
-        case "<=": return value <= threshold;
-        default: return value === threshold;
-      }
-    };
-    tableColumns.forEach(column => {
-      column.headerFilterFunc = column.sorter === "number"
-        ? numericHeaderFilter
-        : textHeaderFilter;
-    });
-    const closeColumn = tableColumns.find(column => column.field === "Close");
-    if (closeColumn) {
-      closeColumn.formatter = cell => {
-        const value = cell.getValue();
-        if (typeof value !== "number" || !Number.isFinite(value)) return document.createTextNode(value ?? "");
-        if (Number(value.toFixed(2)) === value) return value;
-        if (Math.abs(value) >= 100) return value.toFixed(2);
-        return Number(value.toPrecision(5));
-      };
-    }
-    const symbolColumn = tableColumns.find(column => column.field === "Symbol");
-    if (symbolColumn && spdrSectorPageScan) {
-      symbolColumn.formatter = cell => {
-        const symbol = String(cell.getValue() ?? "").trim();
-        if (!spdrSectorSymbols.has(symbol)) return document.createTextNode(String(cell.getValue() ?? ""));
-        const link = document.createElement("a");
-        link.href = `../${symbol.toLowerCase()}/${spdrSectorPageScan}${location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname) ? ".html" : ""}`;
-        link.textContent = symbol;
-        return link;
-      };
-    }
-    // Star column: add or remove the row's symbol from the watchlist.
-    if (window.Watchlist) tableColumns.unshift(Watchlist.starColumn());
-    const tabulatorTable = new Tabulator("#dataTableTabulator", {
-      data: tableData,
-      columns: tableColumns,
-      layout: "fitDataTable",
-      responsiveLayout: false,
-      pagination: true,
-      paginationSize: 50,
-      paginationSizeSelector: [25, 50, 100, true],
-      initialSort: [{column: tableColumns[tableColumns.length - 1].field, dir: "desc"}],
-      placeholder: "No matching rows"
-    });
-
-    const applyNumericHighlights = () => {
-      const rows = tabulatorTable.getRows();
-      rows.forEach(row => {
-        row.getCells().forEach(cell => {
-          const rawValue = String(cell.getValue() ?? '').trim();
-          const element = cell.getElement();
-          element.classList.remove('highlight-positive', 'highlight-negative', 'highlight-neutral');
-
-          const normalized = rawValue.toLowerCase();
-          const field = String(cell.getColumn().getField() ?? '').toLowerCase();
-          if (field.includes('close')) return;
-          if (field.includes('state')) {
-            if (normalized.startsWith('above')) element.classList.add('highlight-positive');
-            else if (normalized.startsWith('below')) element.classList.add('highlight-negative');
-            return;
-          }
-
-          const numericText = rawValue.replace(/,/g, '');
-          if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(numericText)) {
-            const value = Number(numericText);
-            if (value > 0) element.classList.add('highlight-positive');
-            else if (value < 0) element.classList.add('highlight-negative');
-            else element.classList.add('highlight-neutral');
-          }
-        });
-      });
-    };
-
-    tabulatorTable.on("renderComplete", applyNumericHighlights);
-    tabulatorTable.on("dataLoaded", applyNumericHighlights);
-  tabulatorTable.on("pageLoaded", applyNumericHighlights);
   </script>
 </body>
 </html>

@@ -267,6 +267,9 @@
         ready: () => syncing || Promise.resolve(),
         starColumn,
         starButton,
+        /** Whether a table shows only starred rows, and switching that. */
+        isFiltered: table => filtered.has(table),
+        toggleFilter,
         merge
     });
 

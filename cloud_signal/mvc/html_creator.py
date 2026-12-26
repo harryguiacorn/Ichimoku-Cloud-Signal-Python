@@ -48,7 +48,7 @@ SEARCH_HELP_DIALOG = """    <dialog class="search-help-dialog" data-search-help-
         <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
         <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
       </ul>
-      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case; <code>=AAPL</code> matches the whole value.</p>
       <form method="dialog"><button type="submit" class="button">Close</button></form>
     </dialog>
 """
@@ -216,6 +216,16 @@ def _is_tk_cross_column(column) -> bool:
 
 def _is_combined_total_column(column) -> bool:
     return str(column).startswith("Total ")
+
+
+def chikou_detail_columns(columns) -> list[str]:
+    """Chikou columns the pages leave out. The signed count already says both:
+    above zero is bullish, below zero bearish. The CSVs keep them."""
+    return [
+        column
+        for column in columns
+        if str(column).endswith(("Chikou Direction", "Chikou State"))
+    ]
 
 
 def tk_cross_csv_path(sum_csv_path: str) -> str:
@@ -474,11 +484,9 @@ class TableGenerator:
             definition = {
                 "title": title,
                 "field": str(column),
-                "headerFilter": "input",
             }
             if pd.api.types.is_numeric_dtype(df[column]):
                 definition["sorter"] = "number"
-                definition["hozAlign"] = "right"
             columns.append(definition)
 
         data_json = df.to_json(orient="records", date_format="iso")
@@ -489,7 +497,6 @@ class TableGenerator:
             "tk-cross-merged": "tk-cross",
             "chikou-merged": "chikou",
         }.get(_spdr_sector_scan_suffix(self.csv_file_path))
-        spdr_sector_symbols_json = json.dumps(sorted(SPDR_SECTOR_SYMBOLS))
         london_tz_finish = timezone("Europe/London")
         time_finish = datetime.now(london_tz_finish)
         time_finish_formatted = time_finish.strftime("%Y-%m-%d %H:%M:%S")
@@ -499,129 +506,14 @@ class TableGenerator:
         )
         return page_shell + f"""  <script src="../../assets/watchlist.js"></script>
   <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
+  <script src="../../assets/scan-table.js"></script>
   <script>
-    const tableData = {data_json};
-    const tableColumns = {columns_json};
-    const spdrSectorPageScan = {json.dumps(spdr_sector_scan)};
-    const spdrSectorSymbols = new Set({spdr_sector_symbols_json});
-    const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
-    document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
-    searchHelpDialog.addEventListener('click', (event) => {{
-      if (event.target !== searchHelpDialog) return;
-      const bounds = searchHelpDialog.getBoundingClientRect();
-      if (
-        event.clientX < bounds.left || event.clientX > bounds.right ||
-        event.clientY < bounds.top || event.clientY > bounds.bottom
-      ) {{
-        searchHelpDialog.close();
-      }}
+    ScanTable.page({{
+      data: {data_json},
+      columns: {columns_json},
+      sectorScan: {json.dumps(spdr_sector_scan)},
+      sectorSymbols: {json.dumps(sorted(SPDR_SECTOR_SYMBOLS) if spdr_sector_scan else [])}
     }});
-    const textHeaderFilter = (headerValue, rowValue) =>
-      String(rowValue ?? "").toLowerCase().includes(String(headerValue ?? "").trim().toLowerCase());
-    const numericHeaderFilter = (headerValue, rowValue) => {{
-      const query = String(headerValue ?? "").trim();
-      const value = Number(String(rowValue ?? "").replace(/,/g, ""));
-      if (!query) return true;
-      if (!Number.isFinite(value)) return false;
-
-      const rangeMatch = query.match(/^([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *- *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+))$/);
-      if (rangeMatch) {{
-        const lowerBound = Number(rangeMatch[1].replace(/,/g, ""));
-        const upperBound = Number(rangeMatch[2].replace(/,/g, ""));
-        return Number.isFinite(lowerBound) && Number.isFinite(upperBound)
-          && value >= lowerBound && value <= upperBound;
-      }}
-
-      const match = query.match(/^(>=|<=|>|<|=)? *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *([+-]?)$/);
-      if (!match) return false;
-
-      const [, operator, thresholdText, suffix] = match;
-      const threshold = Number(thresholdText.replace(/,/g, ""));
-      if (!Number.isFinite(threshold)) return false;
-      if (suffix) {{
-        if (operator) return false;
-        return suffix === "+" ? value > threshold : value < threshold;
-      }}
-
-      switch (operator || "=") {{
-        case ">": return value > threshold;
-        case ">=": return value >= threshold;
-        case "<": return value < threshold;
-        case "<=": return value <= threshold;
-        default: return value === threshold;
-      }}
-    }};
-    tableColumns.forEach(column => {{
-      column.headerFilterFunc = column.sorter === "number"
-        ? numericHeaderFilter
-        : textHeaderFilter;
-    }});
-    const closeColumn = tableColumns.find(column => column.field === "Close");
-    if (closeColumn) {{
-      closeColumn.formatter = cell => {{
-        const value = cell.getValue();
-        if (typeof value !== "number" || !Number.isFinite(value)) return document.createTextNode(value ?? "");
-        if (Number(value.toFixed(2)) === value) return value;
-        if (Math.abs(value) >= 100) return value.toFixed(2);
-        return Number(value.toPrecision(5));
-      }};
-    }}
-    const symbolColumn = tableColumns.find(column => column.field === "Symbol");
-    if (symbolColumn && spdrSectorPageScan) {{
-      symbolColumn.formatter = cell => {{
-        const symbol = String(cell.getValue() ?? "").trim();
-        if (!spdrSectorSymbols.has(symbol)) return document.createTextNode(String(cell.getValue() ?? ""));
-        const link = document.createElement("a");
-        link.href = `../${{symbol.toLowerCase()}}/${{spdrSectorPageScan}}${{location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname) ? ".html" : ""}}`;
-        link.textContent = symbol;
-        return link;
-      }};
-    }}
-    // Star column: add or remove the row's symbol from the watchlist.
-    if (window.Watchlist) tableColumns.unshift(Watchlist.starColumn());
-    const tabulatorTable = new Tabulator("#dataTableTabulator", {{
-      data: tableData,
-      columns: tableColumns,
-      layout: "fitDataTable",
-      responsiveLayout: false,
-      pagination: true,
-      paginationSize: 50,
-      paginationSizeSelector: [25, 50, 100, true],
-      initialSort: [{{column: tableColumns[tableColumns.length - 1].field, dir: "desc"}}],
-      placeholder: "No matching rows"
-    }});
-
-    const applyNumericHighlights = () => {{
-      const rows = tabulatorTable.getRows();
-      rows.forEach(row => {{
-        row.getCells().forEach(cell => {{
-          const rawValue = String(cell.getValue() ?? '').trim();
-          const element = cell.getElement();
-          element.classList.remove('highlight-positive', 'highlight-negative', 'highlight-neutral');
-
-          const normalized = rawValue.toLowerCase();
-          const field = String(cell.getColumn().getField() ?? '').toLowerCase();
-          if (field.includes('close')) return;
-          if (field.includes('state')) {{
-            if (normalized.startsWith('above')) element.classList.add('highlight-positive');
-            else if (normalized.startsWith('below')) element.classList.add('highlight-negative');
-            return;
-          }}
-
-          const numericText = rawValue.replace(/,/g, '');
-          if (/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(numericText)) {{
-            const value = Number(numericText);
-            if (value > 0) element.classList.add('highlight-positive');
-            else if (value < 0) element.classList.add('highlight-negative');
-            else element.classList.add('highlight-neutral');
-          }}
-        }});
-      }});
-    }};
-
-    tabulatorTable.on("renderComplete", applyNumericHighlights);
-    tabulatorTable.on("dataLoaded", applyNumericHighlights);
-  tabulatorTable.on("pageLoaded", applyNumericHighlights);
   </script>
 </body>
 </html>

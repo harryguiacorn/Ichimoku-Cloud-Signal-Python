@@ -42,136 +42,21 @@
         <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
         <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
       </ul>
-      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case; <code>=AAPL</code> matches the whole value.</p>
       <form method="dialog"><button type="submit" class="button">Close</button></form>
     </dialog>
     <div id="dataTableTabulator"></div>
   </main>
   <script src="../../assets/watchlist.js"></script>
   <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
+  <script src="../../assets/scan-table.js"></script>
   <script>
-    const tableData = [{"Symbol":"APA","Name":"APA Corporation","Close":41.925,"1H Cloud Score":5,"1D Cloud Score":-16,"1W Cloud Score":63,"1M Cloud Score":5,"Cloud Score Sum":57},{"Symbol":"BKR","Name":"Baker Hughes","Close":48.84,"1H Cloud Score":27,"1D Cloud Score":-73,"1W Cloud Score":-8,"1M Cloud Score":42,"Cloud Score Sum":-12},{"Symbol":"LNG","Name":"Cheniere Energy","Close":314.165,"1H Cloud Score":4,"1D Cloud Score":49,"1W Cloud Score":45,"1M Cloud Score":73,"Cloud Score Sum":171},{"Symbol":"CVX","Name":"Chevron Corporation","Close":209.91,"1H Cloud Score":22,"1D Cloud Score":-16,"1W Cloud Score":78,"1M Cloud Score":63,"Cloud Score Sum":147},{"Symbol":"COP","Name":"ConocoPhillips","Close":136.36,"1H Cloud Score":25,"1D Cloud Score":-14,"1W Cloud Score":52,"1M Cloud Score":5,"Cloud Score Sum":68},{"Symbol":"DVN","Name":"Devon Energy","Close":43.73,"1H Cloud Score":22,"1D Cloud Score":-36,"1W Cloud Score":0,"1M Cloud Score":0,"Cloud Score Sum":-14},{"Symbol":"FANG","Name":"Diamondback Energy","Close":175.01,"1H Cloud Score":10,"1D Cloud Score":-37,"1W Cloud Score":0,"1M Cloud Score":62,"Cloud Score Sum":35},{"Symbol":"EOG","Name":"EOG Resources","Close":148.27,"1H Cloud Score":21,"1D Cloud Score":-16,"1W Cloud Score":46,"1M Cloud Score":60,"Cloud Score Sum":111},{"Symbol":"EQT","Name":"EQT Corporation","Close":48.7703,"1H Cloud Score":3,"1D Cloud Score":-16,"1W Cloud Score":-15,"1M Cloud Score":57,"Cloud Score Sum":29},{"Symbol":"EXE","Name":"Expand Energy","Close":86.1,"1H Cloud Score":18,"1D Cloud Score":-28,"1W Cloud Score":-34,"1M Cloud Score":0,"Cloud Score Sum":-44},{"Symbol":"XOM","Name":"ExxonMobil","Close":160.04,"1H Cloud Score":21,"1D Cloud Score":-25,"1W Cloud Score":68,"1M Cloud Score":59,"Cloud Score Sum":123},{"Symbol":"HAL","Name":"Halliburton","Close":31.075,"1H Cloud Score":27,"1D Cloud Score":-28,"1W Cloud Score":-3,"1M Cloud Score":2,"Cloud Score Sum":-2},{"Symbol":"KMI","Name":"Kinder Morgan","Close":34.0667,"1H Cloud Score":32,"1D Cloud Score":5,"1W Cloud Score":5,"1M Cloud Score":59,"Cloud Score Sum":101},{"Symbol":"MPC","Name":"Marathon Petroleum","Close":367.2,"1H Cloud Score":27,"1D Cloud Score":-26,"1W Cloud Score":70,"1M Cloud Score":64,"Cloud Score Sum":135},{"Symbol":"OXY","Name":"Occidental Petroleum","Close":52.59,"1H Cloud Score":18,"1D Cloud Score":-28,"1W Cloud Score":0,"1M Cloud Score":0,"Cloud Score Sum":-10},{"Symbol":"OKE","Name":"Oneok","Close":94.98,"1H Cloud Score":25,"1D Cloud Score":4,"1W Cloud Score":33,"1M Cloud Score":69,"Cloud Score Sum":131},{"Symbol":"PSX","Name":"Phillips 66","Close":253.81,"1H Cloud Score":32,"1D Cloud Score":-25,"1W Cloud Score":66,"1M Cloud Score":56,"Cloud Score Sum":129},{"Symbol":"SLB","Name":"Schlumberger","Close":47.17,"1H Cloud Score":25,"1D Cloud Score":-38,"1W Cloud Score":0,"1M Cloud Score":5,"Cloud Score Sum":-8},{"Symbol":"TRGP","Name":"Targa Resources","Close":316.622,"1H Cloud Score":27,"1D Cloud Score":9,"1W Cloud Score":56,"1M Cloud Score":66,"Cloud Score Sum":158},{"Symbol":"TPL","Name":"Texas Pacific Land Corporation","Close":279.58,"1H Cloud Score":38,"1D Cloud Score":-100,"1W Cloud Score":-19,"1M Cloud Score":73,"Cloud Score Sum":-8},{"Symbol":"VLO","Name":"Valero Energy","Close":367.47,"1H Cloud Score":37,"1D Cloud Score":-28,"1W Cloud Score":71,"1M Cloud Score":59,"Cloud Score Sum":139},{"Symbol":"WMB","Name":"Williams Companies","Close":74.86,"1H Cloud Score":32,"1D Cloud Score":6,"1W Cloud Score":2,"1M Cloud Score":67,"Cloud Score Sum":107}];
-    const tableColumns = [{"title": "Symbol<br>&nbsp;", "field": "Symbol", "headerFilter": "input"}, {"title": "Name<br>&nbsp;", "field": "Name", "headerFilter": "input"}, {"title": "Close<br>&nbsp;", "field": "Close", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1H<br>Cloud Score", "field": "1H Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1D<br>Cloud Score", "field": "1D Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1W<br>Cloud Score", "field": "1W Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "1M<br>Cloud Score", "field": "1M Cloud Score", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}, {"title": "Cloud<br>Score Sum", "field": "Cloud Score Sum", "headerFilter": "input", "sorter": "number", "hozAlign": "right"}];
-    const spdrSectorPageScan = null;
-    const spdrSectorSymbols = new Set(["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]);
-    const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
-    document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
-    searchHelpDialog.addEventListener('click', (event) => {
-      if (event.target !== searchHelpDialog) return;
-      const bounds = searchHelpDialog.getBoundingClientRect();
-      if (
-        event.clientX < bounds.left || event.clientX > bounds.right ||
-        event.clientY < bounds.top || event.clientY > bounds.bottom
-      ) {
-        searchHelpDialog.close();
-      }
+    ScanTable.page({
+      data: [{"Symbol":"APA","Name":"APA Corporation","Close":41.925,"1H Cloud Score":5,"1D Cloud Score":-16,"1W Cloud Score":63,"1M Cloud Score":5,"Cloud Score Sum":57},{"Symbol":"BKR","Name":"Baker Hughes","Close":48.84,"1H Cloud Score":27,"1D Cloud Score":-73,"1W Cloud Score":-8,"1M Cloud Score":42,"Cloud Score Sum":-12},{"Symbol":"LNG","Name":"Cheniere Energy","Close":314.165,"1H Cloud Score":4,"1D Cloud Score":49,"1W Cloud Score":45,"1M Cloud Score":73,"Cloud Score Sum":171},{"Symbol":"CVX","Name":"Chevron Corporation","Close":209.91,"1H Cloud Score":22,"1D Cloud Score":-16,"1W Cloud Score":78,"1M Cloud Score":63,"Cloud Score Sum":147},{"Symbol":"COP","Name":"ConocoPhillips","Close":136.36,"1H Cloud Score":25,"1D Cloud Score":-14,"1W Cloud Score":52,"1M Cloud Score":5,"Cloud Score Sum":68},{"Symbol":"DVN","Name":"Devon Energy","Close":43.73,"1H Cloud Score":22,"1D Cloud Score":-36,"1W Cloud Score":0,"1M Cloud Score":0,"Cloud Score Sum":-14},{"Symbol":"FANG","Name":"Diamondback Energy","Close":175.01,"1H Cloud Score":10,"1D Cloud Score":-37,"1W Cloud Score":0,"1M Cloud Score":62,"Cloud Score Sum":35},{"Symbol":"EOG","Name":"EOG Resources","Close":148.27,"1H Cloud Score":21,"1D Cloud Score":-16,"1W Cloud Score":46,"1M Cloud Score":60,"Cloud Score Sum":111},{"Symbol":"EQT","Name":"EQT Corporation","Close":48.7703,"1H Cloud Score":3,"1D Cloud Score":-16,"1W Cloud Score":-15,"1M Cloud Score":57,"Cloud Score Sum":29},{"Symbol":"EXE","Name":"Expand Energy","Close":86.1,"1H Cloud Score":18,"1D Cloud Score":-28,"1W Cloud Score":-34,"1M Cloud Score":0,"Cloud Score Sum":-44},{"Symbol":"XOM","Name":"ExxonMobil","Close":160.04,"1H Cloud Score":21,"1D Cloud Score":-25,"1W Cloud Score":68,"1M Cloud Score":59,"Cloud Score Sum":123},{"Symbol":"HAL","Name":"Halliburton","Close":31.075,"1H Cloud Score":27,"1D Cloud Score":-28,"1W Cloud Score":-3,"1M Cloud Score":2,"Cloud Score Sum":-2},{"Symbol":"KMI","Name":"Kinder Morgan","Close":34.0667,"1H Cloud Score":32,"1D Cloud Score":5,"1W Cloud Score":5,"1M Cloud Score":59,"Cloud Score Sum":101},{"Symbol":"MPC","Name":"Marathon Petroleum","Close":367.2,"1H Cloud Score":27,"1D Cloud Score":-26,"1W Cloud Score":70,"1M Cloud Score":64,"Cloud Score Sum":135},{"Symbol":"OXY","Name":"Occidental Petroleum","Close":52.59,"1H Cloud Score":18,"1D Cloud Score":-28,"1W Cloud Score":0,"1M Cloud Score":0,"Cloud Score Sum":-10},{"Symbol":"OKE","Name":"Oneok","Close":94.98,"1H Cloud Score":25,"1D Cloud Score":4,"1W Cloud Score":33,"1M Cloud Score":69,"Cloud Score Sum":131},{"Symbol":"PSX","Name":"Phillips 66","Close":253.81,"1H Cloud Score":32,"1D Cloud Score":-25,"1W Cloud Score":66,"1M Cloud Score":56,"Cloud Score Sum":129},{"Symbol":"SLB","Name":"Schlumberger","Close":47.17,"1H Cloud Score":25,"1D Cloud Score":-38,"1W Cloud Score":0,"1M Cloud Score":5,"Cloud Score Sum":-8},{"Symbol":"TRGP","Name":"Targa Resources","Close":316.622,"1H Cloud Score":27,"1D Cloud Score":9,"1W Cloud Score":56,"1M Cloud Score":66,"Cloud Score Sum":158},{"Symbol":"TPL","Name":"Texas Pacific Land Corporation","Close":279.58,"1H Cloud Score":38,"1D Cloud Score":-100,"1W Cloud Score":-19,"1M Cloud Score":73,"Cloud Score Sum":-8},{"Symbol":"VLO","Name":"Valero Energy","Close":367.47,"1H Cloud Score":37,"1D Cloud Score":-28,"1W Cloud Score":71,"1M Cloud Score":59,"Cloud Score Sum":139},{"Symbol":"WMB","Name":"Williams Companies","Close":74.86,"1H Cloud Score":32,"1D Cloud Score":6,"1W Cloud Score":2,"1M Cloud Score":67,"Cloud Score Sum":107}],
+      columns: [{"title": "Symbol<br>&nbsp;", "field": "Symbol"}, {"title": "Name<br>&nbsp;", "field": "Name"}, {"title": "Close<br>&nbsp;", "field": "Close", "sorter": "number"}, {"title": "1H<br>Cloud Score", "field": "1H Cloud Score", "sorter": "number"}, {"title": "1D<br>Cloud Score", "field": "1D Cloud Score", "sorter": "number"}, {"title": "1W<br>Cloud Score", "field": "1W Cloud Score", "sorter": "number"}, {"title": "1M<br>Cloud Score", "field": "1M Cloud Score", "sorter": "number"}, {"title": "Cloud<br>Score Sum", "field": "Cloud Score Sum", "sorter": "number"}],
+      sectorScan: null,
+      sectorSymbols: []
     });
-    const textHeaderFilter = (headerValue, rowValue) =>
-      String(rowValue ?? "").toLowerCase().includes(String(headerValue ?? "").trim().toLowerCase());
-    const numericHeaderFilter = (headerValue, rowValue) => {
-      const query = String(headerValue ?? "").trim();
-      const value = Number(String(rowValue ?? "").replace(/,/g, ""));
-      if (!query) return true;
-      if (!Number.isFinite(value)) return false;
-
-      const rangeMatch = query.match(/^([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *- *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+))$/);
-      if (rangeMatch) {
-        const lowerBound = Number(rangeMatch[1].replace(/,/g, ""));
-        const upperBound = Number(rangeMatch[2].replace(/,/g, ""));
-        return Number.isFinite(lowerBound) && Number.isFinite(upperBound)
-          && value >= lowerBound && value <= upperBound;
-      }
-
-      const match = query.match(/^(>=|<=|>|<|=)? *([+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)) *([+-]?)$/);
-      if (!match) return false;
-
-      const [, operator, thresholdText, suffix] = match;
-      const threshold = Number(thresholdText.replace(/,/g, ""));
-      if (!Number.isFinite(threshold)) return false;
-      if (suffix) {
-        if (operator) return false;
-        return suffix === "+" ? value > threshold : value < threshold;
-      }
-
-      switch (operator || "=") {
-        case ">": return value > threshold;
-        case ">=": return value >= threshold;
-        case "<": return value < threshold;
-        case "<=": return value <= threshold;
-        default: return value === threshold;
-      }
-    };
-    tableColumns.forEach(column => {
-      column.headerFilterFunc = column.sorter === "number"
-        ? numericHeaderFilter
-        : textHeaderFilter;
-    });
-    const closeColumn = tableColumns.find(column => column.field === "Close");
-    if (closeColumn) {
-      closeColumn.formatter = cell => {
-        const value = cell.getValue();
-        if (typeof value !== "number" || !Number.isFinite(value)) return document.createTextNode(value ?? "");
-        if (Number(value.toFixed(2)) === value) return value;
-        if (Math.abs(value) >= 100) return value.toFixed(2);
-        return Number(value.toPrecision(5));
-      };
-    }
-    const symbolColumn = tableColumns.find(column => column.field === "Symbol");
-    if (symbolColumn && spdrSectorPageScan) {
-      symbolColumn.formatter = cell => {
-        const symbol = String(cell.getValue() ?? "").trim();
-        if (!spdrSectorSymbols.has(symbol)) return document.createTextNode(String(cell.getValue() ?? ""));
-        const link = document.createElement("a");
-        link.href = `../${symbol.toLowerCase()}/${spdrSectorPageScan}${location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname) ? ".html" : ""}`;
-        link.textContent = symbol;
-        return link;
-      };
-    }
-    // Star column: add or remove the row's symbol from the watchlist.
-    if (window.Watchlist) tableColumns.unshift(Watchlist.starColumn());
-    const tabulatorTable = new Tabulator("#dataTableTabulator", {
-      data: tableData,
-      columns: tableColumns,
-      layout: "fitDataTable",
-      responsiveLayout: false,
-      pagination: true,
-      paginationSize: 50,
-      paginationSizeSelector: [25, 50, 100, true],
-      initialSort: [{column: tableColumns[tableColumns.length - 1].field, dir: "desc"}],
-      placeholder: "No matching rows"
-    });
-
-    const applyNumericHighlights = () => {
-      const rows = tabulatorTable.getRows();
-      rows.forEach(row => {
-        row.getCells().forEach(cell => {
-          const rawValue = String(cell.getValue() ?? '').trim();
-          const element = cell.getElement();
-          element.classList.remove('highlight-positive', 'highlight-negative', 'highlight-neutral');
-
-          const normalized = rawValue.toLowerCase();
-          const field = String(cell.getColumn().getField() ?? '').toLowerCase();
-          if (field.includes('close')) return;
-          if (field.includes('state')) {
-            if (normalized.startsWith('above')) element.classList.add('highlight-positive');
-            else if (normalized.startsWith('below')) element.classList.add('highlight-negative');
-            return;
-          }
-
-          const numericText = rawValue.replace(/,/g, '');
-          if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(numericText)) {
-            const value = Number(numericText);
-            if (value > 0) element.classList.add('highlight-positive');
-            else if (value < 0) element.classList.add('highlight-negative');
-            else element.classList.add('highlight-neutral');
-          }
-        });
-      });
-    };
-
-    tabulatorTable.on("renderComplete", applyNumericHighlights);
-    tabulatorTable.on("dataLoaded", applyNumericHighlights);
-  tabulatorTable.on("pageLoaded", applyNumericHighlights);
   </script>
 </body>
 </html>

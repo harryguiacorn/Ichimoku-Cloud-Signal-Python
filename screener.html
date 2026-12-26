@@ -207,6 +207,108 @@
 
         .status-pill .status-detail { color: var(--muted); }
 
+        /* ---------- find setups ---------- */
+        .finder {
+            margin: 0 0 24px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+        }
+
+        .finder form { margin-top: 12px; }
+
+        .finder-fields { display: flex; gap: 10px; }
+
+        .finder-fields input,
+        .finder-fields select {
+            min-width: 0;
+            padding: 9px 12px;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--ink);
+            font: 1rem var(--font);
+        }
+
+        .finder-fields input { flex: 1; }
+        .finder-fields select { max-width: 45%; }
+
+        .finder-fields :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+        .finder-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .finder-presets button,
+        .finder-more {
+            padding: 6px 13px;
+            border: 1px solid var(--line-strong);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--ink-2);
+            font: 600 .84rem var(--font);
+            cursor: pointer;
+        }
+
+        .finder-presets button:hover,
+        .finder-more:hover { border-color: var(--accent); }
+
+        .finder-presets button[aria-pressed="true"] {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .finder-presets button:focus-visible,
+        .finder-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        .finder-note { margin: 12px 0 0; color: var(--muted); font-size: .84rem; }
+        .finder-note strong { color: var(--ink); }
+
+        .finder-table {
+            margin-top: 12px;
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            scrollbar-width: thin;
+        }
+
+        .finder-table table { min-width: 0; }
+        .finder-table th,
+        .finder-table td { padding: 6px 10px; }
+        .finder-table thead th:not(:first-child),
+        .finder-table tbody td:not(:first-child) { width: auto; }
+        .finder-table .score { font-variant-numeric: tabular-nums; }
+        .finder-table .score small { font-weight: 400; }
+
+        .finder-symbol { display: flex; align-items: center; gap: 6px; }
+        .finder-symbol span { min-width: 0; }
+        .finder-symbol strong { display: block; }
+
+        .finder-symbol small {
+            display: block;
+            max-width: 220px;
+            overflow: hidden;
+            color: var(--muted);
+            font-size: .76rem;
+            font-weight: 400;
+            text-overflow: ellipsis;
+        }
+
+        .finder-table thead th:last-child:not(:first-child),
+        .finder-table tbody .finder-markets:not(:first-child) { text-align: left; }
+        .finder-markets a + a { margin-left: 12px; }
+        .finder-markets a { font-size: .82rem; }
+        .finder-more { display: block; margin: 12px auto 0; }
+
+        .highlight-positive { background: var(--pos-bg) !important; color: var(--pos-ink); font-weight: 600; }
+        .highlight-negative { background: var(--neg-bg) !important; color: var(--neg-ink); font-weight: 600; }
+        .highlight-neutral { color: var(--neutral-ink); }
+
         /* ---------- tools ---------- */
         .tools {
             display: grid;
@@ -569,6 +671,10 @@
             .legend li { border-left: 0; }
             .legend li + li { border-top: 1px solid var(--line); }
             th, td { padding: 9px 12px; }
+            .finder { padding: 14px 12px; }
+            .finder-table th,
+            .finder-table td { padding: 6px 7px; }
+            .finder-symbol small { max-width: 84px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -611,6 +717,21 @@
                 <div><dt>Scans</dt><dd>3</dd></div>
                 <div><dt>Timeframes</dt><dd>1H–1M</dd></div>
             </dl>
+        </section>
+
+        <section class="finder" aria-labelledby="finder-title">
+            <h2 id="finder-title">Find setups</h2>
+            <form id="finder-form" role="search" hidden>
+                <div class="finder-fields">
+                    <label class="visually-hidden" for="finder-query">Symbol or name</label>
+                    <input type="search" id="finder-query" placeholder="Symbol or name" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <label class="visually-hidden" for="finder-market">Market</label>
+                    <select id="finder-market"><option value="">All markets</option></select>
+                </div>
+                <div class="finder-presets" id="finder-presets" role="group" aria-label="Presets"></div>
+            </form>
+            <p class="finder-note" id="finder-note" role="status"></p>
+            <div id="finder-results"></div>
         </section>
 
         <ul class="tools" aria-label="Tools">
@@ -687,6 +808,9 @@
             </nav>
         </footer>
     </main>
+    <script src="assets/watchlist.js"></script>
+    <script src="assets/scan-data.js"></script>
+    <script src="assets/screener.js"></script>
     <script>
         // The live site serves clean URLs; opened from disk or a local server, pages need .html.
         const IS_LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -821,7 +945,7 @@
 
         fetch("scans/markets.json")
             .then(response => (response.ok ? response.json() : Promise.reject(response.status)))
-            .then(({ groups }) => renderDirectory(groups))
+            .then(({ groups }) => { renderDirectory(groups); Screener.start(groups); })
             .catch(() => {
                 panels.replaceChildren(el("p", { className: "load-note", textContent: location.protocol === "file:"
                     ? "This browser blocks pages opened from disk from reading scans/markets.json. Preview the site with `python -m http.server` and open http://localhost:8000."

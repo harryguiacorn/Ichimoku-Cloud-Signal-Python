@@ -14,6 +14,7 @@ import pandas as pd
 
 from cloud_signal.mvc.html_creator import (
     TableGenerator,
+    chikou_detail_columns,
     generate_cloud_and_tk_cross_pages,
 )
 
@@ -94,10 +95,10 @@ def _sector_chikou_page(ticker: str, sector: str, symbols: list[str]) -> None:
     result = scan[scan["Symbol"].isin(symbols)]
     output_path = f"output/sum/SPDR_ETF-{ticker}-chikou-merged.csv"
     result.to_csv(output_path, index=False)
-    hidden_columns = [c for c in result.columns if "Chikou Direction" in c]
     generator = TableGenerator(output_path)
     html = generator.generate_html_table(
-        f"{ticker} - {sector} Chikou Scan", hidden_columns=hidden_columns
+        f"{ticker} - {sector} Chikou Scan",
+        hidden_columns=chikou_detail_columns(result.columns),
     )
     generator.save_html_table(html, output_path + ".html")
 

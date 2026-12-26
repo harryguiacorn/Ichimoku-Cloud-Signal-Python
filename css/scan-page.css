@@ -175,6 +175,22 @@ h1 {
     text-align: right;
 }
 
+/* Buttons above the table (scan-table.js) */
+.table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0 0 12px;
+}
+
+.table-count {
+    margin: 0 auto 0 0;
+    color: var(--muted);
+    font-size: .84rem;
+}
+
 /* Table */
 .tabulator {
     max-width: 100%;
@@ -295,21 +311,21 @@ h1 {
     font-weight: 500;
 }
 
-/* Score colours */
+/* Score colours (variables in assets/site.css) */
 .highlight-positive {
-    background-color: #e8f6ee !important;
-    color: #11713f !important;
+    background-color: var(--pos-bg) !important;
+    color: var(--pos-ink) !important;
     font-weight: 600;
 }
 
 .highlight-negative {
-    background-color: #fcecee !important;
-    color: #b0222f !important;
+    background-color: var(--neg-bg) !important;
+    color: var(--neg-ink) !important;
     font-weight: 600;
 }
 
 .highlight-neutral {
-    color: #8a96a0 !important;
+    color: var(--neutral-ink) !important;
 }
 
 /* Pagination */
@@ -489,5 +505,27 @@ h1 {
 
     .combine-actions {
         margin-left: 0;
+    }
+
+    .tabulator .tabulator-header .tabulator-col .tabulator-col-content {
+        padding: 8px 6px 6px;
+    }
+
+    .tabulator-row .tabulator-cell {
+        padding: 6px 8px;
+    }
+
+    /* iOS zooms the page when a smaller input gets focus. */
+    .tabulator .tabulator-header-filter input {
+        font-size: 16px;
+    }
+
+    .cell-name {
+        display: block;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: .72rem;
+        font-weight: 400;
+        text-overflow: ellipsis;
     }
 }

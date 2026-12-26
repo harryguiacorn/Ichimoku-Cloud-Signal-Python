@@ -13,11 +13,8 @@ def test_scan_pages_get_the_star_column(tmp_path):
     ).to_csv(csv, index=False)
     page = TableGenerator(str(csv)).generate_tabulator_html_table("Test")
     assert '<script src="../../assets/watchlist.js"></script>' in page
-    # Before the table is built, after the header filters are set up.
-    star = page.index("Watchlist.starColumn()")
-    assert page.index("headerFilterFunc") < star < page.index('new Tabulator("#dataTableTabulator"')
-    # The initial sort still uses the last column, not the star.
-    assert "tableColumns[tableColumns.length - 1].field" in page
+    # scan-table.js adds the star column, so it loads after watchlist.js.
+    assert page.index("assets/watchlist.js") < page.index("assets/scan-table.js") < page.index("ScanTable.page(")
 
 
 def test_watchlist_symbol_rule_matches_the_database():
