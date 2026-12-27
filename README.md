@@ -2,7 +2,7 @@
 
 A web app for Ichimoku market scans: Cloud, TK Cross and Chikou scores across timeframes for major indices, sectors and ETFs.
 
-[View demo here](https://harryguiacorn.github.io/Ichimoku-Cloud-Signal-Python/ "S&P500 Cloud Scan")
+[View demo here](https://ichimoku-cloud-signal-python.pages.dev/ "Apex Investor System")
 
 <a target="_blank" href="https://colab.research.google.com/github/harryguiacorn/Cloud-Signal-Python">
   <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open Live In Colab"/>

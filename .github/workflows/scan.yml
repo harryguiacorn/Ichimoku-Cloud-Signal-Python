@@ -143,6 +143,16 @@ jobs:
 
       # The steps below also run when a market fails its coverage check, so
       # the markets that did complete are still saved and published.
+      # A full refresh runs one scan per region, so the name needs the scope.
+      - name: Attach scan logs
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: scan-logs-${{ env.CACHE_SCOPE }}-${{ github.run_attempt }}
+          path: output/logs/
+          retention-days: 30
+
       - name: Save data cache
         id: save_cache
         if: ${{ !cancelled() }}
