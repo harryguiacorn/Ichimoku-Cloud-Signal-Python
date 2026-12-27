@@ -4,8 +4,8 @@
    The scan CSVs load on the first search or preset, not with the page.
    Load it after site.js, watchlist.js and scan-data.js, then call
    Screener.start(groups) with the groups of scans/markets.json.
-   Results take the place of the scan directory (#directory), a page at a
-   time, so the page never grows; clearing the search brings it back.
+   Results come a page at a time, so the page never grows. #finder has
+   data-idle until a search starts; the presets then show as cards.
    The view is kept in the address: ?q=, preset= and market=. */
 (() => {
     "use strict";
@@ -118,7 +118,6 @@
     };
 
     /* ---------- page ---------- */
-    let clear = () => {};
     const el = (tag, props = {}, children = []) => {
         const node = Object.assign(document.createElement(tag), props);
         node.append(...children);
@@ -134,7 +133,7 @@
         const note = document.getElementById("finder-note");
         const results = document.getElementById("finder-results");
         const clearButton = document.getElementById("finder-clear");
-        const directory = document.getElementById("directory");
+        const finder = document.getElementById("finder");
         const params = new URLSearchParams(location.search);
         const state = {
             q: params.get("q") || "",
@@ -183,6 +182,14 @@
             presetBox.querySelectorAll("button").forEach(button =>
                 button.setAttribute("aria-pressed", String(button.dataset.preset === state.preset)));
         };
+        /** On phones the presets are one row to swipe: bring the chosen one into it. */
+        const showChosenPreset = () => {
+            const chosen = presetBox.querySelector('[aria-pressed="true"]');
+            if (!chosen) return;
+            const row = presetBox.getBoundingClientRect();
+            const box = chosen.getBoundingClientRect();
+            presetBox.scrollLeft += box.left - row.left - (row.width - box.width) / 2;
+        };
         const saveState = () => {
             const next = new URLSearchParams(location.search);
             Object.entries(state).forEach(([key, value]) => (value.trim() ? next.set(key, value.trim()) : next.delete(key)));
@@ -197,10 +204,11 @@
             const mine = ++turn;
             const preset = PRESETS.find(item => item.id === state.preset);
             const idle = !state.q.trim() && !preset && !state.market;
-            directory.hidden = !idle;
+            finder.toggleAttribute("data-idle", idle);
+            showChosenPreset();
             clearButton.hidden = idle;
             if (idle) {
-                note.textContent = "Search by symbol or name, or start from a preset.";
+                note.textContent = "";
                 results.replaceChildren();
                 return;
             }
@@ -257,16 +265,18 @@
             render();
         };
 
-        clear = () => {
+        clearButton.addEventListener("click", () => {
             clearTimeout(timer);
             input.value = "";
             marketSelect.value = "";
             update({ q: "", preset: "", market: "" });
-        };
-        clearButton.addEventListener("click", () => { clear(); input.focus({ preventScroll: true }); });
+            input.focus({ preventScroll: true });
+        });
 
         presetBox.replaceChildren(...PRESETS.map(preset => {
-            const button = el("button", { type: "button", textContent: preset.label, title: preset.hint });
+            const button = el("button", { type: "button", title: preset.hint }, [
+                preset.label, el("small", { textContent: preset.hint })
+            ]);
             button.dataset.preset = preset.id;
             button.addEventListener("click", () => update({ preset: state.preset === preset.id ? "" : preset.id }));
             return button;
@@ -287,9 +297,8 @@
         });
         form.hidden = false;
         paintControls();
-        presetBox.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
         render();
     };
 
-    window.Screener = Object.freeze({ PRESETS, marketsToSearch, buildRows, search, pageOf, clear: () => clear(), start });
+    window.Screener = Object.freeze({ PRESETS, marketsToSearch, buildRows, search, pageOf, start });
 })();

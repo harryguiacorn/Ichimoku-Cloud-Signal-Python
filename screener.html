@@ -207,6 +207,37 @@
 
         .status-pill .status-detail { color: var(--muted); }
 
+        /* ---------- find setups | scan directory ---------- */
+        .views {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 0 0 14px;
+        }
+
+        .views button {
+            padding: 14px 18px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--muted);
+            font: .84rem/1.45 var(--font);
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .views strong { display: block; color: var(--ink-2); font-size: 1.1rem; letter-spacing: -.01em; }
+        .views button:hover { border-color: var(--accent); }
+        .views button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        .views button[aria-selected="true"] {
+            border-color: var(--accent);
+            background: var(--surface);
+            box-shadow: inset 0 3px 0 var(--accent);
+        }
+
+        .views button[aria-selected="true"] strong { color: var(--accent); }
+
         /* ---------- find setups ---------- */
         .finder {
             margin: 0 0 24px;
@@ -215,8 +246,6 @@
             border-radius: var(--radius);
             background: var(--surface);
         }
-
-        .finder form { margin-top: 12px; }
 
         .finder-fields { display: flex; gap: 10px; }
 
@@ -268,6 +297,38 @@
         .finder-presets button:focus-visible,
         .finder-clear:focus-visible,
         .finder-pages button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* Until a search starts, each preset is a card that says what it finds. */
+        .finder-presets button small { display: none; }
+
+        .finder[data-idle] .finder-presets {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+            gap: 10px;
+            margin-inline: 0;
+            padding: 0;
+        }
+
+        .finder[data-idle] .finder-status { margin-top: 0; }
+
+        .finder[data-idle] .finder-presets button {
+            display: flex;
+            flex-direction: column;
+            padding: 12px 14px;
+            border-radius: 10px;
+            color: var(--ink);
+            font-size: .9rem;
+            text-align: left;
+        }
+
+        .finder[data-idle] .finder-presets small {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: .8rem;
+            font-weight: 400;
+            line-height: 1.4;
+        }
 
         .finder-status {
             display: flex;
@@ -381,25 +442,10 @@
         }
 
         /* ---------- scan directory ---------- */
-        .directory-head {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 12px 24px;
-            margin-bottom: 12px;
-        }
-
         h2 {
             margin: 0;
             font-size: 1.15rem;
             letter-spacing: -.01em;
-        }
-
-        .directory-head p {
-            margin: 2px 0 0;
-            color: var(--muted);
-            font-size: .84rem;
         }
 
         .toolbar {
@@ -697,6 +743,10 @@
             .legend li { border-left: 0; }
             .legend li + li { border-top: 1px solid var(--line); }
             th, td { padding: 9px 12px; }
+            .views { gap: 8px; }
+            .views button { padding: 11px 12px; }
+            .views strong { font-size: 1rem; }
+            .views span { display: none; }
             .finder { padding: 14px 12px; }
             /* One row of presets to swipe, however many there are. */
             .finder-presets {
@@ -755,8 +805,18 @@
             </dl>
         </section>
 
-        <section class="finder" aria-labelledby="finder-title">
-            <h2 id="finder-title">Find setups</h2>
+        <div class="views" id="views" role="tablist" aria-label="Screener">
+            <button type="button" role="tab" id="view-finder" aria-controls="finder" aria-selected="true">
+                <strong>Find setups</strong>
+                <span>Search every market or start from a preset</span>
+            </button>
+            <button type="button" role="tab" id="view-directory" aria-controls="directory" aria-selected="false" tabindex="-1">
+                <strong>Scan directory</strong>
+                <span>Open the full scans of one market</span>
+            </button>
+        </div>
+
+        <section class="finder" id="finder" role="tabpanel" aria-labelledby="view-finder" data-idle>
             <form id="finder-form" role="search" hidden>
                 <div class="finder-fields">
                     <label class="visually-hidden" for="finder-query">Symbol or name</label>
@@ -768,19 +828,12 @@
             </form>
             <div class="finder-status">
                 <p class="finder-note" id="finder-note" role="status"></p>
-                <button type="button" class="finder-clear" id="finder-clear" hidden>Back to scan directory</button>
+                <button type="button" class="finder-clear" id="finder-clear" hidden>Clear</button>
             </div>
             <div id="finder-results"></div>
         </section>
 
-        <section id="directory" aria-labelledby="directory-title">
-            <div class="directory-head">
-                <div>
-                    <h2 id="directory-title">Scan directory</h2>
-                    <p>Pick a universe, then open a scan.</p>
-                </div>
-            </div>
-
+        <section id="directory" role="tabpanel" aria-labelledby="view-directory" hidden>
             <div class="toolbar">
                 <div class="tabs" role="tablist" aria-label="Universes" id="group-tabs"></div>
                 <fieldset class="combine-picker" id="combine-picker">
@@ -861,6 +914,44 @@
             node.append(...children);
             return node;
         };
+
+        /* ---------- Find setups | Scan directory ---------- */
+        const VIEW_KEY = "site.screenerView";
+        const VIEWS = ["finder", "directory"];
+        const showView = (view, focus = false) => VIEWS.forEach(name => {
+            const tab = document.getElementById(`view-${name}`);
+            const on = name === view;
+            tab.setAttribute("aria-selected", String(on));
+            tab.tabIndex = on ? 0 : -1;
+            document.getElementById(name).hidden = !on;
+            if (on && focus) tab.focus();
+        });
+        // A choice is kept for the next visit, and in the address so a reload or a shared link opens it.
+        const chooseView = (view, focus = false) => {
+            showView(view, focus);
+            try { localStorage.setItem(VIEW_KEY, view); } catch (error) { /* storage unavailable */ }
+            try {
+                history.replaceState(null, "", `${location.pathname}${location.search}${view === "directory" ? "#directory" : ""}`);
+            } catch (error) { /* pages opened from disk may not change their address */ }
+        };
+        const firstView = () => {
+            if (location.hash === "#directory") return "directory";
+            const params = new URLSearchParams(location.search);
+            if (["q", "preset", "market"].some(name => params.get(name))) return "finder";
+            try { return localStorage.getItem(VIEW_KEY) === "directory" ? "directory" : "finder"; } catch (error) { return "finder"; }
+        };
+        VIEWS.forEach((view, index) => {
+            const tab = document.getElementById(`view-${view}`);
+            tab.addEventListener("click", () => chooseView(view));
+            tab.addEventListener("keydown", event => {
+                const next = { ArrowRight: 1 - index, ArrowLeft: 1 - index, Home: 0, End: 1 }[event.key];
+                if (next === undefined) return;
+                event.preventDefault();
+                chooseView(VIEWS[next], true);
+            });
+        });
+        window.addEventListener("hashchange", () => { if (location.hash === "#directory") showView("directory"); });
+        showView(firstView());
 
         /* ---------- Combined Scan picker ---------- */
         const COMBINE_STORAGE_KEY = "combinedScanSelection";
@@ -986,6 +1077,7 @@
             .then(response => (response.ok ? response.json() : Promise.reject(response.status)))
             .then(({ groups }) => { renderDirectory(groups); Screener.start(groups); })
             .catch(() => {
+                showView("directory");
                 panels.replaceChildren(el("p", { className: "load-note", textContent: location.protocol === "file:"
                     ? "This browser blocks pages opened from disk from reading scans/markets.json. Preview the site with `python -m http.server` and open http://localhost:8000."
                     : "The scan list could not be loaded. Please refresh the page." }));
@@ -993,8 +1085,8 @@
 
         document.querySelector("[data-combine-jump]").addEventListener("click", event => {
             event.preventDefault();
-            Screener.clear();   // search results take the directory's place
-            document.getElementById("directory").scrollIntoView({ behavior: "smooth", block: "start" });
+            showView("directory");
+            document.getElementById("views").scrollIntoView({ behavior: "smooth", block: "start" });
             const first = combineInputs.find(input => input.checked) || combineInputs[0];
             first.focus({ preventScroll: true });
         });
