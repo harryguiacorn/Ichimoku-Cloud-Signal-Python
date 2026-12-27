@@ -181,12 +181,34 @@
         });
     };
 
+    /** Tabulator's roles, made valid: its header wrapper is a second rowgroup
+        around the header rowgroup, and its focusable scrolling body sits
+        between the grid and the rows with no role. */
+    const fixRoles = host => {
+        const header = host.querySelector(".tabulator-header");
+        if (header) header.setAttribute("role", "presentation");
+        // The scrolling body stays focusable (keyboard scrolling) as the rows'
+        // rowgroup; the table inside it, also a rowgroup, steps aside.
+        const body = host.querySelector(".tabulator-tableholder");
+        if (body) body.setAttribute("role", "rowgroup");
+        const rows = host.querySelector(".tabulator-table");
+        if (rows) rows.setAttribute("role", "presentation");
+    };
+
     /* ---------- the table ----------
        columns() returns fresh column definitions: the table is built again
        when the screen crosses the phone width. */
     const create = ({ element, data, columns, defaultSort, mainField = defaultSort.column, symbolHref = null }) => {
         const host = document.querySelector(element);
         const phoneQuery = window.matchMedia(PHONE);
+        // The page controls go below the table, not inside it: inside, they
+        // break the table's grid role for screen readers (only rows belong there).
+        const pager = document.createElement("div");
+        pager.className = "tabulator scan-pager";
+        const pagerFooter = document.createElement("div");
+        pagerFooter.className = "tabulator-footer";
+        pager.append(pagerFooter);
+        host.after(pager);
         let table = null;
         let ready = false;
         let timer = 0;
@@ -235,7 +257,16 @@
             const phone = phoneQuery.matches;
             const list = arrange(columns(), { phone, mainField });
             const fields = leaves(list).map(column => column.field);
-            leaves(list).forEach(column => { column.titleDownload ??= column.field; });
+            leaves(list).forEach(column => {
+                column.titleDownload ??= column.field;
+                // Each filter box needs a name for screen readers.
+                if (column.headerFilter) {
+                    column.headerFilterParams = {
+                        ...(column.headerFilterParams || {}),
+                        elementAttributes: { "aria-label": `Filter ${column.field}` }
+                    };
+                }
+            });
             if (phone) {
                 const titles = shortTitles(list.map(column => column.title));
                 list.forEach((column, index) => {
@@ -266,6 +297,7 @@
                 layout: "fitDataTable",
                 responsiveLayout: false,
                 pagination: true,
+                paginationElement: pagerFooter,
                 paginationSize: 50,
                 paginationSizeSelector: [25, 50, 100, true],
                 // A copy: Tabulator changes the object it is given.
@@ -277,6 +309,7 @@
             table = next;
             next.on("tableBuilt", () => {
                 if (table !== next) return;
+                fixRoles(host);
                 ready = true;
                 showCount(next.getDataCount("active"));
                 save();

@@ -25,7 +25,7 @@
     --neg-ink: #b0222f;
     --neutral-ink: #8a96a0;
     --disabled-ink: #9aa5ae;
-    --good: #1d7f48;
+    --good: #1a7742;
     --good-soft: #e5f4ea;
     --warning: #9a6200;
     --warning-soft: #fbf1dc;
@@ -189,7 +189,8 @@ html[data-text="xl"] { font-size: 125%; }
     .masthead .masthead-inner { width: calc(100% - 24px); gap: 10px; }
     .masthead .masthead-end { gap: 4px; }
     .masthead .masthead-end .nav-button { padding: 6px 4px; white-space: nowrap; }
-    .masthead .brand-name { display: none; }
+    /* Hidden on phones, but still the link's name for screen readers. */
+    .masthead .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .masthead .subscribe-link { padding: 7px 10px; }
 }
 
@@ -240,6 +241,12 @@ html[data-text="xl"] { font-size: 125%; }
 :root[data-theme="dark"] .tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-sorter .tabulator-arrow { border-bottom-color: var(--line-strong); }
 :root[data-theme="dark"] .tabulator .tabulator-header .tabulator-col.tabulator-sortable.tabulator-col-sorter-element:hover { background: var(--hover); }
 :root[data-theme="dark"] .tabulator .tabulator-footer .tabulator-page-size option { background: var(--surface); }
+/* The page controls, moved out of the table (scan-table.js): no second box. */
+.tabulator.scan-pager,
+:root[data-theme="dark"] .tabulator.scan-pager { margin-top: 0; border: 0; background: transparent; box-shadow: none; overflow: visible; }
+.tabulator.scan-pager .tabulator-footer { padding: 6px 0; border-top: 0; background: transparent; }
+/* Tabulator's grey (#555) is unreadable on the dark footer. */
+:root[data-theme="dark"] .tabulator .tabulator-footer label { color: var(--ink-2); }
 :root[data-theme="dark"] .search-help-dialog { background: var(--surface); box-shadow: 0 20px 50px var(--shadow-strong); }
 :root[data-theme="dark"] .search-help-dialog::backdrop { background: rgba(0, 0, 0, .6); }
 :root[data-theme="dark"] .search-help-dialog code { background: var(--code-bg); }
