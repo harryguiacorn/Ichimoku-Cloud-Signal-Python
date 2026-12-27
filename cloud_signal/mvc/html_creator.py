@@ -1,16 +1,13 @@
 import html
 import json
 import logging
-import math
 import re
 from datetime import datetime
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 from pytz import timezone
 
-# from IPython.display import HTML
 from cloud_signal.mvc import Util
 from cloud_signal.site_pages import record_page_update, scan_page_path
 
@@ -106,37 +103,6 @@ def _spdr_sector_scan_suffix(csv_file_path: str):
   }.get(Path(csv_file_path).name)
 
 
-def _spdr_sector_page_href(symbol, suffix: str, tabulator: bool = False):
-  symbol = str(symbol).strip()
-  if symbol not in SPDR_SECTOR_SYMBOLS:
-    return None
-
-  page_extension = ".tabulator.html" if tabulator else ".html"
-  return f"SPDR_ETF-{symbol}-{suffix}.csv{page_extension}"
-
-
-def _spdr_sector_symbol_html(symbol, suffix: str) -> str:
-  symbol_text = html.escape(str(symbol))
-  href = _spdr_sector_page_href(symbol, suffix)
-  if href is None:
-    return symbol_text
-  return f'<a href="{html.escape(href, quote=True)}">{symbol_text}</a>'
-
-
-def _escape_text_cells(df: pd.DataFrame, skip=()) -> pd.DataFrame:
-    """HTML-escape text cells, so CSV text can never become page markup."""
-    df = df.copy()
-    for column in df.columns:
-        if column in skip or pd.api.types.is_numeric_dtype(df[column]):
-            continue
-        df[column] = df[column].map(
-            lambda value: html.escape(value, quote=True)
-            if isinstance(value, str)
-            else value
-        )
-    return df
-
-
 def _move_close_after_name(df: pd.DataFrame) -> pd.DataFrame:
     if "Name" not in df.columns or "Close" not in df.columns:
         return df
@@ -145,23 +111,6 @@ def _move_close_after_name(df: pd.DataFrame) -> pd.DataFrame:
     columns.remove("Close")
     columns.insert(columns.index("Name") + 1, "Close")
     return df[columns]
-
-
-def _format_close_value(value):
-    """Prices of 100 or more to 2 decimals, smaller ones to 5 significant
-    figures, so FX pips and sub-cent crypto prices stay visible."""
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return value
-
-    if not math.isfinite(number) or number == round(number, 2):
-        return value
-    if abs(number) >= 100:
-        return f"{number:.2f}"
-    return np.format_float_positional(
-        number, precision=5, unique=False, fractional=False, trim="-"
-    )
 
 
 def _wrap_header_label(label: str, column_index: int, is_chikou: bool) -> str:
@@ -258,11 +207,9 @@ def generate_cloud_and_tk_cross_pages(sum_csv_path: str, cloud_title: str):
         for column in df.columns
         if _is_tk_cross_column(column) or _is_combined_total_column(column)
     ]
-    cloud_generator = TableGenerator(sum_csv_path)
-    cloud_html = cloud_generator.generate_html_table(
+    TableGenerator(sum_csv_path).save_page(
         cloud_title, hidden_columns=cloud_hidden
     )
-    cloud_generator.save_html_table(cloud_html, sum_csv_path + ".html")
 
     tk_columns = [column for column in df.columns if _is_tk_cross_column(column)]
     if not tk_columns:
@@ -282,187 +229,13 @@ def generate_cloud_and_tk_cross_pages(sum_csv_path: str, cloud_title: str):
 
     tk_csv_path = tk_cross_csv_path(sum_csv_path)
     df_tk.to_csv(tk_csv_path, index=False)
-    tk_generator = TableGenerator(tk_csv_path)
-    tk_html = tk_generator.generate_html_table(tk_cross_title(cloud_title))
-    tk_generator.save_html_table(tk_html, tk_csv_path + ".html")
+    TableGenerator(tk_csv_path).save_page(tk_cross_title(cloud_title))
     logger.info("TK Cross scan saved at %s", tk_csv_path)
 
 
 class TableGenerator:
     def __init__(self, csv_file_path):
         self.csv_file_path = csv_file_path
-        self._hidden_columns = None
-        self._title = "Cloud Scan"
-
-    def generate_html_table(
-        self, str_title: str = "Cloud Scan", hidden_columns=None
-    ) -> str:
-        logger.info("------------- Generating Html table -------------")
-        if Util.file_exists(self.csv_file_path) is False:
-            return
-
-        df = pd.read_csv(self.csv_file_path)
-        self._hidden_columns = hidden_columns
-        self._title = str_title
-        if hidden_columns:
-            df = df.drop(columns=hidden_columns, errors="ignore")
-        spdr_sector_suffix = _spdr_sector_scan_suffix(self.csv_file_path)
-        linked_symbols = bool(spdr_sector_suffix and "Symbol" in df.columns)
-        df = _escape_text_cells(df, skip=("Symbol",) if linked_symbols else ())
-        if linked_symbols:
-          df["Symbol"] = df["Symbol"].map(
-            lambda symbol: _spdr_sector_symbol_html(
-              symbol, spdr_sector_suffix
-            )
-          )
-        df = _move_close_after_name(df)
-
-        is_chikou_page = any("Chikou" in str(column) for column in df.columns)
-        close_column_index = (
-            df.columns.get_loc("Close") if "Close" in df.columns else None
-        )
-        df = df.copy()
-        df.columns = [
-            _wrap_header_label(column, idx, is_chikou_page)
-            for idx, column in enumerate(df.columns)
-        ]
-        if close_column_index is not None:
-            close_column_label = df.columns[close_column_index]
-            df[close_column_label] = df[close_column_label].map(
-                _format_close_value
-            )
-
-        logger.debug("HTML title: %s", str_title)
-        html_table_head = f"""
-      <!DOCTYPE html>
-      <html lang="en">
-      <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <link rel="stylesheet" href="../../css/html_creator.css">
-          <title>{str_title}</title>
-          <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
-          <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" integrity="sha384-ok3J6xA9oQqai5C9ytYveFsBeKgoGk4T+NExsr6hoIKjZdv9SJcmx2mafwUWRNf9" crossorigin="anonymous">
-          <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
-          <script src="https://code.jquery.com/jquery-3.7.0.js" integrity="sha384-ogycHROOTGA//2Q8YUfjz1Sr7xMOJTUmY2ucsPVuXAg4CtpgQJQzGZsX768KqetU" crossorigin="anonymous"></script>
-          <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js" integrity="sha384-cjmdOgDzOE22dUheI5E6Gzd3upfmReW8N1y/4jwKQE50KYcvFKZJA9JxWgQOzqwQ" crossorigin="anonymous"></script>
-          <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js" integrity="sha384-PgPBH0hy6DTJwu7pTf6bkRqPlf/+pjUBExpr/eIfzszlGYFlF9Wi9VTAJODPhgCO" crossorigin="anonymous"></script>
-      </head>
-      <body>
-        <nav class="scan-navigation" aria-label="Page navigation">
-          <a href="../../index.html">Home</a>
-          <button type="button" class="search-help-button" data-search-help-open>Filter guide</button>
-        </nav>
-        <h1>{str_title}</h1>
-        <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
-          <h2 id="search-help-title">Filter guide</h2>
-          <p>For numeric columns:</p>
-          <ul>
-            <li><code>1</code> matches exactly 1</li>
-            <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
-            <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
-            <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
-          </ul>
-          <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case.</p>
-          <form method="dialog"><button type="submit">Close</button></form>
-        </dialog>
-      """
-        html_table = html_table_head
-        html_table += df.to_html(index=False, escape=False)
-        html_table = html_table.replace(
-            "<table",
-            '<table class="table table-striped table-bordered" id="dataTable_1"',
-        )
-        html_table += """
-        <script>
-        const classifyCell = (cell, isStateColumn, isCloseColumn) => {
-          cell.classList.remove('highlight-positive', 'highlight-negative', 'highlight-neutral');
-          const text = cell.textContent.trim();
-          const normalized = text.toLowerCase();
-
-          if (isCloseColumn) return;
-
-          if (isStateColumn) {
-            if (normalized.startsWith('above')) {
-              cell.classList.add('highlight-positive');
-            } else if (normalized.startsWith('below')) {
-              cell.classList.add('highlight-negative');
-            }
-            return;
-          }
-
-          const numericText = text.replace(/,/g, '');
-          if (/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(numericText)) {
-            const value = Number(numericText);
-            if (value > 0) {
-              cell.classList.add('highlight-positive');
-            } else if (value < 0) {
-              cell.classList.add('highlight-negative');
-            } else {
-              cell.classList.add('highlight-neutral');
-            }
-          }
-        };
-
-        $(document).ready(function() {
-          const searchHelpDialog = document.querySelector('[data-search-help-dialog]');
-          document.querySelector('[data-search-help-open]').addEventListener('click', () => searchHelpDialog.showModal());
-          searchHelpDialog.addEventListener('click', (event) => {
-            if (event.target !== searchHelpDialog) return;
-            const bounds = searchHelpDialog.getBoundingClientRect();
-            if (
-              event.clientX < bounds.left || event.clientX > bounds.right ||
-              event.clientY < bounds.top || event.clientY > bounds.bottom
-            ) {
-              searchHelpDialog.close();
-            }
-          });
-
-          const table = $('#dataTable_1').DataTable({
-            order: [[$('#dataTable_1 thead th').length - 1, 'desc']],
-            drawCallback: function() {
-              const stateColumnIndexes = $('#dataTable_1 thead th')
-                .toArray()
-                .map((th, index) => th.textContent.toLowerCase().includes('state') ? index : null)
-                .filter(index => index !== null);
-              const closeColumnIndexes = $('#dataTable_1 thead th')
-                .toArray()
-                .map((th, index) => th.textContent.toLowerCase().includes('close') ? index : null)
-                .filter(index => index !== null);
-
-              $('#dataTable_1 tbody tr').each(function() {
-                $(this).find('td').each(function(index) {
-                  classifyCell(
-                    this,
-                    stateColumnIndexes.includes(index),
-                    closeColumnIndexes.includes(index)
-                  );
-                });
-              });
-            },
-            initComplete: function() {
-              this.api().draw(false);
-            }
-          });
-        });
-        </script>
-        </table>
-        """
-
-        london_tz_finish = timezone("Europe/London")
-        time_finish = datetime.now(london_tz_finish)
-        time_finish_formatted = time_finish.strftime("%Y-%m-%d %H:%M:%S")
-        logger.info("Last updated: %s", time_finish_formatted)
-
-        html_table += f"""
-        <footer>
-          <p>Last updated: {time_finish_formatted} [UK]<br></p>
-        </footer>
-        </body>
-        </html>
-        """
-        logger.info("HTML Last updated: .")
-        return html_table
 
     def generate_tabulator_html_table(
         self, str_title: str = "Cloud Scan", hidden_columns=None
@@ -519,45 +292,19 @@ class TableGenerator:
 </html>
 """
 
-    def save_html_table(self, html_table: str, filename: str):
-        if html_table is None:
-            return
-
-        with open(filename, "w", encoding="utf-8") as f:
-            f.write(html_table)
-        logger.info("HTML data table saved at %s", filename)
-
-        title_match = re.search(r"<title>(.*?)</title>", html_table, re.S)
-        if title_match:
-            self._title = html.unescape(title_match.group(1).strip())
-
-        tabulator_html = self.generate_tabulator_html_table(
-            self._title, hidden_columns=self._hidden_columns
+    def save_page(self, title: str, hidden_columns=None) -> None:
+        """Write the scan page for the CSV: to scans/<market>/ for a site
+        page, otherwise next to the CSV."""
+        page = self.generate_tabulator_html_table(
+            title, hidden_columns=hidden_columns
         )
-        if tabulator_html is not None:
-            tabulator_filename = scan_page_path(self.csv_file_path) or (
-                filename.removesuffix(".html") + ".tabulator.html"
-            )
-            Path(tabulator_filename).parent.mkdir(parents=True, exist_ok=True)
-            with open(tabulator_filename, "w", encoding="utf-8") as f:
-                f.write(tabulator_html)
-            logger.info("Tabulator data table saved at %s", tabulator_filename)
-            record_page_update(self.csv_file_path)
-
-    def display_html_table_jupyter(
-        self, filename: str = "/content/Cloud-Signal-Python/table.html"
-    ):
-        if Util.file_exists(filename) is False:
+        if page is None:
             return
 
-        with open(filename, encoding="utf-8") as f:
-            _ = f.read()
-
-
-if __name__ == "__main__":
-    table_generator = TableGenerator(
-        "output/sum/Oanda-sum-cloud-tkx-merged.csv"
-    )
-    html_table = table_generator.generate_html_table()
-    table_generator.save_html_table(html_table, "table.html")
-    table_generator.display_html_table_jupyter("table.html")
+        target = scan_page_path(self.csv_file_path) or Path(
+            f"{self.csv_file_path}.tabulator.html"
+        )
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(page, encoding="utf-8")
+        logger.info("Scan page saved at %s", target)
+        record_page_update(self.csv_file_path)

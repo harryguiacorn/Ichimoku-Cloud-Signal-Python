@@ -48,13 +48,9 @@ class Model:
             merged["Chikou Score Sum"] = 0
         os.makedirs(os.path.dirname(self.output_path), exist_ok=True)
         merged.to_csv(self.output_path, index=False)
-        # One generator for both calls: it carries the hidden columns over to
-        # the site page that save_html_table() writes.
-        generator = TableGenerator(self.output_path)
-        html = generator.generate_html_table(
+        TableGenerator(self.output_path).save_page(
             self.title, hidden_columns=chikou_detail_columns(merged.columns)
         )
-        generator.save_html_table(html, self.output_path + ".html")
 
 
 class Control:

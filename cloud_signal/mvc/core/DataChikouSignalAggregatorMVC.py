@@ -83,9 +83,7 @@ class Control:
 
     def main(self):
         csv_path = self.model.main()
-        generator = TableGenerator(csv_path)
-        html = generator.generate_html_table(self.model.title)
-        generator.save_html_table(html, csv_path + ".html")
+        TableGenerator(csv_path).save_page(self.model.title)
 
 
 class View:

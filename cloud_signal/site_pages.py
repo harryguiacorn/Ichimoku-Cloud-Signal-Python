@@ -98,6 +98,7 @@ REMOVED_PAGES = {
     "/docs/": "/scans/sp500/cloud",
     "/docs/index": "/scans/sp500/cloud",
     "/docs/index.html": "/scans/sp500/cloud",
+    "/output/sum/DowJones30-sum-cloud-tkx-merged_from_rs1000.csv.html": "/scans/dow30/cloud",
 }
 
 
@@ -106,10 +107,11 @@ def redirect_rules() -> list[str]:
     rules = [f"{old} {new} 301" for old, new in REMOVED_PAGES.items()]
     for market in markets():
         for suffix, (scan, stem_key) in SCAN_SUFFIXES.items():
-            old = f"/output/sum/{market[stem_key]}{suffix}.tabulator"
+            csv = f"/output/sum/{market[stem_key]}{suffix}"
             new = f"/scans/{market['slug']}/{scan}"
-            rules.append(f"{old} {new} 301")
-            rules.append(f"{old}.html {new} 301")
+            # Never the bare CSV address: that is the data file itself.
+            for ending in (".tabulator", ".tabulator.html", ".html"):
+                rules.append(f"{csv}{ending} {new} 301")
     return rules
 
 

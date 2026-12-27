@@ -77,7 +77,6 @@ class Model:
         self,
         __df: pd.DataFrame,
         save_to_csv: bool = True,
-        save_to_html: bool = False,
     ) -> pd.DataFrame:
         if self.list_score_names[0] in __df:
             __df = __df.sort_values(
@@ -103,14 +102,8 @@ class Model:
                 # columns=__filter_list_column,
                 index=False,
             )
-        if save_to_html:
-            __df.to_html(f"{self.outputMergePath}.html", index=False)
 
-        logger.info(
-            "Saved data to: %s %s.html",
-            self.outputMergePath,
-            self.outputMergePath,
-        )
+        logger.info("Saved data to: %s", self.outputMergePath)
         logger.debug(
             "----------- Cloud and TKx Sum Score Multi Timeframe Final View -----------\n%s",
             __df,

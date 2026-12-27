@@ -12,7 +12,6 @@ from cloud_signal.mvc.core._csv_utils import (
 )
 from cloud_signal.mvc.core.DataPandasMVC import RAW_CACHE_VERSION
 from cloud_signal.mvc.core.DataPandasMVC import Model as MarketDataModel
-from cloud_signal.mvc.html_creator import _format_close_value
 
 
 @pytest.fixture(autouse=True)
@@ -33,20 +32,6 @@ def isolate_shared_cache(tmp_path, monkeypatch):
 )
 def test_round_significant_keeps_small_prices(value, expected):
     assert round_significant(value) == expected
-
-
-@pytest.mark.parametrize(
-    "value, expected",
-    [
-        (7.7, 7.7),
-        (12345.678, "12345.68"),
-        (1.087654, "1.0877"),
-        (0.000012345678, "0.000012346"),
-        ("text", "text"),
-    ],
-)
-def test_close_display_format(value, expected):
-    assert _format_close_value(value) == expected
 
 
 def test_latest_rows_are_committed_on_flush(tmp_path):
