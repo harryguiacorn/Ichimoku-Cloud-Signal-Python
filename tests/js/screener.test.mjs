@@ -70,3 +70,13 @@ test("per-sector pages are not searched twice", () => {
     const groups = [{ items: [{ cloud: "SPX500" }] }, { items: [{ cloud: "SPDR_ETFS" }, { cloud: "SPDR_ETF-XLB" }] }];
     assert.deepEqual([...Screener.marketsToSearch(groups)].map(market => market.cloud), ["SPX500", "SPDR_ETFS"]);
 });
+
+test("results come in pages of a fixed size", () => {
+    const list = Array.from({ length: 32 }, (_, i) => i);
+    const last = Screener.pageOf(list, 2, 15);
+    assert.deepEqual([last.current, last.pages, last.from, [...last.rows]], [2, 3, 30, [30, 31]]);
+    assert.equal(Screener.pageOf(list, 0, 15).rows.length, 15);
+    // Fewer matches than before: stay on a page that exists.
+    assert.equal(Screener.pageOf(list, 9, 15).current, 2);
+    assert.equal(Screener.pageOf([], 1, 15).pages, 1);
+});

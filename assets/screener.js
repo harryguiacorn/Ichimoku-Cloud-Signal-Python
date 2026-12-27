@@ -4,11 +4,13 @@
    The scan CSVs load on the first search or preset, not with the page.
    Load it after site.js, watchlist.js and scan-data.js, then call
    Screener.start(groups) with the groups of scans/markets.json.
+   Results take the place of the scan directory (#directory), a page at a
+   time, so the page never grows; clearing the search brings it back.
    The view is kept in the address: ?q=, preset= and market=. */
 (() => {
     "use strict";
 
-    const PAGE_SIZE = 25;
+    const PAGE_SIZE = 15;
     const SCORE_COLUMN = /^(\w+) Cloud Score$/;
 
     /* ---------- data ---------- */
@@ -107,7 +109,16 @@
             .map(item => item.row);
     };
 
+    /** The rows of one page (from 0), kept within the pages there are. */
+    const pageOf = (rows, page, size = PAGE_SIZE) => {
+        const pages = Math.max(1, Math.ceil(rows.length / size));
+        const current = Math.min(Math.max(0, page), pages - 1);
+        const from = current * size;
+        return { current, pages, from, rows: rows.slice(from, from + size) };
+    };
+
     /* ---------- page ---------- */
+    let clear = () => {};
     const el = (tag, props = {}, children = []) => {
         const node = Object.assign(document.createElement(tag), props);
         node.append(...children);
@@ -122,13 +133,16 @@
         const presetBox = document.getElementById("finder-presets");
         const note = document.getElementById("finder-note");
         const results = document.getElementById("finder-results");
+        const clearButton = document.getElementById("finder-clear");
+        const directory = document.getElementById("directory");
         const params = new URLSearchParams(location.search);
         const state = {
             q: params.get("q") || "",
             preset: PRESETS.some(item => item.id === params.get("preset")) ? params.get("preset") : "",
             market: markets.some(item => item.slug === params.get("market")) ? params.get("market") : ""
         };
-        let limit = PAGE_SIZE;
+        let page = 0;
+        let timer = 0;
 
         const fetchOnce = Site.fetchCache();
         const load = async () => {
@@ -182,7 +196,10 @@
         const render = async () => {
             const mine = ++turn;
             const preset = PRESETS.find(item => item.id === state.preset);
-            if (!state.q.trim() && !preset && !state.market) {
+            const idle = !state.q.trim() && !preset && !state.market;
+            directory.hidden = !idle;
+            clearButton.hidden = idle;
+            if (idle) {
                 note.textContent = "Search by symbol or name, or start from a preset.";
                 results.replaceChildren();
                 return;
@@ -198,30 +215,55 @@
                 failed.length ? ` Could not load: ${failed.map(market => market.name).join(", ")}.` : ""
             );
             if (!found.length) { results.replaceChildren(); return; }
+            const shown = pageOf(found, page);
             const table = el("table", {}, [
                 el("thead", {}, [el("tr", {}, ["Symbol", "Cloud Sum", "1H", "1D", "1W", "1M", "Open scan"]
                     .map(title => el("th", { scope: "col", textContent: title })))]),
-                el("tbody", {}, found.slice(0, limit).map(rowNode))
+                el("tbody", {}, shown.rows.map(rowNode))
             ]);
             const scroller = el("div", { className: "finder-table", tabIndex: 0 }, [table]);
             scroller.setAttribute("role", "region");
             scroller.setAttribute("aria-label", "Matching symbols");
             results.replaceChildren(scroller);
-            if (found.length > limit) {
-                results.append(el("button", {
-                    type: "button", className: "finder-more",
-                    textContent: `Show ${Math.min(PAGE_SIZE, found.length - limit)} more`,
-                    onclick: () => { limit += PAGE_SIZE; render(); }
-                }));
+            if (shown.pages > 1) {
+                const turnTo = (textContent, target, name) => {
+                    const button = el("button", { type: "button", textContent, disabled: target < 0 || target >= shown.pages });
+                    button.dataset.turn = name;
+                    button.addEventListener("click", async () => {
+                        page = target;
+                        await render();
+                        // The buttons are new: keep the keyboard where it was.
+                        const again = results.querySelector(`[data-turn="${name}"]`);
+                        (again && !again.disabled ? again : results.querySelector("[data-turn]:enabled"))?.focus({ preventScroll: true });
+                        // Start the new page from its first row.
+                        if (results.getBoundingClientRect().top < 0) results.scrollIntoView({ block: "start" });
+                    });
+                    return button;
+                };
+                const pager = el("nav", { className: "finder-pages" }, [
+                    turnTo("Previous", shown.current - 1, "previous"),
+                    el("span", { textContent: `${shown.from + 1}–${shown.from + shown.rows.length} of ${found.length.toLocaleString()}` }),
+                    turnTo("Next", shown.current + 1, "next")
+                ]);
+                pager.setAttribute("aria-label", "Result pages");
+                results.append(pager);
             }
         };
         const update = change => {
             Object.assign(state, change);
-            limit = PAGE_SIZE;
+            page = 0;
             paintControls();
             saveState();
             render();
         };
+
+        clear = () => {
+            clearTimeout(timer);
+            input.value = "";
+            marketSelect.value = "";
+            update({ q: "", preset: "", market: "" });
+        };
+        clearButton.addEventListener("click", () => { clear(); input.focus({ preventScroll: true }); });
 
         presetBox.replaceChildren(...PRESETS.map(preset => {
             const button = el("button", { type: "button", textContent: preset.label, title: preset.hint });
@@ -233,7 +275,6 @@
         input.value = state.q;
         marketSelect.value = state.market;
 
-        let timer = 0;
         input.addEventListener("input", () => {
             clearTimeout(timer);
             timer = setTimeout(() => update({ q: input.value }), 200);
@@ -246,8 +287,9 @@
         });
         form.hidden = false;
         paintControls();
+        presetBox.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
         render();
     };
 
-    window.Screener = Object.freeze({ PRESETS, marketsToSearch, buildRows, search, start });
+    window.Screener = Object.freeze({ PRESETS, marketsToSearch, buildRows, search, pageOf, clear: () => clear(), start });
 })();
