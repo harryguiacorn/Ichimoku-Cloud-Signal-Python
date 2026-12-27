@@ -70,6 +70,14 @@
 
         sendReset: email => call(client => client.auth.resetPasswordForEmail(email, { redirectTo: pageUrl("account/reset") })),
 
-        updatePassword: password => call(client => client.auth.updateUser({ password }))
+        updatePassword: password => call(client => client.auth.updateUser({ password })),
+
+        /** Deletes the signed-in user's account and everything saved with it
+            (public.delete_my_account), then forgets the session in this browser. */
+        deleteAccount: () => call(async client => {
+            const result = await client.rpc("delete_my_account");
+            if (!result.error) await client.auth.signOut({ scope: "local" });
+            return result;
+        })
     });
 })();

@@ -549,7 +549,6 @@ tbody td:first-child {
 
 .heatmap thead th.name-col {
     width: 210px;
-    border-bottom: 0;
 }
 
 .heatmap tbody th {
@@ -690,7 +689,9 @@ tbody td:first-child {
     font-size: .78rem;
 }
 
-.callout {
+/* Also inside a section, where .lab-section > p would make it muted. */
+.callout,
+.lab-section > p.callout {
     max-width: 860px;
     margin: 0 0 14px;
     padding: 10px 14px;
@@ -790,4 +791,17 @@ footer {
         left: 0;
         z-index: 1;
     }
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
 }

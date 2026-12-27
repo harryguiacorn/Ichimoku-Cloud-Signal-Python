@@ -48,11 +48,12 @@
             <p class="sub">Log in or create a free account. All content stays open while subscriptions are set up.</p>
 
             <div class="tabs" role="tablist" aria-label="Account">
-                <button type="button" role="tab" id="tab-login" aria-controls="form-login" aria-selected="true">Log in</button>
-                <button type="button" role="tab" id="tab-signup" aria-controls="form-signup" aria-selected="false" tabindex="-1">Create account</button>
+                <button type="button" role="tab" id="tab-login" aria-controls="account-panel" data-form="form-login" aria-selected="true">Log in</button>
+                <button type="button" role="tab" id="tab-signup" aria-controls="account-panel" data-form="form-signup" aria-selected="false" tabindex="-1">Create account</button>
             </div>
 
-            <form id="form-login" role="tabpanel" aria-labelledby="tab-login" novalidate>
+            <div id="account-panel" role="tabpanel" aria-labelledby="tab-login">
+            <form id="form-login" aria-labelledby="tab-login" novalidate>
                 <label>Email
                     <input type="email" name="email" autocomplete="email" required>
                 </label>
@@ -64,7 +65,7 @@
                 <button type="submit" class="primary">Log in</button>
             </form>
 
-            <form id="form-signup" role="tabpanel" aria-labelledby="tab-signup" novalidate hidden>
+            <form id="form-signup" aria-labelledby="tab-signup" novalidate hidden>
                 <label>Email
                     <input type="email" name="email" autocomplete="email" required>
                 </label>
@@ -86,6 +87,7 @@
                 <button type="submit" class="primary">Send reset link</button>
                 <button type="button" class="link-button" data-show="form-login">Back to log in</button>
             </form>
+            </div>
         </section>
 
         <section class="card" id="view-in" hidden aria-labelledby="in-title">
@@ -99,6 +101,20 @@
             <p class="message" role="alert" hidden></p>
             <button type="button" class="secondary" id="sign-out" style="width:100%">Sign out</button>
             <p class="note" id="me-plan-note"></p>
+
+            <details class="danger-zone" id="delete-account">
+                <summary>Delete account</summary>
+                <form id="form-delete" novalidate>
+                    <p class="sub">This deletes your account and everything saved with it: your watchlist and, on
+                        Cloud Signal Pro, your alert rules and saved screens. It can't be undone. A watchlist kept in
+                        this browser stays here until you clear it.</p>
+                    <label>Your password, to confirm
+                        <input type="password" name="password" autocomplete="current-password" required>
+                    </label>
+                    <p class="message" role="alert" hidden></p>
+                    <button type="submit" class="danger">Delete my account</button>
+                </form>
+            </details>
         </section>
 
         <!-- Shown with every view but loading: the watchlist also works without an account. -->
@@ -179,21 +195,22 @@
             const showForm = id => {
                 forms.forEach(form => { form.hidden = form.id !== id; say(form, ""); });
                 tabs.forEach(tab => {
-                    const on = tab.getAttribute("aria-controls") === id;
+                    const on = tab.dataset.form === id;
                     tab.setAttribute("aria-selected", String(on));
                     tab.tabIndex = on ? 0 : -1;
+                    if (on) $("account-panel").setAttribute("aria-labelledby", tab.id);
                 });
                 const first = $(id).querySelector("input");
                 if (first) first.focus();
             };
             tabs.forEach((tab, index) => {
-                tab.addEventListener("click", () => showForm(tab.getAttribute("aria-controls")));
+                tab.addEventListener("click", () => showForm(tab.dataset.form));
                 tab.addEventListener("keydown", event => {
                     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
                     event.preventDefault();
                     const next = tabs[(index + 1) % tabs.length];
                     next.focus();
-                    showForm(next.getAttribute("aria-controls"));
+                    showForm(next.dataset.form);
                 });
             });
             document.querySelectorAll("[data-show]").forEach(button => {
@@ -266,6 +283,31 @@
                 busy(form, false);
                 // Same reply whether or not the address has an account.
                 say(form, error ? error.message : `If ${email} has an account, a reset link is on its way.`, error ? "error" : "ok");
+            });
+
+            $("form-delete").addEventListener("submit", async event => {
+                event.preventDefault();
+                const form = event.currentTarget;
+                const password = form.password.value;
+                if (!password) { say(form, "Enter your password to confirm."); return; }
+                busy(form, true);
+                const session = await Auth.session();
+                const email = session && session.user ? session.user.email : "";
+                // Checking the password signs in again as the same user.
+                const check = await Auth.signIn(email, password);
+                if (check.error) {
+                    busy(form, false);
+                    say(form, check.error.message === "Invalid login credentials" ? "That password is not right." : check.error.message);
+                    return;
+                }
+                const { error } = await Auth.deleteAccount();
+                busy(form, false);
+                if (error) { say(form, `Your account could not be deleted: ${error.message}`); return; }
+                say(form, "");
+                form.reset();
+                $("delete-account").open = false;
+                show("view-out");
+                say($("form-login"), "Your account and everything saved with it have been deleted.", "ok");
             });
 
             $("sign-out").addEventListener("click", async () => {

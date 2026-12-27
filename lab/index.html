@@ -49,7 +49,7 @@
                     <span>0% bullish</span><span class="ramp" id="ramp"></span><span>100%</span>
                 </div>
             </div>
-            <div class="table-card" tabindex="0" role="region" aria-labelledby="heatmap-title">
+            <div class="table-card" tabindex="0" role="region" aria-label="Market heatmap, table">
                 <table class="heatmap" id="heatmap"></table>
             </div>
         </section>
@@ -138,8 +138,11 @@
         };
 
         const renderHeatmap = (groups, histories) => {
-            const head1 = el("tr", { className: "scan-head" }, [el("th", { scope: "col", className: "name-col" })]);
-            const head2 = el("tr", {}, [el("th", { scope: "col", textContent: "" })]);
+            // One corner cell over both header rows, named for screen readers.
+            const head1 = el("tr", { className: "scan-head" }, [el("th", { scope: "col", className: "name-col", rowSpan: 2 }, [
+                el("span", { className: "visually-hidden", textContent: "Market" })
+            ])]);
+            const head2 = el("tr");
             HEAT_SCANS.forEach(([, title]) => {
                 head1.append(el("th", { scope: "colgroup", colSpan: HEAT_TFS.length, textContent: title }), el("td", { className: "gap" }));
                 HEAT_TFS.forEach(tf => head2.append(el("th", { scope: "col", textContent: tf })));

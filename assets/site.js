@@ -223,6 +223,64 @@
         syncControls();
     };
 
+    /* ---------- email sign-up (Kit) ----------
+       Links with data-formkit-toggle="<uid>" open Kit's sign-up form. Kit's
+       script loads on the first click only, not with the page: its form is
+       set to pop up by itself a few seconds after the script loads, and
+       visitors who never ask for the digest shouldn't load anything from
+       Kit. If the script can't load, the link's own href (Kit's hosted
+       form) opens instead. */
+    const KIT_HOST = "https://apex-investor-system.kit.com";
+    const kitLoads = new Map();
+    const loadKit = uid => {
+        if (!kitLoads.has(uid)) {
+            kitLoads.set(uid, new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.async = true;
+                script.dataset.uid = uid;
+                script.src = `${KIT_HOST}/${encodeURIComponent(uid)}/index.js`;
+                script.onload = resolve;
+                script.onerror = () => { kitLoads.delete(uid); reject(new Error("Kit did not load")); };
+                // Kit replaces this script with its form, so it goes where the form can show.
+                document.body.append(script);
+            }));
+        }
+        return kitLoads.get(uid);
+    };
+    document.addEventListener("click", event => {
+        const link = event.target.closest && event.target.closest("a[data-formkit-toggle]");
+        if (!link || link.dataset.kitReady || event.defaultPrevented || event.button !== 0 ||
+            event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const uid = link.dataset.formkitToggle;
+        const fallback = () => { location.href = link.href; };
+        loadKit(uid).then(() => {
+            // The form is set (in Kit) to open by itself a few seconds after
+            // loading. It is loading because the visitor asked for it, so turn
+            // that timer off before Kit's ck.js reads the settings; if Kit
+            // changes this structure, its own setting simply applies.
+            (window.__sv_forms || []).forEach(form => {
+                const modal = form && form.uid === uid && form.settings && form.settings.modal;
+                if (modal && modal.trigger === "timer") modal.trigger = "none";
+            });
+            // The script builds the form, then loads Kit's ck.js (window.CK),
+            // which handles clicks on the toggles. Pass the click on once it's there.
+            const form = () => document.querySelector(`form[data-uid="${CSS.escape(uid)}"]`);
+            const started = Date.now();
+            const open = () => {
+                if (form() && window.CK) {
+                    document.querySelectorAll(`a[data-formkit-toggle="${CSS.escape(uid)}"]`)
+                        .forEach(toggle => { toggle.dataset.kitReady = "1"; });
+                    link.click();
+                    return;
+                }
+                if (Date.now() - started > 6000) fallback();
+                else setTimeout(open, 50);
+            };
+            open();
+        }, fallback);
+    });
+
     /* ---------- page links on narrow screens ----------
        site.css hides .site-nav there and shows this button, which opens the
        same links in a menu. Built here, so every page gets it. */

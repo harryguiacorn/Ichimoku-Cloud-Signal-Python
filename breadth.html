@@ -472,7 +472,7 @@
             display: flex;
             align-items: center;
             height: 56px;
-            color: #9aa5ae;
+            color: var(--muted);
             font-size: .8rem;
         }
 
@@ -722,6 +722,8 @@
         const hideTip = () => { breadthTip.hidden = true; };
         const withTip = (node, text) => {
             node.setAttribute("tabindex", "0");
+            // A label needs a role on SVG shapes: each block is an image of one symbol.
+            node.setAttribute("role", "img");
             node.setAttribute("aria-label", text);
             node.addEventListener("mousemove", event => showTip(node, text, event));
             node.addEventListener("mouseleave", hideTip);
@@ -871,7 +873,7 @@
             ]);
             const card = el("div", { className: "table-card", tabIndex: 0 }, [table]);
             card.setAttribute("role", "region");
-            card.setAttribute("aria-labelledby", headingId);
+            card.setAttribute("aria-label", `${market.name}, table`);
             const block = el("section", { className: "market-block" }, [
                 el("div", { className: "section-head" }, [
                     el("h2", { id: headingId }, [el("a", { href: scanHref(market, "cloud"), textContent: market.name })]),
