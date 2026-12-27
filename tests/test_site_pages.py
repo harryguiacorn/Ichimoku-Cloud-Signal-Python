@@ -52,7 +52,10 @@ def test_redirects_cover_old_urls_with_and_without_html():
         "/output/sum/SPDR_ETFs-chikou-merged.csv.tabulator.html /scans/sectors/chikou 301"
         in rules
     )
-    assert len(rules) == len(REMOVED_PAGES) + len(markets()) * 3 * 2
+    assert "/output/sum/SPX500-tk-cross-merged.csv.html /scans/sp500/tk-cross 301" in rules
+    assert len(rules) == len(REMOVED_PAGES) + len(markets()) * 3 * 3
+    # The CSVs are the data the site reads: their own addresses stay.
+    assert not any(rule.split()[0].endswith(".csv") for rule in rules)
 
 
 def test_site_page_is_written_to_scans_folder(tmp_path):
@@ -64,14 +67,11 @@ def test_site_page_is_written_to_scans_folder(tmp_path):
         columns=["Symbol", "Name", "Close", "Chikou Score Sum"],
     ).to_csv(csv_path, index=False)
 
-    generator = TableGenerator(str(csv_path))
-    generator.save_html_table(
-        generator.generate_html_table("S&P 500 Chikou Scan"), f"{csv_path}.html"
-    )
+    TableGenerator(str(csv_path)).save_page("S&P 500 Chikou Scan")
 
     page = tmp_path / "scans" / "sp500" / "chikou.html"
     assert page.exists()
-    assert not (sum_dir / "SPX500-chikou-merged.csv.tabulator.html").exists()
+    assert [path.name for path in sum_dir.iterdir()] == [csv_path.name]
     html = page.read_text(encoding="utf-8")
     assert 'href="../../css/scan-page.css"' in html
     # Theme and text size: site.js runs in <head>, site.css loads after the page styles.

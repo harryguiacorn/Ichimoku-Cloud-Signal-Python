@@ -26,7 +26,7 @@ def test_spdr_sector_chikou_pages_read_and_write_sum_directory(
     sector_output = sum_dir / "SPDR_ETF-XLC-chikou-merged.csv"
     assert sector_output.exists()
     assert pd.read_csv(sector_output)["Symbol"].tolist() == ["TEST"]
-    assert (sum_dir / f"{sector_output.name}.html").exists()
+    assert (tmp_path / "scans" / "xlc" / "chikou.html").exists()
     # No other sector has companies, so no other sector pages are written.
     assert sorted(p.name for p in sum_dir.glob("SPDR_ETF-*.csv")) == [
         sector_output.name

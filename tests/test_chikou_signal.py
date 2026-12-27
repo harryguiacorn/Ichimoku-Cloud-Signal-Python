@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import pandas as pd
 
 from cloud_signal.mvc.core.DataChikouSignalAggregatorMVC import Control as AggregatorControl
@@ -99,7 +97,7 @@ def test_chikou_aggregator_and_merger_write_csv_and_html(tmp_path):
 
     timeframe_csv = output_path / "Test-chikou-D.csv"
     assert timeframe_csv.exists()
-    assert (output_path / "Test-chikou-D.csv.html").exists()
+    assert not (output_path / "Test-chikou-D.csv.html").exists()
     tabulator_html = output_path / "Test-chikou-D.csv.tabulator.html"
     assert tabulator_html.exists()
     tabulator_source = tabulator_html.read_text(encoding="utf-8")
@@ -147,27 +145,21 @@ def test_chikou_aggregator_and_merger_write_csv_and_html(tmp_path):
     ).main()
 
     assert merged_csv.exists()
-    assert (output_path / "merged.csv.html").exists()
-    assert (output_path / "merged.csv.tabulator.html").exists()
-    html = (output_path / "merged.csv.html").read_text(encoding="utf-8")
-    assert "1D Chikou Direction" not in html
-    assert "1D<br>Count" in html
+    assert not (output_path / "merged.csv.html").exists()
     # The signed count says it all: no Direction or State on the merged pages.
     site_page = (output_path / "merged.csv.tabulator.html").read_text(encoding="utf-8")
-    for source in (html, site_page):
-        assert "1D<br>Count" in source
-        assert "1D<br>Direction" not in source
-        assert "1D<br>State" not in source
-        assert "above chikou" not in source
+    assert "1D<br>Count" in site_page
+    assert "1D<br>Direction" not in site_page
+    assert "1D<br>State" not in site_page
+    assert "above chikou" not in site_page
     # The CSV keeps them.
     assert {"1D Chikou Direction", "1D Chikou State"} <= set(pd.read_csv(merged_csv).columns)
-    assert "Score<br>Sum" in html
-    assert "<th>1D<br>Chikou" not in html
-    assert '<a href="../../index.html">Home</a>' in html
-    assert "data-search-help-dialog" in html
-    assert "Filter guide</h2>" in html
-    assert "0+" in html
-    assert "0-" in html
+    assert "Score<br>Sum" in site_page
+    assert "1D<br>Chikou" not in site_page
+    assert "data-search-help-dialog" in site_page
+    assert "Filter guide</h2>" in site_page
+    assert "0+" in site_page
+    assert "0-" in site_page
     merged_data = pd.read_csv(merged_csv)
     assert merged_data.loc[0, "Close"] == 123.45
 
@@ -237,7 +229,7 @@ def test_merges_keep_only_symbols_on_every_timeframe(tmp_path):
     ]
 
 
-def test_scan_html_styles_wrap_headers_and_highlight_numeric_values(tmp_path):
+def test_scan_page_wraps_headers_and_puts_close_after_name(tmp_path):
     csv_path = tmp_path / "scan.csv"
     pd.DataFrame(
         [["TEST", "Test Asset", 2.5, 7.7049999237, -1.2, 0.0, 6]],
@@ -252,27 +244,6 @@ def test_scan_html_styles_wrap_headers_and_highlight_numeric_values(tmp_path):
         ],
     ).to_csv(csv_path, index=False)
 
-    html = TableGenerator(str(csv_path)).generate_html_table("Cloud Test")
-    css_text = Path("css/html_creator.css").read_text(encoding="utf-8")
-
-    assert "white-space: normal" in html or "white-space: normal" in css_text
-    assert "font-size: 1rem" in html or "font-size: 1rem" in css_text
-    assert "highlight-positive" in html
-    assert "highlight-negative" in html
-    assert "closeColumnIndexes" in html
-    assert "event.target !== searchHelpDialog" in html
-    assert "event.clientX < bounds.left" in html
-    assert (
-        "<code>0-3</code> matches values from 0 through 3, inclusive" in html
-    )
-    assert "<th>Total<br>Score Sum</th>" in html
-    assert (
-        html.index("<th>Name<br>&nbsp;</th>")
-        < html.index("<th>Close<br>&nbsp;</th>")
-        < html.index("<th>Cloud<br>Score</th>")
-    )
-    assert "<td>7.705</td>" in html
-    assert "<td>7.705000</td>" not in html
     tabulator_html = TableGenerator(
         str(csv_path)
     ).generate_tabulator_html_table("Cloud Test")
@@ -287,11 +258,6 @@ def test_scan_html_styles_wrap_headers_and_highlight_numeric_values(tmp_path):
         tabulator_html.index('"field": "Name"')
         < tabulator_html.index('"field": "Close", "sorter": "number"')
         < tabulator_html.index('"field": "Cloud Score", "sorter": "number"')
-    )
-    assert ".highlight-positive" in css_text
-    assert ".highlight-negative" in css_text
-    assert (
-        "font-weight: 600" in css_text[css_text.index(".highlight-neutral"):]
     )
 
 
@@ -315,27 +281,15 @@ def test_spdr_sector_symbols_link_to_matching_cloud_and_chikou_scans(tmp_path):
     ).to_csv(chikou_csv, index=False)
 
     cloud_generator = TableGenerator(str(cloud_csv))
-    cloud_html = cloud_generator.generate_html_table("SPDR ETFs Cloud Scan")
     cloud_tabulator_html = cloud_generator.generate_tabulator_html_table(
         "SPDR ETFs Cloud Scan"
     )
     chikou_generator = TableGenerator(str(chikou_csv))
-    chikou_html = chikou_generator.generate_html_table("SPDR ETFs Chikou Scan")
     chikou_tabulator_html = chikou_generator.generate_tabulator_html_table(
         "SPDR ETFs Chikou Scan"
     )
 
-    assert (
-        '<a href="SPDR_ETF-XLV-sum-cloud-tkx-merged.csv.html">XLV</a>'
-        in cloud_html
-    )
-    assert "AAPL</a>" not in cloud_html
     assert 'sectorScan: "cloud"' in cloud_tabulator_html
-
-    assert (
-        '<a href="SPDR_ETF-XLV-chikou-merged.csv.html">XLV</a>'
-        in chikou_html
-    )
     assert 'sectorScan: "chikou"' in chikou_tabulator_html
 
 
@@ -388,7 +342,7 @@ def test_cloud_scan_excludes_tkx_and_tk_cross_scan_gets_own_page(tmp_path):
     assert "<title>SPDR ETFs TK Cross Scan</title>" in tk_page
     assert 'sectorScan: "tk-cross"' in tk_page
     assert "Cloud Score" not in tk_page
-    assert (tmp_path / "SPDR_ETFS-tk-cross-merged.csv.html").exists()
+    assert not list(tmp_path.glob("*.csv.html"))
 
 
 def _scan_csv(tmp_path, name="Test & Co <b>bold</b>"):
@@ -404,13 +358,9 @@ def test_scan_pages_escape_csv_text_and_headers(tmp_path):
     csv_path = _scan_csv(tmp_path)
     generator = TableGenerator(str(csv_path))
 
-    page = generator.generate_html_table("Cloud Test")
     tabulator_page = generator.generate_tabulator_html_table("Cloud Test")
 
-    assert "<b>bold</b>" not in page
-    assert "Test &amp; Co &lt;b&gt;bold&lt;/b&gt;" in page
-    assert "<i>Score</i>" not in page
-    assert "1D<br>Cloud &lt;i&gt;Score&lt;/i&gt;" in page
+    assert "<b>bold</b>" not in tabulator_page
     # Tabulator titles are HTML: the label is escaped, the line break kept.
     assert '"1D<br>Cloud &lt;i&gt;Score&lt;/i&gt;"' in tabulator_page
     assert "</i>" not in tabulator_page
@@ -419,26 +369,13 @@ def test_scan_pages_escape_csv_text_and_headers(tmp_path):
 def test_scan_pages_pin_every_cdn_file_with_integrity(tmp_path):
     import re
 
-    generator = TableGenerator(str(_scan_csv(tmp_path, "Plain")))
-    for page in (
-        generator.generate_html_table("Cloud Test"),
-        generator.generate_tabulator_html_table("Cloud Test"),
-    ):
-        tags = re.findall(
-            r"<(?:script|link)[^>]*(?:src|href)=\"https://[^\"]+\"[^>]*>", page
-        )
-        assert tags
-        for tag in tags:
-            assert 'integrity="sha384-' in tag, tag
-            assert 'crossorigin="anonymous"' in tag, tag
-
-
-def test_datatables_page_does_not_rewrite_headers_in_the_browser(tmp_path):
-    page = TableGenerator(str(_scan_csv(tmp_path, "Plain"))).generate_html_table(
-        "Cloud Test"
+    page = TableGenerator(
+        str(_scan_csv(tmp_path, "Plain"))
+    ).generate_tabulator_html_table("Cloud Test")
+    tags = re.findall(
+        r"<(?:script|link)[^>]*(?:src|href)=\"https://[^\"]+\"[^>]*>", page
     )
-
-    # Headers are wrapped once, server-side; re-wrapping their text in the
-    # browser lost the line break ("1HTK / Cross Score") and parsed it as HTML.
-    assert "wrapHeaderLabel" not in page
-    assert ".html(" not in page
+    assert tags
+    for tag in tags:
+        assert 'integrity="sha384-' in tag, tag
+        assert 'crossorigin="anonymous"' in tag, tag

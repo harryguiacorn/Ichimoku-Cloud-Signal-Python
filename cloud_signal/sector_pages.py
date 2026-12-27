@@ -95,12 +95,10 @@ def _sector_chikou_page(ticker: str, sector: str, symbols: list[str]) -> None:
     result = scan[scan["Symbol"].isin(symbols)]
     output_path = f"output/sum/SPDR_ETF-{ticker}-chikou-merged.csv"
     result.to_csv(output_path, index=False)
-    generator = TableGenerator(output_path)
-    html = generator.generate_html_table(
+    TableGenerator(output_path).save_page(
         f"{ticker} - {sector} Chikou Scan",
         hidden_columns=chikou_detail_columns(result.columns),
     )
-    generator.save_html_table(html, output_path + ".html")
 
 
 def dj30_from_russell() -> None:
