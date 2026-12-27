@@ -61,7 +61,7 @@
                     </select>
                 </label>
             </div>
-            <div class="table-card" role="region" aria-labelledby="ev-title" tabindex="0">
+            <div class="table-card" role="region" aria-label="Signal track record, table" tabindex="0">
                 <table class="data-table" id="ev-table"></table>
             </div>
             <ul class="note-list" id="ev-notes">
@@ -73,7 +73,7 @@
         <section class="lab-section" aria-labelledby="cases-title">
             <div class="section-head"><h2 id="cases-title">Cases</h2></div>
             <div class="controls"><label>Signal <select id="signal"></select></label></div>
-            <div class="table-card" role="region" aria-labelledby="cases-title" tabindex="0">
+            <div class="table-card" role="region" aria-label="Cases, table" tabindex="0">
                 <table class="data-table" id="cases-table"></table>
             </div>
         </section>
@@ -81,7 +81,7 @@
         <section class="lab-section" aria-labelledby="cross-title">
             <div class="section-head"><h2 id="cross-title">Same signal across markets</h2></div>
             <p>Does the selected signal hold up beyond one market? 20-session results after it, by market, using the scan and timeframe chosen above.</p>
-            <div class="table-card" role="region" aria-labelledby="cross-title" tabindex="0">
+            <div class="table-card" role="region" aria-label="Same signal across markets, table" tabindex="0">
                 <table class="data-table" id="cross-table"></table>
             </div>
         </section>
@@ -138,7 +138,7 @@
                     ...HORIZONS.map(hz => retCell(s[hz], isBase ? null : base[hz])),
                     el("td", { className: "num", textContent: Lab.pct(s[20].up) })
                 ]);
-                if (!isBase && s.n < MIN_CASES) tr.style.color = "#9aa5ae";
+                if (!isBase && s.n < MIN_CASES) tr.style.color = "var(--muted)";
                 return tr;
             };
             $("ev-table").replaceChildren(
@@ -200,7 +200,7 @@
                         el("td", { className: "num", textContent: diff === null ? "–" : `${Lab.signed(diff, 1)} pts` }),
                         el("td", { className: "num", textContent: Lab.pct(s[20].up) })
                     ]);
-                    if (s.n < MIN_CASES) tr.style.color = "#9aa5ae";
+                    if (s.n < MIN_CASES) tr.style.color = "var(--muted)";
                     return tr;
                 }))
             );

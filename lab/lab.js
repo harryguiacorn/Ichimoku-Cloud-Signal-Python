@@ -106,9 +106,19 @@ const Lab = (() => {
         const t = Math.max(-1, Math.min(1, (value - 50) / 50));
         return t >= 0 ? mix(mid(), BULL, t) : mix(mid(), BEAR, -t);
     };
+    const luminance = hex => {
+        const [r, g, b] = hexToRgb(hex).map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    // Black or white text, whichever contrasts more with the cell (WCAG ratio).
+    // Black, not the site's #111a22: with it, mid-tone cells reach only about
+    // 4.2:1 either way; with black every heat colour gets at least 4.5:1.
+    const DARK_INK = "#000000";
     const inkOn = fill => {
-        const [r, g, b] = hexToRgb(fill).map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? "#111a22" : "#ffffff";
+        const l = luminance(fill);
+        const onDark = (l + 0.05) / (luminance(DARK_INK) + 0.05);
+        const onWhite = 1.05 / (l + 0.05);
+        return onDark >= onWhite ? DARK_INK : "#ffffff";
     };
     const SERIES = ["#257de0", "#f47230", "#00b894"];
 
@@ -169,6 +179,8 @@ const Lab = (() => {
     // Hover + keyboard focus tooltip for one mark.
     const withTip = (node, content) => {
         node.setAttribute("tabindex", "0");
+        // A label needs a role on SVG shapes; an image is what the point is.
+        if (!node.hasAttribute("role")) node.setAttribute("role", "img");
         node.setAttribute("aria-label", typeof content === "string" ? content
             : [content.head, ...content.rows.map(r => `${r.label} ${r.value}`)].filter(Boolean).join(", "));
         node.addEventListener("pointermove", event => showTip(content, event.clientX, event.clientY));
@@ -176,6 +188,21 @@ const Lab = (() => {
         node.addEventListener("focus", () => showTip(content, ...centerOf(node)));
         node.addEventListener("blur", hideTip);
         return node;
+    };
+
+    /** The keyboard overlay of a time chart as a slider over its bars, so a
+        screen reader reads each bar's values as the arrow keys move. */
+    const asSlider = (overlay, label, count) => {
+        overlay.setAttribute("tabindex", "0");
+        overlay.setAttribute("role", "slider");
+        overlay.setAttribute("aria-label", `${label || "Chart"}. Use left and right arrow keys to read values.`);
+        overlay.setAttribute("aria-valuemin", "0");
+        overlay.setAttribute("aria-valuemax", String(Math.max(0, count - 1)));
+        overlay.setAttribute("aria-valuenow", String(Math.max(0, count - 1)));
+    };
+    const sliderAt = (overlay, index, content) => {
+        overlay.setAttribute("aria-valuenow", String(index));
+        overlay.setAttribute("aria-valuetext", [content.head, ...content.rows.map(r => `${r.label} ${r.value}`.trim())].filter(Boolean).join(", "));
     };
 
     /* ---------- scales ---------- */
@@ -260,13 +287,20 @@ const Lab = (() => {
         const cross = svgEl("line", { class: "crosshair", y1: M.top, y2: H - M.bottom, visibility: "hidden" });
         const dots = series.map(s => svgEl("circle", { r: 4, fill: s.color, stroke: "#fff", "stroke-width": 2, visibility: "hidden", class: "mark" }));
         const overlay = svgEl("rect", { class: "hit", x: M.left, y: M.top, width: W - M.left - M.right, height: H - M.top - M.bottom });
-        overlay.setAttribute("tabindex", "0");
-        overlay.setAttribute("aria-label", `${opts.label || "Chart"}. Use left and right arrow keys to read values.`);
-        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, [...children, cross, ...dots, overlay]);
+        asSlider(overlay, opts.label, n);
+        // A group, not an image: an image's contents are hidden from screen readers.
+        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "group" }, [...children, cross, ...dots, overlay]);
         svg.setAttribute("aria-label", opts.label || "");
 
         let current = n - 1;
         const markerAt = i => (opts.markers || []).filter(m => m.index === i);
+        const contentAt = i => {
+            const rows = series.map(s => ({ label: s.name, value: s.values[i] === null || s.values[i] === undefined ? "–" : (s.format || fmt)(s.values[i]), color: s.color }));
+            markerAt(i).forEach(m => rows.push({ label: "", value: m.label }));
+            return { head: formatDate(dates[i]), rows };
+        };
+        // Read before the first key press too.
+        if (n) sliderAt(overlay, current, contentAt(current));
         const show = (i, clientX, clientY) => {
             current = Math.max(0, Math.min(n - 1, i));
             const cx = x(current);
@@ -276,14 +310,14 @@ const Lab = (() => {
                 if (v === null || v === undefined) { dots[k].setAttribute("visibility", "hidden"); return; }
                 dots[k].setAttribute("cx", cx); dots[k].setAttribute("cy", y(v)); dots[k].setAttribute("visibility", "visible");
             });
-            const rows = series.map(s => ({ label: s.name, value: s.values[current] === null || s.values[current] === undefined ? "–" : (s.format || fmt)(s.values[current]), color: s.color }));
-            markerAt(current).forEach(m => rows.push({ label: "", value: m.label }));
             let px = clientX, py = clientY;
             if (px === undefined) {
                 const box = svg.getBoundingClientRect();
                 px = box.left + (cx / W) * box.width; py = box.top + (M.top / H) * box.height;
             }
-            showTip({ head: formatDate(dates[current]), rows }, px, py);
+            const content = contentAt(current);
+            sliderAt(overlay, current, content);
+            showTip(content, px, py);
         };
         const hide = () => {
             cross.setAttribute("visibility", "hidden");
@@ -302,6 +336,7 @@ const Lab = (() => {
         overlay.addEventListener("keydown", event => {
             const move = { ArrowRight: 1, ArrowLeft: -1, PageUp: 20, PageDown: -20 }[event.key];
             if (move) { event.preventDefault(); show(current + move); }
+            else if (event.key === "Home" || event.key === "End") { event.preventDefault(); show(event.key === "Home" ? 0 : n - 1); }
         });
         return el("div", { className: "chart" }, [svg]);
     };
@@ -331,19 +366,22 @@ const Lab = (() => {
         });
         const cross = svgEl("line", { class: "crosshair", y1: M.top, y2: H - M.bottom, visibility: "hidden" });
         const overlay = svgEl("rect", { class: "hit", x: M.left, y: M.top, width: W - M.left - M.right, height: H - M.top - M.bottom });
-        overlay.setAttribute("tabindex", "0");
-        overlay.setAttribute("aria-label", `${opts.label}. Use left and right arrow keys to read values.`);
-        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, [...children, cross, overlay]);
+        asSlider(overlay, opts.label, n);
+        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "group" }, [...children, cross, overlay]);
         svg.setAttribute("aria-label", opts.label || "");
         let current = n - 1;
+        const contentAt = i => ({ head: formatDate(dates[i]), rows: [
+            { label: opts.upName || "up", value: up[i] ?? "–", color: BULL },
+            { label: opts.downName || "down", value: down[i] ?? "–", color: BEAR }
+        ] });
+        if (n) sliderAt(overlay, current, contentAt(current));
         const show = (i, cx, cy) => {
             current = Math.max(0, Math.min(n - 1, i));
             cross.setAttribute("x1", x(current)); cross.setAttribute("x2", x(current)); cross.setAttribute("visibility", "visible");
             if (cx === undefined) { const box = svg.getBoundingClientRect(); cx = box.left + (x(current) / W) * box.width; cy = box.top; }
-            showTip({ head: formatDate(dates[current]), rows: [
-                { label: opts.upName || "up", value: up[current] ?? "–", color: BULL },
-                { label: opts.downName || "down", value: down[current] ?? "–", color: BEAR }
-            ] }, cx, cy);
+            const content = contentAt(current);
+            sliderAt(overlay, current, content);
+            showTip(content, cx, cy);
         };
         overlay.addEventListener("pointermove", event => {
             const box = svg.getBoundingClientRect();
@@ -357,6 +395,7 @@ const Lab = (() => {
         overlay.addEventListener("keydown", event => {
             const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
             if (move) { event.preventDefault(); show(current + move); }
+            else if (event.key === "Home" || event.key === "End") { event.preventDefault(); show(event.key === "Home" ? 0 : n - 1); }
         });
         return el("div", { className: "chart" }, [svg]);
     };
