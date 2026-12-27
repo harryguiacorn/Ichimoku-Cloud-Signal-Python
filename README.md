@@ -27,6 +27,7 @@ Previously the total score was a fixed mix of scans. Now you choose the mix:
 
 ### Find setups on the Screener page
 - Search every market by symbol or name, or start from a preset: fresh breakouts, fresh breakdowns, all timeframes bullish or bearish, or a pullback in an uptrend.
+- Results take the place of the scan directory, 15 at a time; **Back to scan directory** clears the search.
 - Each result links to that symbol in its market's Cloud Scan.
 
 ### A cleaner, more consistent look
