@@ -106,7 +106,7 @@
                 <summary>Delete account</summary>
                 <form id="form-delete" novalidate>
                     <p class="sub">This deletes your account and everything saved with it: your watchlist and, on
-                        Cloud Signal Pro, your alert rules and saved screens. It can't be undone. A watchlist kept in
+                        Cloud Signal Pro, its notes and your alert rules and saved screens. It can't be undone. A watchlist kept in
                         this browser stays here until you clear it.</p>
                     <label>Your password, to confirm
                         <input type="password" name="password" autocomplete="current-password" required>
@@ -227,6 +227,8 @@
                 const since = Date.parse(user.created_at);
                 $("me-since").textContent = since ? new Date(since).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "–";
                 show("view-in");
+                // The privacy policy links here to the deletion form.
+                if (location.hash === "#delete-account") $("delete-account").open = true;
             };
             const render = session => (session && session.user ? renderUser(session.user) : show("view-out"));
 

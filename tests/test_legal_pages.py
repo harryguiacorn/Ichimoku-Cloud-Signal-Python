@@ -42,3 +42,10 @@ def test_in_page_and_cross_page_anchors_resolve():
     for name, html in pages.items():
         for target, anchor in re.findall(r'href="([a-z]*\.html)?#([^"]+)"', html):
             assert anchor in ids(pages[target or name]), f"{name}: #{anchor} not found in {target or name}"
+
+
+def test_privacy_policy_points_to_the_delete_account_form():
+    privacy = (ROOT / "privacy.html").read_text(encoding="utf-8")
+    account = (ROOT / "account" / "index.html").read_text(encoding="utf-8")
+    assert 'href="account/#delete-account"' in privacy
+    assert "delete-account" in ids(account)
