@@ -229,6 +229,8 @@ CLOUD_SIGNAL_WRITE_DEBUG_FILES=1 python -m cloud_signal.runners.run_market --mar
 
 ## Logs
 
-Logs are written to `output/logs/`. Each run logs a timing line per stage
+Logs are written to `output/logs/`, which Git ignores. Scans on GitHub attach
+theirs to the workflow run as `scan-logs-<scope>-<attempt>`, kept for 30 days.
+Each run logs a timing line per stage
 (symbol refresh, each timeframe, the merges and extras), the processed symbol
 count per timeframe, and a summary of cache hits, misses and bytes.
