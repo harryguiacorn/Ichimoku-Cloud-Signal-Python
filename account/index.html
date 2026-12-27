@@ -100,6 +100,20 @@
             <p class="message" role="alert" hidden></p>
             <button type="button" class="secondary" id="sign-out" style="width:100%">Sign out</button>
             <p class="note" id="me-plan-note"></p>
+
+            <details class="danger-zone" id="delete-account">
+                <summary>Delete account</summary>
+                <form id="form-delete" novalidate>
+                    <p class="sub">This deletes your account and everything saved with it: your watchlist and, on
+                        Cloud Signal Pro, your alert rules and saved screens. It can't be undone. A watchlist kept in
+                        this browser stays here until you clear it.</p>
+                    <label>Your password, to confirm
+                        <input type="password" name="password" autocomplete="current-password" required>
+                    </label>
+                    <p class="message" role="alert" hidden></p>
+                    <button type="submit" class="danger">Delete my account</button>
+                </form>
+            </details>
         </section>
 
         <!-- Shown with every view but loading: the watchlist also works without an account. -->
@@ -268,6 +282,31 @@
                 busy(form, false);
                 // Same reply whether or not the address has an account.
                 say(form, error ? error.message : `If ${email} has an account, a reset link is on its way.`, error ? "error" : "ok");
+            });
+
+            $("form-delete").addEventListener("submit", async event => {
+                event.preventDefault();
+                const form = event.currentTarget;
+                const password = form.password.value;
+                if (!password) { say(form, "Enter your password to confirm."); return; }
+                busy(form, true);
+                const session = await Auth.session();
+                const email = session && session.user ? session.user.email : "";
+                // Checking the password signs in again as the same user.
+                const check = await Auth.signIn(email, password);
+                if (check.error) {
+                    busy(form, false);
+                    say(form, check.error.message === "Invalid login credentials" ? "That password is not right." : check.error.message);
+                    return;
+                }
+                const { error } = await Auth.deleteAccount();
+                busy(form, false);
+                if (error) { say(form, `Your account could not be deleted: ${error.message}`); return; }
+                say(form, "");
+                form.reset();
+                $("delete-account").open = false;
+                show("view-out");
+                say($("form-login"), "Your account and everything saved with it have been deleted.", "ok");
             });
 
             $("sign-out").addEventListener("click", async () => {

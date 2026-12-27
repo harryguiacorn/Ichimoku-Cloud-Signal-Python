@@ -18,9 +18,9 @@ still works but is kept only in each visitor's browser.
 
 ## 2. Create the tables
 
-Either paste
-`supabase/migrations/20261223000000_watchlists.sql` into the
-dashboard's **SQL Editor** and run it, or with the
+Either paste each file in `supabase/migrations/`, in order
+(`20261223000000_watchlists.sql`, then `20261230000000_delete_account.sql`),
+into the dashboard's **SQL Editor** and run it, or with the
 [Supabase CLI](https://supabase.com/docs/guides/cli):
 
 ```sh
@@ -31,6 +31,11 @@ supabase db push
 This creates the table with Row Level Security on: a signed-in user can
 read and change only their own rows, and visitors who are not signed in
 cannot read or write anything. A watchlist holds at most 500 symbols.
+
+`delete_my_account()` lets a signed-in user delete their own account from
+the account page, which asks for their password first. It deletes their
+`auth.users` row; every table of user data references it with
+`on delete cascade`, so their rows go too. Signed-out visitors cannot call it.
 
 ## 3. Auth settings
 
