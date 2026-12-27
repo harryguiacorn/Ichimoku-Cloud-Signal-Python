@@ -4,10 +4,6 @@ A web app for Ichimoku market scans: Cloud, TK Cross and Chikou scores across ti
 
 [View demo here](https://ichimoku-cloud-signal-python.pages.dev/ "Apex Investor System")
 
-<a target="_blank" href="https://colab.research.google.com/github/harryguiacorn/Cloud-Signal-Python">
-  <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open Live In Colab"/>
-</a>
-
 
 ## Status Update [2026.12.17] ##
 A redesign of the whole web app, and a new **Combined Scan** that lets you choose which scans make up the total score. See it live at [ichimoku-cloud-signal-python.pages.dev](https://ichimoku-cloud-signal-python.pages.dev/).
