@@ -1,3 +1,4 @@
+import re
 from datetime import UTC
 from pathlib import Path
 
@@ -5,6 +6,7 @@ import pandas as pd
 
 from cloud_signal.mvc.html_creator import TableGenerator
 from cloud_signal.site_pages import (
+    REMOVED_PAGES,
     markets,
     record_page_update,
     redirect_rules,
@@ -50,7 +52,7 @@ def test_redirects_cover_old_urls_with_and_without_html():
         "/output/sum/SPDR_ETFs-chikou-merged.csv.tabulator.html /scans/sectors/chikou 301"
         in rules
     )
-    assert len(rules) == len(markets()) * 3 * 2
+    assert len(rules) == len(REMOVED_PAGES) + len(markets()) * 3 * 2
 
 
 def test_site_page_is_written_to_scans_folder(tmp_path):
@@ -80,7 +82,7 @@ def test_site_page_is_written_to_scans_folder(tmp_path):
 def test_every_site_page_loads_the_shared_theme():
     root = Path(__file__).resolve().parents[1]
     pages = [
-        "index.html", "screener.html", "breadth.html", "status.html", "combined.html",
+        "index.html", "404.html", "screener.html", "breadth.html", "status.html", "combined.html",
         *sorted(str(p.relative_to(root)) for p in (root / "lab").glob("*.html")),
         *sorted(str(p.relative_to(root)) for p in (root / "account").glob("*.html")),
         *sorted(str(p.relative_to(root)) for p in (root / "scans").glob("*/*.html")),
@@ -134,3 +136,25 @@ def test_scan_page_update_times_are_recorded_for_breadth_page(tmp_path):
         "cloud": "2026-12-18T08:30:00+00:00",
         "chikou": "2026-12-18T09:00:00+00:00",
     }
+
+
+def test_removed_pages_redirect_to_pages_that_exist():
+    root = Path(__file__).resolve().parents[1]
+    committed = (root / "_redirects").read_text(encoding="utf-8").splitlines()
+    assert [line for line in committed if not line.startswith("#")] == redirect_rules()
+    for old, new in REMOVED_PAGES.items():
+        assert not (root / f"{old.strip('/').removesuffix('.html')}.html").exists(), old
+        assert (root / f"{new.split('#')[0].strip('/')}.html").exists(), new
+
+
+def test_hand_written_pages_link_to_files_that_exist():
+    root = Path(__file__).resolve().parents[1]
+    pages = [*root.glob("*.html"), *(root / "lab").glob("*.html"), *(root / "account").glob("*.html")]
+    for page in pages:
+        for href in re.findall(r'<(?:a|link)\b[^>]*?\shref="([^"#?]+)', page.read_text(encoding="utf-8")):
+            if re.match(r"[a-z]+:|//", href) or "${" in href:
+                continue
+            target = root / href.lstrip("/") if href.startswith("/") else page.parent / href
+            if target.is_dir():
+                target /= "index.html"
+            assert target.exists(), f"{page.relative_to(root)} links to {href}"
