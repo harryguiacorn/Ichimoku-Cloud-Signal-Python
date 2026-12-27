@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Served for any missing address, at any depth, so links start from the
+         site's root. The GitHub Pages copy lives in a folder. -->
+    <base href="/">
+    <script>
+        if (location.hostname.endsWith(".github.io")) {
+            document.querySelector("base").href = `/${location.pathname.split("/")[1]}/`;
+        }
+    </script>
+    <title>Page not found | Apex Investor System</title>
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
+    <script src="assets/site.js"></script>
+    <style>
+        :root {
+            --ink: #111a22;
+            --ink-2: #33414d;
+            --muted: #66737f;
+            --line: #e1e6ea;
+            --accent: #006d77;
+            --accent-soft: #e6f2f3;
+            --paper: #f5f7f8;
+            --surface: #ffffff;
+            --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--paper);
+            font: .9375rem/1.5 var(--font);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent); }
+
+        .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+
+        .masthead .wrap { display: flex; align-items: center; gap: 20px; min-height: 60px; }
+        .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 1.02rem; text-decoration: none; white-space: nowrap; }
+        .brand-mark { width: 26px; height: 26px; flex: none; }
+        .masthead-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+        main { padding: 56px 0 72px; }
+        h1 { margin: 0; font-size: clamp(1.7rem, 3.6vw, 2.35rem); line-height: 1.12; letter-spacing: -.02em; }
+        .lede { max-width: 600px; margin: 10px 0 24px; color: var(--muted); font-size: 1.02rem; }
+
+        .places {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+            gap: 12px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .places a {
+            display: block;
+            height: 100%;
+            padding: 16px 18px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface);
+            color: var(--muted);
+            font-size: .84rem;
+            text-decoration: none;
+        }
+
+        .places strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: .95rem; }
+        .places a:hover { border-color: var(--accent); }
+        .places a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        @media (max-width: 560px) {
+            .wrap { width: calc(100% - 24px); }
+            main { padding-top: 32px; }
+        }
+    </style>
+    <link rel="stylesheet" href="assets/site.css">
+</head>
+
+<body>
+    <header class="masthead">
+        <div class="wrap">
+            <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+            <nav class="site-nav" aria-label="Site">
+                <a href="screener.html">Screener</a>
+                <a href="breadth.html">Breadth</a>
+                <a href="lab/">Lab</a>
+                <a href="status.html">Status</a>
+            </nav>
+            <div class="masthead-end">
+                <div data-site-controls></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <h1>Page not found</h1>
+        <p class="lede">This address doesn't exist, or the page has moved. Try one of these instead.</p>
+        <ul class="places">
+            <li><a href="screener.html"><strong>Find setups</strong>Search every market by symbol or name, or start from a preset.</a></li>
+            <li><a href="screener.html#directory"><strong>Scan directory</strong>Open the full scans of one market.</a></li>
+            <li><a href="index.html"><strong>Home</strong>What the scans show, and how to read them.</a></li>
+        </ul>
+    </main>
+</body>
+
+</html>
