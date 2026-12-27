@@ -328,6 +328,7 @@
             const old = table;
             table = null;
             old.destroy();
+            pagerFooter.replaceChildren();   // outside the table, so destroy() leaves it
             build();
             if (starredOnly) table.on("tableBuilt", () => Watchlist.toggleFilter(table));
         };
@@ -344,6 +345,7 @@
                 table = null;
                 old.destroy();
                 bar.remove();
+                pager.remove();
             }
         };
     };
