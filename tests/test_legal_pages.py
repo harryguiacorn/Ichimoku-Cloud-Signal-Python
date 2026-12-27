@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LEGAL = ["terms.html", "privacy.html"]
 PAGES = [
     "index.html",
+    "404.html",
     "screener.html",
     "breadth.html",
     "status.html",
