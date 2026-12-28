@@ -37,6 +37,10 @@ The `hourly_scan_*.yml` workflows keep their own times, 7 minutes after each clo
 GitHub starts them much later anyway. A test checks that every bar in them has its
 scan here, so change them together.
 
+Cloudflare fires the trigger some seconds after its time. A firing up to 4 minutes
+late still starts its scans; triggers must stay at least 5 minutes apart, so that
+no scan starts twice.
+
 ## Dry run
 
 `DRY_RUN` in [`wrangler.jsonc`](wrangler.jsonc) is `"true"`: the Worker only logs

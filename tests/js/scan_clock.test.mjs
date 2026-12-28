@@ -3,7 +3,7 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import worker, { DAILY, HOURLY, SATURDAY, dueScans } from "../../scan-clock/worker.mjs";
+import worker, { DAILY, HOURLY, LATE_MINUTES, SATURDAY, dueScans } from "../../scan-clock/worker.mjs";
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const workflowPath = name => `.github/workflows/${name}`;
@@ -103,6 +103,26 @@ test("Saturday starts the full refresh once, at its workflow's own time", () => 
     assert.deepEqual(dueScans(at("05:00", "2027-01-02")), ["full_refresh.yml"]);
     assert.deepEqual(dueScans(at("05:00")), []);
     assert.deepEqual(dueScans(at("05:00", "2027-01-03")), []);
+});
+
+test("a trigger that fires late still starts its own scans, and only once", () => {
+    const slots = cronTimes(config.triggers.crons[0]).sort();
+    const gaps = slots.slice(1).map((time, i) => minutesOf(time) - minutesOf(slots[i]));
+    assert.ok(Math.min(...gaps) > LATE_MINUTES);
+
+    // One day in winter, one in summer, and one with only London's clocks changed.
+    for (const day of [MONDAY, "2026-10-22", "2026-10-28"]) {
+        for (const time of slots) {
+            const onTime = dueScans(at(time, day));
+            for (const seconds of [1, 56, 60, 4 * 60, 4 * 60 + 59]) {
+                const fired = new Date(at(time, day).getTime() + seconds * 1000);
+                assert.deepEqual(dueScans(fired), onTime, `${day} ${time} + ${seconds} s`);
+            }
+        }
+    }
+    assert.deepEqual(dueScans(new Date("2027-01-04T02:51:03Z")), ["hourly_scan_hk.yml"]);
+    assert.deepEqual(dueScans(at("02:55")), []);
+    assert.deepEqual(dueScans(at("05:04", "2027-01-02")), ["full_refresh.yml"]);
 });
 
 test("it is deployed as a dry run without a public address", () => {

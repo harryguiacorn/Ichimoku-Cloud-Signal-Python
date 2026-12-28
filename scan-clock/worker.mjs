@@ -41,8 +41,22 @@ const clockIn = (zone, date) => new Intl.DateTimeFormat("en-GB", {
     timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 }).format(date);
 
-/** Workflow files to start at this moment. */
+// Cloudflare fires the trigger up to a minute after its time, and nothing promises
+// that it is never later. A late firing still starts its scans. This must stay below
+// the 5 minutes between two firings, or the second would start them again.
+export const LATE_MINUTES = 4;
+
+/** Workflow files to start by a trigger that fires at this moment. */
 export function dueScans(date) {
+    for (let late = 0; late <= LATE_MINUTES; late++) {
+        const scans = scansAt(new Date(date.getTime() - late * 60_000));
+        if (scans.length) return scans;
+    }
+    return [];
+}
+
+/** Workflow files whose start time is this minute. */
+function scansAt(date) {
     const weekday = date.getUTCDay(); // 0 is Sunday
     const time = date.toISOString().slice(11, 16);
     if (weekday === 0) return [];
