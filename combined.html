@@ -87,6 +87,7 @@
         text.startsWith(`${key}_`) && !text.startsWith(`${key}_sum`)))));
     const fetchOnce = Site.fetchCache();
     let view = null;     // the table, from ScanTable.create()
+    let marketSlugs = new Set();  // every market's slug, from scans/markets.json
 
     const statusElement = document.getElementById("combine-status");
     const showStatus = message => {
@@ -106,7 +107,9 @@
         const response = await fetch("scans/markets.json");
         if (!response.ok) throw new Error(response.status);
         const { groups } = await response.json();
-        const market = groups.flatMap(group => group.items).find(item => item.slug === slug);
+        const items = groups.flatMap(group => group.items);
+        marketSlugs = new Set(items.map(item => item.slug));
+        const market = items.find(item => item.slug === slug);
         if (market) {
           stems = { cloud: market.cloud, chikou: market.chikou };
           marketName = market.name;
@@ -190,7 +193,14 @@
         element: "#combinedTable",
         data,
         columns,
-        defaultSort: { column: COMBINED_FIELD, dir: "desc" }
+        defaultSort: { column: COMBINED_FIELD, dir: "desc" },
+        // A symbol that is a market itself (each ETF on "All sectors") opens
+        // that market's Combined Scan, with the same scans chosen.
+        symbolHref: symbol => {
+          const slug = symbol.toLowerCase();
+          if (!marketSlugs.has(slug) || slug === params.get("market")) return null;
+          return `${Site.page("combined")}?${new URLSearchParams({ market: slug, scans: selected.join(",") })}`;
+        }
       });
     };
 
