@@ -125,8 +125,8 @@ test("a trigger that fires late still starts its own scans, and only once", () =
     assert.deepEqual(dueScans(at("05:04", "2027-01-02")), ["full_refresh.yml"]);
 });
 
-test("it is deployed as a dry run without a public address", () => {
-    assert.equal(config.vars.DRY_RUN, "true");
+test("it is deployed live, without a public address", () => {
+    assert.equal(config.vars.DRY_RUN, "false");
     assert.equal(config.workers_dev, false);
     assert.equal(config.preview_urls, false);
 });
