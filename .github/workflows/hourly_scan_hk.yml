@@ -7,9 +7,12 @@ name: Hourly Ichimoku Scan - HK Market
 # 12:00 (lunch), 13:30, 14:30, 15:30 and 16:00 HKT, 02:30 to 08:00 UTC.
 
 on:
-  schedule:
-    - cron: '37 2,3,5,6,7 * * 1-5'
-    - cron: '7 4,8 * * 1-5'
+  # GitHub's own timer is off: it ran hours late and repeated finished scans.
+  # The Worker in scan-clock/ starts this workflow instead. To turn the timer
+  # back on, uncomment the lines from "schedule:" down.
+  # schedule:
+  #   - cron: '37 2,3,5,6,7 * * 1-5'
+  #   - cron: '7 4,8 * * 1-5'
   workflow_dispatch:
 
 permissions:

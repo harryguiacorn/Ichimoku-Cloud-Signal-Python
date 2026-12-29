@@ -19,6 +19,7 @@ const cronTimes = cron => {
     const two = n => String(n).padStart(2, "0");
     return hours.flatMap(h => minutes.map(m => `${two(h)}:${two(m)}`));
 };
+// Also reads the times of a timer that is commented out.
 const githubTimes = name =>
     [...read(workflowPath(name)).matchAll(/- cron: '([^']+)'/g)].flatMap(m => cronTimes(m[1])).sort();
 const minutesOf = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
@@ -90,7 +91,16 @@ test("the daily scan waits for the closing auction and the price delay", () => {
     }
 });
 
-test("GitHub's own schedule, the backup, covers every bar in winter and summer", () => {
+test("GitHub's own timers are off for every scan that the Worker starts", () => {
+    const timer = /^ {2}schedule:\n {4}- cron:/m;
+    for (const name of [...Object.keys(DAILY), ...Object.keys(HOURLY), ...Object.keys(SATURDAY)]) {
+        assert.doesNotMatch(read(workflowPath(name)), /^\s*(schedule:|- cron:)/m, name);
+        // Uncommenting the lines turns the timer back on.
+        assert.match(read(workflowPath(name)).replace(/^ {2}# (?=schedule:| {2}- cron:)/gm, "  "), timer, name);
+    }
+});
+
+test("GitHub's paused hourly timers cover every bar in winter and summer", () => {
     for (const [name, closes] of Object.entries(BAR_CLOSES)) {
         for (const day of DAYS) {
             const starts = githubTimes(name).map(time => localTime(at(time, day), HOURLY[name].zone));

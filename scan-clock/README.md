@@ -45,9 +45,13 @@ an extra time.
 
 The weekly full refresh of every market starts on Saturday at 05:00 UTC.
 
-The `hourly_scan_*.yml` workflows keep their own times, 7 minutes after each close;
-GitHub starts them much later anyway. A test checks that every bar in them has its
-scan here, so change them together.
+GitHub's own timers in `hourly_scan_*.yml`, `daily_scan_*.yml` and `full_refresh.yml`
+are off: they ran hours late and repeated finished scans. The workflows are still in the
+Actions tab, where they can also be started by hand. Do not use its "Disable workflow"
+button on them, as that stops the Worker from starting them too.
+
+To turn a timer back on, uncomment the `schedule:` lines in its workflow file. A test
+checks that those times still cover every bar.
 
 Cloudflare fires the trigger some seconds after its time. A firing up to 3 minutes
 late still starts its scans; triggers must stay at least 4 minutes apart, so that
@@ -79,7 +83,8 @@ npx wrangler secret put GITHUB_TOKEN
 ```
 
 Never put the token in a file. When it expires the Worker's runs fail in
-Cloudflare, and only GitHub's own schedule is left.
+Cloudflare, and no scan starts until it is replaced or GitHub's
+timers are turned back on.
 
 ## Test
 

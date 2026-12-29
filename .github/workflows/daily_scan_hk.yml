@@ -1,8 +1,11 @@
 name: Daily Ichimoku Scan - HK Market
 
 on:
-  schedule:
-    - cron: '30 8 * * 1-5'  # 08:30 UTC, after the HK session closes (16:00 HKT)
+  # GitHub's own timer is off: it ran hours late and repeated finished scans.
+  # The Worker in scan-clock/ starts this workflow instead. To turn the timer
+  # back on, uncomment the lines from "schedule:" down.
+  # schedule:
+  #   - cron: '30 8 * * 1-5'  # 08:30 UTC, after the HK session closes (16:00 HKT)
   workflow_dispatch:
 
 permissions:
