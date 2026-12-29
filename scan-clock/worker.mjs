@@ -9,13 +9,17 @@ const TIMEOUT_MS = 20_000;
 // Every start time below must be one at which a cron trigger in wrangler.jsonc
 // fires. Daily and hourly scans run Monday to Friday.
 
+// When the times below took effect, UTC. The admin's scan log (assets/scan-log.mjs)
+// compares only later runs with them. Change it with every change to a time.
+export const TIMETABLE_SINCE = "2026-12-29T17:00:00Z";
+
 // Daily scans: workflow file -> start time on the market's own clock, so they move
 // with summer time. A daily bar has its final price after the closing auction, and the
 // scan takes it as closed only 10 minutes after the close: an earlier scan would leave
-// the day's bar out. HK prices reach Yahoo another 15 minutes later, UK ones up to 20.
+// the day's bar out. HK and UK prices reach Yahoo another 15 minutes later.
 export const DAILY = {
     "daily_scan_hk.yml": { time: "16:26", zone: "Asia/Hong_Kong" },
-    "daily_scan_uk.yml": { time: "16:56", zone: "Europe/London" },
+    "daily_scan_uk.yml": { time: "16:51", zone: "Europe/London" },
     "daily_scan_us.yml": { time: "16:10", zone: "America/New_York" },
 };
 
@@ -25,14 +29,14 @@ export const DAILY = {
 //
 // A scan counts a bar as closed by the clock, so it must not start before Yahoo has
 // all of the bar's prices. US stocks are real time: 1 minute after the close. HK
-// prices are 15 minutes late: 16 minutes after it. For the UK Yahoo states 15 minutes
-// in its data and 20 on its help page: 20 minutes after it.
+// and UK prices are 15 minutes late: 16 minutes after it. (Yahoo's help page says 20
+// for the UK, but its data says 15, and so did a measurement in December 2026.)
 export const HOURLY = {
     "hourly_scan_hk.yml": {
         times: ["10:46", "11:46", "12:16", "13:46", "14:46", "15:46"], zone: "Asia/Hong_Kong",
     },
     "hourly_scan_uk.yml": {
-        times: ["09:20", "10:20", "11:20", "12:20", "13:20", "14:20", "15:20", "16:20"],
+        times: ["09:16", "10:16", "11:16", "12:16", "13:16", "14:16", "15:16", "16:16"],
         zone: "Europe/London",
     },
     "hourly_scan_us.yml": {
@@ -52,7 +56,7 @@ const clockIn = (zone, date) => new Intl.DateTimeFormat("en-GB", {
 
 // Cloudflare fires the trigger up to a minute after its time, and nothing promises
 // that it is never later. A late firing still starts its scans. This must stay below
-// the 4 minutes between two firings, or the second would start them again.
+// the 5 minutes between two firings, or the second would start them again.
 export const LATE_MINUTES = 3;
 
 /** Workflow files to start by a trigger that fires at this moment. */
@@ -65,7 +69,7 @@ export function dueScans(date) {
 }
 
 /** Workflow files whose start time is this minute. */
-function scansAt(date) {
+export function scansAt(date) {
     const weekday = date.getUTCDay(); // 0 is Sunday
     const time = date.toISOString().slice(11, 16);
     if (weekday === 0) return [];
