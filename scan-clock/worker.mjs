@@ -9,6 +9,10 @@ const TIMEOUT_MS = 20_000;
 // Every start time below must be one at which a cron trigger in wrangler.jsonc
 // fires. Daily and hourly scans run Monday to Friday.
 
+// When the times below took effect, UTC. The admin's scan log (assets/scan-log.mjs)
+// compares only later runs with them. Change it with every change to a time.
+export const TIMETABLE_SINCE = "2026-12-29T17:00:00Z";
+
 // Daily scans: workflow file -> start time on the market's own clock, so they move
 // with summer time. A daily bar has its final price after the closing auction, and the
 // scan takes it as closed only 10 minutes after the close: an earlier scan would leave
@@ -65,7 +69,7 @@ export function dueScans(date) {
 }
 
 /** Workflow files whose start time is this minute. */
-function scansAt(date) {
+export function scansAt(date) {
     const weekday = date.getUTCDay(); // 0 is Sunday
     const time = date.toISOString().slice(11, 16);
     if (weekday === 0) return [];

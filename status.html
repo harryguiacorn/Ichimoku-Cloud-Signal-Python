@@ -296,7 +296,10 @@
 
         .filters { display: flex; gap: 6px; }
 
-        .filters button {
+        #scan-log .section-note { margin-bottom: 10px; }
+
+        .filters button,
+        .filters select {
             padding: 4px 11px;
             border: 1px solid var(--line);
             border-radius: 999px;
@@ -510,6 +513,19 @@
                 <div><strong>Loading status&hellip;</strong></div>
             </div>
             <ul class="tiles" id="tiles" aria-label="Key figures"></ul>
+        </section>
+
+        <!-- Shown only to an admin; see assets/scan-log.mjs. -->
+        <section class="block" id="scan-log" aria-labelledby="scan-log-heading" hidden>
+            <div class="section-head">
+                <h2 id="scan-log-heading">Scan log <span class="kind">Admin</span></h2>
+                <div class="filters">
+                    <select aria-label="Day"></select>
+                    <button type="button">Refresh</button>
+                </div>
+            </div>
+            <p class="section-note" data-summary role="status"></p>
+            <div data-table></div>
         </section>
 
         <section class="block" aria-labelledby="markets-heading">
@@ -945,6 +961,17 @@
             ]);
             document.getElementById("freshness").replaceChildren(el("div", { className: "card" }, [table]));
             return stale;
+        }
+
+        // ---- scan log, for an admin only. Signed-out visitors load nothing more.
+        if (window.Site?.user?.()) {
+            const script = el("script", { src: "assets/auth.js" });
+            script.onload = async () => {
+                if (!await window.Auth.isAdmin()) return;
+                const { mount } = await import("./assets/scan-log.mjs");
+                await mount(document.getElementById("scan-log"), { duration });
+            };
+            document.head.append(script);
         }
 
         // ---- load

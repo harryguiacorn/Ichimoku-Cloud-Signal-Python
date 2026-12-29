@@ -53,6 +53,10 @@ Cloudflare fires the trigger some seconds after its time. A firing up to 3 minut
 late still starts its scans; triggers must stay at least 4 minutes apart, so that
 no scan starts twice.
 
+An admin sees every call, how long its run took and when the pages were live in the
+scan log on the [status page](../status.html). It compares the calls with the times in
+`worker.mjs`, so set `TIMETABLE_SINCE` there whenever you change one.
+
 ## Dry run
 
 The Worker starts scans only when `DRY_RUN` in [`wrangler.jsonc`](wrangler.jsonc)

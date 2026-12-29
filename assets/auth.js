@@ -53,6 +53,12 @@
             return plan && PLANS[plan] ? plan : "free";
         },
 
+        /** Whether the signed-in user has app_metadata.role "admin", which only the server
+            side can set. Asks Supabase, as the copy in this browser may be old or edited.
+            It decides what a page shows; it does not protect data the browser can fetch. */
+        isAdmin: () => call(client => client.auth.getUser()).then(({ data }) =>
+            Boolean(data && data.user && data.user.app_metadata && data.user.app_metadata.role === "admin"), () => false),
+
         /** Everything is open for now; later this compares planOf(user) with the content's tier. */
         canView: () => true,
 

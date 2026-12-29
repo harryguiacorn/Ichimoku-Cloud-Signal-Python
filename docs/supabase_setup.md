@@ -73,6 +73,23 @@ Once deployed, the **Log in** button in the header opens sign-up and log-in.
 3. Stars added before signing in are added to the account at the first
    sign-in. Signing out clears the account's copy from the browser.
 
+## 6. Make an account an admin
+
+An admin also sees the scan log on the status page. In the dashboard's
+**SQL Editor**, with the account's own email:
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role": "admin"}'::jsonb
+where email = '<the account's email>'
+returning email, raw_app_meta_data;
+```
+
+It must return one row. Reload the status page while signed in to that account.
+To undo it, run the same with `raw_app_meta_data - 'role'`. Users cannot change
+`app_metadata` themselves. The role only decides what the page shows: the log's
+data comes from GitHub's public API, so it is not secret.
+
 ## Tests
 
 The access rules are tested without a Supabase project, in PGlite (Postgres
