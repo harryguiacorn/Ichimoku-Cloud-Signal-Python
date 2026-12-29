@@ -95,7 +95,7 @@ def test_every_workflow_that_calls_the_scan_grants_what_it_needs():
         for path in WORKFLOWS.glob("*.yml")
         if path.name == "scan.yml" or "workflows/scan.yml" in path.read_text()
     ]
-    assert len(callers) == 8
+    assert len(callers) == 9
     for path in callers:
         block = re.search(r"^permissions:\n((?:  .+\n)+)", path.read_text(), re.M)
         assert block and "actions: write" in block[1], path.name

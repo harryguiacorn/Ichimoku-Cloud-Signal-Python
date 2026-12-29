@@ -4,10 +4,15 @@ A small Cloudflare Worker that starts the scan workflows on time. GitHub's own
 schedule starts them hours late or skips them; a run requested through its API
 starts within seconds.
 
-At minute 10, 16, 26, 31, 46 and 51 of the hours 02 to 21 UTC, Monday to Friday, and
-at 05:00 UTC on Saturday, it looks up which scans are due (`DAILY`, `HOURLY` and
+At minute 05, 10, 16, 26, 31, 46 and 51 of every hour, and at 05:00 UTC on
+Saturday, it looks up which scans are due (`DAILY`, `HOURLY`, `EVERY_HOUR` and
 `SATURDAY` in [`worker.mjs`](worker.mjs)) and asks GitHub to start them. It does not
-download prices or scan anything itself.
+download prices or scan anything itself. The stock scans are due only on weekdays.
+
+The FX and crypto scan (`hourly_scan_fx.yml`, Oanda and Kraken) starts at minute 05
+of every hour, every day. Their prices are real time, so a bar is final when it
+closes on the hour. Kraken trades all week and Oanda from Sunday to Friday evening;
+a run with no new bar commits nothing.
 
 Yahoo's prices are late: 15 minutes for Hong Kong and UK stocks, 10 for
 futures (US stock quotes are real time). Its help page says 20 for the UK, but its data
@@ -46,7 +51,8 @@ an extra time.
 The weekly full refresh of every market starts on Saturday at 05:00 UTC.
 
 GitHub's own timers in `hourly_scan_*.yml`, `daily_scan_*.yml` and `full_refresh.yml`
-are off: they ran hours late and repeated finished scans. The workflows are still in the
+are off: they ran hours late and repeated finished scans. `hourly_scan_fx.yml` has none
+either. The workflows are still in the
 Actions tab, where they can also be started by hand. Do not use its "Disable workflow"
 button on them, as that stops the Worker from starting them too.
 

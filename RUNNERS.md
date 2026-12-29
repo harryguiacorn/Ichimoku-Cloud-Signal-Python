@@ -37,7 +37,12 @@ With `main`, one failing market does not stop the markets after it.
 
 The `hourly_scan_{us,uk,hk}.yml` workflows run after each hourly bar closes
 in their market's session. They pass `timeframes: 1h` to `scan.yml`, which
-runs `main --timeframes 1h --no-symbol-refresh`:
+runs `main --timeframes 1h --no-symbol-refresh`. `hourly_scan_fx.yml` scans
+Oanda and Kraken, whose prices are real time, five minutes after every hour,
+every day, with `timeframes: 1h 4h`; it shares the UK scans' data cache, whose
+daily, weekly and monthly tables have the same last closed bars as the US
+cache's (both daily scans run before Oanda's 17:00 New York close and after
+Kraken's midnight UTC one). Each hourly run:
 
 - only 1H bars are requested from the providers, and only the bars after the
   latest cached one (plus a short overlap for corrections)
