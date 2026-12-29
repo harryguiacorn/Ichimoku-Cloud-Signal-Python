@@ -331,6 +331,11 @@
 
         .chart-wrap .hit { fill: transparent; cursor: default; }
 
+        /* Each run's hit area is the whole slot, under its column: the column
+           lets the pointer through, or over a bar the area would lose it and
+           the tooltip show only in the empty space above. */
+        .chart-wrap .column { pointer-events: none; }
+
         .chart-wrap .hit:hover + .column,
         .chart-wrap .column.active { opacity: .75; }
 
