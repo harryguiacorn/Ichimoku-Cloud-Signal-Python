@@ -12,10 +12,10 @@ const TIMEOUT_MS = 20_000;
 // Daily scans: workflow file -> start time on the market's own clock, so they move
 // with summer time. A daily bar has its final price after the closing auction, and the
 // scan takes it as closed only 10 minutes after the close: an earlier scan would leave
-// the day's bar out. UK and HK prices reach Yahoo another 15 minutes later.
+// the day's bar out. HK prices reach Yahoo another 15 minutes later, UK ones up to 20.
 export const DAILY = {
     "daily_scan_hk.yml": { time: "16:26", zone: "Asia/Hong_Kong" },
-    "daily_scan_uk.yml": { time: "16:51", zone: "Europe/London" },
+    "daily_scan_uk.yml": { time: "16:56", zone: "Europe/London" },
     "daily_scan_us.yml": { time: "16:10", zone: "America/New_York" },
 };
 
@@ -24,14 +24,15 @@ export const DAILY = {
 // refreshes the hourly bars too, starts soon after it.
 //
 // A scan counts a bar as closed by the clock, so it must not start before Yahoo has
-// all of the bar's prices. US stocks are real time: 1 minute after the close. UK and
-// HK prices are 15 minutes late: 16 minutes after it.
+// all of the bar's prices. US stocks are real time: 1 minute after the close. HK
+// prices are 15 minutes late: 16 minutes after it. For the UK Yahoo states 15 minutes
+// in its data and 20 on its help page: 20 minutes after it.
 export const HOURLY = {
     "hourly_scan_hk.yml": {
         times: ["10:46", "11:46", "12:16", "13:46", "14:46", "15:46"], zone: "Asia/Hong_Kong",
     },
     "hourly_scan_uk.yml": {
-        times: ["09:16", "10:16", "11:16", "12:16", "13:16", "14:16", "15:16", "16:16"],
+        times: ["09:20", "10:20", "11:20", "12:20", "13:20", "14:20", "15:20", "16:20"],
         zone: "Europe/London",
     },
     "hourly_scan_us.yml": {
@@ -51,8 +52,8 @@ const clockIn = (zone, date) => new Intl.DateTimeFormat("en-GB", {
 
 // Cloudflare fires the trigger up to a minute after its time, and nothing promises
 // that it is never later. A late firing still starts its scans. This must stay below
-// the 5 minutes between two firings, or the second would start them again.
-export const LATE_MINUTES = 4;
+// the 4 minutes between two firings, or the second would start them again.
+export const LATE_MINUTES = 3;
 
 /** Workflow files to start by a trigger that fires at this moment. */
 export function dueScans(date) {
