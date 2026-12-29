@@ -7,7 +7,10 @@
      Score Sum comes next, and the name sits under the symbol.
    - Sorting and filters are kept in the address (?sort=field:desc and
      f.<field>=<filter>), so a view can be shared or bookmarked.
-   - Download CSV saves the rows and columns on screen. */
+   - Download CSV saves the rows and columns on screen.
+   - A page may name where each symbol opens, in
+     <meta name="scan-symbol-href" content="/path/{symbol}">. Links the page
+     gives a symbol (a sector ETF's own scan) then move to its name. */
 (() => {
     "use strict";
 
@@ -83,23 +86,40 @@
         if (Math.abs(value) >= 100) return value.toFixed(2);
         return Number(value.toPrecision(5));
     };
-    const symbolFormatter = (hrefFor, phone) => cell => {
+    const linkOrText = (value, href) => {
+        if (!href) return text(value);
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = String(value ?? "");
+        return link;
+    };
+    const symbolFormatter = (hrefFor, phone, nameHrefFor = null) => cell => {
         const symbol = String(cell.getValue() ?? "").trim();
-        const href = hrefFor ? hrefFor(symbol) : null;
-        let node = text(symbol);
-        if (href) {
-            node = document.createElement("a");
-            node.href = href;
-            node.textContent = symbol;
-        }
+        const node = linkOrText(symbol, hrefFor ? hrefFor(symbol) : null);
         const name = phone ? cell.getRow().getData().Name : null;
         if (!name) return node;
         const box = document.createElement("div");
         const small = document.createElement("small");
         small.className = "cell-name";
-        small.textContent = name;
+        small.append(linkOrText(name, nameHrefFor ? nameHrefFor(symbol) : null));
         box.append(node, small);
         return box;
+    };
+    const nameFormatter = nameHrefFor => cell => {
+        const symbol = String(cell.getRow().getData().Symbol ?? "").trim();
+        return linkOrText(cell.getValue(), nameHrefFor(symbol));
+    };
+
+    /** A symbol's address from a page's template, e.g. "/#/symbol/{symbol}".
+        Only paths on this site: anything else gives null. */
+    const templateHref = (template, symbol) => {
+        const value = String(template ?? "").trim();
+        if (!/^\/(?!\/)/.test(value) || !value.includes("{symbol}")) return null;
+        return value.split("{symbol}").join(encodeURIComponent(symbol));
+    };
+    const pageTemplate = () => {
+        const meta = typeof document !== "undefined" && document.querySelector('meta[name="scan-symbol-href"]');
+        return meta ? meta.getAttribute("content") : null;
     };
 
     /* ---------- columns ---------- */
@@ -212,6 +232,10 @@
         let table = null;
         let ready = false;
         let timer = 0;
+        // With the page's own symbol address, the link given here moves to the name.
+        const template = pageTemplate();
+        const nameHref = template && templateHref(template, "X") ? symbolHref : null;
+        const linkFor = template && templateHref(template, "X") ? (symbol => templateHref(template, symbol)) : symbolHref;
 
         const bar = document.createElement("div");
         bar.className = "table-actions";
@@ -279,9 +303,11 @@
             }
             const symbol = list.find(column => column.field === "Symbol");
             if (symbol) {
-                Object.assign(symbol, { frozen: true, formatter: symbolFormatter(symbolHref, phone) });
+                Object.assign(symbol, { frozen: true, formatter: symbolFormatter(linkFor, phone, nameHref) });
                 if (phone) symbol.width = 118;
             }
+            const name = nameHref && list.find(column => column.field === "Name");
+            if (name) name.formatter = nameFormatter(nameHref);
             if (window.Watchlist) {
                 list.unshift({
                     ...Watchlist.starColumn({ frozen: true }),
@@ -372,6 +398,6 @@
 
     window.ScanTable = Object.freeze({
         textFilter, numericFilter, closeFormatter, textColumn, numberColumn,
-        arrange, shortTitles, readState, writeState, fileName, wireFilterGuide, create, page
+        arrange, shortTitles, readState, writeState, fileName, wireFilterGuide, templateHref, create, page
     });
 })();
