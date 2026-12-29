@@ -97,7 +97,8 @@
     const STRIP = ["1H", "1D", "1W", "1M"];
     const stripOf = picture => STRIP.map(timeframe => {
         const tone = (picture.strip || {})[timeframe] || "any";
-        return { timeframe, tone: tone.replace("*", ""), fresh: tone.endsWith("*") };
+        const fresh = tone.endsWith("*");
+        return { timeframe, tone: fresh ? tone.slice(0, -1) : tone, fresh };
     });
     const ART_H = 44;
     const pts = list => list.map(([x, y]) => `${x},${y}`).join(" ");
