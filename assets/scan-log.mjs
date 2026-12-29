@@ -2,7 +2,7 @@
 // Actions, how long each run took, and when its pages were live. status.html
 // loads it only for an admin (Auth.isAdmin). It holds no secrets: all of it is
 // read from GitHub's public API, without a token, and from status/runs.json.
-import { DAILY, HOURLY, SATURDAY, TIMETABLE_SINCE, dueScans, scansAt } from "../scan-clock/worker.mjs";
+import { DAILY, EVERY_HOUR, HOURLY, SATURDAY, TIMETABLE_SINCE, dueScans, scansAt } from "../scan-clock/worker.mjs";
 
 const API = "https://api.github.com/repos/harryguiacorn/Ichimoku-Cloud-Signal-Python";
 const MINUTE = 60_000;
@@ -11,10 +11,11 @@ const MISSED_AFTER = 10 * MINUTE; // before that a call may still be on its way
 const LIVE_KEY = "site.scanlog.live";
 const LIVE_KEPT = 300;
 
-const TIMED = [...Object.values(DAILY).map(d => d.time), ...Object.values(HOURLY).flatMap(h => h.times), ...Object.values(SATURDAY)];
+const TIMED = [...Object.values(DAILY).map(d => d.time), ...Object.values(HOURLY).flatMap(h => h.times), ...Object.values(SATURDAY),
+    ...Object.values(EVERY_HOUR).map(minute => `00:${minute}`)];
 // Every zone used is a whole number of hours from UTC, so the minutes are the same there.
 const MINUTES = [...new Set(TIMED.map(time => Number(time.slice(3))))].sort((a, b) => a - b);
-const WORKFLOWS = new Set([...Object.keys(DAILY), ...Object.keys(HOURLY), ...Object.keys(SATURDAY)]);
+const WORKFLOWS = new Set([...Object.keys(DAILY), ...Object.keys(HOURLY), ...Object.keys(SATURDAY), ...Object.keys(EVERY_HOUR)]);
 
 /** "hourly_scan_uk.yml" -> "UK hourly" */
 export const scanName = file => {
