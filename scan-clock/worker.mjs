@@ -17,18 +17,24 @@ export const DAILY = {
     "daily_scan_us.yml": { time: "16:15", zone: "America/New_York" },
 };
 
-// Hourly scans: workflow file -> start times, UTC.
+// Hourly scans: workflow file -> start times on the market's own clock, one after
+// each hourly bar of its stocks. The day's last bar has none: the daily scan, which
+// refreshes the hourly bars too, starts soon after it.
 //
-// Yahoo's UK and HK prices are 15 minutes late and its futures 10, but a scan
-// counts a bar as closed by the clock. So UK and HK scans start 20 minutes after
-// the bar's close, and so does the last US one: a futures bar ends with it. The
-// other US scans need 7: stock quotes are real time, and futures close on the hour.
+// Yahoo's UK and HK prices are 15 minutes late, but a scan counts a bar as closed by
+// the clock. So those scans start 20 minutes after the bar's close. US stock quotes
+// are real time, so 7 minutes are enough there.
 export const HOURLY = {
-    "hourly_scan_hk.yml": ["02:50", "03:50", "04:20", "06:20", "07:20", "08:20"],
-    "hourly_scan_uk.yml": [
-        "08:20", "09:20", "10:20", "11:20", "12:20", "13:20", "14:20", "15:20", "16:20", "16:50",
-    ],
-    "hourly_scan_us.yml": ["14:37", "15:37", "16:37", "17:37", "18:37", "19:37", "20:37", "21:20"],
+    "hourly_scan_hk.yml": {
+        times: ["10:50", "11:50", "12:20", "13:50", "14:50", "15:50"], zone: "Asia/Hong_Kong",
+    },
+    "hourly_scan_uk.yml": {
+        times: ["09:20", "10:20", "11:20", "12:20", "13:20", "14:20", "15:20", "16:20"],
+        zone: "Europe/London",
+    },
+    "hourly_scan_us.yml": {
+        times: ["10:37", "11:37", "12:37", "13:37", "14:37", "15:37"], zone: "America/New_York",
+    },
 };
 
 // Saturday: workflow file -> start time, UTC. Every market but crypto is closed.
@@ -63,7 +69,7 @@ function scansAt(date) {
     if (weekday === 6) return Object.keys(SATURDAY).filter(name => SATURDAY[name] === time);
     return [
         ...Object.keys(DAILY).filter(name => clockIn(DAILY[name].zone, date) === DAILY[name].time),
-        ...Object.keys(HOURLY).filter(name => HOURLY[name].includes(time)),
+        ...Object.keys(HOURLY).filter(name => HOURLY[name].times.includes(clockIn(HOURLY[name].zone, date))),
     ];
 }
 

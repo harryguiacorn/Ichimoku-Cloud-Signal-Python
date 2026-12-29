@@ -57,7 +57,8 @@ daily scan instead of racing it to push. Any number up to 100 can wait
 (`queue: max`); by default GitHub cancels a waiting run when a newer one comes.
 
 GitHub often starts scheduled runs hours late or skips them. The Cloudflare
-Worker in [`scan-clock/`](scan-clock/README.md) starts them on time instead.
+Worker in [`scan-clock/`](scan-clock/README.md) starts them on time instead,
+on each market's own clock.
 GitHub's own schedule stays on as a backup.
 
 ## Full refresh and full history

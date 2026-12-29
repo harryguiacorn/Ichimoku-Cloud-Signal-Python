@@ -17,17 +17,21 @@ scan corrects it. The start times allow for that:
 | Scan | Starts after the bar's close |
 |---|---|
 | UK and HK hourly | 20 minutes |
-| US hourly | 7 minutes; the last one 20, because a futures bar closes with it |
+| US hourly | 7 minutes |
 
-The daily scans start on each market's own clock, so they move with summer time.
-These are the times of the cron-job.org jobs that the Worker replaces:
+Every daily and hourly scan starts on its market's own clock, so none needs a change
+for summer time. Your own clock may show another hour when only one side has changed.
 
-| Daily scan | Starts at | UTC in winter | UTC in summer |
-|---|---|---|---|
-| HK | 16:30 Hong Kong | 08:30 | 08:30 |
-| UK | 16:50 London | 16:50 | 15:50 |
-| US | 16:15 New York | 21:15 | 20:15 |
+| Market | Hourly scans | Daily scan |
+|---|---|---|
+| HK (Hong Kong time) | 10:50, 11:50, 12:20, 13:50, 14:50, 15:50 | 16:30 |
+| UK (London time) | 09:20, then every hour to 16:20 | 16:50 |
+| US (New York time) | 10:37, then every hour to 15:37 | 16:15 |
 
+There is no hourly scan after a day's last bar: the daily scan refreshes the hourly
+bars too, and starts soon after it.
+
+The daily scans start at the times of the cron-job.org jobs that the Worker replaces.
 Keep those three jobs paused while the Worker is live, or every daily scan runs
 an extra time.
 
