@@ -7,7 +7,7 @@ const BRANCH = "master";
 const TIMEOUT_MS = 20_000;
 
 // Every start time below must be one at which a cron trigger in wrangler.jsonc
-// fires. Daily and hourly scans run Monday to Friday.
+// fires. Daily and stock hourly scans run Monday to Friday.
 
 // When the times below took effect, UTC. The admin's scan log (assets/scan-log.mjs)
 // compares only later runs with them. Change it with every change to a time.
@@ -44,6 +44,15 @@ export const HOURLY = {
     },
 };
 
+// Every hour, every day: workflow file -> minute past the hour (UTC). Oanda and
+// Kraken give real-time prices, so an hourly bar is final when it closes on the
+// hour; the scan starts a few minutes later. Kraken trades every day; Oanda from
+// Sunday to Friday evening, New York time, and a run with no new bar commits
+// nothing, so the scan simply runs every hour.
+export const EVERY_HOUR = {
+    "hourly_scan_fx.yml": "05",
+};
+
 // Saturday: workflow file -> start time, UTC. Every market but crypto is closed.
 export const SATURDAY = {
     "full_refresh.yml": "05:00",
@@ -72,11 +81,13 @@ export function dueScans(date) {
 export function scansAt(date) {
     const weekday = date.getUTCDay(); // 0 is Sunday
     const time = date.toISOString().slice(11, 16);
-    if (weekday === 0) return [];
-    if (weekday === 6) return Object.keys(SATURDAY).filter(name => SATURDAY[name] === time);
+    const always = Object.keys(EVERY_HOUR).filter(name => EVERY_HOUR[name] === time.slice(3));
+    if (weekday === 0) return always;
+    if (weekday === 6) return [...Object.keys(SATURDAY).filter(name => SATURDAY[name] === time), ...always];
     return [
         ...Object.keys(DAILY).filter(name => clockIn(DAILY[name].zone, date) === DAILY[name].time),
         ...Object.keys(HOURLY).filter(name => HOURLY[name].times.includes(clockIn(HOURLY[name].zone, date))),
+        ...always,
     ];
 }
 

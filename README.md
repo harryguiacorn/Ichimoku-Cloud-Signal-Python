@@ -203,7 +203,9 @@ Run `scan.yml` by hand to scan a single market.
 each hourly bar closes during their market's session. They refresh only the
 1H timeframe (only the new bars are downloaded) and rebuild the pages with the
 last daily, weekly and monthly tables, which the data cache carries over from
-the daily scans. See [RUNNERS.md](RUNNERS.md#hourly-runs).
+the daily scans. `hourly_scan_fx.yml` does the same for Oanda and Kraken, with
+the 4H timeframe too, every hour of every day: their prices are real time and
+they trade outside stock hours. See [RUNNERS.md](RUNNERS.md#hourly-runs).
 
 GitHub Actions caches are immutable, size-limited, and subject to eviction and
 retention limits. They provide best-effort reuse between workflow runs, not a

@@ -1,0 +1,40 @@
+name: Hourly Ichimoku Scans - FX and Crypto
+
+# Refreshes the 1H and 4H timeframes of Oanda (currencies, indices and
+# commodities) and Kraken (crypto), and rebuilds their pages with the last
+# daily, weekly and monthly tables.
+#
+# Both give real-time prices, so an hourly bar is final when it closes on the
+# hour. scan-clock (scan-clock/worker.mjs) starts this at minute 05 of every
+# hour, every day: Kraken trades all week, Oanda from Sunday 17:00 to Friday
+# 17:00 New York time, and a run with no new bar commits nothing. The daily
+# scans still refresh the daily, weekly and monthly bars.
+#
+# It shares the UK scans' data cache: all scans wait in one queue
+# (scan.yml), so they never write the cache at once, and a fourth 2 GB cache
+# would crowd GitHub's 10 GB limit.
+
+on:
+  # GitHub's own timer is off: it ran hours late and repeated finished scans.
+  # The Worker in scan-clock/ starts this workflow instead. To turn the timer
+  # back on, uncomment the lines from "schedule:" down.
+  # schedule:
+  #   - cron: '35 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write  # delete old data caches
+  contents: write
+
+jobs:
+  scan:
+    # Scans run only in this repo, not in forks or private copies, which would
+    # otherwise run them on their own schedule and Actions minutes.
+    if: github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python'
+    uses: ./.github/workflows/scan.yml
+    secrets: inherit
+    with:
+      markets: Oanda Kraken
+      cache_scope: uk
+      timeframes: 1h 4h
+      commit_message: Hourly updates Github Action - FX and crypto

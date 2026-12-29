@@ -3,15 +3,15 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import worker, { DAILY, HOURLY, LATE_MINUTES, SATURDAY, dueScans } from "../../scan-clock/worker.mjs";
+import worker, { DAILY, EVERY_HOUR, HOURLY, LATE_MINUTES, SATURDAY, dueScans } from "../../scan-clock/worker.mjs";
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const workflowPath = name => `.github/workflows/${name}`;
 const config = JSON.parse(read("scan-clock/wrangler.jsonc").replace(/^\s*\/\/.*$/gm, ""));
 
-/** "20,37 2-4 ..." -> ["02:20", "02:37", ...] (lists and ranges only). */
+/** "20,37 2-4 ..." -> ["02:20", "02:37", ...] (lists, ranges and * for hours). */
 const cronTimes = cron => {
-    const expand = field => field.split(",").flatMap(part => {
+    const expand = field => (field === "*" ? "0-23" : field).split(",").flatMap(part => {
         const [from, to = from] = part.split("-").map(Number);
         return Array.from({ length: to - from + 1 }, (_, i) => from + i);
     });
@@ -93,7 +93,7 @@ test("the daily scan waits for the closing auction and the price delay", () => {
 
 test("GitHub's own timers are off for every scan that the Worker starts", () => {
     const timer = /^ {2}schedule:\n {4}- cron:/m;
-    for (const name of [...Object.keys(DAILY), ...Object.keys(HOURLY), ...Object.keys(SATURDAY)]) {
+    for (const name of [...Object.keys(DAILY), ...Object.keys(HOURLY), ...Object.keys(EVERY_HOUR), ...Object.keys(SATURDAY)]) {
         assert.doesNotMatch(read(workflowPath(name)), /^\s*(schedule:|- cron:)/m, name);
         // Uncommenting the lines turns the timer back on.
         assert.match(read(workflowPath(name)).replace(/^ {2}# (?=schedule:| {2}- cron:)/gm, "  "), timer, name);
@@ -123,33 +123,59 @@ test("daily scans start at the same local time in winter and summer", () => {
 });
 
 test("every scheduled workflow exists and can be started by request", () => {
-    for (const name of [...Object.keys(DAILY), ...Object.keys(HOURLY), ...Object.keys(SATURDAY)]) {
+    for (const name of [...Object.keys(DAILY), ...Object.keys(HOURLY), ...Object.keys(EVERY_HOUR), ...Object.keys(SATURDAY)]) {
         assert.ok(existsSync(new URL(`../../${workflowPath(name)}`, import.meta.url)), name);
         assert.match(read(workflowPath(name)), /^ {2}workflow_dispatch:/m, name);
     }
 });
 
-test("the cron trigger fires on weekdays and on Saturday", () => {
+test("the cron trigger fires every hour of every day, and on Saturday morning", () => {
     const [cron, saturday, ...others] = config.triggers.crons;
     assert.equal(saturday, "0 5 * * SAT");
     assert.deepEqual(others, []);
-    assert.ok(cron.endsWith(" * * MON-FRI"));
+    assert.ok(cron.endsWith(" * * * *"));
+    assert.equal(cronTimes(cron).length, 24 * 7);
 });
 
-test("a weekday starts 20 hourly and 3 daily scans all year, a Sunday none", () => {
+const FX = "hourly_scan_fx.yml";
+const isStockHourly = name => name.startsWith("hourly") && name !== FX;
+
+test("a weekday starts 20 stock hourly and 3 daily scans all year, a weekend day none", () => {
     const times = cronTimes(config.triggers.crons[0]);
     const count = day => times.flatMap(time => dueScans(at(time, day)));
     for (const day of DAYS) {
         const started = count(day);
-        assert.equal(started.filter(name => name.startsWith("hourly")).length, 20, day);
+        assert.equal(started.filter(isStockHourly).length, 20, day);
         assert.equal(started.filter(name => name.startsWith("daily")).length, 3, day);
     }
-    assert.deepEqual(count("2027-01-03"), []);
+    for (const day of ["2027-01-02", "2027-01-03"]) {
+        assert.deepEqual(count(day).filter(name => name !== FX && name !== "full_refresh.yml"), [], day);
+    }
+});
+
+test("the FX and crypto scan starts 5 minutes after every hour, every day of the week", () => {
+    assert.deepEqual(EVERY_HOUR, { [FX]: "05" });
+    const times = config.triggers.crons.flatMap(cronTimes);
+    for (const day of ["2027-01-03", MONDAY, "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-02"]) {
+        const starts = [...new Set(times)].sort().filter(time => dueScans(at(time, day)).includes(FX));
+        assert.equal(starts.length, 24, day);
+        assert.ok(starts.every(time => time.endsWith(":05")), day);
+    }
+});
+
+test("Oanda and Kraken refresh hourly in the FX scan only, with their 4H bars", () => {
+    const fx = read(workflowPath(FX));
+    assert.match(fx, /^ {6}markets: Oanda Kraken$/m);
+    assert.match(fx, /^ {6}timeframes: 1h 4h$/m);
+    assert.match(fx, /^ {6}cache_scope: uk$/m);
+    for (const name of Object.keys(HOURLY)) {
+        assert.doesNotMatch(read(workflowPath(name)), /\b(Oanda|Kraken)\b/, name);
+    }
 });
 
 test("Saturday starts the full refresh once, at its workflow's own time", () => {
     const times = config.triggers.crons.flatMap(cronTimes);
-    const started = times.filter(time => dueScans(at(time, "2027-01-02")).length > 0);
+    const started = times.filter(time => dueScans(at(time, "2027-01-02")).includes("full_refresh.yml"));
     assert.deepEqual(started, githubTimes("full_refresh.yml"));
     assert.deepEqual(dueScans(at("05:00", "2027-01-02")), ["full_refresh.yml"]);
     assert.deepEqual(dueScans(at("05:00")), []);
@@ -157,11 +183,12 @@ test("Saturday starts the full refresh once, at its workflow's own time", () => 
 });
 
 test("a trigger that fires late still starts its own scans, and only once", () => {
-    const slots = cronTimes(config.triggers.crons[0]).sort();
-    const gaps = slots.slice(1).map((time, i) => minutesOf(time) - minutesOf(slots[i]));
+    // Every trigger time, Saturday's too, across midnight.
+    const slots = [...new Set(config.triggers.crons.flatMap(cronTimes))].sort();
+    const gaps = slots.map((time, i) => (minutesOf(slots[(i + 1) % slots.length]) - minutesOf(time) + 1440) % 1440);
     assert.ok(Math.min(...gaps) > LATE_MINUTES);
 
-    for (const day of DAYS) {
+    for (const day of [...DAYS, "2027-01-02", "2027-01-03"]) {
         for (const time of slots) {
             const onTime = dueScans(at(time, day));
             for (const seconds of [1, 56, 60, 3 * 60, 3 * 60 + 59]) {
