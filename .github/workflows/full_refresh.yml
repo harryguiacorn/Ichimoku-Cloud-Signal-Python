@@ -7,8 +7,11 @@ name: Weekly full refresh
 # One region after the other, like the scans, which share one queue.
 
 on:
-  schedule:
-    - cron: '0 5 * * 6'  # Saturday 05:00 UTC, every market closed
+  # GitHub's own timer is off: it ran hours late and repeated finished scans.
+  # The Worker in scan-clock/ starts this workflow instead. To turn the timer
+  # back on, uncomment the lines from "schedule:" down.
+  # schedule:
+  #   - cron: '0 5 * * 6'  # Saturday 05:00 UTC, every market closed
   workflow_dispatch:
     inputs:
       region:

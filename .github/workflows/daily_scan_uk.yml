@@ -1,8 +1,11 @@
 name: Daily Ichimoku Scans - UK Markets
 
 on:
-  schedule:
-    - cron: '30 17 * * 1-5'  # 17:30 UTC, after the UK session closes
+  # GitHub's own timer is off: it ran hours late and repeated finished scans.
+  # The Worker in scan-clock/ starts this workflow instead. To turn the timer
+  # back on, uncomment the lines from "schedule:" down.
+  # schedule:
+  #   - cron: '30 17 * * 1-5'  # 17:30 UTC, after the UK session closes
   workflow_dispatch:
 
 permissions:

@@ -10,9 +10,12 @@ name: Hourly Ichimoku Scans - US Markets
 # GitHub delays or drops scheduled runs.
 
 on:
-  schedule:
-    - cron: '37 14-20 * * 1-5'
-    - cron: '7 21 * * 1-5'
+  # GitHub's own timer is off: it ran hours late and repeated finished scans.
+  # The Worker in scan-clock/ starts this workflow instead. To turn the timer
+  # back on, uncomment the lines from "schedule:" down.
+  # schedule:
+  #   - cron: '37 14-20 * * 1-5'
+  #   - cron: '7 21 * * 1-5'
   workflow_dispatch:
 
 permissions:
