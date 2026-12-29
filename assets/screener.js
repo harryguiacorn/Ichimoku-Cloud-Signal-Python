@@ -343,7 +343,12 @@
                 ])
             ]);
             button.dataset.preset = preset.id;
-            button.addEventListener("click", () => update({ preset: state.preset === preset.id ? "" : preset.id }));
+            button.addEventListener("click", () => {
+                update({ preset: state.preset === preset.id ? "" : preset.id });
+                // Picking a card folds the cards into chips and the page gets
+                // shorter: bring the search and its results back into view.
+                if (finder.getBoundingClientRect().top < 0) finder.scrollIntoView({ block: "start" });
+            });
             return button;
         }));
         marketSelect.append(...markets.map(market => el("option", { value: market.slug, textContent: market.name })));
