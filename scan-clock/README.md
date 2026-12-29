@@ -4,31 +4,43 @@ A small Cloudflare Worker that starts the scan workflows on time. GitHub's own
 schedule starts them hours late or skips them; a run requested through its API
 starts within seconds.
 
-At minute 15, 20, 30, 37 and 50 of the hours 02 to 21 UTC, Monday to Friday, and
+At minute 10, 16, 20, 26, 31, 46 and 56 of the hours 02 to 21 UTC, Monday to Friday, and
 at 05:00 UTC on Saturday, it looks up which scans are due (`DAILY`, `HOURLY` and
 `SATURDAY` in [`worker.mjs`](worker.mjs)) and asks GitHub to start them. It does not
 download prices or scan anything itself.
 
-Yahoo's prices are late: 15 minutes for UK and Hong Kong stocks, 10 for futures
+Yahoo's prices are late: 15 minutes for Hong Kong stocks, 15 or 20 for UK ones
+(it states both), 10 for futures
 (US stock quotes are real time). A scan counts a bar as closed by the clock, so one
 that starts too early saves a bar without its last minutes as final, until the next
 scan corrects it. The start times allow for that:
 
 | Scan | Starts after the bar's close |
 |---|---|
-| UK and HK hourly | 20 minutes |
-| US hourly | 7 minutes; the last one 20, because a futures bar closes with it |
+| HK hourly | 16 minutes |
+| UK hourly | 20 minutes |
+| US hourly | 1 minute |
+| HK daily | 26 minutes |
+| UK daily | 26 minutes |
+| US daily | 10 minutes |
 
-The daily scans start on each market's own clock, so they move with summer time.
-These are the times of the cron-job.org jobs that the Worker replaces:
+Every daily and hourly scan starts on its market's own clock, so none needs a change
+for summer time. Your own clock may show another hour when only one side has changed.
 
-| Daily scan | Starts at | UTC in winter | UTC in summer |
-|---|---|---|---|
-| HK | 16:30 Hong Kong | 08:30 | 08:30 |
-| UK | 16:50 London | 16:50 | 15:50 |
-| US | 16:15 New York | 21:15 | 20:15 |
+| Market | Hourly scans | Daily scan |
+|---|---|---|
+| HK (Hong Kong time) | 10:46, 11:46, 12:16, 13:46, 14:46, 15:46 | 16:26 |
+| UK (London time) | 09:20, then every hour to 16:20 | 16:56 |
+| US (New York time) | 10:31, then every hour to 15:31 | 16:10 |
 
-Keep those three jobs paused while the Worker is live, or every daily scan runs
+There is no hourly scan after a day's last bar: the daily scan refreshes the hourly
+bars too, and starts soon after it.
+
+The daily scans wait longer because a daily bar has its final price only after the
+closing auction. A scan takes it as closed 10 minutes after the close, so one that
+starts earlier leaves the day's bar out.
+
+The Worker replaces three daily cron-job.org jobs. Keep those paused while the Worker is live, or every daily scan runs
 an extra time.
 
 The weekly full refresh of every market starts on Saturday at 05:00 UTC.
@@ -37,8 +49,8 @@ The `hourly_scan_*.yml` workflows keep their own times, 7 minutes after each clo
 GitHub starts them much later anyway. A test checks that every bar in them has its
 scan here, so change them together.
 
-Cloudflare fires the trigger some seconds after its time. A firing up to 4 minutes
-late still starts its scans; triggers must stay at least 5 minutes apart, so that
+Cloudflare fires the trigger some seconds after its time. A firing up to 3 minutes
+late still starts its scans; triggers must stay at least 4 minutes apart, so that
 no scan starts twice.
 
 ## Dry run
