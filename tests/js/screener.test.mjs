@@ -80,3 +80,25 @@ test("results come in pages of a fixed size", () => {
     assert.equal(Screener.pageOf(list, 9, 15).current, 2);
     assert.equal(Screener.pageOf([], 1, 15).pages, 1);
 });
+
+test("each preset card pictures its setup and timeframes", () => {
+    const plain = value => JSON.parse(JSON.stringify(value));
+    const tones = id => Screener.stripOf(Screener.PRESETS.find(p => p.id === id).picture).map(s => s.tone + (s.fresh ? "*" : "")).join(" ");
+    assert.equal(tones("breakouts"), "any bull* bull any");
+    assert.equal(tones("breakdowns"), "any bear* bear any");
+    assert.equal(tones("bullish"), "bull bull bull bull");
+    assert.equal(tones("bearish"), "bear bear bear bear");
+    assert.equal(tones("pullbacks"), "bear bull bull bull");
+    const tags = shapes => shapes.map(s => s.tag + (s.attrs.class ? `.${s.attrs.class.replace(/ /g, ".")}` : "")).join(" ");
+    assert.equal(tags(plain(Screener.presetShapes({ scene: "cross", dir: 1 }))), "polygon.pa-cloud.up polyline.pa-price polygon.pa-mark.up");
+    const down = plain(Screener.presetShapes({ scene: "cross", dir: -1 }));
+    assert.equal(down[0].attrs.transform, "matrix(1 0 0 -1 0 44)");
+    assert.equal(tags(down[0].children), "polygon.pa-cloud.down polyline.pa-price polygon.pa-mark.down");
+    assert.deepEqual(plain(Screener.presetShapes(null)), []);
+    for (const preset of Screener.PRESETS) {
+        const shapes = plain(Screener.presetShapes(preset.picture));
+        assert.ok(shapes.length, preset.id);
+        const points = list => list.flatMap(s => [...(s.attrs.points || "").split(" ").filter(Boolean).map(p => p.split(",").map(Number)), ...(s.children ? points(s.children) : [])]);
+        for (const [x, y] of points(shapes)) assert.ok(x >= 0 && x <= 72 && y >= 0 && y <= 44, `${preset.id} ${x},${y}`);
+    }
+});
