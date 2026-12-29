@@ -4,7 +4,7 @@ A small Cloudflare Worker that starts the scan workflows on time. GitHub's own
 schedule starts them hours late or skips them; a run requested through its API
 starts within seconds.
 
-At minute 15, 20, 30, 37 and 50 of the hours 02 to 21 UTC, Monday to Friday, and
+At minute 10, 16, 26, 31, 46 and 51 of the hours 02 to 21 UTC, Monday to Friday, and
 at 05:00 UTC on Saturday, it looks up which scans are due (`DAILY`, `HOURLY` and
 `SATURDAY` in [`worker.mjs`](worker.mjs)) and asks GitHub to start them. It does not
 download prices or scan anything itself.
@@ -16,23 +16,29 @@ scan corrects it. The start times allow for that:
 
 | Scan | Starts after the bar's close |
 |---|---|
-| UK and HK hourly | 20 minutes |
-| US hourly | 7 minutes |
+| UK and HK hourly | 16 minutes |
+| US hourly | 1 minute |
+| HK daily | 26 minutes |
+| UK daily | 21 minutes |
+| US daily | 10 minutes |
 
 Every daily and hourly scan starts on its market's own clock, so none needs a change
 for summer time. Your own clock may show another hour when only one side has changed.
 
 | Market | Hourly scans | Daily scan |
 |---|---|---|
-| HK (Hong Kong time) | 10:50, 11:50, 12:20, 13:50, 14:50, 15:50 | 16:30 |
-| UK (London time) | 09:20, then every hour to 16:20 | 16:50 |
-| US (New York time) | 10:37, then every hour to 15:37 | 16:15 |
+| HK (Hong Kong time) | 10:46, 11:46, 12:16, 13:46, 14:46, 15:46 | 16:26 |
+| UK (London time) | 09:16, then every hour to 16:16 | 16:51 |
+| US (New York time) | 10:31, then every hour to 15:31 | 16:10 |
 
 There is no hourly scan after a day's last bar: the daily scan refreshes the hourly
 bars too, and starts soon after it.
 
-The daily scans start at the times of the cron-job.org jobs that the Worker replaces.
-Keep those three jobs paused while the Worker is live, or every daily scan runs
+The daily scans wait longer because a daily bar has its final price only after the
+closing auction. A scan takes it as closed 10 minutes after the close, so one that
+starts earlier leaves the day's bar out.
+
+The Worker replaces three daily cron-job.org jobs. Keep those paused while the Worker is live, or every daily scan runs
 an extra time.
 
 The weekly full refresh of every market starts on Saturday at 05:00 UTC.
