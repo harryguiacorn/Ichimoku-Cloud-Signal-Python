@@ -129,9 +129,8 @@ test("every scheduled workflow exists and can be started by request", () => {
     }
 });
 
-test("the cron trigger fires every hour of every day, and on Saturday morning", () => {
-    const [cron, saturday, ...others] = config.triggers.crons;
-    assert.equal(saturday, "0 5 * * SAT");
+test("the cron trigger fires every hour of every day", () => {
+    const [cron, ...others] = config.triggers.crons;
     assert.deepEqual(others, []);
     assert.ok(cron.endsWith(" * * * *"));
     assert.equal(cronTimes(cron).length, 24 * 7);
@@ -153,13 +152,13 @@ test("a weekday starts 20 stock hourly and 3 daily scans all year, a weekend day
     }
 });
 
-test("the FX and crypto scan starts 5 minutes after every hour, every day of the week", () => {
-    assert.deepEqual(EVERY_HOUR, { [FX]: "05" });
+test("the FX and crypto scan starts 1 minute after every hour, every day of the week", () => {
+    assert.deepEqual(EVERY_HOUR, { [FX]: "01" });
     const times = config.triggers.crons.flatMap(cronTimes);
     for (const day of ["2027-01-03", MONDAY, "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-02"]) {
         const starts = [...new Set(times)].sort().filter(time => dueScans(at(time, day)).includes(FX));
         assert.equal(starts.length, 24, day);
-        assert.ok(starts.every(time => time.endsWith(":05")), day);
+        assert.ok(starts.every(time => time.endsWith(":01")), day);
     }
 });
 
@@ -177,13 +176,13 @@ test("Saturday starts the full refresh once, at its workflow's own time", () => 
     const times = config.triggers.crons.flatMap(cronTimes);
     const started = times.filter(time => dueScans(at(time, "2027-01-02")).includes("full_refresh.yml"));
     assert.deepEqual(started, githubTimes("full_refresh.yml"));
-    assert.deepEqual(dueScans(at("05:00", "2027-01-02")), ["full_refresh.yml"]);
-    assert.deepEqual(dueScans(at("05:00")), []);
-    assert.deepEqual(dueScans(at("05:00", "2027-01-03")), []);
+    assert.deepEqual(dueScans(at("05:10", "2027-01-02")), ["full_refresh.yml"]);
+    assert.deepEqual(dueScans(at("05:10")), []);
+    assert.deepEqual(dueScans(at("05:10", "2027-01-03")), []);
 });
 
 test("a trigger that fires late still starts its own scans, and only once", () => {
-    // Every trigger time, Saturday's too, across midnight.
+    // Every trigger time, across midnight.
     const slots = [...new Set(config.triggers.crons.flatMap(cronTimes))].sort();
     const gaps = slots.map((time, i) => (minutesOf(slots[(i + 1) % slots.length]) - minutesOf(time) + 1440) % 1440);
     assert.ok(Math.min(...gaps) > LATE_MINUTES);
@@ -199,7 +198,7 @@ test("a trigger that fires late still starts its own scans, and only once", () =
     }
     assert.deepEqual(dueScans(new Date("2027-01-04T02:47:03Z")), ["hourly_scan_hk.yml"]);
     assert.deepEqual(dueScans(at("02:50")), []);
-    assert.deepEqual(dueScans(at("05:03", "2027-01-02")), ["full_refresh.yml"]);
+    assert.deepEqual(dueScans(at("05:13", "2027-01-02")), ["full_refresh.yml"]);
 });
 
 test("it is deployed live, without a public address", () => {

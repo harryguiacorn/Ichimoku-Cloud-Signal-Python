@@ -4,12 +4,11 @@ A small Cloudflare Worker that starts the scan workflows on time. GitHub's own
 schedule starts them hours late or skips them; a run requested through its API
 starts within seconds.
 
-At minute 05, 10, 16, 26, 31, 46 and 51 of every hour, and at 05:00 UTC on
-Saturday, it looks up which scans are due (`DAILY`, `HOURLY`, `EVERY_HOUR` and
+At minute 01, 10, 16, 26, 31, 46 and 51 of every hour, it looks up which scans are due (`DAILY`, `HOURLY`, `EVERY_HOUR` and
 `SATURDAY` in [`worker.mjs`](worker.mjs)) and asks GitHub to start them. It does not
 download prices or scan anything itself. The stock scans are due only on weekdays.
 
-The FX and crypto scan (`hourly_scan_fx.yml`, Oanda and Kraken) starts at minute 05
+The FX and crypto scan (`hourly_scan_fx.yml`, Oanda and Kraken) starts at minute 01
 of every hour, every day. Their prices are real time, so a bar is final when it
 closes on the hour. Kraken trades all week and Oanda from Sunday to Friday evening;
 a run with no new bar commits nothing.
@@ -48,7 +47,7 @@ starts earlier leaves the day's bar out.
 The Worker replaces three daily cron-job.org jobs. Keep those paused while the Worker is live, or every daily scan runs
 an extra time.
 
-The weekly full refresh of every market starts on Saturday at 05:00 UTC.
+The weekly full refresh of every market starts on Saturday at 05:10 UTC.
 
 GitHub's own timers in `hourly_scan_*.yml`, `daily_scan_*.yml` and `full_refresh.yml`
 are off: they ran hours late and repeated finished scans. `hourly_scan_fx.yml` has none
