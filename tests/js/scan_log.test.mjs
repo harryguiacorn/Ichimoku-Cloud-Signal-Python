@@ -37,22 +37,22 @@ test("the timetable lists a weekday's 23 starts, and Saturday's one", () => {
     assert.deepEqual(day[0], { workflow: "hourly_scan_hk.yml", due: utc("2027-01-04T02:46:00") });
     assert.deepEqual(day.at(-1), { workflow: "daily_scan_us.yml", due: utc("2027-01-04T21:10:00") });
     assert.deepEqual(notFx(timetable(utc("2027-01-02T00:00:00"), utc("2027-01-03T00:00:00"))),
-        [{ workflow: "full_refresh.yml", due: utc("2027-01-02T05:00:00") }]);
+        [{ workflow: "full_refresh.yml", due: utc("2027-01-02T05:10:00") }]);
     assert.deepEqual(notFx(timetable(utc("2027-01-04T02:46:01"), utc("2027-01-04T03:46:00"))), []);
 });
 
-test("the FX hourly scan is in the timetable at five past every hour, every day", () => {
+test("the FX hourly scan is in the timetable at one minute past every hour, every day", () => {
     for (const day of ["2027-01-04", "2027-01-02", "2027-01-03"]) {
         const fx = timetable(utc(`${day}T00:00:00`), utc(`${day}T00:00:00`) + 864e5).filter(slot => slot.workflow === FX);
         assert.equal(fx.length, 24);
-        assert.equal(fx[0].due, utc(`${day}T00:05:00`));
-        assert.equal(fx.at(-1).due, utc(`${day}T23:05:00`));
+        assert.equal(fx[0].due, utc(`${day}T00:01:00`));
+        assert.equal(fx.at(-1).due, utc(`${day}T23:01:00`));
     }
-    assert.equal(startedBy(FX, "workflow_dispatch", utc("2027-01-04T09:05:10")), "Worker");
+    assert.equal(startedBy(FX, "workflow_dispatch", utc("2027-01-04T09:01:10")), "Worker");
     assert.equal(startedBy(FX, "workflow_dispatch", utc("2027-01-04T09:30:00")), "By hand");
     const rows = buildRows({
         from: FROM, to: TO, now: utc("2027-01-04T02:20:00"), commits: [], history: [],
-        runs: [run(1, FX, "02:05:10", "02:07:00")],
+        runs: [run(1, FX, "02:01:10", "02:07:00")],
     });
     assert.deepEqual(rows.map(row => [row.workflow, row.by, row.state]),
         [[FX, "Worker", "success"], [FX, "Worker", "missed"], [FX, "Worker", "missed"]]);

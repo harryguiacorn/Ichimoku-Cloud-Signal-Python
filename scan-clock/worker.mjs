@@ -11,7 +11,7 @@ const TIMEOUT_MS = 20_000;
 
 // When the times below took effect, UTC. The admin's scan log (assets/scan-log.mjs)
 // compares only later runs with them. Change it with every change to a time.
-export const TIMETABLE_SINCE = "2026-12-29T17:00:00Z";
+export const TIMETABLE_SINCE = "2026-12-29T22:00:00Z";
 
 // Daily scans: workflow file -> start time on the market's own clock, so they move
 // with summer time. A daily bar has its final price after the closing auction, and the
@@ -46,16 +46,16 @@ export const HOURLY = {
 
 // Every hour, every day: workflow file -> minute past the hour (UTC). Oanda and
 // Kraken give real-time prices, so an hourly bar is final when it closes on the
-// hour; the scan starts a few minutes later. Kraken trades every day; Oanda from
+// hour; the scan starts a minute later. Kraken trades every day; Oanda from
 // Sunday to Friday evening, New York time, and a run with no new bar commits
 // nothing, so the scan simply runs every hour.
 export const EVERY_HOUR = {
-    "hourly_scan_fx.yml": "05",
+    "hourly_scan_fx.yml": "01",
 };
 
 // Saturday: workflow file -> start time, UTC. Every market but crypto is closed.
 export const SATURDAY = {
-    "full_refresh.yml": "05:00",
+    "full_refresh.yml": "05:10",
 };
 
 /** "16:50" on the clock of a time zone. */

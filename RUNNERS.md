@@ -38,7 +38,7 @@ With `main`, one failing market does not stop the markets after it.
 The `hourly_scan_{us,uk,hk}.yml` workflows run after each hourly bar closes
 in their market's session. They pass `timeframes: 1h` to `scan.yml`, which
 runs `main --timeframes 1h --no-symbol-refresh`. `hourly_scan_fx.yml` scans
-Oanda and Kraken, whose prices are real time, five minutes after every hour,
+Oanda and Kraken, whose prices are real time, one minute after every hour,
 every day, with `timeframes: 1h 4h`; it shares the UK scans' data cache, whose
 daily, weekly and monthly tables have the same last closed bars as the US
 cache's (both daily scans run before Oanda's 17:00 New York close and after
@@ -75,7 +75,7 @@ too. Three things keep the saved bars right:
 | What | When |
 | --- | --- |
 | **Split and dividend check:** if the re-downloaded overlap differs from the saved bars by one steady ratio, that symbol's full lookback is downloaded again | Every scan |
-| **Full refresh** (`full_refresh.yml`): every symbol's full lookback is downloaded again, which also fills holes | Saturday 05:00 UTC, or by hand for one region |
+| **Full refresh** (`full_refresh.yml`): every symbol's full lookback is downloaded again, which also fills holes | Saturday 05:10 UTC, or by hand for one region |
 | `CLOUD_SIGNAL_FULL_REFRESH=1` | The same, for a local run |
 
 - **Saved bars are dropped only when their replacement has arrived.** Yahoo

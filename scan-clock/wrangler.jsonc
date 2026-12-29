@@ -8,9 +8,9 @@
   "preview_urls": false,
   // UTC. Use day names: Cloudflare counts Sunday as 1, GitHub as 0.
   // The Worker decides which scan is due at each of these times: the stock
-  // scans on weekdays only, the FX and crypto scan (minute 05) every hour.
+  // scans on weekdays only, the FX and crypto scan (minute 01) every hour.
   "triggers": {
-    "crons": ["5,10,16,26,31,46,51 * * * *", "0 5 * * SAT"]
+    "crons": ["1,10,16,26,31,46,51 * * * *"]
   },
   // "true" only logs what would start. "false" starts the scans.
   "vars": {
