@@ -81,3 +81,14 @@ test("parseCsv reads quotes, blanks and numbers", () => {
         { Symbol: "A", Name: 'Smith, "J"', Sum: -3 }, { Symbol: "B", Name: null, Sum: null }
     ]);
 });
+
+test("a page's symbol address template fills in the symbol, on this site only", () => {
+    assert.equal(ScanTable.templateHref("/#/symbol/{symbol}", "AAPL"), "/#/symbol/AAPL");
+    assert.equal(ScanTable.templateHref("/#/symbol/{symbol}", "^GSPC"), "/#/symbol/%5EGSPC");
+    assert.equal(ScanTable.templateHref("/#/symbol/{symbol}", "BRK B"), "/#/symbol/BRK%20B");
+    assert.equal(ScanTable.templateHref("/x/{symbol}?s={symbol}", "GC=F"), "/x/GC%3DF?s=GC%3DF");
+    // Other sites, protocol-relative addresses and templates without {symbol} are ignored.
+    for (const bad of ["https://example.com/{symbol}", "//example.com/{symbol}", "javascript:{symbol}", "/symbol/", "", null]) {
+        assert.equal(ScanTable.templateHref(bad, "AAPL"), null, String(bad));
+    }
+});
