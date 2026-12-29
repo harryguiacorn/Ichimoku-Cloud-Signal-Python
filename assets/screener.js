@@ -51,6 +51,8 @@
     const PRESETS = [
         {
             id: "breakouts", label: "Fresh breakouts",
+            // The card's drawing and timeframe strip ("*": turned on the last bar).
+            picture: { scene: "cross", dir: 1, strip: { "1D": "bull*", "1W": "bull" } },
             // The same rule as "Fresh breakouts" on the home page.
             hint: "Crossed above the daily cloud on the last session, with the weekly chart already above.",
             match: s => s["1D"] === 1 && above(s["1W"]),
@@ -58,29 +60,67 @@
         },
         {
             id: "breakdowns", label: "Fresh breakdowns",
+            picture: { scene: "cross", dir: -1, strip: { "1D": "bear*", "1W": "bear" } },
             hint: "Crossed below the daily cloud on the last session, with the weekly chart already below.",
             match: s => s["1D"] === -1 && below(s["1W"]),
             order: (a, b) => a.sum - b.sum
         },
         {
             id: "bullish", label: "All timeframes bullish",
+            picture: { scene: "trend", dir: 1, strip: { "1H": "bull", "1D": "bull", "1W": "bull", "1M": "bull" } },
             hint: "Above the cloud on every timeframe.",
             match: s => every(s, above),
             order: (a, b) => b.sum - a.sum
         },
         {
             id: "bearish", label: "All timeframes bearish",
+            picture: { scene: "trend", dir: -1, strip: { "1H": "bear", "1D": "bear", "1W": "bear", "1M": "bear" } },
             hint: "Below the cloud on every timeframe.",
             match: s => every(s, below),
             order: (a, b) => a.sum - b.sum
         },
         {
             id: "pullbacks", label: "Pullback in an uptrend",
+            picture: { scene: "pullback", dir: 1, strip: { "1H": "bear", "1D": "bull", "1W": "bull", "1M": "bull" } },
             hint: "Below the hourly cloud, but above it on the daily, weekly and monthly charts.",
             match: s => below(s["1H"]) && above(s["1D"]) && above(s["1W"]) && above(s[longest(s)]),
             order: (a, b) => b.sum - a.sum
         }
     ];
+
+    /* ---------- the preset cards' pictures ----------
+       A small Ichimoku drawing of what a preset finds, in a 72 × 44 box: the
+       price against the cloud, with the chart's marker where it crossed;
+       drawn bullish, bearish ones turned upside down. Under the name, a strip
+       of 1H to 1M: blue bullish, red bearish, ringed where a signal just
+       turned, dashed where any state goes. The pro site draws the same. */
+    const STRIP = ["1H", "1D", "1W", "1M"];
+    const stripOf = picture => STRIP.map(timeframe => {
+        const tone = (picture.strip || {})[timeframe] || "any";
+        const fresh = tone.endsWith("*");
+        return { timeframe, tone: fresh ? tone.slice(0, -1) : tone, fresh };
+    });
+    const ART_H = 44;
+    const pts = list => list.map(([x, y]) => `${x},${y}`).join(" ");
+    const band = (top, bottom, tone) => ({ tag: "polygon", attrs: { points: pts([...top, ...[...bottom].reverse()]), class: `pa-cloud ${tone}` } });
+    const line = list => ({ tag: "polyline", attrs: { points: pts(list), class: "pa-price" } });
+    const RISING = [[[4, 33], [20, 31], [36, 28], [52, 25], [68, 22]], [[4, 41], [20, 40], [36, 38], [52, 36], [68, 34]]];
+    const SCENES = {
+        trend: tone => [band(...RISING, tone),
+            line([[4, 24], [12, 19], [20, 21], [28, 15], [36, 17], [44, 11], [52, 13], [60, 8], [68, 5]])],
+        cross: tone => [band([[4, 20], [36, 19], [68, 18]], [[4, 30], [36, 29], [68, 28]], tone),
+            line([[4, 38], [12, 36], [20, 33], [28, 34], [36, 30], [42, 25], [48, 17], [56, 13], [62, 10], [68, 6]]),
+            { tag: "polygon", attrs: { points: pts([[46, 24], [49.2, 29.6], [42.8, 29.6]]), class: `pa-mark ${tone}` } }],
+        pullback: tone => [band(...RISING, tone),
+            line([[4, 20], [12, 15], [20, 11], [28, 8], [36, 10], [44, 14], [52, 19], [58, 23], [64, 24], [68, 21]])]
+    };
+    /** A picture's shapes: [{ tag, attrs, children? }], or [] for none. */
+    const presetShapes = picture => {
+        if (!picture || !SCENES[picture.scene]) return [];
+        const up = picture.dir !== -1;
+        const shapes = SCENES[picture.scene](up ? "up" : "down");
+        return up ? shapes : [{ tag: "g", attrs: { transform: `matrix(1 0 0 -1 0 ${ART_H})` }, children: shapes }];
+    };
 
     /* ---------- search ---------- */
     /** How well a row matches: 0 is best, null is no match. */
@@ -273,12 +313,43 @@
             input.focus({ preventScroll: true });
         });
 
+        const SVG = "http://www.w3.org/2000/svg";
+        const drawShapes = (parent, shapes) => shapes.forEach(({ tag, attrs, children }) => {
+            const node = document.createElementNS(SVG, tag);
+            Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+            if (children) drawShapes(node, children);
+            parent.append(node);
+        });
+        // The drawing and the strip are for the eye: the card's text says the same.
+        const artOf = preset => {
+            const svg = document.createElementNS(SVG, "svg");
+            Object.entries({ viewBox: "0 0 72 44", width: 72, height: 44, class: "preset-art", "aria-hidden": "true", focusable: "false" })
+                .forEach(([key, value]) => svg.setAttribute(key, String(value)));
+            drawShapes(svg, presetShapes(preset.picture));
+            return svg;
+        };
+        const stripNode = preset => {
+            const box = el("span", { className: "preset-strip" }, stripOf(preset.picture).map(each =>
+                el("span", { className: `tone-${each.tone}${each.fresh ? " fresh" : ""}`, textContent: each.timeframe })));
+            box.setAttribute("aria-hidden", "true");
+            return box;
+        };
         presetBox.replaceChildren(...PRESETS.map(preset => {
             const button = el("button", { type: "button", title: preset.hint }, [
-                preset.label, el("small", { textContent: preset.hint })
+                artOf(preset),
+                el("span", { className: "preset-body" }, [
+                    el("span", { className: "preset-name", textContent: preset.label }),
+                    stripNode(preset),
+                    el("small", { textContent: preset.hint })
+                ])
             ]);
             button.dataset.preset = preset.id;
-            button.addEventListener("click", () => update({ preset: state.preset === preset.id ? "" : preset.id }));
+            button.addEventListener("click", () => {
+                update({ preset: state.preset === preset.id ? "" : preset.id });
+                // Picking a card folds the cards into chips and the page gets
+                // shorter: bring the search and its results back into view.
+                if (finder.getBoundingClientRect().top < 0) finder.scrollIntoView({ block: "start" });
+            });
             return button;
         }));
         marketSelect.append(...markets.map(market => el("option", { value: market.slug, textContent: market.name })));
@@ -300,5 +371,5 @@
         render();
     };
 
-    window.Screener = Object.freeze({ PRESETS, marketsToSearch, buildRows, search, pageOf, start });
+    window.Screener = Object.freeze({ PRESETS, STRIP, stripOf, presetShapes, marketsToSearch, buildRows, search, pageOf, start });
 })();
