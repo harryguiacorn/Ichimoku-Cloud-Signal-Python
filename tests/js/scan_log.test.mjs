@@ -21,6 +21,10 @@ const commit = (sha, at, name = "github-actions[bot]") =>
 const entry = (id, started, finished, seconds) =>
     ({ id: `${id}-1`, started: `2027-01-04T${started}+00:00`, finished: `2027-01-04T${finished}+00:00`, seconds });
 
+// The FX hourly scan starts every hour; most tests are about the other scans.
+const FX = "hourly_scan_fx.yml";
+const notFx = list => list.filter(item => item.workflow !== FX);
+
 const realFetch = globalThis.fetch;
 afterEach(() => {
     globalThis.fetch = realFetch;
@@ -28,13 +32,31 @@ afterEach(() => {
 });
 
 test("the timetable lists a weekday's 23 starts, and Saturday's one", () => {
-    const day = timetable(FROM, TO);
+    const day = notFx(timetable(FROM, TO));
     assert.equal(day.length, 23);
     assert.deepEqual(day[0], { workflow: "hourly_scan_hk.yml", due: utc("2027-01-04T02:46:00") });
     assert.deepEqual(day.at(-1), { workflow: "daily_scan_us.yml", due: utc("2027-01-04T21:10:00") });
-    assert.deepEqual(timetable(utc("2027-01-02T00:00:00"), utc("2027-01-03T00:00:00")),
+    assert.deepEqual(notFx(timetable(utc("2027-01-02T00:00:00"), utc("2027-01-03T00:00:00"))),
         [{ workflow: "full_refresh.yml", due: utc("2027-01-02T05:00:00") }]);
-    assert.deepEqual(timetable(utc("2027-01-04T02:46:01"), utc("2027-01-04T03:46:00")), []);
+    assert.deepEqual(notFx(timetable(utc("2027-01-04T02:46:01"), utc("2027-01-04T03:46:00"))), []);
+});
+
+test("the FX hourly scan is in the timetable at five past every hour, every day", () => {
+    for (const day of ["2027-01-04", "2027-01-02", "2027-01-03"]) {
+        const fx = timetable(utc(`${day}T00:00:00`), utc(`${day}T00:00:00`) + 864e5).filter(slot => slot.workflow === FX);
+        assert.equal(fx.length, 24);
+        assert.equal(fx[0].due, utc(`${day}T00:05:00`));
+        assert.equal(fx.at(-1).due, utc(`${day}T23:05:00`));
+    }
+    assert.equal(startedBy(FX, "workflow_dispatch", utc("2027-01-04T09:05:10")), "Worker");
+    assert.equal(startedBy(FX, "workflow_dispatch", utc("2027-01-04T09:30:00")), "By hand");
+    const rows = buildRows({
+        from: FROM, to: TO, now: utc("2027-01-04T02:20:00"), commits: [], history: [],
+        runs: [run(1, FX, "02:05:10", "02:07:00")],
+    });
+    assert.deepEqual(rows.map(row => [row.workflow, row.by, row.state]),
+        [[FX, "Worker", "success"], [FX, "Worker", "missed"], [FX, "Worker", "missed"]]);
+    assert.equal(scanName(FX), "FX hourly");
 });
 
 test("it tells the Worker's calls from GitHub's timer and calls by hand", () => {
@@ -54,7 +76,7 @@ test("a row has the call, the run's time and the commit that published it", () =
         // Not in time order, and one of them a person's.
         commits: [commit("second", "03:48:05"), commit("mine", "02:47:50", "Someone"), commit("first", "02:48:05")],
         history: [entry(1, "02:47:00", "02:47:40", 40)],
-    });
+    }).filter(row => row.workflow !== FX);
     assert.deepEqual(rows.map(row => row.called), [utc("2027-01-04T03:46:15"), utc("2027-01-04T02:46:15")]);
     const [quiet, first] = rows;
     assert.equal(first.sha, "first");
@@ -78,7 +100,7 @@ test("a run that waited for another gets its own commit, not the earlier one", (
 });
 
 test("a start without a run is shown as not started, once it is 10 minutes late", () => {
-    const rows = now => buildRows({ from: FROM, to: TO, now: utc(now), runs: [], commits: [], history: [] });
+    const rows = now => notFx(buildRows({ from: FROM, to: TO, now: utc(now), runs: [], commits: [], history: [] }));
     assert.equal(rows("2027-01-04T02:55:00").length, 0);
     assert.deepEqual(rows("2027-01-04T02:57:00").map(row => [row.workflow, row.state]), [["hourly_scan_hk.yml", "missed"]]);
     // Before the current timetable nothing is known to be missing.
@@ -87,10 +109,10 @@ test("a start without a run is shown as not started, once it is 10 minutes late"
 });
 
 test("a run by hand does not hide a start that the Worker missed", () => {
-    const rows = buildRows({
+    const rows = notFx(buildRows({
         from: FROM, to: TO, now: utc("2027-01-04T03:10:00"), commits: [], history: [],
         runs: [run(1, "hourly_scan_hk.yml", "02:52:00", "02:54:00")],
-    });
+    }));
     assert.deepEqual(rows.map(row => [row.by, row.state]), [["By hand", "success"], ["Worker", "missed"]]);
 });
 
@@ -121,7 +143,7 @@ test("a day is read with four requests, without a token, and other workflows are
         return reply(url.includes("/commits?") ? [] : { runs: [] });
     };
     const rows = await loadRows(FROM, TO, utc("2027-01-04T02:50:00"));
-    assert.deepEqual(rows.map(row => row.workflow), ["hourly_scan_hk.yml"]);
+    assert.deepEqual(notFx(rows).map(row => row.workflow), ["hourly_scan_hk.yml"]);
     assert.equal(calls.length, 4);
     assert.ok(calls[0].includes("created=2027-01-04T00:00:00Z..2027-01-04T23:59:59Z"));
 });
