@@ -221,6 +221,15 @@ jobs:
           done
           exit 1
 
+      # A workflow of its own, so slow or failed feeds never touch the scan's
+      # result. Without the FEEDS_R2 settings it does nothing.
+      - name: Start the feeds
+        if: ${{ !cancelled() && (steps.publish.outputs.pushed == 'true' || steps.shared.outputs.uploaded == 'true') }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run feeds.yml --repo "$GITHUB_REPOSITORY" --ref master
+
       # Optional: tell the downstream repositories that new scan output is on
       # master or new bars are in R2, so they can read them right away.
       # DOWNSTREAM_REPO holds one or more owner/name separated by spaces, and

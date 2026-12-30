@@ -36,6 +36,9 @@ concurrency:
 
 jobs:
   checks:
+    # A private copy pays for its minutes and gets this code already checked
+    # here: there, only pull requests and manual runs are checked.
+    if: github.event_name != 'push' || !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 15
 

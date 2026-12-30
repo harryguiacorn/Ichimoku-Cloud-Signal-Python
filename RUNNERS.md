@@ -187,6 +187,31 @@ hourly runs refresh `1h/`, the daily runs every folder:
   `R2_SECRET_ACCESS_KEY`, from a token with Object Read & Write on that bucket
   only. Without them nothing is uploaded.
 
+## Feeds
+
+`feeds.yml` runs after each scan (`scan.yml` starts it), and every 2 hours in
+case a start was missed. It builds JSON files from the published tables and the
+shared bars with `cloud_signal/feeds/` and uploads them to a private R2 bucket:
+
+| Object | Module | Holds |
+| --- | --- | --- |
+| `alerts/events.json` | `detect_alerts` | 30 days of new Cloud, TK Cross and Chikou states. The only copy: each run downloads it, adds to it and uploads it |
+| `alerts/index.json`, `alerts/days/` | `alert_pages` | The same events, one file per day |
+| `dashboard/symbols.json` | `dashboard` | Every symbol's scores and last alert |
+| `symbols/` | `symbol_pages` | Each symbol's recent bars and alerts |
+| `charts/` | `chart_pages` | Price charts and track records |
+
+- **Setup:** an environment named `feeds`, limited to the `master` branch, with
+  the secrets `FEEDS_R2_ACCESS_KEY_ID` and `FEEDS_R2_SECRET_ACCESS_KEY` (a token
+  with Object Read & Write on that bucket only) and the variable
+  `FEEDS_R2_BUCKET`. It also uses the shared bars' R2 secrets. Without them
+  the workflow does nothing.
+- **First run:** upload an empty list, `{"version": 1, "events": []}`, as
+  `alerts/events.json`. A run without a readable list fails instead of
+  starting a new one, so a failed download never erases the history.
+- **The files are not public.** Never commit them, attach them to a run or
+  print them: this repository's logs, artifacts and summaries are public.
+
 ## Adding a market
 
 Add a `[[market]]` entry to `config/markets.toml` (the fields are described at
