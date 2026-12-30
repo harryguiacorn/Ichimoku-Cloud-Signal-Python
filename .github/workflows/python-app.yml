@@ -36,11 +36,21 @@ concurrency:
 
 jobs:
   checks:
+    # A private copy pays for its minutes and gets this code already checked
+    # here: there, only pull requests and manual runs are checked.
+    if: github.event_name != 'push' || !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
     - uses: actions/checkout@v7
+
+    # Some tests check the published files, which are on the site branch.
+    - name: Get the scans' latest files
+      run: |
+        if git ls-remote --exit-code origin refs/heads/site > /dev/null; then
+          bash .github/scripts/site_branch.sh restore
+        fi
 
     - name: Install Poetry
       run: pipx install "poetry==2.5.1"

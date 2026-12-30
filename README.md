@@ -196,7 +196,7 @@ share symbols reuse each other's downloads. Each region restores and saves its
 own cache (falling back to the most recent cache of any region), and installs
 the exact dependency versions from `poetry.lock`. Scans queue behind each other
 instead of racing to push. If a market processes too few symbols, the job
-still caches and commits what completed, then fails so the problem is visible.
+still caches and publishes what completed, then fails so the problem is visible.
 Run `scan.yml` by hand to scan a single market.
 
 `hourly_scan_us.yml`, `hourly_scan_uk.yml` and `hourly_scan_hk.yml` run after

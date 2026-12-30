@@ -21,7 +21,13 @@ daily bars (the hourly scans) add the session's close to the stored window.
 
 The scan pipeline calls update_market() each time it writes a market's scan
 page (see site_pages.record_page_update), so the files refresh with the daily
-scans. `python -m cloud_signal.lab backfill` rebuilds them from git history.
+scans.
+
+The site branch keeps only its latest commit, so the earlier versions of these
+files are not in git. Two things protect them (RUNNERS.md, "The Lab's data"):
+`python -m cloud_signal.lab check` puts a market's files back when a run lost
+sessions, and archive_session() keeps each session's tables, from which
+`python -m cloud_signal.lab backfill` can fill gaps in the history.
 
 Each market's history and price files are its own, so scans of different
 markets running in parallel never edit the same file.
@@ -29,10 +35,13 @@ markets running in parallel never edit the same file.
 
 from __future__ import annotations
 
+import gzip
 import io
 import json
 import logging
 import math
+import os
+import shutil
 import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
@@ -555,12 +564,73 @@ def update_market(slug: str, root: Path = REPO_ROOT, when: datetime | None = Non
         rebuilt = rebuild_from_prices(history, prices)
         logger.info("Lab %s: rebuilt %d sessions from adjusted closes", slug, rebuilt)
     prices = add_session(history, prices, date, cloud, chikou, tracked)
+    archive_session(slug, date, paths)
     history["updated"] = (when or datetime.now(UTC)).astimezone(UTC).isoformat(timespec="seconds")
     write_prices(slug, prices, root)
     return write_history(history, root)
 
 
-# ---------------------------------------------------------------- backfill from git
+# ---------------------------------------------------------------- keeping the data safe
+
+ARCHIVE_DIR_VARIABLE = "CLOUD_SIGNAL_LAB_ARCHIVE_DIR"
+# A run may drop a few sessions: holidays recorded before the prices showed
+# that nothing traded (drop_closed_days). More than this is a fault.
+MAX_DROPPED_SESSIONS = 3
+
+
+def _archive_file(root: Path, slug: str, date: str, kind: str) -> Path:
+    return root / "sessions" / slug / f"{date}-{kind}.csv.gz"
+
+
+def archive_session(slug: str, date: str, paths: dict) -> None:
+    """Copy the session's CSVs to the archive folder, when one is set.
+
+    scan.yml uploads the folder to R2. A later run of the same session replaces
+    the files, so the archive ends up with each session's last tables.
+    """
+    folder = os.environ.get(ARCHIVE_DIR_VARIABLE)
+    if not folder:
+        return
+    for kind, path in paths.items():
+        if path.is_file():
+            target = _archive_file(Path(folder), slug, date, kind)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(gzip.compress(path.read_bytes(), mtime=0))
+
+
+def history_problem(before: dict, after: dict) -> str | None:
+    """What `after` lost of the sessions and measures in `before`, if anything."""
+    lost = sorted(set(before["dates"]) - set(after["dates"]))
+    if len(lost) > MAX_DROPPED_SESSIONS:
+        return f"{len(lost)} of {len(before['dates'])} sessions are gone ({lost[0]} to {lost[-1]})"
+    keys = sorted(set(before["series"]) - set(after["series"]))
+    if keys:
+        return f"measures are gone: {', '.join(keys[:5])}"
+    return None
+
+
+def protect_history(before: Path, root: Path = REPO_ROOT) -> dict[str, str]:
+    """Put back the files of each market whose history lost data; {slug: problem}.
+
+    `before` holds a copy of lab/data from before the run.
+    """
+    problems = {}
+    for path in sorted((before / HISTORY_DIR).glob("*.json")):
+        slug = path.stem
+        problem = history_problem(read_history(slug, before), read_history(slug, root))
+        if problem is None:
+            continue
+        problems[slug] = problem
+        for relative in (HISTORY_DIR / f"{slug}.json", PRICES_DIR / f"{slug}.csv"):
+            if (before / relative).is_file():
+                (root / relative).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(before / relative, root / relative)
+    return problems
+
+
+# ---------------------------------------------------------------- backfill
+# Sessions up to the move to the site branch come from master's git history,
+# later ones from the archive (a local copy of lab-archive/ in R2).
 
 def _git(root: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True).stdout
@@ -604,21 +674,61 @@ class _Blobs:
         self.proc.wait()
 
 
-def backfill_market(market: dict, root: Path = REPO_ROOT, config: dict | None = None) -> Path | None:
+def _archived_sessions(archive: Path | None, slug: str, kind: str) -> dict[str, Path]:
+    if archive is None:
+        return {}
+    end = f"-{kind}.csv.gz"
+    return {path.name.removesuffix(end): path for path in (archive / "sessions" / slug).glob(f"*{end}")}
+
+
+def _match_index(history: dict, stored: dict) -> None:
+    """Put `history`'s index, which starts at 100 again, on the stored one's level."""
+    index = history["series"].get("index")
+    levels = {d: v for d, v in zip(stored["dates"], stored["series"].get("index", []), strict=False) if v}
+    common = [i for i, d in enumerate(history["dates"]) if index and index[i] and d in levels]
+    if not index or not common:
+        return
+    factors = {i: levels[history["dates"][i]] / index[i] for i in common}
+    history["series"]["index"] = [
+        None if value is None else _round(value * factors[min(common, key=lambda c: abs(c - i))], 3)
+        for i, value in enumerate(index)
+    ]
+
+
+def backfill_market(market: dict, root: Path = REPO_ROOT, config: dict | None = None,
+                    archive: Path | None = None, replace: bool = False) -> Path | None:
+    """Fill the gaps in one market's history from the sessions' tables.
+
+    Stored values stay: some sessions cannot be rebuilt exactly, or at all, as
+    their tables were saved under earlier rules. `replace` rebuilds every
+    session that has tables, and keeps only the others.
+    """
+    slug = market["slug"]
     paths = csv_paths(market, root)
     timezone, weekends = market_timezone(market), trades_weekends(market)
-    cloud_sessions = _last_commit_per_session(root, paths["cloud"], timezone, weekends)
+    cloud_sessions: dict[str, str | Path] = {
+        **_last_commit_per_session(root, paths["cloud"], timezone, weekends),
+        **_archived_sessions(archive, slug, "cloud"),
+    }
     if not cloud_sessions:
         return None
-    chikou_sessions = _last_commit_per_session(root, paths["chikou"], timezone, weekends)
-    tracked = tracked_symbols(market["slug"], config or load_config(root))
+    chikou_sessions: dict[str, str | Path] = {
+        **_last_commit_per_session(root, paths["chikou"], timezone, weekends),
+        **_archived_sessions(archive, slug, "chikou"),
+    }
+    tracked = tracked_symbols(slug, config or load_config(root))
     blobs = _Blobs(root)
-    history, prices = empty_history(market["slug"]), pd.DataFrame()
+    stored = read_history(slug, root)
+    history, prices = empty_history(slug), pd.DataFrame()
 
-    def frame(commit: str | None, path: Path) -> pd.DataFrame | None:
-        if commit is None:
+    def frame(source: str | Path | None, path: Path) -> pd.DataFrame | None:
+        """The CSV in an archived file, or in a commit."""
+        if source is None:
             return None
-        data = blobs.read(commit, path.relative_to(root).as_posix())
+        if isinstance(source, Path):
+            data = gzip.decompress(source.read_bytes())
+        else:
+            data = blobs.read(source, path.relative_to(root).as_posix())
         if not data:
             return None
         try:
@@ -629,33 +739,61 @@ def backfill_market(market: dict, root: Path = REPO_ROOT, config: dict | None = 
     chikou_dates = sorted(chikou_sessions)
     try:
         for date in sorted(cloud_sessions):
+            cloud = frame(cloud_sessions[date], paths["cloud"])
+            if cloud is None:  # e.g. the commit that removed the file from master
+                continue
             # Use the latest Chikou file from this session or up to 3 days before.
             earlier = [d for d in chikou_dates if d <= date]
             chikou_commit = None
             if earlier and (datetime.fromisoformat(date) - datetime.fromisoformat(earlier[-1])).days <= 3:
                 chikou_commit = chikou_sessions[earlier[-1]]
             prices = add_session(history, prices, date,
-                                 frame(cloud_sessions[date], paths["cloud"]),
+                                 cloud,
                                  frame(chikou_commit, paths["chikou"]), tracked)
     finally:
         blobs.close()
+    if not history["dates"]:
+        return None
+    if not replace:
+        _match_index(history, stored)
+    rebuilt = set(history["dates"])
+    for i, date in enumerate(stored["dates"]):
+        if not replace or date not in rebuilt:
+            put_entry(history, date, {key: column[i] for key, column in stored["series"].items()
+                                      if column[i] is not None})
     history["updated"] = datetime.now(UTC).isoformat(timespec="seconds")
-    write_prices(market["slug"], prices, root)
+    write_prices(slug, prices, root)
     return write_history(history, root)
 
 
-def backfill(root: Path = REPO_ROOT, slugs: list[str] | None = None) -> None:
+def backfill(root: Path = REPO_ROOT, slugs: list[str] | None = None, archive: Path | None = None,
+             replace: bool = False) -> None:
     config = load_config(root)
     for market in markets():
         if slugs and market["slug"] not in slugs:
             continue
-        path = backfill_market(market, root, config)
+        path = backfill_market(market, root, config, archive, replace)
         print(f"{market['slug']}: {path}")
 
 
 if __name__ == "__main__":
     if len(sys.argv) >= 2 and sys.argv[1] == "backfill":
-        backfill(slugs=sys.argv[2:] or None)
+        rest = sys.argv[2:]
+        folder, replace = None, "--replace" in rest
+        rest = [argument for argument in rest if argument != "--replace"]
+        if rest[:1] == ["--archive"]:
+            folder, rest = Path(rest[1]), rest[2:]
+            if not (folder / "sessions").is_dir():
+                sys.exit(f"No sessions folder in {folder}")
+        backfill(slugs=rest or None, archive=folder, replace=replace)
+    elif len(sys.argv) == 3 and sys.argv[1] == "check":
+        # The folder must hold a copy: checking against nothing protects nothing.
+        if not any((Path(sys.argv[2]) / HISTORY_DIR).glob("*.json")):
+            sys.exit(f"No Lab history in {sys.argv[2]}")
+        found = protect_history(Path(sys.argv[2]))
+        for slug, problem in found.items():
+            print(f"::error::Lab history of {slug} put back: {problem}")
+        sys.exit(1 if found else 0)
     elif len(sys.argv) >= 3 and sys.argv[1] == "update":
         for slug in sys.argv[2:]:
             print(update_market(slug))
@@ -671,4 +809,4 @@ if __name__ == "__main__":
                 write_prices(market["slug"], fold_weekend_prices(prices, weekends))
             print(f"{market['slug']}: folded {folded} weekend sessions")
     else:
-        print("usage: python -m cloud_signal.lab backfill [slug ...] | update <slug> ... | fold-weekends")
+        print("usage: python -m cloud_signal.lab backfill [--archive DIR] [--replace] [slug ...] | check DIR | update <slug> ... | fold-weekends")

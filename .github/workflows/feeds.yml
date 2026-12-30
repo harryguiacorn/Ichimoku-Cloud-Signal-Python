@@ -1,0 +1,202 @@
+name: Feeds
+
+# Builds the alert events, watchlist scores, symbol pages and price charts from
+# the published tables and the shared bars, and uploads them to a private R2
+# bucket (RUNNERS.md, "Feeds"). scan.yml starts it after each scan; the
+# schedule is a fallback: 1H and 4H bars are announced up to 3 hours after they
+# close, so a run every 2 hours still catches them.
+#
+# The files are not public: never commit them, attach them to a run or print
+# them. Logs and summaries here are public, so they give counts only.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '50 */2 * * *'
+
+permissions:
+  contents: read
+
+# One run at a time, so two runs never overwrite each other's events. A newer
+# waiting run replaces an older one: it reads the latest tables anyway.
+concurrency:
+  group: feeds
+  cancel-in-progress: false
+
+env:
+  AWS_DEFAULT_REGION: auto
+  # R2 does not need the newer default request checksums.
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+
+jobs:
+  alerts:
+    if: github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: feeds
+    env:
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: ${{ vars.FEEDS_R2_BUCKET }}
+
+    steps:
+      # The event list lives only in the bucket. If it cannot be read the run
+      # stops here, rather than replace 30 days of events with a new list.
+      - name: Download the events
+        id: events
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.FEEDS_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.FEEDS_R2_SECRET_ACCESS_KEY }}
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$BUCKET" ]; then
+            echo "::notice::FEEDS_R2 settings not set; no feeds built"
+            exit 0
+          fi
+          aws s3 cp "s3://$BUCKET/alerts/events.json" "$RUNNER_TEMP/events.json" \
+            --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout code
+        if: steps.events.outputs.ready == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ vars.SITE_BRANCH || 'master' }}  # the published tables
+          persist-credentials: false
+
+      - name: Install Poetry
+        if: steps.events.outputs.ready == 'true'
+        run: pipx install "poetry==2.5.1"
+
+      - name: Set up Python 3.14.8
+        if: steps.events.outputs.ready == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14.8"
+          cache: poetry
+
+      - name: Install locked dependencies
+        if: steps.events.outputs.ready == 'true'
+        run: poetry install --only main --no-interaction
+
+      - name: Build the feeds
+        if: steps.events.outputs.ready == 'true'
+        run: |
+          events="$RUNNER_TEMP/events.json"
+          poetry run python -m cloud_signal.feeds.detect_alerts --tables . --events "$events" --require-events
+          poetry run python -m cloud_signal.feeds.dashboard --tables . --events "$events" --out build/dashboard/symbols.json
+          poetry run python -m cloud_signal.feeds.alert_pages --events "$events" --out build/alerts
+          poetry run python -m cloud_signal.feeds.symbol_pages --tables . --events "$events" --out build/symbols
+
+      # The events first: they are the only copy. Then the days before the
+      # index, so the index never lists a missing day.
+      - name: Upload the feeds
+        if: steps.events.outputs.ready == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.FEEDS_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.FEEDS_R2_SECRET_ACCESS_KEY }}
+        run: |
+          options=(--endpoint-url "$R2_ENDPOINT" --content-type "application/json; charset=utf-8"
+                   --cache-control "no-store" --only-show-errors)
+          aws s3 cp "$RUNNER_TEMP/events.json" "s3://$BUCKET/alerts/events.json" "${options[@]}"
+          aws s3 sync build/alerts/days "s3://$BUCKET/alerts/days" --delete "${options[@]}"
+          aws s3 cp build/alerts/index.json "s3://$BUCKET/alerts/index.json" "${options[@]}"
+          aws s3 sync build/symbols "s3://$BUCKET/symbols" --delete "${options[@]}"
+          aws s3 cp build/dashboard/symbols.json "s3://$BUCKET/dashboard/symbols.json" "${options[@]}"
+
+  # A job of its own, so the slow chart build never holds up the alerts.
+  charts:
+    if: github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: feeds
+    env:
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: ${{ vars.FEEDS_R2_BUCKET }}
+
+    steps:
+      - name: Check the settings
+        id: settings
+        env:
+          FEEDS_KEY: ${{ secrets.FEEDS_R2_ACCESS_KEY_ID }}
+          BARS_KEY: ${{ secrets.R2_ACCESS_KEY_ID }}
+        run: |
+          if [ -z "$FEEDS_KEY" ] || [ -z "$BARS_KEY" ] || [ -z "$BUCKET" ]; then
+            echo "::notice::R2 settings not set; no charts built"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Every market's bars on every timeframe, not the longer history/ folder.
+      - name: Download the shared bars
+        if: steps.settings.outputs.ready == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          aws s3 sync "s3://market-data/" "$RUNNER_TEMP/bars" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --exclude "*" \
+            --include "1h/*.parquet" --include "4h/*.parquet" --include "1d/*.parquet" \
+            --include "1wk/*.parquet" --include "1mo/*.parquet" \
+            --only-show-errors
+          echo "Downloaded $(find "$RUNNER_TEMP/bars" -name '*.parquet' | wc -l) files"
+
+      - name: Checkout code
+        if: steps.settings.outputs.ready == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ vars.SITE_BRANCH || 'master' }}  # the published tables
+          persist-credentials: false
+
+      - name: Install Poetry
+        if: steps.settings.outputs.ready == 'true'
+        run: pipx install "poetry==2.5.1"
+
+      - name: Set up Python 3.14.8
+        if: steps.settings.outputs.ready == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14.8"
+          cache: poetry
+
+      - name: Install locked dependencies
+        if: steps.settings.outputs.ready == 'true'
+        run: poetry install --only main --no-interaction
+
+      # With the last run's hashes only the changed files go up; without them
+      # (the first run, or deleted to force it) every file does. The last
+      # published dashboard gives each symbol's markets for the track records.
+      - name: Build the chart files
+        if: steps.settings.outputs.ready == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.FEEDS_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.FEEDS_R2_SECRET_ACCESS_KEY }}
+        run: |
+          fetch() {
+            aws s3 cp "s3://$BUCKET/$1" "$2" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          }
+          fetch charts/hashes.json "$RUNNER_TEMP/hashes.json" \
+            || echo "No earlier chart hashes: writing every file"
+          fetch dashboard/symbols.json "$RUNNER_TEMP/dashboard.json" \
+            || echo "::warning::No dashboard: the last market track records stay"
+          poetry run python -m cloud_signal.feeds.chart_pages --bars "$RUNNER_TEMP/bars" \
+            --out build/charts --previous "$RUNNER_TEMP/hashes.json" \
+            --dashboard "$RUNNER_TEMP/dashboard.json"
+
+      # Changed files first, then the deletions, then the hashes, so a failed
+      # upload is retried in full by the next run.
+      - name: Upload the charts
+        if: steps.settings.outputs.ready == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.FEEDS_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.FEEDS_R2_SECRET_ACCESS_KEY }}
+        run: |
+          options=(--endpoint-url "$R2_ENDPOINT" --content-type "application/json; charset=utf-8"
+                   --cache-control "no-store" --only-show-errors)
+          aws s3 sync build/charts "s3://$BUCKET/charts" \
+            --exclude "hashes.json" --exclude "removed.txt" "${options[@]}"
+          while read -r name; do
+            [ -z "$name" ] || aws s3 rm "s3://$BUCKET/charts/$name.json" \
+              --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          done < build/charts/removed.txt
+          aws s3 cp build/charts/hashes.json "s3://$BUCKET/charts/hashes.json" "${options[@]}"

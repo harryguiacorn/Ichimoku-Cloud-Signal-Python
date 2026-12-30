@@ -99,6 +99,35 @@ test("a run that waited for another gets its own commit, not the earlier one", (
     assert.equal(waited.sha, "own");
 });
 
+test("a scan published to the site branch has its push there, not a commit on master", () => {
+    const push = (after, at, login = "github-actions[bot]") => ({ after, timestamp: `2027-01-04T${at}Z`, actor: { login } });
+    const shas = pushes => notFx(buildRows({
+        from: FROM, to: TO, now: utc("2027-01-04T02:55:00"),
+        runs: [run(1, "hourly_scan_hk.yml", "02:46:15", "02:48:15")],
+        commits: [commit("assets", "02:47:45")],
+        pushes,
+        history: [entry(1, "02:47:00", "02:47:40", 40)],
+    })).map(row => row.sha);
+    assert.deepEqual(shas([push("later", "02:50:00"), push("own", "02:47:50"), push("mine", "02:47:42", "Someone"), push("before", "02:40:00")]), ["own"]);
+    // From before the site branch: only later pushes there.
+    assert.deepEqual(shas([push("much later", "09:00:00")]), ["assets"]);
+});
+
+test("the site branch's pushes are read page by page, back to the day shown", async () => {
+    const pages = [];
+    globalThis.fetch = async url => {
+        if (!url.includes("/activity?")) return reply(url.includes("/commits?") ? [] : { workflow_runs: [], runs: [] });
+        pages.push(url);
+        const timestamp = pages.length === 1 ? "2027-01-05T10:00:00Z" : "2027-01-03T10:00:00Z";
+        return reply([{ after: "x", timestamp, actor: { login: "github-actions[bot]" } }], 200,
+            { link: `<https://api.github.com/x/activity?page=${pages.length + 1}>; rel="next"` });
+    };
+    await loadRows(FROM, TO, utc("2027-01-05T11:00:00"));
+    assert.equal(pages.length, 2);
+    assert.match(pages[0], /ref=refs%2Fheads%2Fsite&/);
+    assert.match(pages[1], /page=2$/);
+});
+
 test("a start without a run is shown as not started, once it is 10 minutes late", () => {
     const rows = now => notFx(buildRows({ from: FROM, to: TO, now: utc(now), runs: [], commits: [], history: [] }));
     assert.equal(rows("2027-01-04T02:55:00").length, 0);
@@ -133,18 +162,18 @@ test("scans have short names", () => {
 const reply = (body, status = 200, headers = {}) =>
     ({ ok: status < 400, status, headers: new Map(Object.entries(headers)), json: async () => body });
 
-test("a day is read with four requests, without a token, and other workflows are left out", async () => {
+test("a day is read with five requests, without a token, and other workflows are left out", async () => {
     const calls = [];
     globalThis.fetch = async (url, options = {}) => {
         calls.push(url);
         assert.equal(options.headers, undefined);
         if (url.includes("event=workflow_dispatch")) return reply({ workflow_runs: [run(1, "hourly_scan_hk.yml", "02:46:15", "02:48:15")] });
         if (url.includes("event=schedule")) return reply({ workflow_runs: [run(2, "codeql.yml", "02:46:15", "02:48:15")] });
-        return reply(url.includes("/commits?") ? [] : { runs: [] });
+        return reply(url.includes("/commits?") || url.includes("/activity?") ? [] : { runs: [] });
     };
     const rows = await loadRows(FROM, TO, utc("2027-01-04T02:50:00"));
     assert.deepEqual(notFx(rows).map(row => row.workflow), ["hourly_scan_hk.yml"]);
-    assert.equal(calls.length, 4);
+    assert.equal(calls.length, 5);
     assert.ok(calls[0].includes("created=2027-01-04T00:00:00Z..2027-01-04T23:59:59Z"));
 });
 

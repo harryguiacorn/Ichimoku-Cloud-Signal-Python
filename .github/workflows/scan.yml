@@ -82,12 +82,26 @@ jobs:
       MARKETS: ${{ inputs.markets || inputs.market }}
       CACHE_SCOPE: ${{ inputs.cache_scope || inputs.market }}
       COMMIT_MESSAGE: ${{ inputs.commit_message || format('Daily updates Github Action - {0}', inputs.market) }}
+      # Where the generated files are published (RUNNERS.md, "The site
+      # branch"). Empty: they are committed to master.
+      SITE_BRANCH: ${{ vars.SITE_BRANCH }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           ref: master
+
+      # The scan adds to the last run's files. If they cannot be read the run
+      # stops here and publishes nothing.
+      - name: Restore the generated files
+        if: env.SITE_BRANCH != ''
+        run: bash .github/scripts/site_branch.sh restore
+
+      - name: Keep a copy of the Lab data
+        run: |
+          mkdir -p "$RUNNER_TEMP/lab-before/lab"
+          cp -r lab/data "$RUNNER_TEMP/lab-before/lab/data"
 
       - name: Install Poetry
         run: pipx install "poetry==2.5.1"
@@ -131,6 +145,7 @@ jobs:
           CLOUD_SIGNAL_PATCH_DIR: ${{ runner.temp }}/patches
           CLOUD_SIGNAL_FULL_REFRESH: ${{ inputs.full_refresh && '1' || '' }}
           CLOUD_SIGNAL_SHARED_BARS_DIR: ${{ runner.temp }}/shared-bars
+          CLOUD_SIGNAL_LAB_ARCHIVE_DIR: ${{ runner.temp }}/lab-archive
         run: |
           if [ -n "$TIMEFRAMES" ]; then
             poetry run python -m cloud_signal.runners.main \
@@ -191,15 +206,44 @@ jobs:
           poetry run python -m cloud_signal.shared_bars manifest --scope "$CACHE_SCOPE"
           bash .github/scripts/upload_shared_bars.sh
 
+      # A market whose Lab history lost sessions gets its earlier files back,
+      # and the run fails so that it shows (RUNNERS.md, "The Lab's data").
+      - name: Check the Lab history
+        if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
+        run: poetry run python -m cloud_signal.lab check "$RUNNER_TEMP/lab-before"
+
+      - name: Archive the Lab's sessions to R2
+        if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
+        env:
+          CLOUD_SIGNAL_LAB_ARCHIVE_DIR: ${{ runner.temp }}/lab-archive
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: market-data
+        run: |
+          if [ -z "$R2_ACCOUNT_ID" ] || [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_SECRET_ACCESS_KEY" ]; then
+            echo "::warning::No R2 secrets set: the Lab's sessions are not archived"
+            exit 0
+          fi
+          bash .github/scripts/upload_lab_archive.sh
+
       # status/runs.json (the site status page) changes on every run. A run
       # that changed nothing else is committed only when it failed, so quiet
       # hourly runs still add no commits but a failure always shows.
       - name: Commit and push scan outputs
         id: publish
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
         env:
           SCAN_OUTCOME: ${{ steps.scan.outcome }}
         run: |
+          if [ -n "$SITE_BRANCH" ]; then
+            # The asset lists are the scans' input and stay on master.
+            assets=ok
+            bash .github/scripts/site_branch.sh commit-assets || assets=failed
+            bash .github/scripts/site_branch.sh publish-scan
+            [ "$assets" = ok ]
+            exit
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add --all
@@ -213,6 +257,7 @@ jobs:
           for attempt in 1 2 3; do
             if git push origin HEAD:master; then
               echo "pushed=true" >> "$GITHUB_OUTPUT"
+              echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             echo "Push failed (attempt $attempt); rebasing on master"
@@ -221,8 +266,17 @@ jobs:
           done
           exit 1
 
-      # Optional: tell the downstream repositories that new scan output is on
-      # master or new bars are in R2, so they can read them right away.
+      # A workflow of its own, so slow or failed feeds never touch the scan's
+      # result. Without the FEEDS_R2 settings it does nothing.
+      - name: Start the feeds
+        if: ${{ !cancelled() && (steps.publish.outputs.pushed == 'true' || steps.shared.outputs.uploaded == 'true') }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run feeds.yml --repo "$GITHUB_REPOSITORY" --ref master
+
+      # Optional: tell the downstream repositories that new scan output is
+      # published or new bars are in R2, so they can read them right away.
       # DOWNSTREAM_REPO holds one or more owner/name separated by spaces, and
       # the token needs access to each. Without both the step does nothing.
       - name: Notify downstream
@@ -230,6 +284,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.DOWNSTREAM_DISPATCH_TOKEN }}
           DOWNSTREAM_REPO: ${{ secrets.DOWNSTREAM_REPO }}
+          SHA: ${{ steps.publish.outputs.sha }}
           SHARED_BARS: ${{ steps.shared.outputs.uploaded == 'true' }}
           TIMEFRAMES: ${{ inputs.timeframes || 'all' }}
         run: |
@@ -239,7 +294,7 @@ jobs:
           fi
           for repo in $DOWNSTREAM_REPO; do
             gh api "repos/$repo/dispatches" -f event_type=scan-published \
-              -f "client_payload[markets]=$MARKETS" -f "client_payload[sha]=$(git rev-parse HEAD)" \
+              -f "client_payload[markets]=$MARKETS" -f "client_payload[sha]=${SHA:-$(git rev-parse HEAD)}" \
               -f "client_payload[scope]=$CACHE_SCOPE" -f "client_payload[shared_bars]=$SHARED_BARS" \
               -f "client_payload[timeframes]=$TIMEFRAMES" \
               || echo "::warning::Could not notify a downstream repository"
