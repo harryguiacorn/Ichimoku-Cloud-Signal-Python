@@ -1,4 +1,6 @@
 import json
+import os
+import subprocess
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -239,3 +241,91 @@ def test_kraken_history_moves_from_1m_to_15d(tmp_path):
 
     assert set(lab.read_history("kraken", tmp_path)["series"]) == {"cloud.15D.bull", "cloud.1D.bull"}
     assert set(lab.read_history("oanda", tmp_path)["series"]) == {"cloud.1M.bull", "cloud.1D.bull"}
+
+
+# ---------------------------------------------------------------- keeping the data safe
+
+DAYS = [f"2026-12-{day:02d}" for day in range(1, 11)]
+
+
+def _stored(root, dates, keys=("n", "index")):
+    history = lab.empty_history("sp500")
+    for i, date in enumerate(dates):
+        lab.put_entry(history, date, dict.fromkeys(keys, i))
+    lab.write_history(history, root)
+    lab.write_prices("sp500", pd.DataFrame({"A": range(1, len(dates) + 1)}, index=dates), root)
+
+
+def test_a_history_that_lost_sessions_or_measures_is_put_back(tmp_path):
+    before, now = tmp_path / "before", tmp_path / "now"
+    _stored(before, DAYS)
+
+    _stored(now, [*DAYS[1:], "2026-12-11"])  # one holiday dropped, one day added
+    assert lab.protect_history(before, now) == {}
+    assert lab.read_history("sp500", now)["dates"][-1] == "2026-12-11"
+
+    _stored(now, ["2026-12-11"])  # what a run writes when it cannot read the file
+    assert "10 of 10 sessions are gone" in lab.protect_history(before, now)["sp500"]
+    assert lab.read_history("sp500", now)["dates"] == DAYS
+    assert list(lab.read_prices("sp500", now).index) == DAYS
+
+    _stored(now, DAYS, keys=("n",))
+    assert "measures are gone: index" in lab.protect_history(before, now)["sp500"]
+    (now / lab.HISTORY_DIR / "sp500.json").write_text("{broken")
+    assert "sp500" in lab.protect_history(before, now)
+    assert lab.read_history("sp500", now)["dates"] == DAYS
+
+
+def _commit(root, when):
+    env = {**os.environ, "GIT_AUTHOR_DATE": when, "GIT_COMMITTER_DATE": when}
+    for args in (["add", "-A"], ["-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-q", "-m", "x"]):
+        subprocess.run(["git", *args], cwd=root, check=True, env=env)
+
+
+def test_backfill_joins_git_history_the_archive_and_stored_sessions(tmp_path, monkeypatch):
+    root, archive = tmp_path / "repo", tmp_path / "archive"
+    root.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    market = next(m for m in markets() if m["slug"] == "hang-seng")
+    config = {"gauge": {"components": []}}
+    # Two sessions on master, then the files move to the site branch.
+    write_market_csvs(root, [10, 20, 40], [3, -2, 1])
+    _commit(root, "2026-12-16T08:30:00+00:00")
+    write_market_csvs(root, [11, 22, 44], [3, 2, 1])
+    _commit(root, "2026-12-17T08:30:00+00:00")
+    for path in lab.csv_paths(market, root).values():
+        path.unlink()
+    _commit(root, "2026-12-18T01:00:00+00:00")
+    # One session that only the stored history has, two scanned with the archive on.
+    history = lab.empty_history("hang-seng")
+    lab.put_entry(history, "2026-12-15", {"n": 7, "index": 90.0})
+    lab.write_history(history, root)
+    monkeypatch.setenv(lab.ARCHIVE_DIR_VARIABLE, str(archive))
+    for day, close in ((18, 12), (21, 13)):
+        write_market_csvs(root, [close, 2 * close, 4 * close], [-3, -2, 1])
+        lab.update_market("hang-seng", root, datetime(2026, 12, day, 2, 37, tzinfo=UTC))
+        lab.update_market("hang-seng", root, datetime(2026, 12, day, 8, 30, tzinfo=UTC))
+    monkeypatch.delenv(lab.ARCHIVE_DIR_VARIABLE)
+    scanned = lab.read_history("hang-seng", root)
+
+    # A stored value the tables would not give: kept, unless told to replace it.
+    changed = lab.read_history("hang-seng", root)
+    changed["series"]["cloud.1D.bull"][1] = 12.3
+    lab.write_history(changed, root)
+
+    lab.backfill_market(market, root, config, archive)
+
+    rebuilt = lab.read_history("hang-seng", root)
+    assert rebuilt["dates"] == ["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21"]
+    assert rebuilt["series"]["n"] == [7, 3, 3, 3, 3]
+    assert rebuilt["series"]["cloud.1D.bull"][1:3] == [66.7, 100.0]
+    assert rebuilt["series"]["cloud.1D.bull"][-2] == 12.3
+    # The filled sessions continue the stored index: +10% and 12/11 as traded.
+    index = rebuilt["series"]["index"]
+    assert index[0] == 90.0 and index[-2:] == scanned["series"]["index"][-2:]
+    assert np.allclose([index[2] / index[1], index[3] / index[2]], [1.1, 12 / 11], atol=1e-3)
+
+    lab.backfill_market(market, root, config, archive, replace=True)
+    rebuilt = lab.read_history("hang-seng", root)
+    assert rebuilt["dates"][0] == "2026-12-15"
+    assert rebuilt["series"]["cloud.1D.bull"][-2:] == scanned["series"]["cloud.1D.bull"][-2:]

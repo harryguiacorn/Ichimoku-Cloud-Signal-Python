@@ -8,6 +8,11 @@ const API = "https://api.github.com/repos/harryguiacorn/Ichimoku-Cloud-Signal-Py
 const MINUTE = 60_000;
 const DAYS_SHOWN = 7; // status/runs.json keeps about ten
 const MISSED_AFTER = 10 * MINUTE; // before that a call may still be on its way
+// The scans push here, each time replacing the branch's only commit. GitHub's
+// activity list still has every push. Older scans committed to master.
+const SITE_REF = "refs/heads/site";
+const PUSH_PAGES = 6; // of 100 pushes: about a week
+const PUBLISHED_WITHIN = 30 * MINUTE;
 const LIVE_KEY = "site.scanlog.live";
 const LIVE_KEPT = 300;
 
@@ -47,14 +52,21 @@ export function startedBy(workflow, event, called, since = Date.parse(TIMETABLE_
 
 /**
  * One row per run, and one per start in the timetable that has no run, newest first.
- * runs, commits: from GitHub's API. history: the runs of status/runs.json.
+ * runs, commits, pushes (to the site branch): from GitHub's API. history: the runs of status/runs.json.
  */
-export function buildRows({ runs, commits, history, from, to, now, since = Date.parse(TIMETABLE_SINCE) }) {
+export function buildRows({ runs, commits, pushes = [], history, from, to, now, since = Date.parse(TIMETABLE_SINCE) }) {
     const recorded = new Map(history.map(run => [run.id, run]));
     const published = commits
         .filter(commit => commit.commit.author.name === "github-actions[bot]")
         .map(commit => ({ sha: commit.sha, at: Date.parse(commit.commit.committer.date) }))
         .sort((a, b) => a.at - b.at);
+    const pushed = pushes
+        .filter(push => push.actor?.login === "github-actions[bot]")
+        .map(push => ({ sha: push.after, at: Date.parse(push.timestamp) }))
+        .sort((a, b) => a.at - b.at);
+    const publishedBy = scanned =>
+        pushed.find(push => push.at >= scanned && push.at < scanned + PUBLISHED_WITHIN)?.sha
+        ?? published.find(commit => commit.at >= scanned)?.sha ?? null;
     const rows = runs.map(run => {
         const workflow = run.path.split("/").at(-1);
         const called = Date.parse(run.created_at);
@@ -72,7 +84,7 @@ export function buildRows({ runs, commits, history, from, to, now, since = Date.
             took: done ? (Date.parse(run.updated_at) - called) / 1000 : NaN,
             scan: entry ? entry.seconds : NaN,
             waited: entry ? (Date.parse(entry.started) - called) / 1000 : NaN,
-            sha: entry ? published.find(commit => commit.at >= scanned)?.sha ?? null : null,
+            sha: entry ? publishedBy(scanned) : null,
         };
     });
     for (const { workflow, due } of timetable(Math.max(from, since), Math.min(to, now - MISSED_AFTER))) {
@@ -83,7 +95,7 @@ export function buildRows({ runs, commits, history, from, to, now, since = Date.
     return rows.sort((a, b) => b.called - a.called);
 }
 
-async function getJson(url, options) {
+async function getReply(url, options) {
     const reply = await fetch(url, options);
     if (reply.status === 403 || reply.status === 429) {
         const reset = Number(reply.headers.get("x-ratelimit-reset")) * 1000;
@@ -91,7 +103,23 @@ async function getJson(url, options) {
         throw new Error(`GitHub allows 60 requests an hour, and they are used up.${until}`);
     }
     if (!reply.ok) throw new Error(`GitHub could not be read (${reply.status}).`);
-    return reply.json();
+    return reply;
+}
+
+const getJson = async (url, options) => (await getReply(url, options)).json();
+
+/** The pushes to the site branch since a time, newest first, 100 to a request. */
+async function loadPushes(from) {
+    const pushes = [];
+    let url = `${API}/activity?ref=${encodeURIComponent(SITE_REF)}&per_page=100`;
+    for (let page = 0; url && page < PUSH_PAGES; page++) {
+        const reply = await getReply(url);
+        const found = await reply.json();
+        pushes.push(...found);
+        if (!found.length || Date.parse(found.at(-1).timestamp) < from) break;
+        url = reply.headers.get("link")?.match(/<([^>]+)>;\s*rel="next"/)?.[1];
+    }
+    return pushes;
 }
 
 /** The rows of one day, without the times at which the pages were live. */
@@ -101,14 +129,15 @@ export async function loadRows(from, to, now = Date.now()) {
     const runsOf = event => getJson(`${API}/actions/runs?event=${event}&per_page=100&created=${created}`)
         .then(data => data.workflow_runs);
     // A run called late in the day publishes after it.
-    const [requested, timed, commits, history] = await Promise.all([
+    const [requested, timed, commits, pushes, history] = await Promise.all([
         runsOf("workflow_dispatch"),
         runsOf("schedule"),
         getJson(`${API}/commits?per_page=100&since=${iso(from)}&until=${iso(to + 180 * MINUTE)}`),
+        loadPushes(from),
         fetch("status/runs.json", { cache: "no-cache" }).then(reply => (reply.ok ? reply.json() : { runs: [] })),
     ]);
     const runs = [...requested, ...timed].filter(run => WORKFLOWS.has(run.path.split("/").at(-1)));
-    return buildRows({ runs, commits, history: history.runs || [], from, to, now });
+    return buildRows({ runs, commits, pushes, history: history.runs || [], from, to, now });
 }
 
 const readLive = () => {

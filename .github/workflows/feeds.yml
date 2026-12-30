@@ -60,7 +60,7 @@ jobs:
         if: steps.events.outputs.ready == 'true'
         uses: actions/checkout@v7
         with:
-          ref: master
+          ref: ${{ vars.SITE_BRANCH || 'master' }}  # the published tables
           persist-credentials: false
 
       - name: Install Poetry
@@ -145,7 +145,7 @@ jobs:
         if: steps.settings.outputs.ready == 'true'
         uses: actions/checkout@v7
         with:
-          ref: master
+          ref: ${{ vars.SITE_BRANCH || 'master' }}  # the published tables
           persist-credentials: false
 
       - name: Install Poetry

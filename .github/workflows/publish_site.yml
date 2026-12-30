@@ -1,0 +1,39 @@
+name: Publish site
+
+# After a change to master's code, rebuilds the site branch (master's code plus
+# the scans' latest files, RUNNERS.md "The site branch"). The scans publish
+# their own files, and their pushes do not start this.
+#
+# Until the repository variable SITE_BRANCH is set, the scans commit to master:
+# then this runs only by hand, and copies master with their files.
+
+on:
+  push:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      ${{ github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python' && github.ref == 'refs/heads/master'
+      && (vars.SITE_BRANCH != '' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: master
+
+      - name: Publish
+        env:
+          SITE_BRANCH: ${{ vars.SITE_BRANCH }}
+          COMMIT_MESSAGE: Publish code changes
+        run: bash .github/scripts/site_branch.sh ${{ vars.SITE_BRANCH != '' && 'publish-code' || 'seed' }}

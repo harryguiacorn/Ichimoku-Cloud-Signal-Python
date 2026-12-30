@@ -187,6 +187,65 @@ hourly runs refresh `1h/`, the daily runs every folder:
   `R2_SECRET_ACCESS_KEY`, from a token with Object Read & Write on that bucket
   only. Without them nothing is uploaded.
 
+## The site branch
+
+The files the scans generate (`output/`, `lab/data/`, `status/` and the folders
+in `scans/`) change every hour, and git keeps every version. So they are not
+kept on `master`: the `site` branch holds `master`'s code plus the latest
+generated files, always as **one commit** that each publish replaces.
+
+- The repository variable `SITE_BRANCH` (`site`) turns this on. Without it the
+  scans commit to `master`.
+- **Scans** start from the branch's files, and replace its commit when done.
+  Changed asset lists are the scans' input, so they are committed to `master`.
+- **Code changes** on `master` are published by `publish_site.yml`.
+- Both use [`site_branch.sh`](.github/scripts/site_branch.sh). It starts again
+  if another run published in the meantime, and never publishes without one of
+  the Lab history files that the branch has.
+- Never commit to `site` by hand: the next publish replaces it.
+- To preview the site on your computer, get the files with
+  `bash .github/scripts/site_branch.sh restore`.
+
+### Switching to it
+
+1. Merge the code, then run **Publish site** by hand. It creates the branch.
+2. Make `site` the production branch in Cloudflare Pages and Vercel. In GitHub,
+   allow `site` in the `github-pages` environment, then choose it under Pages.
+3. Point other repositories that read these files at `site`.
+4. While no scan is running, run **Publish site** again, then set `SITE_BRANCH`
+   to `site`. Check the next scan's pages, and `lab-archive/` in R2.
+5. Then remove the files from `master`: replace the `lab/data` and `output`
+   lines of `.gitignore` with `output/`, `lab/data/`, `status/` and `scans/*/`,
+   run `git rm -r --cached output lab/data status 'scans/*/*'` and commit.
+
+To go back before step 5, delete the variable and choose `master` at the hosts;
+first copy the branch's files to `master` with `site_branch.sh restore`.
+
+## The Lab's data
+
+The Lab's history grows by a row per session and cannot be downloaded again.
+Some sessions cannot be rebuilt from the old tables either, so the stored files
+are the ones to keep:
+
+| Protection | What it does |
+| --- | --- |
+| **Check after every scan** (`lab check`) | A market whose history lost more than 3 sessions, or a measure, gets its earlier files back, and the run fails |
+| **Check before every publish** | Nothing is published when a history file is missing |
+| **`lab-archive/history/<week>.tar.gz`** in `market-data` | All the history files, one copy a week |
+| **`lab-archive/sessions/<market>/`** in `market-data` | Each session's last Cloud and Chikou tables, which the history is calculated from |
+| **`master`'s git history** | Every version up to the switch to the site branch. Do not rewrite it |
+
+To repair a market, first try a weekly copy. To fill gaps from the tables, in a
+full clone that has the generated files:
+
+```bash
+aws s3 sync s3://market-data/lab-archive lab-archive --endpoint-url https://<account>.r2.cloudflarestorage.com
+python -m cloud_signal.lab backfill --archive lab-archive sp500
+```
+
+It keeps the stored values; `--replace` recalculates every session that has
+tables. Nothing in `lab-archive/` is ever deleted; expect well under 0.2 GB a year.
+
 ## Feeds
 
 `feeds.yml` runs after each scan (`scan.yml` starts it), and every 2 hours in
