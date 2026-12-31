@@ -67,7 +67,15 @@ site reads ``/api/premium/charts/records/markets``.
 ``<out>/hashes.json`` lists every file's SHA-256. With ``--previous`` (the
 last run's hashes.json) the unchanged files are left out of ``<out>`` and the
 files that no longer exist are listed in ``<out>/removed.txt``, so the
-workflow uploads only what changed. The pro site reads
+workflow uploads only what changed.
+
+``--cache`` is a folder kept from one run to the next. It holds the finished
+charts of each bars file with that file's hash, so a run works out only the
+files the last scan changed. A change to the code that makes the charts, or to
+its libraries, starts it again. The rest is shared between ``--workers``
+processes (default: one per processor). Neither changes the output.
+
+The pro site reads
 ``/api/premium/charts/<timeframe>/<shard>``. Run it from the project root:
 
     python -m cloud_signal.feeds.chart_pages --bars bars --out build/charts
@@ -76,12 +84,18 @@ workflow uploads only what changed. The pro site reads
 from __future__ import annotations
 
 import argparse
+import functools
+import gzip
 import hashlib
 import json
 import logging
 import math
+import os
 import shutil
 import sys
+import traceback
+from collections.abc import Callable
+from concurrent.futures import Executor, ProcessPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -89,6 +103,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+import cloud_signal
 from cloud_signal.mvc.core.DataChikouSignalMVC import DataChikouSignal
 from cloud_signal.mvc.core.DataCloudSignalMVC import DataCloudSignal
 from cloud_signal.mvc.core.DataPandasMVC import adjust_for_dividends, calculate_ichimoku
@@ -114,6 +129,8 @@ COLUMNS = ["Symbol", "Datetime", "Open", "High", "Low", "Close", "Adj Close", "C
 HASHES = "hashes.json"
 REMOVED = "removed.txt"
 MARKET_RECORDS = "records/markets"
+# Fewer symbols than this are quicker to work out in one process.
+MIN_SHARED = 40
 
 
 def shard(symbol: str) -> str:
@@ -302,13 +319,118 @@ def read_table(path: Path) -> pd.DataFrame:
     return table[table["Closed"].astype(bool)]
 
 
+def _charts(table: pd.DataFrame, length: int) -> dict[str, tuple[dict[str, list] | None, str]]:
+    """Symbol -> (its chart or None, the error that stopped it or "")."""
+    charts: dict[str, tuple[dict[str, list] | None, str]] = {}
+    for symbol, bars in table.groupby("Symbol", observed=True, sort=False):
+        try:
+            charts[str(symbol)] = series(bars, length), ""
+        except Exception:
+            charts[str(symbol)] = None, traceback.format_exc()
+    return charts
+
+
+def _all_charts(
+    table: pd.DataFrame, symbols: list[str], length: int, pool: Executor | None, workers: int
+) -> dict[str, tuple[dict[str, list] | None, str]]:
+    """``_charts`` of these symbols, shared between the pool's processes."""
+    table = table[table["Symbol"].isin(symbols)]
+    if pool is None or len(symbols) < MIN_SHARED:
+        return _charts(table, length)
+    # Several parts per process, so one slow part doesn't hold up the rest.
+    parts = min(workers * 4, len(symbols))
+    tables = [table[table["Symbol"].isin(symbols[n::parts])] for n in range(parts)]
+    charts: dict[str, tuple[dict[str, list] | None, str]] = {}
+    for part in pool.map(_charts, tables, [length] * parts):
+        charts.update(part)
+    return charts
+
+
+@functools.cache
+def _code_version() -> str:
+    """Changes with anything that could change a chart made from the same bars."""
+    digest = hashlib.sha256(f"{sys.version} {np.__version__} {pd.__version__}".encode())
+    package = Path(cloud_signal.__file__).parent
+    for path in [Path(__file__), *sorted((package / "mvc" / "core").glob("*.py"))]:
+        digest.update(path.name.encode() + b"\0" + path.read_bytes())
+    lock = package.parent / "poetry.lock"
+    if lock.is_file():
+        digest.update(lock.read_bytes())
+    return digest.hexdigest()
+
+
+def _load_cached(path: Path | None, key: str) -> dict[str, Any] | None:
+    """The charts kept for a bars file, if they were made from these bars."""
+    if path is None or not path.is_file():
+        return None
+    try:
+        kept = json.loads(gzip.decompress(path.read_bytes()))
+        if kept["key"] == key and isinstance(kept["names"], list) and isinstance(kept["charts"], dict):
+            return kept
+    except (OSError, EOFError, ValueError, KeyError, TypeError):
+        logger.warning("%s is not readable: working its charts out again", path)
+    return None
+
+
+def _file_charts(
+    path: Path,
+    cached: Path | None,
+    wanted: Callable[[str], bool],
+    length: int,
+    pool: Executor | None,
+    workers: int,
+) -> dict[str, dict[str, list] | None]:
+    """The charts of a bars file's wanted symbols, in the file's order."""
+    key = hashlib.sha256(
+        f"{_code_version()} {length} ".encode() + path.read_bytes()
+    ).hexdigest()
+    kept = _load_cached(cached, key)
+    table = None
+    if kept is None:
+        table = read_table(path)
+        names = [str(symbol) for symbol in table["Symbol"].dropna().unique()]
+        kept = {"key": key, "names": names, "charts": {}}
+    charts = kept["charts"]
+    # Also those another market had when the file was kept, and failed ones.
+    missing = [name for name in kept["names"] if name not in charts and wanted(name)]
+    if missing:
+        table = read_table(path) if table is None else table
+        for name, (chart, error) in _all_charts(table, missing, length, pool, workers).items():
+            if error:
+                logger.error("%s: no chart for %s\n%s", path, name, error)
+            else:
+                charts[name] = chart
+    if cached is not None and (missing or not cached.is_file()):
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        body = json.dumps(kept, separators=(",", ":")).encode()
+        cached.write_bytes(gzip.compress(body, compresslevel=3, mtime=0))
+    return {name: charts.get(name) for name in kept["names"] if wanted(name)}
+
+
 def build(
     bars_root: Path,
     specs: list[MarketSpec],
     now: datetime | None = None,
     length: int = BARS,
+    cache: Path | None = None,
+    workers: int = 1,
 ) -> dict[str, dict[str, Any]]:
     """``<timeframe>/<shard>`` -> document."""
+    if workers > 1:
+        with ProcessPoolExecutor(workers) as pool:
+            return _build(bars_root, specs, now, length, cache, pool, workers)
+    return _build(bars_root, specs, now, length, cache, None, 1)
+
+
+def _build(
+    bars_root: Path,
+    specs: list[MarketSpec],
+    now: datetime | None,
+    length: int,
+    cache: Path | None,
+    pool: Executor | None,
+    workers: int,
+) -> dict[str, dict[str, Any]]:
     found: dict[str, dict[str, dict[str, list]]] = {}
     for spec in specs:
         for timeframe in spec.timeframes:
@@ -316,23 +438,22 @@ def build(
             path = bars_root / interval / f"{spec.file_prefix}.parquet" if interval else None
             if path is None or not path.is_file():
                 continue
+            charts = found.get(timeframe.label, {})
+
+            def wanted(symbol: str, charts: dict[str, dict[str, list]] = charts) -> bool:
+                key = symbol.replace("/", "")
+                return bool(key) and key not in charts  # the first market with this timeframe wins
+
+            kept = cache / str(interval) / f"{spec.file_prefix}.json.gz" if cache else None
             try:
-                table = read_table(path)
+                lines = _file_charts(path, kept, wanted, length, pool, workers)
             except (OSError, ValueError) as error:
                 logger.warning("%s %s: %s", spec.name, timeframe.label, error)
                 continue
-            charts = found.setdefault(timeframe.label, {})
-            for symbol, bars in table.groupby("Symbol", observed=True, sort=False):
-                key = str(symbol).replace("/", "")
-                if not key or key in charts:
-                    continue  # the first market with this timeframe wins
-                try:
-                    lines = series(bars, length)
-                except Exception:
-                    logger.exception("%s %s: no chart for %s", spec.name, timeframe.label, key)
-                    continue
-                if lines:
-                    charts[key] = lines
+            found[timeframe.label] = charts
+            for symbol, chart in lines.items():
+                if chart:
+                    charts.setdefault(symbol.replace("/", ""), chart)
     stamp = (now or datetime.now(UTC)).astimezone(UTC).isoformat(timespec="seconds")
     documents: dict[str, dict[str, Any]] = {}
     for label, charts in found.items():
@@ -466,10 +587,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--previous", type=Path, help="the last run's hashes.json")
     parser.add_argument("--config", type=Path, help="markets.toml (default: the project's)")
     parser.add_argument("--dashboard", type=Path, help="dashboard symbols.json, for the market track records")
+    parser.add_argument("--cache", type=Path, help="folder of finished charts kept between runs")
+    parser.add_argument("--workers", type=int, default=os.process_cpu_count() or 1,
+                        help="processes to share the work between (default: one per processor)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
-    documents = build(args.bars, load_markets(args.config))
+    documents = build(args.bars, load_markets(args.config), cache=args.cache, workers=args.workers)
     if not documents:
         logger.error("No shared bars under %s: not writing empty chart files", args.bars)
         return 1
