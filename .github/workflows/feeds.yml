@@ -42,7 +42,7 @@ jobs:
     environment: feeds
     env:
       R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
-      BUCKET: ${{ vars.FEEDS_R2_BUCKET }}
+      BUCKET: ${{ secrets.FEEDS_R2_BUCKET }}  # a secret, so logs hide it
 
     steps:
       # The event list lives only in the bucket. If it cannot be read the run
@@ -122,7 +122,7 @@ jobs:
     environment: feeds
     env:
       R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
-      BUCKET: ${{ vars.FEEDS_R2_BUCKET }}
+      BUCKET: ${{ secrets.FEEDS_R2_BUCKET }}  # a secret, so logs hide it
 
     steps:
       - name: Check the settings
