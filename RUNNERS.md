@@ -266,9 +266,9 @@ reads them: a second writer could replace the event list with an older one.
 
 - **Setup:** an environment named `feeds`, limited to the `master` branch, with
   the secrets `FEEDS_R2_ACCESS_KEY_ID` and `FEEDS_R2_SECRET_ACCESS_KEY` (a token
-  with Object Read & Write on that bucket only) and the variable
-  `FEEDS_R2_BUCKET`. It also uses the shared bars' R2 secrets. Without them
-  the workflow does nothing.
+  with Object Read & Write on that bucket only) and `FEEDS_R2_BUCKET`, its name
+  (a secret, so the public logs hide it). It also uses the shared bars' R2
+  secrets. Without them the workflow does nothing.
 - **First run:** upload an empty list, `{"version": 1, "events": []}`, as
   `alerts/events.json`. A run without a readable list fails instead of
   starting a new one, so a failed download never erases the history.
