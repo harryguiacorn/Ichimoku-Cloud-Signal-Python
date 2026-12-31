@@ -303,3 +303,81 @@ def test_main_writes_market_records_with_the_dashboard(tmp_path):
     assert chart_pages.main([*args, "--dashboard", str(tmp_path / "missing.json"), "--previous", str(out / "hashes.json")]) == 0
     assert not (out / "records").exists()
     assert (out / "removed.txt").read_text() == "", "the last records are kept, not deleted"
+
+
+def _count_series(monkeypatch):
+    made = []
+    real = chart_pages.series
+    monkeypatch.setattr(chart_pages, "series", lambda bars, length: made.append(
+        str(bars["Symbol"].iloc[0])) or real(bars, length))
+    return made
+
+
+def test_the_cache_reuses_unchanged_files_and_never_changes_the_output(tmp_path, monkeypatch):
+    bars, cache = tmp_path / "bars", tmp_path / "cache"
+    specs = [_spec("SP", "SPX", ("d",)), _spec("NQ", "NDX", ("d",))]
+    _write(bars, "1d", "SPX", _bars("AAPL", 300), _bars("BTC/USD", 200))
+    _write(bars, "1d", "NDX", _bars("AAPL", 250), _bars("ZM", 260))
+    made = _count_series(monkeypatch)
+    plain = chart_pages.build(bars, specs, NOW)
+    made.clear()
+    assert chart_pages.build(bars, specs, NOW, cache=cache) == plain
+    assert made == ["AAPL", "BTC/USD", "ZM"]
+    made.clear()
+    assert chart_pages.build(bars, specs, NOW, cache=cache) == plain
+    assert made == []
+    # New bars in one file: only that file again.
+    _write(bars, "1d", "NDX", _bars("AAPL", 250), _bars("ZM", 270))
+    changed = chart_pages.build(bars, specs, NOW, cache=cache)
+    assert made == ["ZM"]
+    assert changed == chart_pages.build(bars, specs, NOW) != plain
+    # A symbol its first market drops comes from the next one, unchanged file or not.
+    _write(bars, "1d", "SPX", _bars("BTC/USD", 200))
+    assert chart_pages.build(bars, specs, NOW, cache=cache) == chart_pages.build(bars, specs, NOW)
+
+
+def test_the_cache_starts_again_with_new_code_or_a_damaged_file(tmp_path, monkeypatch):
+    bars, cache = tmp_path / "bars", tmp_path / "cache"
+    specs = [_spec("SP", "SPX", ("d",))]
+    _write(bars, "1d", "SPX", _bars("AAPL", 300))
+    made = _count_series(monkeypatch)
+    plain = chart_pages.build(bars, specs, NOW, cache=cache)
+    kept = cache / "1d" / "SPX.json.gz"
+    whole = kept.read_bytes()
+    for damaged in (b"", b"not gzip", whole[:-20]):
+        kept.write_bytes(damaged)
+        made.clear()
+        assert chart_pages.build(bars, specs, NOW, cache=cache) == plain
+        assert made == ["AAPL"]
+        assert kept.read_bytes() == whole
+    made.clear()
+    monkeypatch.setattr(chart_pages, "_code_version", lambda: "new")
+    assert chart_pages.build(bars, specs, NOW, cache=cache) == plain
+    assert made == ["AAPL"]
+
+
+def test_a_failed_symbol_is_logged_and_tried_again(tmp_path, monkeypatch, caplog):
+    bars, cache = tmp_path / "bars", tmp_path / "cache"
+    specs = [_spec("SP", "SPX", ("d",))]
+    _write(bars, "1d", "SPX", _bars("AAPL", 300), _bars("BAD", 300))
+    plain = chart_pages.build(bars, specs, NOW)
+    real = chart_pages.series
+
+    def fails(table, length):
+        if table["Symbol"].iloc[0] == "BAD":
+            raise RuntimeError("no luck")
+        return real(table, length)
+
+    monkeypatch.setattr(chart_pages, "series", fails)
+    assert sorted(chart_pages.build(bars, specs, NOW, cache=cache)) == ["1d/aa"]
+    assert "no chart for BAD" in caplog.text and "no luck" in caplog.text
+    monkeypatch.setattr(chart_pages, "series", real)
+    assert chart_pages.build(bars, specs, NOW, cache=cache) == plain
+
+
+def test_several_processes_make_the_same_charts(tmp_path):
+    names = [f"{a}{b}" for a in "ABCDEFG" for b in "KLMNOPQ"]
+    assert len(names) > chart_pages.MIN_SHARED
+    _write(tmp_path, "1d", "SPX", *[_bars(name, 120 + n) for n, name in enumerate(names)])
+    specs = [_spec("SP", "SPX", ("d",))]
+    assert chart_pages.build(tmp_path, specs, NOW, workers=2) == chart_pages.build(tmp_path, specs, NOW)

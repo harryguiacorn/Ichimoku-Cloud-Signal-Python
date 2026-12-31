@@ -259,6 +259,10 @@ shared bars with `cloud_signal/feeds/` and uploads them to a private R2 bucket:
 | `dashboard/symbols.json` | `dashboard` | Every symbol's scores and last alert |
 | `symbols/` | `symbol_pages` | Each symbol's recent bars and alerts |
 | `charts/` | `chart_pages` | Price charts and track records |
+| `cache/charts/` | `chart_pages` | Finished charts of each bars file, so a run works out only what changed. Safe to delete |
+
+This is the only job that writes these files. Whatever else uses them only
+reads them: a second writer could replace the event list with an older one.
 
 - **Setup:** an environment named `feeds`, limited to the `master` branch, with
   the secrets `FEEDS_R2_ACCESS_KEY_ID` and `FEEDS_R2_SECRET_ACCESS_KEY` (a token
@@ -268,6 +272,9 @@ shared bars with `cloud_signal/feeds/` and uploads them to a private R2 bucket:
 - **First run:** upload an empty list, `{"version": 1, "events": []}`, as
   `alerts/events.json`. A run without a readable list fails instead of
   starting a new one, so a failed download never erases the history.
+- **After an outage:** run **Feeds** by hand with `catch_up_hours` set, e.g. to
+  30. It adds the alerts missed since then from the tables published in that
+  time (`catch_up`). Without it, 1H and 4H alerts over 3 hours old are left out.
 - **The files are not public.** Never commit them, attach them to a run or
   print them: this repository's logs, artifacts and summaries are public.
 

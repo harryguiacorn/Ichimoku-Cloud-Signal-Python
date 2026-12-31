@@ -11,6 +11,11 @@ name: Feeds
 
 on:
   workflow_dispatch:
+    inputs:
+      catch_up_hours:
+        description: After an outage, also add the alerts missed in the last this many hours (1-168)
+        type: string
+        default: ""
   schedule:
     - cron: '50 */2 * * *'
 
@@ -33,7 +38,7 @@ jobs:
   alerts:
     if: github.repository == 'harryguiacorn/Ichimoku-Cloud-Signal-Python' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30  # a week's catch-up takes several minutes
     environment: feeds
     env:
       R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
@@ -80,8 +85,14 @@ jobs:
 
       - name: Build the feeds
         if: steps.events.outputs.ready == 'true'
+        env:
+          CATCH_UP: ${{ inputs.catch_up_hours }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           events="$RUNNER_TEMP/events.json"
+          if [ -n "$CATCH_UP" ]; then
+            poetry run python -m cloud_signal.feeds.catch_up --hours "$CATCH_UP" --events "$events"
+          fi
           poetry run python -m cloud_signal.feeds.detect_alerts --tables . --events "$events" --require-events
           poetry run python -m cloud_signal.feeds.dashboard --tables . --events "$events" --out build/dashboard/symbols.json
           poetry run python -m cloud_signal.feeds.alert_pages --events "$events" --out build/alerts
@@ -166,6 +177,8 @@ jobs:
       # With the last run's hashes only the changed files go up; without them
       # (the first run, or deleted to force it) every file does. The last
       # published dashboard gives each symbol's markets for the track records.
+      # cache/charts/ holds the finished charts of each bars file, so only the
+      # files the last scan changed are worked out again; delete it to start over.
       - name: Build the chart files
         if: steps.settings.outputs.ready == 'true'
         env:
@@ -179,9 +192,12 @@ jobs:
             || echo "No earlier chart hashes: writing every file"
           fetch dashboard/symbols.json "$RUNNER_TEMP/dashboard.json" \
             || echo "::warning::No dashboard: the last market track records stay"
+          aws s3 sync "s3://$BUCKET/cache/charts" "$RUNNER_TEMP/chart-cache" \
+            --endpoint-url "$R2_ENDPOINT" --only-show-errors \
+            || echo "::warning::Chart cache not read: working out every chart"
           poetry run python -m cloud_signal.feeds.chart_pages --bars "$RUNNER_TEMP/bars" \
             --out build/charts --previous "$RUNNER_TEMP/hashes.json" \
-            --dashboard "$RUNNER_TEMP/dashboard.json"
+            --dashboard "$RUNNER_TEMP/dashboard.json" --cache "$RUNNER_TEMP/chart-cache"
 
       # Changed files first, then the deletions, then the hashes, so a failed
       # upload is retried in full by the next run.
@@ -200,3 +216,7 @@ jobs:
               --endpoint-url "$R2_ENDPOINT" --only-show-errors
           done < build/charts/removed.txt
           aws s3 cp build/charts/hashes.json "s3://$BUCKET/charts/hashes.json" "${options[@]}"
+          # Losing the cache costs time, nothing else.
+          aws s3 sync "$RUNNER_TEMP/chart-cache" "s3://$BUCKET/cache/charts" \
+            --endpoint-url "$R2_ENDPOINT" --only-show-errors \
+            || echo "::warning::Chart cache not saved: the next run takes longer"
