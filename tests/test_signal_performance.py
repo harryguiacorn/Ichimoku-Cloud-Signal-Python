@@ -4,7 +4,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from cloud_signal.cache import save_cached_dataframe
 from cloud_signal.mvc.core.DataChikouSignalMVC import Control as ChikouSignalControl
 from cloud_signal.mvc.core.DataChikouSignalMVC import Model as ChikouSignalModel
 from cloud_signal.mvc.core.DataChikouSignalMVC import View as ChikouSignalView
@@ -318,104 +317,6 @@ def test_yahoo_download_suppresses_only_yfinance_pandas4_warnings(
     assert str(captured[0].message) == "project pandas warning"
 
 
-@pytest.mark.parametrize("change_kind", ["correction", "append"])
-def test_incremental_ichimoku_matches_full_calculation(
-    tmp_path, change_kind
-):
-    dates = pd.date_range("2024-01-01", periods=320, freq="D", tz="UTC")
-    close = pd.Series(
-        100 + np.sin(np.arange(len(dates)) / 7) * 5 + np.arange(len(dates)) / 20,
-        index=dates,
-    )
-    old_data = pd.DataFrame(
-        {
-            "Open": close - 0.5,
-            "High": close + 2,
-            "Low": close - 2,
-            "Close": close,
-            "Volume": np.arange(len(dates)) + 1000,
-        },
-        index=dates,
-    )
-    new_data = old_data.copy()
-    if change_kind == "correction":
-        changed_index = dates[205]
-        new_data.loc[changed_index, "Close"] += 8
-        new_data.loc[changed_index, "High"] += 8
-        new_data.loc[changed_index, "Low"] += 8
-    else:
-        changed_index = dates[-1] + pd.Timedelta(days=1)
-        last_close = new_data["Close"].iloc[-1] + 1
-        new_data.loc[changed_index] = [
-            last_close - 0.5,
-            last_close + 2,
-            last_close - 2,
-            last_close,
-            2000,
-        ]
-    model = MarketDataModel(str(tmp_path) + "/", "assets.csv", "1d", "max")
-    identity = "ichimoku:test"
-    old_result = model.calculateIchimokuData(old_data)
-    save_cached_dataframe(
-        "ichimoku",
-        identity,
-        old_data,
-        old_result,
-        "tapy-ichimoku-v1",
-    )
-    model._previous_raw_data["TEST"] = old_data
-    model._data_changed_from["TEST"] = changed_index
-
-    incremental = model._calculate_incremental_ichimoku(
-        "TEST", new_data, identity
-    )
-    full = model.calculateIchimokuData(new_data)
-
-    assert model._earliest_changed_index(old_data, new_data) == changed_index
-    assert incremental is not None
-    pd.testing.assert_frame_equal(
-        incremental, full, check_exact=False, rtol=1e-10, atol=1e-10
-    )
-
-
-def test_ichimoku_result_is_reused_for_matching_source(
-    tmp_path, monkeypatch, debug_files
-):
-    source = pd.DataFrame(
-        {"Close": [10.0, 11.0]},
-        index=pd.date_range("2025-01-01", periods=2, tz="UTC"),
-    )
-    expected = pd.DataFrame(
-        {"tenkan_sen": [10.0, 10.5]}, index=source.index
-    )
-    first_path = tmp_path / "market-a"
-    second_path = tmp_path / "market-b"
-    first_path.mkdir()
-    second_path.mkdir()
-    first = MarketDataModel(str(first_path), "assets.csv", "1d", "max")
-    second = MarketDataModel(str(second_path), "assets.csv", "1d", "max")
-    calculations = []
-    monkeypatch.setattr(
-        first,
-        "calculateIchimokuData",
-        lambda data: calculations.append(data) or expected,
-    )
-
-    first_result = first.createIchimokuDataTapyForSymbol("SHARED", source)
-    monkeypatch.setattr(
-        second,
-        "calculateIchimokuData",
-        lambda data: pytest.fail("matching Ichimoku cache should be reused"),
-    )
-    second_result = second.createIchimokuDataTapyForSymbol("SHARED", source)
-
-    assert len(calculations) == 1
-    pd.testing.assert_frame_equal(first_result, expected)
-    pd.testing.assert_frame_equal(second_result, expected)
-    assert (first_path / "SHARED_ichimokuTapy.csv").exists()
-    assert (second_path / "SHARED_ichimokuTapy.csv").exists()
-
-
 def test_signal_vector_calculations_keep_expected_values(tmp_path):
     from cloud_signal.mvc.core.DataChikouSignalMVC import DataChikouSignal
     from cloud_signal.mvc.core.DataCloudSignalMVC import DataCloudSignal
@@ -443,7 +344,6 @@ def test_signal_vector_calculations_keep_expected_values(tmp_path):
 
 
 def test_kijun_and_kicker_vector_calculations_keep_loop_semantics(tmp_path):
-    import numpy as np
 
     from cloud_signal.mvc.core.DataKickerSignalMVC import DataKickerSignal
     from cloud_signal.mvc.core.DataKijunSignalMVC import DataKijunSignal
@@ -522,7 +422,7 @@ def _signal_controllers(data_path, asset_list_path):
     )
 
 
-def test_in_memory_signals_read_no_files_and_cache_hits_match(
+def test_in_memory_signals_read_no_files_and_repeat_exactly(
     tmp_path, monkeypatch
 ):
     from cloud_signal.mvc.core._csv_utils import read_latest_signal_data
@@ -542,15 +442,14 @@ def test_in_memory_signals_read_no_files_and_cache_hits_match(
             controller.process_dataframe("TEST", data)
             for controller in _signal_controllers(data_path, None)
         ]
-        # The second pass is served from the signal cache.
         second = [
             controller.process_dataframe("TEST", data)
             for controller in _signal_controllers(data_path, None)
         ]
 
     assert csv_reads == []
-    for computed, cached in zip(first, second):
-        pd.testing.assert_frame_equal(computed, cached)
+    for computed, repeated in zip(first, second):
+        pd.testing.assert_frame_equal(computed, repeated)
     assert first[0]["Cloud Signal"].tolist() == [1, -1, 0]
     assert first[1]["TKx Signal"].tolist() == [1, -1, -1]
     assert not list(tmp_path.glob("TEST_*.csv"))

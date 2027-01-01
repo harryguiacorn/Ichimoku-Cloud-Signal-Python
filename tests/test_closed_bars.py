@@ -111,17 +111,15 @@ def test_the_scan_reads_closed_bars_but_publishes_every_bar(monkeypatch, tmp_pat
     monkeypatch.setitem(pipeline.FETCHERS, "kraken", lambda *args: frames)
     monkeypatch.setattr(pipeline, "split_stale", lambda frames, tf: (frames, [], []))
 
-    def ichimoku(spec, tf, symbol, data):
+    def signals(spec, tf, symbol, data, *args):
         read[symbol] = data["Close"].tolist()
         return data
 
     def publish(spec, tf, symbols, frames, *args):
         published.update({s: f["Close"].tolist() for s, f in frames.items()})
 
-    monkeypatch.setattr(pipeline, "_provider_ichimoku", ichimoku)
+    monkeypatch.setattr(pipeline, "recent_signals", signals)
     monkeypatch.setattr(pipeline, "_publish_bars", publish)
-    monkeypatch.setattr(pipeline, "prepare_signal_frame", lambda frame: (frame, "fp"))
-    monkeypatch.setattr(pipeline, "SIGNAL_PROCESSORS", ())
     monkeypatch.setattr(pipeline, "_aggregate", lambda *args: None)
     monkeypatch.setattr(pipeline, "store_tables", lambda *args: None)
     monkeypatch.setattr(pipeline, "flush_latest_signal_store", lambda: None)

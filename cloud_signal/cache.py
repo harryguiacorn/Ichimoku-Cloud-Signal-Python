@@ -1,4 +1,8 @@
-"""Content-addressed cache for market data, indicators and signals.
+"""Content-addressed cache for downloaded market data.
+
+Only what cannot be calculated again is kept. Indicators and signals are not:
+saving and reading them takes longer than calculating them, and GitHub's runs
+restore and save the whole cache every time.
 
 DataFrames are stored as Parquet (exact dtypes and time zones, compact, fast).
 Entries written by older versions as CSV are still read, so switching formats
@@ -15,7 +19,7 @@ import os
 import shutil
 import tempfile
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from threading import Lock
 from typing import Any, TypeGuard
@@ -29,9 +33,12 @@ logger = logging.getLogger(__name__)
 _METRICS: Counter[str] = Counter()
 _METRICS_LOCK = Lock()
 _FRAME_SUFFIXES = (".parquet", ".csv")
-# Results kept per cache key. A symbol's signals are cached under one key for
-# all of its timeframes, so keep at least one entry per timeframe (five).
-ENTRIES_PER_KEY = 6
+# Written by older versions; nothing reads them any more.
+_RETIRED_NAMESPACES = ("ichimoku", "signal_cloud", "signal_tkx", "signal_chikou")
+_DOWNLOAD_NAMESPACES = ("raw", "oanda_raw", "kraken_raw")
+# Downloads that no scan has read for this long belong to symbols or regions
+# that this cache no longer serves.
+UNUSED_AFTER = timedelta(days=14)
 
 
 def cache_root() -> Path:
@@ -113,16 +120,41 @@ def _valid_filename(filename: Any, version: str) -> TypeGuard[str]:
     )
 
 
-def _prune(directory: Path, version: str, keep: str, entries: int = 1) -> None:
-    """Delete all but the ``entries`` most recently used files (and ``keep``)."""
-    candidates = [
-        path
-        for path in directory.glob(f"{version}-*")
-        if path.name != keep and path.suffix in (*_FRAME_SUFFIXES, ".json")
-    ]
-    candidates.sort(key=lambda path: path.stat().st_mtime, reverse=True)
-    for path in candidates[max(entries - 1, 0):]:
-        path.unlink(missing_ok=True)
+def _prune(directory: Path, version: str, keep: str) -> None:
+    """Delete every saved version but ``keep``."""
+    for path in directory.glob(f"{version}-*"):
+        if path.name != keep and path.suffix in (*_FRAME_SUFFIXES, ".json"):
+            path.unlink(missing_ok=True)
+
+
+def _mark_used(directory: Path) -> None:
+    """Note that a scan read this entry, so ``prune_unused`` keeps it."""
+    try:
+        os.utime(directory / "latest.json")
+    except OSError:
+        logger.debug("Could not mark %s as used", directory, exc_info=True)
+
+
+def prune_unused(now: datetime | None = None) -> int:
+    """Delete retired results and downloads unused for ``UNUSED_AFTER``.
+
+    Returns the bytes freed. An entry's ``latest.json`` is touched whenever it
+    is read or written, so the bars of a symbol that is still scanned stay,
+    even if its provider has stopped sending new ones.
+    """
+    root = cache_root()
+    oldest = ((now or datetime.now(UTC)) - UNUSED_AFTER).timestamp()
+    unwanted = [root / name for name in _RETIRED_NAMESPACES if (root / name).is_dir()]
+    for name in _DOWNLOAD_NAMESPACES:
+        for metadata in (root / name).glob("*/latest.json"):
+            if metadata.stat().st_mtime < oldest:
+                unwanted.append(metadata.parent)
+    freed = 0
+    for directory in unwanted:
+        freed += sum(p.stat().st_size for p in directory.rglob("*") if p.is_file())
+        shutil.rmtree(directory)
+    logger.info("Pruned %d cache folders (%.1f MB)", len(unwanted), freed / 1e6)
+    return freed
 
 
 def _restore_dtypes(data: pd.DataFrame, metadata: dict[str, Any]) -> None:
@@ -208,6 +240,7 @@ def get_cached_json(
         _record(f"{namespace}.miss")
         return None
 
+    _mark_used(directory)
     _record(f"{namespace}.hit" if is_fresh else f"{namespace}.stale")
     _record("cache.bytes_read", data_path.stat().st_size)
     return payload, fetched_at, is_fresh
@@ -246,56 +279,6 @@ def save_cached_json(
 # --------------------------------------------------------------- DataFrames
 
 
-def get_cached_dataframe(
-    namespace: str,
-    identity: str,
-    source: pd.DataFrame,
-    version: str,
-    *,
-    fingerprint: str | None = None,
-) -> pd.DataFrame | None:
-    """Return the result cached for exactly this ``source`` frame, if any."""
-    fingerprint = fingerprint or frame_fingerprint(source)
-    directory = _identity_directory(namespace, identity)
-    # Entries are content-addressed, so a key can hold several results.
-    path = directory / f"{version}-{fingerprint}.parquet"
-    metadata = None
-    if not path.is_file():
-        # Legacy CSV entries are found through latest.json.
-        metadata = _read_metadata(directory)
-        legacy = f"{version}-{fingerprint}.csv"
-        if not metadata or metadata.get("file") != legacy:
-            _record(f"{namespace}.miss")
-            return None
-        path = directory / legacy
-    cached = _read_frame(path, metadata) if path.is_file() else None
-    if cached is None or len(cached) != len(source.index):
-        if cached is not None:
-            logger.warning("Ignoring cache entry with mismatched rows: %s", path)
-        _record(f"{namespace}.miss")
-        return None
-    cached.index = source.index
-    os.utime(path)  # mark as recently used, so pruning keeps it
-    _record(f"{namespace}.hit")
-    return cached
-
-
-def save_cached_dataframe(
-    namespace: str,
-    identity: str,
-    source: pd.DataFrame,
-    result: pd.DataFrame,
-    version: str,
-    *,
-    fingerprint: str | None = None,
-) -> None:
-    """Cache ``result`` as the value computed from ``source``."""
-    fingerprint = fingerprint or frame_fingerprint(source)
-    _save_frame(
-        namespace, identity, result, version, fingerprint, entries=ENTRIES_PER_KEY
-    )
-
-
 def get_latest_dataframe(
     namespace: str, identity: str, version: str
 ) -> tuple[pd.DataFrame, dict[str, Any]] | None:
@@ -314,6 +297,7 @@ def get_latest_dataframe(
     data = _read_frame(data_path, metadata)
     if data is None:
         return None
+    _mark_used(directory)
     return data, metadata
 
 
@@ -348,7 +332,6 @@ def _save_frame(
     fingerprint: str,
     *,
     fetched_at: datetime | None = None,
-    entries: int = 1,
 ) -> None:
     directory = _identity_directory(namespace, identity)
     filename = f"{version}-{fingerprint}.parquet"
@@ -368,7 +351,7 @@ def _save_frame(
         _write_frame(directory / filename, data)
         _record(f"{namespace}.write")
     _write_json(directory / "latest.json", metadata)
-    _prune(directory, version, filename, entries)
+    _prune(directory, version, filename)
 
 
 def log_cache_metrics() -> None:
@@ -381,3 +364,9 @@ def log_cache_metrics() -> None:
         "Cache and workload metrics: %s",
         ", ".join(f"{name}={value}" for name, value in metrics),
     )
+
+
+if __name__ == "__main__":
+    # python -m cloud_signal.cache: run by scan.yml before it saves the cache.
+    logging.basicConfig(level=logging.INFO)
+    prune_unused()

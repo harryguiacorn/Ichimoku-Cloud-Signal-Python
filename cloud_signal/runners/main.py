@@ -9,7 +9,7 @@ from time import perf_counter
 from cloud_signal.mvc.controllers.EmailDigestController import (
     create_email_digest_controller,
 )
-from cloud_signal.pipeline import IncompleteScanError
+from cloud_signal.pipeline import IncompleteScanError, forget_run_signals
 from cloud_signal.run_status import RunStatus
 from cloud_signal.runners._bootstrap import (
     ensure_repo_root,
@@ -61,6 +61,7 @@ def main(
     os.environ.setdefault(
         "CLOUD_SIGNAL_RUN_STARTED_AT", datetime.now(UTC).isoformat()
     )
+    forget_run_signals()
     options: dict = {}
     if timeframes is not None:
         timeframes = [key.lower() for key in timeframes]

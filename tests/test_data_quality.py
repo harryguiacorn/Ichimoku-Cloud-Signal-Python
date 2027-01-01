@@ -69,9 +69,7 @@ def test_run_timeframe_counts_only_symbols_with_bars(monkeypatch, tmp_path):
               "OLD": bars("2026-09-01"), "EMPTY": pd.DataFrame()}
     monkeypatch.setattr(pipeline, "read_symbols", lambda path: ["AAA", "BBB", "OLD", "EMPTY", "NODATA"])
     monkeypatch.setitem(pipeline.FETCHERS, "kraken", lambda *args: frames)
-    monkeypatch.setattr(pipeline, "_provider_ichimoku", lambda spec, tf, symbol, data: data)
-    monkeypatch.setattr(pipeline, "prepare_signal_frame", lambda frame: (frame, "fp"))
-    monkeypatch.setattr(pipeline, "SIGNAL_PROCESSORS", ())
+    monkeypatch.setattr(pipeline, "recent_signals", lambda spec, tf, symbol, data, *args: data)
     monkeypatch.setattr(pipeline, "_aggregate", lambda *args: None)
     monkeypatch.setattr(pipeline, "store_tables", lambda *args: None)
     monkeypatch.setattr(pipeline, "flush_latest_signal_store", lambda: None)

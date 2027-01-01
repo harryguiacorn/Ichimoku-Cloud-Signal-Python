@@ -168,6 +168,14 @@ jobs:
           path: output/logs/
           retention-days: 30
 
+      # Restoring and saving the cache takes longer than a small scan, so keep
+      # only what the scans read (cloud_signal/cache.py). After a failed scan
+      # everything stays.
+      - name: Drop unused cache entries
+        if: ${{ !cancelled() && steps.scan.outcome == 'success' }}
+        continue-on-error: true
+        run: poetry run python -m cloud_signal.cache
+
       - name: Save data cache
         id: save_cache
         if: ${{ !cancelled() }}
@@ -176,7 +184,7 @@ jobs:
           path: .cache/cloud_signal
           key: cloud-signal-v2-${{ runner.os }}-${{ env.CACHE_SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}
 
-      # One cache per region: GitHub keeps 10 GB, and each is about 2 GB.
+      # One cache per region: GitHub keeps 10 GB per repository.
       - name: Delete the region's older data caches
         if: ${{ !cancelled() && steps.save_cache.outcome == 'success' }}
         env:
