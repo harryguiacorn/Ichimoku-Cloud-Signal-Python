@@ -5,8 +5,9 @@ For every timeframe of a market:
 1. fetch OHLC bars for all symbols (provider caches make refreshes incremental)
    and set aside each symbol's last bar if it had not closed when the scan
    started (``drop_forming_bar``), so every signal is read from closed bars
-2. calculate Ichimoku columns once per symbol (cached per source frame)
-3. derive the Cloud, TK Cross and Chikou signals in memory from that frame
+2. calculate Ichimoku columns once per symbol
+3. derive the Cloud, TK Cross and Chikou signals in memory from that frame; a
+   market whose symbol another market of the run already had reuses the result
 4. aggregate each signal's latest row per symbol into one table
 
 then merge the timeframes into the multi-timeframe score tables and pages,
@@ -36,9 +37,7 @@ import pandas as pd
 from cloud_signal.cache import (
     cache_root,
     frame_fingerprint,
-    get_cached_dataframe,
     record_metric,
-    save_cached_dataframe,
 )
 from cloud_signal.mvc.core import DataChikouSignalAggregatorMVC as chikou_aggregator
 from cloud_signal.mvc.core import DataChikouSignalMultiTimeframeMerger as chikou_merger
@@ -55,11 +54,8 @@ from cloud_signal.mvc.core._csv_utils import (
 from cloud_signal.mvc.core._signal_base import DATE_COLUMNS, prepare_signal_frame
 from cloud_signal.mvc.core.DataChikouSignalMVC import DataChikouSignal
 from cloud_signal.mvc.core.DataCloudSignalMVC import DataCloudSignal
-from cloud_signal.mvc.core.DataPandasMVC import (
-    ICHIMOKU_CACHE_VERSION,
-    calculate_ichimoku,
-)
 from cloud_signal.mvc.core.DataPandasMVC import Model as YahooModel
+from cloud_signal.mvc.core.DataPandasMVC import calculate_ichimoku
 from cloud_signal.mvc.core.DataTKxSignalMVC import DataTKxSignal
 from cloud_signal.paths import PROJECT_ROOT
 from cloud_signal.providers import (
@@ -278,34 +274,57 @@ def to_signal_frame(ichimoku: pd.DataFrame) -> pd.DataFrame:
     return ichimoku
 
 
-def _provider_ichimoku(spec, timeframe, symbol, data):
-    """Cached Ichimoku columns for a non-Yahoo provider's bars."""
-    data = _numeric_columns(data)
-    identity = (
-        f"ichimoku:{spec.provider}:{symbol}:{timeframe.interval}:"
-        f"{timeframe.lookback}"
-    )
-    fingerprint = frame_fingerprint(data)
-    result = get_cached_dataframe(
-        "ichimoku", identity, data, ICHIMOKU_CACHE_VERSION, fingerprint=fingerprint
-    )
-    if result is None:
-        result = calculate_ichimoku(data.copy())
-        save_cached_dataframe(
-            "ichimoku",
-            identity,
-            data,
-            result,
-            ICHIMOKU_CACHE_VERSION,
-            fingerprint=fingerprint,
-        )
-        record_metric("ichimoku.full_calculations")
-    return result
-
-
 def _write_debug_ichimoku(data_path: str, symbol: str, ichimoku: pd.DataFrame):
     if debug_files_enabled():
         ichimoku.to_csv(Path(data_path) / f"{symbol}_ichimokuTapy.csv")
+
+
+# The last rows of every symbol's signals in this run, by symbol and bars.
+_RUN_SIGNALS: dict[tuple, pd.DataFrame] = {}
+
+
+def forget_run_signals() -> None:
+    """Start a run without the signals of an earlier one in this process."""
+    _RUN_SIGNALS.clear()
+
+
+def recent_signals(
+    spec: MarketSpec,
+    timeframe: Timeframe,
+    symbol: str,
+    data: pd.DataFrame,
+    data_path: str,
+    yahoo_model: YahooModel | None = None,
+) -> pd.DataFrame:
+    """The last ``RECENT_BARS`` rows of a symbol's bars with all of its signals.
+
+    Markets share symbols (the Russell 1000 contains the S&P 500, Dow and most
+    of the Nasdaq 100). When the bars are exactly those another market had, its
+    result is recorded for this market too. Debug files need the full history,
+    so with them every market calculates its own.
+    """
+    processors = [processor(symbol, data_path) for processor in SIGNAL_PROCESSORS]
+    share = not debug_files_enabled()
+    if share:
+        key = (spec.provider, symbol, timeframe.interval, frame_fingerprint(data))
+        if (shared := _RUN_SIGNALS.get(key)) is not None:
+            for processor in processors:
+                processor.write_outputs(shared)
+            record_metric("signals.shared")
+            return shared
+    if yahoo_model is not None:
+        ichimoku = yahoo_model.createIchimokuDataTapyForSymbol(symbol, data)
+    else:
+        ichimoku = calculate_ichimoku(_numeric_columns(data).copy())
+        _write_debug_ichimoku(data_path, symbol, ichimoku)
+    frame = prepare_signal_frame(to_signal_frame(ichimoku))
+    recent = _joined(
+        [processor.process_dataframe(frame).tail(RECENT_BARS) for processor in processors]
+    )
+    record_metric("signals.calculated")
+    if share:
+        _RUN_SIGNALS[key] = recent
+    return recent
 
 
 # -------------------------------------------------------------- timeframe
@@ -414,21 +433,9 @@ def run_timeframe(spec: MarketSpec, timeframe: Timeframe) -> TimeframeResult:
             data = drop_forming_bar(data, timeframe, spec, fetched_at)
             if data.empty:
                 raise ValueError("no closed bars")
-            if yahoo_model is not None:
-                ichimoku = yahoo_model.createIchimokuDataTapyForSymbol(symbol, data)
-            else:
-                ichimoku = _provider_ichimoku(spec, timeframe, symbol, data)
-                _write_debug_ichimoku(data_path, symbol, ichimoku)
-            frame, fingerprint = prepare_signal_frame(to_signal_frame(ichimoku))
-            date_column = str(frame.index.name)
-            tails = []
-            for processor in SIGNAL_PROCESSORS:
-                signals = processor(symbol, data_path).process_dataframe(
-                    frame, fingerprint=fingerprint
-                )
-                tails.append(signals.tail(RECENT_BARS))
-            if tails:
-                recent[symbol] = _joined(tails)
+            signals = recent_signals(spec, timeframe, symbol, data, data_path, yahoo_model)
+            date_column = str(signals.index.name)
+            recent[symbol] = signals
             processed += 1
         except Exception:
             failed.append(symbol)

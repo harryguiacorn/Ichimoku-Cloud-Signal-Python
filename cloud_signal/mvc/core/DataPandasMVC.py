@@ -2,8 +2,8 @@
 
 Raw bars are kept in the shared cache (``cloud_signal.cache``) and refreshed
 incrementally: only bars after the latest cached one (plus a small overlap
-for corrections) are downloaded. Ichimoku columns are cached per source frame
-and recalculated incrementally when only recent bars changed.
+for corrections) are downloaded. Ichimoku columns are calculated from the full
+history every time: that is faster than saving and reading them.
 
 Daily and longer bars are downloaded and cached without dividend adjustment
 (with Yahoo's ``Adj Close``), because the shared bars are published that way;
@@ -28,11 +28,8 @@ from tapy import Indicators
 
 from cloud_signal.cache import (
     discard_cached,
-    frame_fingerprint,
-    get_cached_dataframe,
     get_latest_dataframe,
     record_metric,
-    save_cached_dataframe,
     save_latest_dataframe,
 )
 from cloud_signal.mvc import Util
@@ -42,9 +39,6 @@ from cloud_signal.patches import apply_patch
 logger = logging.getLogger(__name__)
 
 RAW_CACHE_VERSION = "yahoo-raw-v1"
-ICHIMOKU_CACHE_VERSION = "tapy-ichimoku-v1"
-ICHIMOKU_WARMUP_BARS = 104
-ICHIMOKU_BACKWARD_SHIFT_BARS = 26
 DOWNLOAD_BATCH_SIZE = int(os.getenv("CLOUD_SIGNAL_YAHOO_BATCH_SIZE", "50"))
 DOWNLOAD_ATTEMPTS = 3
 DOWNLOAD_BACKOFF_SECONDS = 5.0
@@ -173,8 +167,6 @@ class Model:
         self.bGetLatestDataFromYahoo = bGetLatestDataFromYahoo
         self.symbols = None
         self.dataOHLC = None
-        self._data_changed_from = {}
-        self._previous_raw_data = {}
         # The last fetch's bars before dividend adjustment, and when each
         # symbol's bars were downloaded.
         self.source_bars = {}
@@ -251,8 +243,6 @@ class Model:
 
     def getLatestDataFromYahooByYFinance(self, symbols, lookbackPeriods, interval):
         frames = {}
-        self._data_changed_from = {}
-        self._previous_raw_data = {}
         self.source_bars = {}
         self.fetched_at = {}
         overlap_days = OVERLAP_DAYS.get(interval, 14)
@@ -314,10 +304,8 @@ class Model:
                 if cached_data is None or cached_data.empty:
                     request = ("period", lookbackPeriods)
                 elif full_refresh:
-                    self._previous_raw_data[symbol] = adjust_for_dividends(cached_data)
                     request = ("period", lookbackPeriods)
                 else:
-                    self._previous_raw_data[symbol] = adjust_for_dividends(cached_data)
                     start_date = cached_data.index.max() - datetime.timedelta(
                         days=overlap_days
                     )
@@ -526,9 +514,6 @@ class Model:
         downloaded = _utc_index(downloaded).dropna()
         if cached_data is None or cached_data.empty:
             return downloaded
-        self._data_changed_from[symbol] = self._earliest_changed_index(
-            adjust_for_dividends(cached_data), adjust_for_dividends(downloaded)
-        )
         data = pd.concat([cached_data, downloaded])
         data = data.loc[~data.index.duplicated(keep="last")]
         return data.sort_index()
@@ -605,25 +590,6 @@ class Model:
         path = os.path.join(self.csvPath, symbol + ".csv")
         data.to_csv(path)
         record_metric("raw.market_csv_writes")
-
-    @staticmethod
-    def _earliest_changed_index(old_data, new_data):
-        if old_data is None or old_data.empty:
-            return None
-        columns = old_data.columns.intersection(new_data.columns)
-        if columns.empty:
-            return new_data.index.min()
-        common_index = old_data.index.intersection(new_data.index)
-        changed = []
-        if not common_index.empty:
-            old_values = old_data.loc[common_index, columns]
-            new_values = new_data.loc[common_index, columns]
-            differences = old_values.ne(new_values) & ~(
-                old_values.isna() & new_values.isna()
-            )
-            changed.extend(differences.index[differences.any(axis=1)].tolist())
-        changed.extend(new_data.index.difference(old_data.index).tolist())
-        return min(changed) if changed else None
 
     @staticmethod
     def _split_yfinance_batch(data, symbols):
@@ -720,73 +686,10 @@ class Model:
         }
 
     def createIchimokuDataTapyForSymbol(self, symbol, data):
-        """Ichimoku frame for a symbol, from cache when the bars are unchanged."""
-        identity = "ichimoku:" + self._adjusted_identity(
-            symbol, self.interval, self.lookbackPeriod
-        )
-        fingerprint = frame_fingerprint(data)
-        ichimoku_data = get_cached_dataframe(
-            "ichimoku",
-            identity,
-            data,
-            ICHIMOKU_CACHE_VERSION,
-            fingerprint=fingerprint,
-        )
-        if ichimoku_data is not None:
-            record_metric("ichimoku.hit")
-        else:
-            ichimoku_data = self._calculate_incremental_ichimoku(
-                symbol, data, identity
-            )
-            if ichimoku_data is None:
-                ichimoku_data = self.calculateIchimokuData(data)
-                record_metric("ichimoku.full_calculations")
-            else:
-                record_metric("ichimoku.incremental_calculations")
-            save_cached_dataframe(
-                "ichimoku",
-                identity,
-                data,
-                ichimoku_data,
-                ICHIMOKU_CACHE_VERSION,
-                fingerprint=fingerprint,
-            )
+        """Ichimoku frame for a symbol."""
+        ichimoku_data = self.calculateIchimokuData(data)
         self.saveIchimokuData(symbol, ichimoku_data)
         return ichimoku_data
-
-    def _calculate_incremental_ichimoku(self, symbol, data, identity):
-        previous_source = self._previous_raw_data.get(symbol)
-        changed_from = self._data_changed_from.get(symbol)
-        if (
-            previous_source is None
-            or changed_from is None
-            or changed_from not in data.index
-        ):
-            return None
-
-        latest = get_latest_dataframe("ichimoku", identity, ICHIMOKU_CACHE_VERSION)
-        if latest is None:
-            return None
-        previous_result, metadata = latest
-        if metadata.get("source_fingerprint") != frame_fingerprint(previous_source):
-            return None
-
-        changed_position = data.index.get_loc(changed_from)
-        if not isinstance(changed_position, int):
-            return None
-        start_position = max(0, changed_position - ICHIMOKU_WARMUP_BARS)
-        tail = self.calculateIchimokuData(data.iloc[start_position:])
-        if start_position == 0:
-            return tail
-
-        accurate_tail_position = start_position + (
-            ICHIMOKU_WARMUP_BARS - ICHIMOKU_BACKWARD_SHIFT_BARS
-        )
-        tail_start = data.index[accurate_tail_position]
-        tail = tail.loc[tail.index >= tail_start]
-        previous_result = previous_result.loc[previous_result.index < tail_start]
-        result = pd.concat([previous_result, tail]).sort_index()
-        return result.reindex(data.index)
 
     @staticmethod
     def calculateIchimokuData(data):

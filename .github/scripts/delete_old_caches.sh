@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Delete the older data caches of the region that was just scanned. Each is
-# about 2 GB, and GitHub drops the least recently used ones above 10 GB per
-# repository, so without this a region can lose its only cache.
+# Delete the older data caches of the region that was just scanned. GitHub
+# drops the least recently used ones above 10 GB per repository, so without
+# this a region can lose its only cache.
 #
 # CACHE_PREFIX: start of the region's cache keys, ending in "-".
 # CACHE_KEY:    the cache this run saved. Nothing is deleted unless it exists.

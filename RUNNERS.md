@@ -46,7 +46,8 @@ Kraken's midnight UTC one). Each hourly run:
 
 - only 1H bars are requested from the providers, and only the bars after the
   latest cached one (plus a short overlap for corrections)
-- Ichimoku and the signals are recalculated only for the bars that changed
+- Ichimoku and the signals are calculated from the full saved history, which is
+  faster than keeping them in the cache; markets with the same symbol share them
 - the merged tables and pages are rebuilt from the new 1H tables and the last
   1D, 1W and 1M tables
 
@@ -292,14 +293,20 @@ For each timeframe:
 
 1. fetch bars for all symbols (Yahoo in batches of 50 with retries; the other
    providers per symbol, so one failure never stops the rest)
-2. calculate the Ichimoku columns once per symbol, from cache when the bars are unchanged
-3. derive the Cloud, TK Cross and Chikou signals in memory
+2. calculate the Ichimoku columns once per symbol
+3. derive the Cloud, TK Cross and Chikou signals in memory; a market reuses the
+   result of an earlier market in the same run when the bars are the same
 4. store each symbol's latest row in `data/<market>/<tf>/.latest_signals.sqlite3`
    and aggregate them into `output/{cloud,tkx,chikou}/<prefix>-<signal>-<TF>.csv`
 
 Then the timeframes are merged into `output/sum/<prefix>-sum-cloud-tkx-merged.csv`
 and `output/sum/<prefix>-chikou-merged.csv` with their HTML pages, and any
 `extras` (such as the SPDR sector pages) run.
+
+The data cache holds only downloaded bars and the last tables. After a
+successful scan on GitHub, `python -m cloud_signal.cache` deletes the bars that
+no scan has read for 14 days (symbols of another region, or dropped from every
+list) and the calculated results that older versions kept.
 
 ## Debug files
 

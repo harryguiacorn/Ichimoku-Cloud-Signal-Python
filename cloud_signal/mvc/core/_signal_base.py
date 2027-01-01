@@ -1,8 +1,7 @@
 """Shared flow for per-symbol signal processors (Cloud, TK Cross, Chikou).
 
-Each processor takes a symbol's Ichimoku frame in memory, reuses the cached
-signal columns when the frame is unchanged, and records the latest row for the
-aggregators. Subclasses only describe their columns and how to compute them.
+Each processor takes a symbol's Ichimoku frame in memory, adds its signal
+columns and records the latest row for the aggregators. Subclasses only describe their columns and how to compute them.
 """
 
 from __future__ import annotations
@@ -11,12 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from cloud_signal.cache import frame_fingerprint
 from cloud_signal.mvc.core._csv_utils import write_signal_outputs
-from cloud_signal.mvc.core._signal_cache import (
-    get_cached_signal,
-    save_cached_signal,
-)
 
 DATE_COLUMNS = ("Datetime", "Date")
 
@@ -40,16 +34,12 @@ def resolve_date_column(
 
 def prepare_signal_frame(
     data: pd.DataFrame, use_datetime_format: bool | None = None
-) -> tuple[pd.DataFrame, str]:
-    """Index ``data`` by its date column and fingerprint it once.
-
-    The returned frame and fingerprint can be passed to every processor for
-    the same symbol, so the frame is hashed once rather than per signal.
-    """
+) -> pd.DataFrame:
+    """A copy of ``data`` indexed by its date column, ready for every processor."""
     date_column = resolve_date_column(data, use_datetime_format)
     indexed = data.copy()
     indexed.index = indexed[date_column]
-    return indexed, frame_fingerprint(indexed)
+    return indexed
 
 
 class SignalProcessor:
@@ -71,40 +61,26 @@ class SignalProcessor:
     def output_path(self) -> str:
         return str(Path(self.csvPath) / f"{self.symbol}{self.output_suffix}")
 
-    def process_dataframe(
-        self, data: pd.DataFrame, *, fingerprint: str | None = None
-    ) -> pd.DataFrame:
+    def process_dataframe(self, data: pd.DataFrame) -> pd.DataFrame:
         date_column = resolve_date_column(data, self.use_datetime_format)
-        if fingerprint is None or data.index.name != date_column:
-            data, fingerprint = prepare_signal_frame(data, date_column == "Datetime")
+        if data.index.name != date_column:
+            data = prepare_signal_frame(data, date_column == "Datetime")
         else:
             data = data.copy()
 
-        cached = get_cached_signal(
-            self.signal, self.symbol, data, fingerprint=fingerprint
-        )
-        if cached is None:
-            for column, values in self.compute(data).items():
-                data[column] = values
-        else:
-            for column in self.signal_columns:
-                data[column] = cached[column]
+        for column, values in self.compute(data).items():
+            data[column] = values
         for column in self.int_columns:
             data[column] = data[column].astype("int64")
-        if cached is None:
-            save_cached_signal(
-                self.signal,
-                self.symbol,
-                data,
-                data,
-                list(self.signal_columns),
-                fingerprint=fingerprint,
-            )
+        self.write_outputs(data)
+        return data
 
+    def write_outputs(self, data: pd.DataFrame) -> None:
+        """Record the signal of a processed frame (or its last rows) for the market."""
+        date_column = resolve_date_column(data, self.use_datetime_format)
         write_signal_outputs(
             data, [date_column, *self.output_columns], self.output_path
         )
-        return data
 
 
 class SignalControl:
@@ -116,11 +92,11 @@ class SignalControl:
         self.model = model
         self.view = view
 
-    def process_dataframe(self, symbol, data, *, fingerprint=None):
+    def process_dataframe(self, symbol, data):
         processor = self.processor_class(
             symbol, self.model.csvPath, self.model.use_datetime_format
         )
-        return processor.process_dataframe(data, fingerprint=fingerprint)
+        return processor.process_dataframe(data)
 
 
 class SignalModel:

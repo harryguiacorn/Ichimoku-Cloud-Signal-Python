@@ -1,7 +1,6 @@
 import json
 from datetime import UTC, datetime, timedelta
 
-import pandas as pd
 import pytest
 
 from cloud_signal.cache import save_cached_json
@@ -169,26 +168,3 @@ def test_kraken_refreshes_from_cached_latest_timestamp(monkeypatch):
 
     assert f"since={latest - 1}" in calls[0]
     assert [row[0] for row in model.data] == [latest, latest + 60]
-
-
-def test_one_key_keeps_results_for_several_source_frames(tmp_path, monkeypatch):
-    # A symbol's signals share one key across its timeframes.
-    from cloud_signal.cache import (
-        ENTRIES_PER_KEY,
-        get_cached_dataframe,
-        save_cached_dataframe,
-    )
-
-    monkeypatch.setenv("CLOUD_SIGNAL_CACHE_DIR", str(tmp_path))
-    sources = [
-        pd.DataFrame({"Close": [float(i), float(i + 1)]})
-        for i in range(ENTRIES_PER_KEY + 1)
-    ]
-    for source in sources:
-        save_cached_dataframe("signal_x", "AAPL::x", source, source * 2, "v1")
-
-    for source in sources[1:]:
-        cached = get_cached_dataframe("signal_x", "AAPL::x", source, "v1")
-        pd.testing.assert_frame_equal(cached, source * 2)
-    # The oldest entry was pruned.
-    assert get_cached_dataframe("signal_x", "AAPL::x", sources[0], "v1") is None
