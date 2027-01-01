@@ -278,36 +278,41 @@ def equal_weight_return(prev: pd.Series, today: pd.Series) -> float | None:
     return float(moves.mean()) if len(moves) else None
 
 
-def risk_metrics(prices: pd.DataFrame) -> dict:
-    """Risk measures at the last row of a (dates x symbols) close table."""
+def risk_metrics(prices: pd.DataFrame, returns: pd.DataFrame | None = None) -> dict:
+    """Risk measures at the last row of a (dates x symbols) close table.
+
+    ``returns`` are the rows' ``daily_returns``, for a caller that has them.
+    """
     out: dict[str, float | None] = {}
     if len(prices) < 2:
         return out
-    returns = daily_returns(prices)
+    if returns is None:
+        returns = daily_returns(prices)
 
-    recent = returns.tail(VOL_WINDOW)
-    enough = recent.count() >= VOL_WINDOW * 0.75
+    # NumPy where it gives the same numbers: a rebuild comes here for hundreds
+    # of sessions, and on small tables pandas' overhead was most of the time.
+    recent = returns.tail(VOL_WINDOW).to_numpy(dtype=float)
+    enough = (~np.isnan(recent)).sum(axis=0) >= VOL_WINDOW * 0.75
     if enough.any():
-        vol = recent.loc[:, enough].std() * math.sqrt(252) * 100
-        out["risk.vol"] = _round(vol.median())
+        vol = np.nanstd(recent[:, enough], axis=0, ddof=1) * math.sqrt(252) * 100
+        out["risk.vol"] = _round(np.median(vol))
 
     if len(prices) >= HIGH_MIN:
-        window = prices.tail(HIGH_WINDOW)
-        last = window.iloc[-1]
-        high = window.max()
-        valid = last.notna() & high.notna() & (window.count() >= HIGH_MIN)
+        window = prices.tail(HIGH_WINDOW).to_numpy(dtype=float)
+        last = window[-1]
+        high = np.fmax.reduce(window)
+        valid = ~np.isnan(last) & ((~np.isnan(window)).sum(axis=0) >= HIGH_MIN)
         if valid.any():
-            off = (last[valid] < high[valid] * 0.8).mean() * 100
-            out["risk.offHigh"] = _round(off)
+            out["risk.offHigh"] = _round((last[valid] < high[valid] * 0.8).mean() * 100)
 
-    corr_window = returns.tail(CORR_WINDOW)
+    corr_window = returns.tail(CORR_WINDOW).to_numpy(dtype=float)
     if len(corr_window) >= CORR_MIN:
-        complete = corr_window.loc[:, corr_window.count() >= len(corr_window) * 0.9]
-        complete = complete.loc[:, sorted(complete.columns)[:CORR_MAX_SYMBOLS]]
-        if complete.shape[1] >= 3:
-            matrix = complete.corr(min_periods=CORR_MIN).to_numpy()
-            n = matrix.shape[0]
-            off_diagonal = matrix[~np.eye(n, dtype=bool)]
+        filled = (~np.isnan(corr_window)).sum(axis=0) >= len(corr_window) * 0.9
+        names = returns.columns
+        chosen = sorted(np.flatnonzero(filled), key=lambda n: names[n])[:CORR_MAX_SYMBOLS]
+        if len(chosen) >= 3:
+            matrix = pd.DataFrame(corr_window[:, chosen]).corr(min_periods=CORR_MIN).to_numpy()
+            off_diagonal = matrix[~np.eye(len(chosen), dtype=bool)]
             off_diagonal = off_diagonal[np.isfinite(off_diagonal)]
             if off_diagonal.size:
                 out["risk.corr"] = _round(off_diagonal.mean(), 3)
@@ -395,13 +400,9 @@ def rebuild_from_prices(history: dict, prices: pd.DataFrame) -> int:
     covered = [i for i, d in enumerate(dates) if d >= price_dates[0]]
     if not covered:
         return 0
-    levels, level = {price_dates[0]: 1.0}, 1.0
-    # equal_weight_return() for every session at once: far faster than one by one.
-    moves = daily_returns(prices).mean(axis=1).fillna(0.0)
-    for cur, move in zip(price_dates[1:], moves.iloc[1:]):
-        level *= 1 + float(move)
-        levels[cur] = level
-    level_series = pd.Series(levels)
+    # Once for all sessions: working them out again for each one took seconds.
+    returns = daily_returns(prices)
+    level_series = (1 + returns.mean(axis=1).fillna(0.0)).cumprod()
 
     def level_on(date: str) -> float:
         return float(level_series[level_series.index <= date].iloc[-1])
@@ -415,8 +416,9 @@ def rebuild_from_prices(history: dict, prices: pd.DataFrame) -> int:
         for key in [k for k in series if k.startswith("risk.")]:
             series[key][i] = None
         # risk_metrics looks back at most HIGH_WINDOW sessions.
-        recent = prices.loc[prices.index <= dates[i]].tail(HIGH_WINDOW + 1)
-        for key, value in risk_metrics(recent).items():
+        end = int(prices.index.searchsorted(dates[i], side="right"))
+        window = slice(max(0, end - HIGH_WINDOW - 1), end)
+        for key, value in risk_metrics(prices.iloc[window], returns.iloc[window]).items():
             series.setdefault(key, [None] * len(dates))[i] = value
     return len(covered)
 
