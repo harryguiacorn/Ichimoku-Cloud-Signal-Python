@@ -42,17 +42,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Install Poetry
-        run: pipx install "poetry==2.5.1"
-
-      - name: Set up Python 3.14.8
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.14.8"
-          cache: poetry
-
-      - name: Install locked dependencies
-        run: poetry install --only main --no-interaction
+      - name: Set up Python and the locked packages
+        uses: ./.github/actions/setup-python-env
 
       # Hourly bars that Yahoo leaves out for GitHub's servers (RUNNERS.md).
       - name: Download patch bars
@@ -71,7 +62,7 @@ jobs:
           R2_BUCKET: market-data
           R2_PREFIX: history/
         run: |
-          files=$(poetry run python -m cloud_signal.history --markets $MARKETS \
+          files=$(python -m cloud_signal.history --markets $MARKETS \
             --timeframes $TIMEFRAMES --list-files)
           bash .github/scripts/download_history_files.sh $files
 
@@ -84,7 +75,7 @@ jobs:
           CLOUD_SIGNAL_PATCH_DIR: ${{ runner.temp }}/patches
           TIMEFRAMES: ${{ inputs.timeframes }}
         run: |
-          poetry run python -m cloud_signal.history --markets $MARKETS \
+          python -m cloud_signal.history --markets $MARKETS \
             --timeframes $TIMEFRAMES --out "$OUT" --previous "$PREVIOUS"
 
       # Also after a market failed: the others are complete.

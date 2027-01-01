@@ -52,34 +52,27 @@ jobs:
           bash .github/scripts/site_branch.sh restore
         fi
 
-    - name: Install Poetry
-      run: pipx install "poetry==2.5.1"
-
-    - name: Set up Python 3.14.8
-      uses: actions/setup-python@v7
+    - name: Set up Python and the locked packages
+      uses: ./.github/actions/setup-python-env
       with:
-        python-version: "3.14.8"
-        cache: poetry
+        dev: "true"
 
     - name: Check poetry.lock matches pyproject.toml
-      run: poetry check --lock
-
-    - name: Install locked dependencies
-      run: poetry install --no-interaction
+      run: pipx run --spec "poetry==2.5.1" poetry check --lock
 
     - name: Lint
-      run: poetry run ruff check cloud_signal tests
+      run: ruff check cloud_signal tests
 
     - name: Type check
-      run: poetry run mypy
+      run: mypy
 
     - name: Validate market config and asset lists
       run: |
-        poetry run python -c "from cloud_signal.pipeline import load_markets; print(len(load_markets()), 'markets')"
-        poetry run python -m cloud_signal.runners.validate_asset_lists
+        python -c "from cloud_signal.pipeline import load_markets; print(len(load_markets()), 'markets')"
+        python -m cloud_signal.runners.validate_asset_lists
 
     - name: Run tests
-      run: poetry run python -m pytest -q
+      run: python -m pytest -q
 
     # The site's watchlist script, and the Supabase migrations' Row Level
     # Security checked in PGlite (Postgres in WebAssembly, no server needed).

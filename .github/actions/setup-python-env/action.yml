@@ -1,0 +1,77 @@
+name: Set up the Python environment
+description: Puts Python and the packages from poetry.lock on the PATH
+
+# Python 3.14.8 is not on GitHub's runners. Downloading it, installing Poetry
+# and letting it check the packages took about 19 seconds in every job, and
+# minutes when the download stalled. This keeps the finished Python and .venv in
+# one cache, and runs Poetry only when that cache is missing: after a change to
+# poetry.lock, pyproject.toml, this file's versions or the runner's system.
+#
+# feeds.yml checks out the site branch, which has no .github folder, so it
+# refers to this action by its full name at master.
+
+inputs:
+  dev:
+    description: Also install the development packages (tests, lint, types)
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Name the cache
+      id: names
+      shell: bash
+      run: |
+        echo "python=/opt/hostedtoolcache/Python/3.14.8" >> "$GITHUB_OUTPUT"
+        echo "system=${ImageOS:-unknown}-$(uname -m)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Python and the packages
+      id: cache
+      uses: actions/cache@v6
+      env:
+        # A stalled download counts as a missing cache instead of holding up the job.
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: "2"
+      with:
+        path: |
+          ${{ steps.names.outputs.python }}
+          .venv
+        key: python-env-v1-${{ steps.names.outputs.system }}-3.14.8-dev-${{ inputs.dev }}-${{ hashFiles('poetry.lock', 'pyproject.toml') }}
+
+    # A broken environment is built again rather than failing every job.
+    - name: Check the restored environment
+      id: restored
+      if: steps.cache.outputs.cache-hit == 'true'
+      shell: bash
+      run: |
+        if .venv/bin/python -c "import pandas, pyarrow, yfinance"; then
+          echo "usable=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::The cached Python environment does not work: installing it again"
+        fi
+
+    - name: Set up Python
+      if: steps.restored.outputs.usable != 'true'
+      id: python
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.14.8"
+
+    - name: Install locked dependencies
+      if: steps.restored.outputs.usable != 'true'
+      shell: bash
+      env:
+        PYTHON: ${{ steps.python.outputs.python-path }}
+        ONLY: ${{ inputs.dev == 'true' && ' ' || '--only main' }}
+        POETRY_VIRTUALENVS_IN_PROJECT: "true"
+      run: |
+        rm -rf .venv
+        pipx install "poetry==2.5.1"
+        poetry env use "$PYTHON"
+        poetry install $ONLY --no-interaction
+
+    - name: Use the environment
+      shell: bash
+      run: |
+        echo "VIRTUAL_ENV=$PWD/.venv" >> "$GITHUB_ENV"
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+        .venv/bin/python -c "import sys, pandas, pyarrow; print('Python', sys.version.split()[0], 'pandas', pandas.__version__)"
