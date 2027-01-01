@@ -75,6 +75,7 @@
                 <p class="hint">At least 8 characters.</p>
                 <p class="message" role="alert" hidden></p>
                 <button type="submit" class="primary">Create account</button>
+                <p class="hint">By creating an account you agree to the <a href="../terms.html">terms of use</a>. Our <a href="../privacy.html">privacy policy</a> explains what we keep.</p>
             </form>
 
             <form id="form-forgot" novalidate hidden aria-label="Reset password">
@@ -105,7 +106,7 @@
                 <summary>Delete account</summary>
                 <form id="form-delete" novalidate>
                     <p class="sub">This deletes your account and everything saved with it: your watchlist and, on
-                        Cloud Signal Pro, your alert rules and saved screens. It can't be undone. A watchlist kept in
+                        Cloud Signal Pro, its notes and your alert rules and saved screens. It can't be undone. A watchlist kept in
                         this browser stays here until you clear it.</p>
                     <label>Your password, to confirm
                         <input type="password" name="password" autocomplete="current-password" required>
@@ -126,7 +127,7 @@
         </section>
     </main>
 
-    <footer>For research only, not investment advice.</footer>
+    <footer>For research only, not investment advice. <a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a></footer>
 
     <script src="../assets/auth.js"></script>
     <script src="../assets/watchlist.js"></script>
@@ -226,6 +227,8 @@
                 const since = Date.parse(user.created_at);
                 $("me-since").textContent = since ? new Date(since).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "–";
                 show("view-in");
+                // The privacy policy links here to the deletion form.
+                if (location.hash === "#delete-account") $("delete-account").open = true;
             };
             const render = session => (session && session.user ? renderUser(session.user) : show("view-out"));
 

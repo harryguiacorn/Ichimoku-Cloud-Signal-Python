@@ -1,0 +1,47 @@
+/* Terms and Privacy pages (terms.html, privacy.html). Builds on account/account.css. */
+main.legal-main { display: block; padding: 40px 0; }
+
+.card.legal {
+    width: min(780px, 100%);
+    margin: 0 auto;
+    padding: 32px 36px;
+    line-height: 1.6;
+}
+
+.legal h1 { font-size: 1.6rem; margin-bottom: 6px; }
+.legal h2 { margin: 30px 0 8px; font-size: 1.12rem; }
+.legal h3 { margin: 20px 0 6px; font-size: .98rem; }
+.legal p, .legal li { color: var(--ink-2); }
+.legal ul { padding-left: 1.2em; }
+.legal li + li { margin-top: 4px; }
+
+.legal .updated { color: var(--muted); font-size: .875rem; margin: 0 0 18px; }
+
+.legal .callout {
+    margin: 18px 0;
+    padding: 14px 16px;
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent-soft);
+}
+.legal .callout p { margin: 0; color: var(--ink); }
+
+.legal .toc { margin: 0 0 8px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.legal .toc ol { margin: 0; padding-left: 1.3em; columns: 2; column-gap: 28px; }
+.legal .toc li { break-inside: avoid; }
+
+.table-scroll { overflow-x: auto; margin: 10px 0; border: 1px solid var(--line); border-radius: 8px; }
+.legal table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.legal th, .legal td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.legal thead th { background: var(--paper); color: var(--ink); }
+.legal tbody tr:last-child td { border-bottom: 0; }
+
+.legal .placeholder { padding: 0 3px; border-radius: 3px; background: #fff3c4; color: #5c4400; font-weight: 600; }
+:root[data-theme="dark"] .legal .placeholder { background: #4a3b05; color: #ffe08a; }
+
+footer nav { display: flex; justify-content: center; gap: 16px; margin-top: 6px; }
+
+@media (max-width: 560px) {
+    .card.legal { padding: 22px 18px; }
+    .legal .toc ol { columns: 1; }
+}
