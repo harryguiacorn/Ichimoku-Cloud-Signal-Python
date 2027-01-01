@@ -103,17 +103,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/lab-before/lab"
           cp -r lab/data "$RUNNER_TEMP/lab-before/lab/data"
 
-      - name: Install Poetry
-        run: pipx install "poetry==2.5.1"
-
-      - name: Set up Python 3.14.8
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.14.8"
-          cache: poetry
-
-      - name: Install locked dependencies
-        run: poetry install --only main --no-interaction
+      - name: Set up Python and the locked packages
+        uses: ./.github/actions/setup-python-env
 
       # Each scope keeps its own cache so regions never overwrite each
       # other's entries; a new scope starts from the most recent cache.
@@ -148,11 +139,11 @@ jobs:
           CLOUD_SIGNAL_LAB_ARCHIVE_DIR: ${{ runner.temp }}/lab-archive
         run: |
           if [ -n "$TIMEFRAMES" ]; then
-            poetry run python -m cloud_signal.runners.main \
+            python -m cloud_signal.runners.main \
               --markets $MARKETS --timeframes $TIMEFRAMES --no-symbol-refresh \
               --record-status
           else
-            poetry run python -m cloud_signal.runners.main --markets $MARKETS \
+            python -m cloud_signal.runners.main --markets $MARKETS \
               --record-status
           fi
 
@@ -174,7 +165,7 @@ jobs:
       - name: Drop unused cache entries
         if: ${{ !cancelled() && steps.scan.outcome == 'success' }}
         continue-on-error: true
-        run: poetry run python -m cloud_signal.cache
+        run: python -m cloud_signal.cache
 
       - name: Save data cache
         id: save_cache
@@ -211,14 +202,14 @@ jobs:
             echo "No R2 secrets set"
             exit 0
           fi
-          poetry run python -m cloud_signal.shared_bars manifest --scope "$CACHE_SCOPE"
+          python -m cloud_signal.shared_bars manifest --scope "$CACHE_SCOPE"
           bash .github/scripts/upload_shared_bars.sh
 
       # A market whose Lab history lost sessions gets its earlier files back,
       # and the run fails so that it shows (RUNNERS.md, "The Lab's data").
       - name: Check the Lab history
         if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
-        run: poetry run python -m cloud_signal.lab check "$RUNNER_TEMP/lab-before"
+        run: python -m cloud_signal.lab check "$RUNNER_TEMP/lab-before"
 
       - name: Archive the Lab's sessions to R2
         if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}

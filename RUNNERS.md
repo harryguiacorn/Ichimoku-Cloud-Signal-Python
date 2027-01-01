@@ -308,6 +308,10 @@ successful scan on GitHub, `python -m cloud_signal.cache` deletes the bars that
 no scan has read for 14 days (symbols of another region, or dropped from every
 list) and the calculated results that older versions kept.
 
+On GitHub every job gets Python and the packages from one cache
+(`.github/actions/setup-python-env`). Poetry runs there only after a change to
+`poetry.lock` or `pyproject.toml`; the next job then takes longer.
+
 ## Debug files
 
 Per-symbol files (raw bars, `*_ichimokuTapy.csv`, `*_cloudCount.csv`,

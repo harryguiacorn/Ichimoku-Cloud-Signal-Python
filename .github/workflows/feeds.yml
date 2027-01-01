@@ -68,20 +68,9 @@ jobs:
           ref: ${{ vars.SITE_BRANCH || 'master' }}  # the published tables
           persist-credentials: false
 
-      - name: Install Poetry
+      - name: Set up Python and the locked packages
         if: steps.events.outputs.ready == 'true'
-        run: pipx install "poetry==2.5.1"
-
-      - name: Set up Python 3.14.8
-        if: steps.events.outputs.ready == 'true'
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.14.8"
-          cache: poetry
-
-      - name: Install locked dependencies
-        if: steps.events.outputs.ready == 'true'
-        run: poetry install --only main --no-interaction
+        uses: harryguiacorn/Ichimoku-Cloud-Signal-Python/.github/actions/setup-python-env@master
 
       - name: Build the feeds
         if: steps.events.outputs.ready == 'true'
@@ -91,12 +80,12 @@ jobs:
         run: |
           events="$RUNNER_TEMP/events.json"
           if [ -n "$CATCH_UP" ]; then
-            poetry run python -m cloud_signal.feeds.catch_up --hours "$CATCH_UP" --events "$events"
+            python -m cloud_signal.feeds.catch_up --hours "$CATCH_UP" --events "$events"
           fi
-          poetry run python -m cloud_signal.feeds.detect_alerts --tables . --events "$events" --require-events
-          poetry run python -m cloud_signal.feeds.dashboard --tables . --events "$events" --out build/dashboard/symbols.json
-          poetry run python -m cloud_signal.feeds.alert_pages --events "$events" --out build/alerts
-          poetry run python -m cloud_signal.feeds.symbol_pages --tables . --events "$events" --out build/symbols
+          python -m cloud_signal.feeds.detect_alerts --tables . --events "$events" --require-events
+          python -m cloud_signal.feeds.dashboard --tables . --events "$events" --out build/dashboard/symbols.json
+          python -m cloud_signal.feeds.alert_pages --events "$events" --out build/alerts
+          python -m cloud_signal.feeds.symbol_pages --tables . --events "$events" --out build/symbols
 
       # The events first: they are the only copy. Then the days before the
       # index, so the index never lists a missing day.
@@ -159,20 +148,9 @@ jobs:
           ref: ${{ vars.SITE_BRANCH || 'master' }}  # the published tables
           persist-credentials: false
 
-      - name: Install Poetry
+      - name: Set up Python and the locked packages
         if: steps.settings.outputs.ready == 'true'
-        run: pipx install "poetry==2.5.1"
-
-      - name: Set up Python 3.14.8
-        if: steps.settings.outputs.ready == 'true'
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.14.8"
-          cache: poetry
-
-      - name: Install locked dependencies
-        if: steps.settings.outputs.ready == 'true'
-        run: poetry install --only main --no-interaction
+        uses: harryguiacorn/Ichimoku-Cloud-Signal-Python/.github/actions/setup-python-env@master
 
       # With the last run's hashes only the changed files go up; without them
       # (the first run, or deleted to force it) every file does. The last
@@ -195,7 +173,7 @@ jobs:
           aws s3 sync "s3://$BUCKET/cache/charts" "$RUNNER_TEMP/chart-cache" \
             --endpoint-url "$R2_ENDPOINT" --only-show-errors \
             || echo "::warning::Chart cache not read: working out every chart"
-          poetry run python -m cloud_signal.feeds.chart_pages --bars "$RUNNER_TEMP/bars" \
+          python -m cloud_signal.feeds.chart_pages --bars "$RUNNER_TEMP/bars" \
             --out build/charts --previous "$RUNNER_TEMP/hashes.json" \
             --dashboard "$RUNNER_TEMP/dashboard.json" --cache "$RUNNER_TEMP/chart-cache"
 
