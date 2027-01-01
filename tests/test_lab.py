@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from cloud_signal import lab
 from cloud_signal.site_pages import markets, record_page_update
@@ -329,3 +330,28 @@ def test_backfill_joins_git_history_the_archive_and_stored_sessions(tmp_path, mo
     rebuilt = lab.read_history("hang-seng", root)
     assert rebuilt["dates"][0] == "2026-12-15"
     assert rebuilt["series"]["cloud.1D.bull"][-2:] == scanned["series"]["cloud.1D.bull"][-2:]
+
+
+def test_rebuilt_sessions_match_the_measures_of_each_session_alone():
+    rng = np.random.default_rng(3)
+    dates = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2025-01-01", periods=300)]
+    prices = pd.DataFrame(
+        50 * np.exp(np.cumsum(rng.normal(0, 0.02, (300, 6)), axis=0)),
+        index=dates, columns=list("ABCDEF"),
+    )
+    prices.iloc[:200, 0] = np.nan  # listed later
+    prices.iloc[250:255, 1] = np.nan  # a gap
+    prices.iloc[270, 2] *= 10  # a data error
+    sessions = [*dates[150:], "2030-01-01"]  # the last one has no prices of its own
+    history = {"dates": sessions, "series": {"risk.vol": [9.9] * len(sessions)}}
+
+    assert lab.rebuild_from_prices(history, prices) == len(sessions)
+
+    level = 100.0
+    for i, date in enumerate(sessions):
+        known = prices.loc[prices.index <= date]
+        if 0 < i < len(sessions) - 1:
+            level *= 1 + lab.equal_weight_return(known.iloc[-2], known.iloc[-1])
+        assert history["series"]["index"][i] == pytest.approx(level, abs=0.002)
+        for key, value in lab.risk_metrics(known.tail(lab.HIGH_WINDOW + 1)).items():
+            assert history["series"][key][i] == value
