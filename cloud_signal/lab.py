@@ -396,9 +396,10 @@ def rebuild_from_prices(history: dict, prices: pd.DataFrame) -> int:
     if not covered:
         return 0
     levels, level = {price_dates[0]: 1.0}, 1.0
-    for prev, cur in zip(price_dates, price_dates[1:]):
-        move = equal_weight_return(prices.loc[prev], prices.loc[cur])
-        level *= 1 + (move or 0.0)
+    # equal_weight_return() for every session at once: far faster than one by one.
+    moves = daily_returns(prices).mean(axis=1).fillna(0.0)
+    for cur, move in zip(price_dates[1:], moves.iloc[1:]):
+        level *= 1 + float(move)
         levels[cur] = level
     level_series = pd.Series(levels)
 

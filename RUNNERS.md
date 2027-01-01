@@ -292,7 +292,8 @@ with `lookback = { d = "max" }`. To show it on the site, add it to
 For each timeframe:
 
 1. fetch bars for all symbols (Yahoo in batches of 50 with retries; the other
-   providers per symbol, so one failure never stops the rest)
+   providers per symbol, so one failure never stops the rest: six Oanda and two
+   Kraken symbols at once, and Kraken again after a pause when it is rate limiting)
 2. calculate the Ichimoku columns once per symbol
 3. derive the Cloud, TK Cross and Chikou signals in memory; a market reuses the
    result of an earlier market in the same run when the bars are the same
