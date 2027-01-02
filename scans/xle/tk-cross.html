@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XLE - Energy TK Cross Scan</title>
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" integrity="sha384-p6hY5g6BjbrEVoCLwj4gZMkotMaHdQrPkd4S0vRpErDxL9/kvjyaUIq/S9RAPQfL" crossorigin="anonymous">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../assets/site.js"></script>
+  <link rel="stylesheet" href="../../css/scan-page.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="../../screener.html">Screener</a>
+        <a href="../../breadth.html">Breadth</a>
+        <a href="../../lab/">Lab</a>
+        <a href="../../status.html">Status</a>
+      </nav>
+      <div class="masthead-end">
+        <button type="button" class="nav-button search-help-button" data-search-help-open>Filter guide</button>
+        <div data-site-controls></div>
+        <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+      </div>
+    </div>
+  </header>
+  <main class="scan-page">
+    <div class="page-head">
+      <h1>XLE - Energy TK Cross Scan</h1>
+      <p class="page-meta"><span>22 symbols</span><span>Last updated: 2027-01-02 05:29:35 [UK]</span></p>
+    </div>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case; <code>=AAPL</code> matches the whole value.</p>
+      <form method="dialog"><button type="submit" class="button">Close</button></form>
+    </dialog>
+    <div id="dataTableTabulator"></div>
+  </main>
+  <script src="../../assets/watchlist.js"></script>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
+  <script src="../../assets/scan-table.js"></script>
+  <script>
+    ScanTable.page({
+      data: [{"Symbol":"PSX","Name":"Phillips 66","Close":260.29,"1H TK Cross Score":67,"1D TK Cross Score":3,"1W TK Cross Score":81,"1M TK Cross Score":11,"TK Cross Score Sum":162},{"Symbol":"KMI","Name":"Kinder Morgan","Close":33.38,"1H TK Cross Score":64,"1D TK Cross Score":21,"1W TK Cross Score":5,"1M TK Cross Score":68,"TK Cross Score Sum":158},{"Symbol":"XOM","Name":"ExxonMobil","Close":163.52,"1H TK Cross Score":60,"1D TK Cross Score":1,"1W TK Cross Score":17,"1M TK Cross Score":66,"TK Cross Score Sum":144},{"Symbol":"TRGP","Name":"Targa Resources","Close":311.32,"1H TK Cross Score":-5,"1D TK Cross Score":21,"1W TK Cross Score":55,"1M TK Cross Score":70,"TK Cross Score Sum":141},{"Symbol":"EOG","Name":"EOG Resources","Close":149.29,"1H TK Cross Score":60,"1D TK Cross Score":1,"1W TK Cross Score":46,"1M TK Cross Score":10,"TK Cross Score Sum":117},{"Symbol":"MPC","Name":"Marathon Petroleum","Close":379.21,"1H TK Cross Score":20,"1D TK Cross Score":1,"1W TK Cross Score":82,"1M TK Cross Score":12,"TK Cross Score Sum":115},{"Symbol":"LNG","Name":"Cheniere Energy","Close":312.05,"1H TK Cross Score":23,"1D TK Cross Score":1,"1W TK Cross Score":18,"1M TK Cross Score":72,"TK Cross Score Sum":114},{"Symbol":"CVX","Name":"Chevron Corporation","Close":215.73,"1H TK Cross Score":62,"1D TK Cross Score":2,"1W TK Cross Score":18,"1M TK Cross Score":12,"TK Cross Score Sum":94},{"Symbol":"COP","Name":"ConocoPhillips","Close":139.4,"1H TK Cross Score":62,"1D TK Cross Score":2,"1W TK Cross Score":18,"1M TK Cross Score":10,"TK Cross Score Sum":92},{"Symbol":"APA","Name":"APA Corporation","Close":42.63,"1H TK Cross Score":59,"1D TK Cross Score":-12,"1W TK Cross Score":21,"1M TK Cross Score":10,"TK Cross Score Sum":78},{"Symbol":"DVN","Name":"Devon Energy","Close":44.04,"1H TK Cross Score":59,"1D TK Cross Score":1,"1W TK Cross Score":-1,"1M TK Cross Score":10,"TK Cross Score Sum":69},{"Symbol":"HAL","Name":"Halliburton","Close":31.13,"1H TK Cross Score":67,"1D TK Cross Score":1,"1W TK Cross Score":-24,"1M TK Cross Score":10,"TK Cross Score Sum":54},{"Symbol":"FANG","Name":"Diamondback Energy","Close":174.47,"1H TK Cross Score":60,"1D TK Cross Score":-12,"1W TK Cross Score":-7,"1M TK Cross Score":10,"TK Cross Score Sum":51},{"Symbol":"WMB","Name":"Williams Companies","Close":72.62,"1H TK Cross Score":-19,"1D TK Cross Score":17,"1W TK Cross Score":-21,"1M TK Cross Score":73,"TK Cross Score Sum":50},{"Symbol":"VLO","Name":"Valero Energy","Close":378.54,"1H TK Cross Score":20,"1D TK Cross Score":7,"1W TK Cross Score":-1,"1M TK Cross Score":12,"TK Cross Score Sum":38},{"Symbol":"SLB","Name":"Schlumberger","Close":46.66,"1H TK Cross Score":62,"1D TK Cross Score":-33,"1W TK Cross Score":-8,"1M TK Cross Score":11,"TK Cross Score Sum":32},{"Symbol":"OXY","Name":"Occidental Petroleum","Close":53.16,"1H TK Cross Score":61,"1D TK Cross Score":-38,"1W TK Cross Score":-2,"1M TK Cross Score":10,"TK Cross Score Sum":31},{"Symbol":"BKR","Name":"Baker Hughes","Close":47.84,"1H TK Cross Score":-6,"1D TK Cross Score":2,"1W TK Cross Score":-25,"1M TK Cross Score":42,"TK Cross Score Sum":13},{"Symbol":"OKE","Name":"Oneok","Close":92.99,"1H TK Cross Score":-6,"1D TK Cross Score":17,"1W TK Cross Score":-7,"1M TK Cross Score":3,"TK Cross Score Sum":7},{"Symbol":"EQT","Name":"EQT Corporation","Close":46.97,"1H TK Cross Score":-21,"1D TK Cross Score":-13,"1W TK Cross Score":-1,"1M TK Cross Score":26,"TK Cross Score Sum":-9},{"Symbol":"TPL","Name":"Texas Pacific Land Corporation","Close":275.16,"1H TK Cross Score":-6,"1D TK Cross Score":4,"1W TK Cross Score":-29,"1M TK Cross Score":-2,"TK Cross Score Sum":-33},{"Symbol":"EXE","Name":"Expand Energy","Close":82.685,"1H TK Cross Score":-21,"1D TK Cross Score":-12,"1W TK Cross Score":-47,"1M TK Cross Score":-2,"TK Cross Score Sum":-82}],
+      columns: [{"title": "Symbol<br>&nbsp;", "field": "Symbol"}, {"title": "Name<br>&nbsp;", "field": "Name"}, {"title": "Close<br>&nbsp;", "field": "Close", "sorter": "number"}, {"title": "1H<br>TK Cross Score", "field": "1H TK Cross Score", "sorter": "number"}, {"title": "1D<br>TK Cross Score", "field": "1D TK Cross Score", "sorter": "number"}, {"title": "1W<br>TK Cross Score", "field": "1W TK Cross Score", "sorter": "number"}, {"title": "1M<br>TK Cross Score", "field": "1M TK Cross Score", "sorter": "number"}, {"title": "TK<br>Cross Score Sum", "field": "TK Cross Score Sum", "sorter": "number"}],
+      sectorScan: null,
+      sectorSymbols: []
+    });
+  </script>
+</body>
+</html>

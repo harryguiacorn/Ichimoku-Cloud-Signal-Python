@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Combined Scan | Apex Investor System</title>
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" integrity="sha384-p6hY5g6BjbrEVoCLwj4gZMkotMaHdQrPkd4S0vRpErDxL9/kvjyaUIq/S9RAPQfL" crossorigin="anonymous">
+  <meta name="color-scheme" content="light dark">
+  <script src="assets/site.js"></script>
+  <link rel="stylesheet" href="css/scan-page.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="screener.html">Screener</a>
+        <a href="breadth.html">Breadth</a>
+        <a href="lab/">Lab</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <div class="masthead-end">
+        <button type="button" class="nav-button search-help-button" data-search-help-open>Filter guide</button>
+        <div data-site-controls></div>
+        <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+      </div>
+    </div>
+  </header>
+  <main class="scan-page">
+    <div class="page-head">
+      <h1 id="page-title">Combined Scan</h1>
+      <p class="page-meta" id="page-meta"></p>
+    </div>
+    <form class="combine-controls" id="combine-controls">
+      <fieldset>
+        <legend>Combine</legend>
+        <label class="chip"><input type="checkbox" name="scan" value="cloud"><span>Cloud</span></label>
+        <label class="chip"><input type="checkbox" name="scan" value="tk"><span>TK Cross</span></label>
+        <label class="chip"><input type="checkbox" name="scan" value="chikou"><span>Chikou</span></label>
+      </fieldset>
+      <div class="combine-actions">
+        <button type="button" class="button" data-expand-all>Show all timeframes</button>
+        <button type="button" class="button" data-collapse-all>Hide all timeframes</button>
+      </div>
+    </form>
+    <p class="combine-note">Combined Score Sum adds up the Score Sum of each chosen scan. Use <strong>+</strong> in a scan&rsquo;s header to show its 1H&ndash;1M columns.</p>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case; <code>=AAPL</code> matches the whole value.</p>
+      <form method="dialog"><button type="submit" class="button">Close</button></form>
+    </dialog>
+    <p class="combine-status" id="combine-status" hidden></p>
+    <div id="combinedTable"></div>
+  </main>
+  <script src="assets/watchlist.js"></script>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
+  <script src="assets/scan-data.js"></script>
+  <script src="assets/scan-table.js"></script>
+  <script>
+    const SCANS = {
+      cloud: { label: "Cloud", param: "cloud", file: stem => `output/sum/${stem}-sum-cloud-tkx-merged.csv`, tfPattern: /^(\w+) Cloud Score$/, sum: "Cloud Score Sum" },
+      tk: { label: "TK Cross", param: "cloud", file: stem => `output/sum/${stem}-tk-cross-merged.csv`, tfPattern: /^(\w+) TK Cross Score$/, sum: "TK Cross Score Sum" },
+      chikou: { label: "Chikou", param: "chikou", file: stem => `output/sum/${stem}-chikou-merged.csv`, tfPattern: /^(\w+) Chikou Count$/, sum: "Chikou Score Sum" }
+    };
+    const SCAN_ORDER = ["cloud", "tk", "chikou"];
+    const COMBINED_FIELD = "combined_sum";
+    const STEM_PATTERN = /^[A-Za-z0-9_-]+$/;
+
+    const params = new URLSearchParams(location.search);
+    // ?market=sp500 (slug from scans/markets.json); ?cloud=&chikou=&name= still works for old links.
+    let stems = { cloud: params.get("cloud"), chikou: params.get("chikou") || params.get("cloud") };
+    let marketName = params.get("name") || stems.cloud || "";
+    let selected = (params.get("scans") || "cloud,tk").split(",").filter(key => key in SCANS);
+    selected = SCAN_ORDER.filter(key => selected.includes(key));
+    // Open the timeframes of a scan that a shared link sorts or filters by.
+    const expanded = new Set(SCAN_ORDER.filter(key => [...params].some(([name, value]) =>
+      [name.replace(/^f\./, ""), name === "sort" ? value : ""].some(text =>
+        text.startsWith(`${key}_`) && !text.startsWith(`${key}_sum`)))));
+    const fetchOnce = Site.fetchCache();
+    let view = null;     // the table, from ScanTable.create()
+    let marketSlugs = new Set();  // every market's slug, from scans/markets.json
+
+    const statusElement = document.getElementById("combine-status");
+    const showStatus = message => {
+      statusElement.textContent = message;
+      statusElement.hidden = !message;
+    };
+
+    const setTitle = () => {
+      document.getElementById("page-title").textContent = `${marketName} Combined Scan`.trim();
+      document.title = `${marketName} Combined Scan | Apex Investor System`.trim();
+    };
+
+    const loadMarket = async () => {
+      const slug = params.get("market");
+      if (!slug) return;
+      try {
+        const response = await fetch("scans/markets.json");
+        if (!response.ok) throw new Error(response.status);
+        const { groups } = await response.json();
+        const items = groups.flatMap(group => group.items);
+        marketSlugs = new Set(items.map(item => item.slug));
+        const market = items.find(item => item.slug === slug);
+        if (market) {
+          stems = { cloud: market.cloud, chikou: market.chikou };
+          marketName = market.name;
+        }
+      } catch (error) { /* falls through to "No market chosen" */ }
+    };
+
+    const loadCsv = path => fetchOnce(path, response => response.text().then(ScanData.parseCsv), { cache: "no-cache" });
+
+    const { textColumn, numberColumn, closeFormatter } = ScanTable;
+
+    const buildTable = async () => {
+      showStatus("");
+      if (!stems.cloud || !STEM_PATTERN.test(stems.cloud) || !STEM_PATTERN.test(stems.chikou)) {
+        showStatus("No market chosen. Open a Combined Scan link from the home page.");
+        return;
+      }
+      if (selected.length === 0) {
+        showStatus("Choose at least one scan to combine.");
+        if (view) { view.destroy(); view = null; }
+        return;
+      }
+
+      let datasets;
+      try {
+        datasets = await Promise.all(selected.map(async key => ({
+          key, ...(await loadCsv(SCANS[key].file(stems[SCANS[key].param])))
+        })));
+      } catch (error) {
+        showStatus(`Could not load scan data: ${error.message}`);
+        return;
+      }
+
+      const rowsBySymbol = new Map();
+      const groups = [];
+      datasets.forEach(({ key, columns, records }) => {
+        const scan = SCANS[key];
+        const timeframeColumns = columns
+          .map(name => ({ name, match: name.match(scan.tfPattern) }))
+          .filter(item => item.match);
+        records.forEach(record => {
+          const symbol = record.Symbol;
+          if (symbol === null || symbol === undefined) return;
+          if (!rowsBySymbol.has(symbol)) {
+            rowsBySymbol.set(symbol, { Symbol: symbol, Name: record.Name, Close: record.Close });
+          }
+          const row = rowsBySymbol.get(symbol);
+          if (row.Name == null) row.Name = record.Name;
+          if ((row.Close == null || row.Close === 0) && typeof record.Close === "number") row.Close = record.Close;
+          timeframeColumns.forEach(({ name, match }) => { row[`${key}_${match[1]}`] = record[name]; });
+          row[`${key}_sum`] = record[scan.sum];
+        });
+        groups.push(() => ({
+          title: `${scan.label} <button type="button" class="tf-toggle" data-scan="${key}" aria-expanded="${expanded.has(key)}" title="Show or hide ${scan.label} 1H–1M columns">${expanded.has(key) ? "−" : "+"}</button>`,
+          headerHozAlign: "center",
+          columns: [
+            ...timeframeColumns.map(({ match }) => numberColumn(match[1], `${key}_${match[1]}`, { visible: expanded.has(key), minWidth: 70, titleDownload: `${match[1]} ${scan.label}` })),
+            numberColumn("Score Sum", `${key}_sum`, { minWidth: 90, titleDownload: scan.sum })
+          ]
+        }));
+      });
+
+      const data = [...rowsBySymbol.values()].map(row => {
+        const parts = selected.map(key => row[`${key}_sum`]).filter(value => typeof value === "number");
+        row[COMBINED_FIELD] = parts.length ? parts.reduce((total, value) => total + value, 0) : null;
+        return row;
+      });
+
+      const columns = () => [
+        textColumn("Symbol", "Symbol", { minWidth: 90 }),
+        textColumn("Name", "Name", { minWidth: 160 }),
+        numberColumn("Close", "Close", { formatter: closeFormatter, minWidth: 80 }),
+        ...groups.map(group => group()),
+        numberColumn(selected.length > 1 ? "Combined<br>Score Sum" : "Score Sum", COMBINED_FIELD,
+          { cssClass: "combined-cell", minWidth: 90, titleDownload: "Combined Score Sum" })
+      ];
+
+      document.getElementById("page-meta").textContent = `${data.length.toLocaleString()} symbol${data.length === 1 ? "" : "s"}`;
+      if (view) view.destroy();
+      view = ScanTable.create({
+        element: "#combinedTable",
+        data,
+        columns,
+        defaultSort: { column: COMBINED_FIELD, dir: "desc" },
+        // A symbol that is a market itself (each ETF on "All sectors") opens
+        // that market's Combined Scan, with the same scans chosen.
+        symbolHref: symbol => {
+          const slug = symbol.toLowerCase();
+          if (!marketSlugs.has(slug) || slug === params.get("market")) return null;
+          return `${Site.page("combined")}?${new URLSearchParams({ market: slug, scans: selected.join(",") })}`;
+        }
+      });
+    };
+
+    const setExpanded = (key, isExpanded) => {
+      if (isExpanded) expanded.add(key); else expanded.delete(key);
+      if (!view) return;
+      view.table.getColumns(true).forEach(group => {
+        const definition = group.getDefinition();
+        if (!definition.columns) return;
+        group.getSubColumns().forEach(column => {
+          const field = column.getField();
+          if (!field.startsWith(`${key}_`) || field === `${key}_sum`) return;
+          isExpanded ? column.show() : column.hide();
+        });
+      });
+      document.querySelectorAll(`.tf-toggle[data-scan="${key}"]`).forEach(button => {
+        button.textContent = isExpanded ? "−" : "+";
+        button.setAttribute("aria-expanded", String(isExpanded));
+      });
+    };
+
+    document.getElementById("combinedTable").addEventListener("click", event => {
+      const button = event.target.closest(".tf-toggle");
+      if (!button) return;
+      event.stopPropagation();
+      const key = button.dataset.scan;
+      setExpanded(key, !expanded.has(key));
+    });
+    document.querySelector("[data-expand-all]").addEventListener("click", () => selected.forEach(key => setExpanded(key, true)));
+    document.querySelector("[data-collapse-all]").addEventListener("click", () => selected.forEach(key => setExpanded(key, false)));
+
+    const controls = document.getElementById("combine-controls");
+    controls.querySelectorAll('input[name="scan"]').forEach(input => { input.checked = selected.includes(input.value); });
+    controls.addEventListener("change", () => {
+      selected = [...controls.querySelectorAll('input[name="scan"]:checked')].map(input => input.value);
+      const next = new URLSearchParams(location.search);
+      next.set("scans", selected.join(","));
+      history.replaceState(null, "", `${location.pathname}?${next}`);
+      buildTable();
+    });
+
+    ScanTable.wireFilterGuide();
+
+    loadMarket().then(() => { setTitle(); buildTable(); });
+  </script>
+</body>
+</html>

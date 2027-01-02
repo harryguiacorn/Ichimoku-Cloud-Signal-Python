@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Sector SPDR ETFs Cloud Scan</title>
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" integrity="sha384-p6hY5g6BjbrEVoCLwj4gZMkotMaHdQrPkd4S0vRpErDxL9/kvjyaUIq/S9RAPQfL" crossorigin="anonymous">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../assets/site.js"></script>
+  <link rel="stylesheet" href="../../css/scan-page.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="../../screener.html">Screener</a>
+        <a href="../../breadth.html">Breadth</a>
+        <a href="../../lab/">Lab</a>
+        <a href="../../status.html">Status</a>
+      </nav>
+      <div class="masthead-end">
+        <button type="button" class="nav-button search-help-button" data-search-help-open>Filter guide</button>
+        <div data-site-controls></div>
+        <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+      </div>
+    </div>
+  </header>
+  <main class="scan-page">
+    <div class="page-head">
+      <h1>All Sector SPDR ETFs Cloud Scan</h1>
+      <p class="page-meta"><span>11 symbols</span><span>Last updated: 2027-01-02 05:29:33 [UK]</span></p>
+    </div>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case; <code>=AAPL</code> matches the whole value.</p>
+      <form method="dialog"><button type="submit" class="button">Close</button></form>
+    </dialog>
+    <div id="dataTableTabulator"></div>
+  </main>
+  <script src="../../assets/watchlist.js"></script>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
+  <script src="../../assets/scan-table.js"></script>
+  <script>
+    ScanTable.page({
+      data: [{"Symbol":"XLV","Name":"Health Care","Close":179.68,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":64,"1M Cloud Score":193,"Cloud Score Sum":257},{"Symbol":"XLE","Name":"Energy","Close":62.77,"1H Cloud Score":50,"1D Cloud Score":-30,"1W Cloud Score":69,"1M Cloud Score":63,"Cloud Score Sum":152},{"Symbol":"XLP","Name":"Consumer Staples","Close":87.88,"1H Cloud Score":-8,"1D Cloud Score":0,"1W Cloud Score":13,"1M Cloud Score":210,"Cloud Score Sum":215},{"Symbol":"XLY","Name":"Consumer Discretionary","Close":116.86,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":3,"1M Cloud Score":196,"Cloud Score Sum":199},{"Symbol":"XLU","Name":"Utilities","Close":42.625,"1H Cloud Score":-5,"1D Cloud Score":0,"1W Cloud Score":0,"1M Cloud Score":193,"Cloud Score Sum":188},{"Symbol":"XLK","Name":"Technology","Close":162.94,"1H Cloud Score":0,"1D Cloud Score":-43,"1W Cloud Score":0,"1M Cloud Score":196,"Cloud Score Sum":153},{"Symbol":"XLF","Name":"Financials","Close":54.91,"1H Cloud Score":0,"1D Cloud Score":-15,"1W Cloud Score":31,"1M Cloud Score":74,"Cloud Score Sum":90},{"Symbol":"XLI","Name":"Industrials","Close":165.4,"1H Cloud Score":0,"1D Cloud Score":6,"1W Cloud Score":0,"1M Cloud Score":80,"Cloud Score Sum":86},{"Symbol":"XLRE","Name":"Real Estate","Close":43.68,"1H Cloud Score":-7,"1D Cloud Score":27,"1W Cloud Score":13,"1M Cloud Score":30,"Cloud Score Sum":63},{"Symbol":"XLC","Name":"Communication Services","Close":113.99,"1H Cloud Score":0,"1D Cloud Score":18,"1W Cloud Score":3,"1M Cloud Score":26,"Cloud Score Sum":47},{"Symbol":"XLB","Name":"Materials","Close":48.925,"1H Cloud Score":0,"1D Cloud Score":-15,"1W Cloud Score":0,"1M Cloud Score":81,"Cloud Score Sum":66}],
+      columns: [{"title": "Symbol<br>&nbsp;", "field": "Symbol"}, {"title": "Name<br>&nbsp;", "field": "Name"}, {"title": "Close<br>&nbsp;", "field": "Close", "sorter": "number"}, {"title": "1H<br>Cloud Score", "field": "1H Cloud Score", "sorter": "number"}, {"title": "1D<br>Cloud Score", "field": "1D Cloud Score", "sorter": "number"}, {"title": "1W<br>Cloud Score", "field": "1W Cloud Score", "sorter": "number"}, {"title": "1M<br>Cloud Score", "field": "1M Cloud Score", "sorter": "number"}, {"title": "Cloud<br>Score Sum", "field": "Cloud Score Sum", "sorter": "number"}],
+      sectorScan: "cloud",
+      sectorSymbols: ["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]
+    });
+  </script>
+</body>
+</html>

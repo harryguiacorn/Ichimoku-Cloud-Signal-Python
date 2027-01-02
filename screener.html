@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screener | Apex Investor System</title>
+    <meta name="description" content="Daily Ichimoku Cloud, TK Cross and Chikou scans across global markets, sectors and ETFs.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
+    <script src="assets/site.js"></script>
+    <style>
+        :root {
+            --ink: #111a22;
+            --ink-2: #33414d;
+            --muted: #66737f;
+            --line: #e1e6ea;
+            --line-strong: #cfd7dd;
+            --accent: #006d77;
+            --accent-soft: #e6f2f3;
+            --paper: #f5f7f8;
+            --surface: #ffffff;
+            --radius: 12px;
+            --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--paper);
+            font: .9375rem/1.5 var(--font);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent); }
+
+        .wrap {
+            width: min(1080px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        /* ---------- masthead ---------- */
+        .masthead { color: #fff; }
+
+        .masthead .wrap {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            min-height: 60px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.02rem;
+            letter-spacing: .01em;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .brand-mark { width: 26px; height: 26px; flex: none; }
+
+        .site-nav {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-right: auto;
+            font-size: .875rem;
+        }
+
+        .site-nav a {
+            color: var(--masthead-ink);
+            padding: 6px 10px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .site-nav a:hover,
+        .site-nav a:focus-visible { color: #fff; background: rgba(255, 255, 255, .06); }
+
+        .masthead-end {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subscribe-link {
+            padding: 7px 14px;
+            border-radius: 8px;
+            background: var(--brand-green);
+            color: #fff;
+            font-size: .84rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .subscribe-link:hover,
+        .subscribe-link:focus-visible { background: var(--brand-green-hover); }
+
+        /* ---------- hero ---------- */
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: end;
+            gap: 20px 32px;
+            padding: 40px 0 28px;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--accent);
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.7rem, 3.6vw, 2.35rem);
+            line-height: 1.12;
+            letter-spacing: -.02em;
+        }
+
+        .lede {
+            max-width: 600px;
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-size: 1.02rem;
+        }
+
+        .facts {
+            display: flex;
+            gap: 28px;
+            margin: 0;
+        }
+
+        .facts div { min-width: 64px; }
+
+        .facts dt {
+            color: var(--muted);
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        .facts dd {
+            margin: 2px 0 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -.01em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+            padding: 5px 12px 5px 8px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--ink-2);
+            font-size: .82rem;
+            text-decoration: none;
+        }
+
+        .status-pill[hidden] { display: none; }
+
+        .status-pill:hover,
+        .status-pill:focus-visible { border-color: var(--accent); }
+
+        .status-dot {
+            display: grid;
+            place-items: center;
+            width: 16px;
+            height: 16px;
+            flex: none;
+            border-radius: 50%;
+            background: var(--muted);
+            color: #fff;
+            font-size: .6rem;
+            font-weight: 800;
+        }
+
+        .status-pill[data-state="good"] .status-dot { background: var(--good); }
+        .status-pill[data-state="warning"] .status-dot { background: var(--warning); }
+        .status-pill[data-state="critical"] .status-dot { background: var(--critical); }
+        :root[data-theme="dark"] .status-dot { color: var(--paper); }
+
+        .status-pill .status-detail { color: var(--muted); }
+
+        /* ---------- find setups | scan directory ---------- */
+        .views {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 0 0 14px;
+        }
+
+        .views button {
+            padding: 14px 18px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--muted);
+            font: .84rem/1.45 var(--font);
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .views strong { display: block; color: var(--ink-2); font-size: 1.1rem; letter-spacing: -.01em; }
+        .views button:hover { border-color: var(--accent); }
+        .views button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        .views button[aria-selected="true"] {
+            border-color: var(--accent);
+            background: var(--surface);
+            box-shadow: inset 0 3px 0 var(--accent);
+        }
+
+        .views button[aria-selected="true"] strong { color: var(--accent); }
+
+        /* ---------- find setups ---------- */
+        .finder {
+            margin: 0 0 24px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+        }
+
+        .finder-fields { display: flex; gap: 10px; }
+
+        .finder-fields input,
+        .finder-fields select {
+            min-width: 0;
+            padding: 9px 12px;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--ink);
+            font: 1rem var(--font);
+        }
+
+        .finder-fields input { flex: 1; }
+        .finder-fields select { max-width: 45%; }
+
+        .finder-fields :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+        .finder-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .finder-presets button,
+        .finder-clear,
+        .finder-pages button {
+            padding: 6px 13px;
+            border: 1px solid var(--line-strong);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--ink-2);
+            font: 600 .84rem var(--font);
+            cursor: pointer;
+        }
+
+        .finder-presets button:hover,
+        .finder-clear:hover,
+        .finder-pages button:hover:enabled { border-color: var(--accent); }
+
+        .finder-presets button[aria-pressed="true"] {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .finder-presets button:focus-visible,
+        .finder-clear:focus-visible,
+        .finder-pages button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* Until a search starts, each preset is a card that says what it finds. */
+        .finder-presets button small { display: none; }
+
+        .finder[data-idle] .finder-presets {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+            gap: 10px;
+            margin-inline: 0;
+            padding: 0;
+        }
+
+        .finder[data-idle] .finder-status { margin-top: 0; }
+
+        .finder[data-idle] .finder-presets button {
+            display: flex;
+            flex-direction: column;
+            padding: 12px 14px;
+            border-radius: 10px;
+            color: var(--ink);
+            font-size: .9rem;
+            text-align: left;
+        }
+
+        .finder[data-idle] .finder-presets small {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: .8rem;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+
+        /* Each card's small Ichimoku drawing and 1H-1M strip (assets/screener.js),
+           in the chart's colours: green and red cloud, deeper green and red markers. */
+        :root {
+            --chart-up: #22c55e; --chart-down: #f87171;
+            --chart-mark-up: #15803d; --chart-mark-down: #be123c;
+        }
+        :root[data-theme="dark"] { --chart-mark-up: #4ade80; --chart-mark-down: #fb7185; }
+        .finder[data-idle] .finder-presets button { flex-direction: row; align-items: flex-start; gap: 12px; }
+        .finder[data-idle] .preset-body { display: flex; flex-direction: column; min-width: 0; }
+        .finder:not([data-idle]) .preset-art,
+        .finder:not([data-idle]) .preset-strip { display: none; }
+        .preset-art { flex: none; width: 72px; height: 44px; margin-top: 2px; border-radius: 6px; background: var(--line-soft); overflow: hidden; }
+        .preset-art .pa-cloud { stroke-width: 1; stroke-linejoin: round; }
+        .preset-art .pa-cloud.up { fill: var(--chart-up); fill-opacity: .2; stroke: var(--chart-up); stroke-opacity: .6; }
+        .preset-art .pa-cloud.down { fill: var(--chart-down); fill-opacity: .2; stroke: var(--chart-down); stroke-opacity: .7; }
+        .preset-art polyline { fill: none; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+        .preset-art .pa-price { stroke: var(--ink); }
+        .preset-art .pa-mark { stroke: var(--surface); stroke-width: .9; }
+        .preset-art .pa-mark.up { fill: var(--chart-mark-up); }
+        .preset-art .pa-mark.down { fill: var(--chart-mark-down); }
+        .preset-strip { display: flex; gap: 3px; margin: 5px 0 1px; }
+        .preset-strip span { min-width: 24px; padding: 1px 4px; border: 1px solid transparent; border-radius: 4px; font-size: .64rem; font-weight: 700; letter-spacing: .02em; line-height: 1.3; text-align: center; }
+        .preset-strip .tone-bull { background: var(--pos-bg); color: var(--pos-ink); }
+        .preset-strip .tone-bear { background: var(--neg-bg); color: var(--neg-ink); }
+        .preset-strip .tone-any { border-style: dashed; border-color: var(--line-strong); color: var(--muted); font-weight: 600; }
+        .preset-strip .fresh { border-color: currentColor; box-shadow: inset 0 0 0 .5px currentColor; }
+
+        .finder-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 16px;
+            margin-top: 12px;
+        }
+
+        .finder-clear { flex: none; }
+        .finder-clear[hidden] { display: none; }
+
+        .finder-note { margin: 0; color: var(--muted); font-size: .84rem; }
+        .finder-note strong { color: var(--ink); }
+
+        .finder-table {
+            margin-top: 12px;
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            scrollbar-width: thin;
+        }
+
+        .finder-table table { min-width: 0; }
+        .finder-table th,
+        .finder-table td { padding: 6px 10px; }
+        .finder-table thead th:not(:first-child),
+        .finder-table tbody td:not(:first-child) { width: auto; }
+        .finder-table .score { font-variant-numeric: tabular-nums; }
+        .finder-table .score small { font-weight: 400; }
+
+        .finder-symbol { display: flex; align-items: center; gap: 6px; }
+        .finder-symbol span { min-width: 0; }
+        .finder-symbol strong { display: block; }
+
+        .finder-symbol small {
+            display: block;
+            max-width: 220px;
+            overflow: hidden;
+            color: var(--muted);
+            font-size: .76rem;
+            font-weight: 400;
+            text-overflow: ellipsis;
+        }
+
+        .finder-table thead th:last-child:not(:first-child),
+        .finder-table tbody .finder-markets:not(:first-child) { text-align: left; }
+        .finder-markets a + a { margin-left: 12px; }
+        .finder-markets a { font-size: .82rem; }
+
+        .finder-pages {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: .84rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .finder-pages button:disabled { opacity: .45; cursor: default; }
+
+        .highlight-positive { background: var(--pos-bg) !important; color: var(--pos-ink); font-weight: 600; }
+        .highlight-negative { background: var(--neg-bg) !important; color: var(--neg-ink); font-weight: 600; }
+        .highlight-neutral { color: var(--neutral-ink); }
+
+        /* ---------- tools ---------- */
+        .tools {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 28px 0 36px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .tool {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            height: 100%;
+            padding: 16px 18px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--muted);
+            font-size: .84rem;
+            text-decoration: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .tool:hover,
+        .tool:focus-visible {
+            border-color: var(--accent);
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+
+        .tool svg { width: 34px; height: 34px; flex: none; }
+
+        .tool strong {
+            display: block;
+            margin-bottom: 2px;
+            color: var(--ink);
+            font-size: .92rem;
+        }
+
+        .tool strong::after {
+            content: " \2192";
+            color: var(--accent);
+        }
+
+        /* ---------- scan directory ---------- */
+        h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            letter-spacing: -.01em;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 20px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-bottom: 0;
+            border-radius: var(--radius) var(--radius) 0 0;
+            background: var(--head);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tabs button {
+            padding: 6px 12px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--ink-2);
+            font: 600 .84rem var(--font);
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .tabs button:hover { color: var(--ink); background: var(--hover); }
+
+        .tabs button[aria-selected="true"] {
+            border-color: var(--line);
+            background: var(--surface);
+            color: var(--accent);
+            box-shadow: 0 1px 2px var(--shadow);
+        }
+
+        .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+        .tabs .tab-count {
+            margin-left: 6px;
+            color: var(--muted);
+            font-weight: 500;
+            font-size: .75rem;
+        }
+
+        .combine-picker {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 8px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        .combine-picker legend {
+            float: left;
+            margin-right: 4px;
+            padding: 0;
+            color: var(--muted);
+            font-size: .8rem;
+            font-weight: 600;
+        }
+
+        .chip { position: relative; cursor: pointer; }
+
+        .chip input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .chip span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border: 1px solid var(--line-strong);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--ink-2);
+            font-size: .8rem;
+            font-weight: 500;
+            transition: background .15s, border-color .15s, color .15s;
+        }
+
+        .chip span::before {
+            content: "";
+            width: 11px;
+            height: 11px;
+            border: 1.5px solid var(--line-strong);
+            border-radius: 3px;
+            background: var(--surface) center / 9px no-repeat;
+        }
+
+        .chip input:checked + span {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .chip input:checked + span::before {
+            border-color: var(--accent);
+            background-color: var(--accent);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        }
+
+        .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        .table-card {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 0 0 var(--radius) var(--radius);
+            background: var(--surface);
+            box-shadow: 0 1px 2px var(--shadow);
+            scrollbar-width: thin;
+        }
+
+        table {
+            width: 100%;
+            min-width: 620px;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: .9rem;
+        }
+
+        th,
+        td {
+            padding: 9px 16px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        thead th {
+            border-bottom: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--muted);
+            font-size: .7rem;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        thead th:not(:first-child),
+        tbody td:not(:first-child) {
+            width: 14%;
+            text-align: center;
+        }
+
+        tbody tr + tr td { border-top: 1px solid var(--line-soft); }
+        tbody tr:hover td { background: var(--hover); }
+
+        tbody td:first-child {
+            position: sticky;
+            left: 0;
+            background: var(--surface);
+            color: var(--ink);
+            font-weight: 500;
+        }
+
+        .ticker {
+            display: inline-block;
+            min-width: 44px;
+            margin-right: 8px;
+            color: var(--muted);
+            font-size: .76rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .open-link {
+            display: inline-block;
+            padding: 3px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: var(--accent);
+            font-size: .8rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .15s, border-color .15s;
+        }
+
+        .open-link:hover,
+        .open-link:focus-visible {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .combine-disabled { color: var(--disabled-ink); font-size: .78rem; }
+
+        .load-note { padding: 18px 16px; color: var(--muted); }
+
+        /* ---------- explainer ---------- */
+        .explainer {
+            margin-top: 28px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+        }
+
+        .explainer summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            font-weight: 600;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .explainer summary::-webkit-details-marker { display: none; }
+
+        .explainer summary::after {
+            content: "+";
+            color: var(--accent);
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .explainer[open] summary::after { content: "\2212"; }
+
+        .explainer summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius); }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            margin: 0;
+            padding: 0 0 4px;
+            list-style: none;
+            border-top: 1px solid var(--line);
+        }
+
+        .legend li {
+            padding: 14px 18px;
+            border-left: 1px solid var(--line);
+            color: var(--muted);
+            font-size: .84rem;
+            line-height: 1.45;
+        }
+
+        .legend li:first-child { border-left: 0; }
+
+        .legend strong {
+            display: block;
+            margin-bottom: 2px;
+            color: var(--ink);
+            font-size: .875rem;
+        }
+
+        /* ---------- footer ---------- */
+        footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px 24px;
+            margin: 44px 0 32px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+        footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
+        footer a { color: var(--muted); text-decoration: none; }
+        footer a:hover, footer a:focus-visible { color: var(--accent); text-decoration: underline; }
+
+        @media (max-width: 900px) {
+            .site-nav { display: none; }
+            .masthead .wrap { justify-content: space-between; }
+            .brand { margin-right: auto; }
+            .legend { grid-template-columns: repeat(2, 1fr); }
+            .legend li:nth-child(3) { border-left: 0; }
+            .legend li:nth-child(n+3) { border-top: 1px solid var(--line); }
+        }
+
+        @media (max-width: 720px) {
+            .hero { grid-template-columns: 1fr; padding-top: 28px; }
+            .tools { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 560px) {
+            .wrap { width: calc(100% - 24px); }
+            .subscribe-link { padding: 7px 10px; }
+            .facts { gap: 20px; }
+            .facts dd { font-size: 1.25rem; }
+            .status-pill .status-detail { display: none; }
+            .legend { grid-template-columns: 1fr; }
+            .legend li { border-left: 0; }
+            .legend li + li { border-top: 1px solid var(--line); }
+            th, td { padding: 9px 12px; }
+            .views { gap: 8px; }
+            .views button { padding: 11px 12px; }
+            .views strong { font-size: 1rem; }
+            .views span { display: none; }
+            .finder { padding: 14px 12px; }
+            /* One row of presets to swipe, however many there are. */
+            .finder-presets {
+                flex-wrap: nowrap;
+                margin-inline: -12px;
+                padding: 3px 12px;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .finder-presets button { flex: none; }
+            .finder-status { flex-wrap: wrap; }
+            .finder-table th,
+            .finder-table td { padding: 6px 7px; }
+            .finder-symbol small { max-width: 84px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tool, .open-link, .chip span { transition: none; }
+        }
+    </style>
+    <link rel="stylesheet" href="assets/site.css">
+</head>
+
+<body>
+    <header class="masthead">
+        <div class="wrap">
+            <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+            <nav class="site-nav" aria-label="Site">
+                <a href="screener.html" aria-current="page">Screener</a>
+                <a href="breadth.html">Breadth</a>
+                <a href="lab/">Lab</a>
+                <a href="status.html">Status</a>
+            </nav>
+            <div class="masthead-end">
+                <div data-site-controls></div>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822" data-formkit-toggle="fdcdb5aa03">Subscribe</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="hero" aria-labelledby="page-title">
+            <div>
+                <p class="eyebrow">Ichimoku screener</p>
+                <h1 id="page-title">Every market against the cloud</h1>
+                <p class="lede">Cloud, TK Cross and Chikou signals for global indices, US sectors and ETFs, from the hourly to the monthly chart.</p>
+                <a class="status-pill" id="status-pill" href="status.html" data-state="unknown" hidden>
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-text"></span>
+                </a>
+            </div>
+            <dl class="facts" id="facts" aria-label="Coverage">
+                <div><dt>Universes</dt><dd id="fact-universes">–</dd></div>
+                <div><dt>Scans</dt><dd>3</dd></div>
+                <div><dt>Timeframes</dt><dd>1H–1M</dd></div>
+            </dl>
+        </section>
+
+        <div class="views" id="views" role="tablist" aria-label="Screener">
+            <button type="button" role="tab" id="view-finder" aria-controls="finder" aria-selected="true">
+                <strong>Find setups</strong>
+                <span>Search every market or start from a preset</span>
+            </button>
+            <button type="button" role="tab" id="view-directory" aria-controls="directory" aria-selected="false" tabindex="-1">
+                <strong>Scan directory</strong>
+                <span>Open the full scans of one market</span>
+            </button>
+        </div>
+
+        <section class="finder" id="finder" role="tabpanel" aria-labelledby="view-finder" data-idle>
+            <form id="finder-form" role="search" hidden>
+                <div class="finder-fields">
+                    <label class="visually-hidden" for="finder-query">Symbol or name</label>
+                    <input type="search" id="finder-query" placeholder="Symbol or name" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <label class="visually-hidden" for="finder-market">Market</label>
+                    <select id="finder-market"><option value="">All markets</option></select>
+                </div>
+                <div class="finder-presets" id="finder-presets" role="group" aria-label="Presets"></div>
+            </form>
+            <div class="finder-status">
+                <p class="finder-note" id="finder-note" role="status"></p>
+                <button type="button" class="finder-clear" id="finder-clear" hidden>Clear</button>
+            </div>
+            <div id="finder-results"></div>
+        </section>
+
+        <section id="directory" role="tabpanel" aria-labelledby="view-directory" hidden>
+            <div class="toolbar">
+                <div class="tabs" role="tablist" aria-label="Universes" id="group-tabs"></div>
+                <fieldset class="combine-picker" id="combine-picker">
+                    <legend>Combined uses</legend>
+                    <label class="chip"><input type="checkbox" name="combine-scan" value="cloud" checked><span>Cloud</span></label>
+                    <label class="chip"><input type="checkbox" name="combine-scan" value="tk" checked><span>TK Cross</span></label>
+                    <label class="chip"><input type="checkbox" name="combine-scan" value="chikou"><span>Chikou</span></label>
+                </fieldset>
+            </div>
+            <div id="scan-groups" class="table-card"><p class="load-note">Loading scans…</p></div>
+        </section>
+
+        <ul class="tools" aria-label="Tools">
+            <li>
+                <a class="tool" href="breadth.html">
+                    <svg viewBox="0 0 34 34" aria-hidden="true">
+                        <rect width="34" height="34" rx="8" fill="var(--accent-soft)" />
+                        <rect x="7" y="17" width="3.5" height="10" rx="1" fill="var(--bear, #d6453d)" />
+                        <rect x="12.5" y="12" width="3.5" height="15" rx="1" fill="var(--bear, #d6453d)" />
+                        <rect x="18" y="15" width="3.5" height="12" rx="1" fill="var(--flat, #9aa5ae)" />
+                        <rect x="23.5" y="8" width="3.5" height="19" rx="1" fill="var(--bull, #2370cd)" />
+                    </svg>
+                    <span><strong>Market breadth</strong>How each market splits between bullish and bearish Cloud Scores.</span>
+                </a>
+            </li>
+            <li>
+                <a class="tool" href="lab/">
+                    <svg viewBox="0 0 34 34" aria-hidden="true">
+                        <rect width="34" height="34" rx="8" fill="var(--accent-soft)" />
+                        <path d="M8 24 L13.5 17 L18 20.5 L26 10" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="26" cy="10" r="2.4" fill="var(--accent)" />
+                    </svg>
+                    <span><strong>Lab</strong>Heatmap, risk gauge, rotation and trend history across markets.</span>
+                </a>
+            </li>
+            <li>
+                <a class="tool" href="#directory" data-combine-jump>
+                    <svg viewBox="0 0 34 34" aria-hidden="true">
+                        <rect width="34" height="34" rx="8" fill="var(--accent-soft)" />
+                        <circle cx="14" cy="17" r="6" fill="none" stroke="var(--accent)" stroke-width="2.2" />
+                        <circle cx="20" cy="17" r="6" fill="none" stroke="var(--accent)" stroke-width="2.2" />
+                    </svg>
+                    <span><strong>Combined Scan</strong>Add up the scans you choose into one score per symbol.</span>
+                </a>
+            </li>
+        </ul>
+
+        <details class="explainer">
+            <summary>What the scans measure</summary>
+            <ul class="legend">
+                <li><strong>Cloud</strong>Price above, inside or below the Ichimoku cloud on each timeframe.</li>
+                <li><strong>TK Cross</strong>Tenkan-sen against Kijun-sen: short-term momentum.</li>
+                <li><strong>Chikou</strong>The lagging line against price 26 bars back.</li>
+                <li><strong>Combined</strong>Score Sums of the scans you pick, in one table.</li>
+            </ul>
+        </details>
+
+        <footer>
+            <span>Scans refresh daily. For research only, not investment advice.</span>
+            <nav aria-label="More">
+                <a href="status.html">Site status</a>
+                <a href="account/" data-account-link>Account</a>
+            </nav>
+        </footer>
+    </main>
+    <script src="assets/watchlist.js"></script>
+    <script src="assets/scan-data.js"></script>
+    <script src="assets/screener.js"></script>
+    <script>
+        // The live site serves clean URLs; opened from disk or a local server, pages need .html.
+        const IS_LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+        const PAGE_EXT = IS_LOCAL ? ".html" : "";
+        if (IS_LOCAL) document.querySelectorAll("[data-account-link]").forEach(a => { a.href = "account/index.html"; });
+
+        const el = (tag, props = {}, children = []) => {
+            const node = Object.assign(document.createElement(tag), props);
+            node.append(...children);
+            return node;
+        };
+
+        /* ---------- Find setups | Scan directory ---------- */
+        const VIEW_KEY = "site.screenerView";
+        const VIEWS = ["finder", "directory"];
+        const showView = (view, focus = false) => VIEWS.forEach(name => {
+            const tab = document.getElementById(`view-${name}`);
+            const on = name === view;
+            tab.setAttribute("aria-selected", String(on));
+            tab.tabIndex = on ? 0 : -1;
+            document.getElementById(name).hidden = !on;
+            if (on && focus) tab.focus();
+        });
+        // A choice is kept for the next visit, and in the address so a reload or a shared link opens it.
+        const chooseView = (view, focus = false) => {
+            showView(view, focus);
+            try { localStorage.setItem(VIEW_KEY, view); } catch (error) { /* storage unavailable */ }
+            try {
+                history.replaceState(null, "", `${location.pathname}${location.search}${view === "directory" ? "#directory" : ""}`);
+            } catch (error) { /* pages opened from disk may not change their address */ }
+        };
+        const firstView = () => {
+            if (location.hash === "#directory") return "directory";
+            const params = new URLSearchParams(location.search);
+            if (["q", "preset", "market"].some(name => params.get(name))) return "finder";
+            try { return localStorage.getItem(VIEW_KEY) === "directory" ? "directory" : "finder"; } catch (error) { return "finder"; }
+        };
+        VIEWS.forEach((view, index) => {
+            const tab = document.getElementById(`view-${view}`);
+            tab.addEventListener("click", () => chooseView(view));
+            tab.addEventListener("keydown", event => {
+                const next = { ArrowRight: 1 - index, ArrowLeft: 1 - index, Home: 0, End: 1 }[event.key];
+                if (next === undefined) return;
+                event.preventDefault();
+                chooseView(VIEWS[next], true);
+            });
+        });
+        window.addEventListener("hashchange", () => { if (location.hash === "#directory") showView("directory"); });
+        showView(firstView());
+
+        /* ---------- Combined Scan picker ---------- */
+        const COMBINE_STORAGE_KEY = "combinedScanSelection";
+        const combinePicker = document.getElementById("combine-picker");
+        const combineInputs = [...combinePicker.querySelectorAll('input[name="combine-scan"]')];
+        try {
+            const saved = JSON.parse(localStorage.getItem(COMBINE_STORAGE_KEY) || "null");
+            if (Array.isArray(saved)) combineInputs.forEach(input => { input.checked = saved.includes(input.value); });
+        } catch (error) { /* ignore unreadable saved selection */ }
+        const selectedScans = () => combineInputs.filter(input => input.checked).map(input => input.value);
+        const scanHref = (row, scan) => `scans/${row.slug}/${scan}${PAGE_EXT}`;
+        const combinedHref = row => `combined${PAGE_EXT}?${new URLSearchParams({ market: row.slug, scans: selectedScans().join(",") })}`;
+
+        const openLink = (href, label, text = "Open") => {
+            const link = el("a", { className: "open-link", href, textContent: text });
+            link.setAttribute("aria-label", `Open ${label}`);
+            return link;
+        };
+
+        const SCAN_COLUMNS = [
+            { title: "Cloud", scan: "cloud" },
+            { title: "TK Cross", scan: "tk-cross" },
+            { title: "Chikou", scan: "chikou" },
+            { title: "Combined", scan: "combined" }
+        ];
+        const combinedCells = [];
+        const fillCombinedCell = (cell, row) => {
+            cell.replaceChildren(selectedScans().length >= 2
+                ? openLink(combinedHref(row), `${row.name} Combined Scan`)
+                : el("span", { className: "combine-disabled", textContent: "Pick 2+ scans" }));
+        };
+        combinePicker.addEventListener("change", () => {
+            try { localStorage.setItem(COMBINE_STORAGE_KEY, JSON.stringify(selectedScans())); } catch (error) { /* storage unavailable */ }
+            combinedCells.forEach(([cell, row]) => fillCombinedCell(cell, row));
+        });
+
+        const nameCell = name => {
+            // "XLK - Technology" -> ticker badge + label
+            const match = name.match(/^([A-Z]{2,5}) - (.+)$/);
+            return match ? [el("span", { className: "ticker", textContent: match[1] }), match[2]] : [name];
+        };
+
+        /* ---------- scan directory ---------- */
+        const GROUP_KEY = "site.scanGroup";
+        const slugOf = title => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        const tabs = document.getElementById("group-tabs");
+        const panels = document.getElementById("scan-groups");
+
+        const renderTable = (group, slug) => {
+            const table = el("table");
+            table.append(el("thead", {}, [el("tr", {}, [
+                el("th", { scope: "col", textContent: group.column }),
+                ...SCAN_COLUMNS.map(column => el("th", { scope: "col", textContent: column.title }))
+            ])]));
+            table.append(el("tbody", {}, group.items.map(row => el("tr", {}, [
+                el("td", {}, nameCell(row.name)),
+                ...SCAN_COLUMNS.map(column => {
+                    const cell = el("td");
+                    if (column.scan === "combined") {
+                        combinedCells.push([cell, row]);
+                        fillCombinedCell(cell, row);
+                    } else {
+                        cell.append(openLink(scanHref(row, column.scan), `${row.name} ${column.title} Scan`));
+                    }
+                    return cell;
+                })
+            ]))));
+            const panel = el("div", { id: `panel-${slug}`, role: "tabpanel", tabIndex: 0 }, [table]);
+            panel.setAttribute("aria-labelledby", `tab-${slug}`);
+            return panel;
+        };
+
+        const renderDirectory = groups => {
+            const slugs = groups.map(group => slugOf(group.title));
+            const fromHash = slugs.find(slug => `#${slug}` === location.hash);
+            let saved = null;
+            try { saved = localStorage.getItem(GROUP_KEY); } catch (error) { /* storage unavailable */ }
+            const initial = fromHash || (slugs.includes(saved) ? saved : slugs[0]);
+
+            const tabButtons = groups.map((group, index) => {
+                const slug = slugs[index];
+                const button = el("button", { type: "button", id: `tab-${slug}`, role: "tab" }, [
+                    group.title,
+                    el("span", { className: "tab-count", textContent: String(group.items.length) })
+                ]);
+                button.setAttribute("aria-controls", `panel-${slug}`);
+                return button;
+            });
+            const tablePanels = groups.map((group, index) => renderTable(group, slugs[index]));
+
+            const select = (slug, focus = false) => {
+                tabButtons.forEach((button, index) => {
+                    const on = slugs[index] === slug;
+                    button.setAttribute("aria-selected", String(on));
+                    button.tabIndex = on ? 0 : -1;
+                    tablePanels[index].hidden = !on;
+                    if (on && focus) button.focus();
+                });
+                try { localStorage.setItem(GROUP_KEY, slug); } catch (error) { /* storage unavailable */ }
+            };
+            tabButtons.forEach((button, index) => {
+                button.addEventListener("click", () => select(slugs[index]));
+                button.addEventListener("keydown", event => {
+                    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+                    if (event.key === "Home" || event.key === "End") {
+                        event.preventDefault();
+                        select(slugs[event.key === "Home" ? 0 : slugs.length - 1], true);
+                    } else if (step) {
+                        event.preventDefault();
+                        select(slugs[(index + step + slugs.length) % slugs.length], true);
+                    }
+                });
+            });
+            tabs.replaceChildren(...tabButtons);
+            panels.replaceChildren(...tablePanels);
+            select(initial);
+
+            const universes = groups.reduce((sum, group) => sum + group.items.length, 0);
+            document.getElementById("fact-universes").textContent = String(universes);
+        };
+
+        fetch("scans/markets.json")
+            .then(response => (response.ok ? response.json() : Promise.reject(response.status)))
+            .then(({ groups }) => { renderDirectory(groups); Screener.start(groups); })
+            .catch(() => {
+                showView("directory");
+                panels.replaceChildren(el("p", { className: "load-note", textContent: location.protocol === "file:"
+                    ? "This browser blocks pages opened from disk from reading scans/markets.json. Preview the site with `python -m http.server` and open http://localhost:8000."
+                    : "The scan list could not be loaded. Please refresh the page." }));
+            });
+
+        document.querySelector("[data-combine-jump]").addEventListener("click", event => {
+            event.preventDefault();
+            showView("directory");
+            document.getElementById("views").scrollIntoView({ behavior: "smooth", block: "start" });
+            const first = combineInputs.find(input => input.checked) || combineInputs[0];
+            first.focus({ preventScroll: true });
+        });
+
+        /* ---------- status pill: the latest scan run, from status/latest.json ---------- */
+        (() => {
+            const pill = document.getElementById("status-pill");
+            fetch("status/latest.json", { cache: "no-cache" })
+                .then(response => (response.ok ? response.json() : Promise.reject(response.status)))
+                .then(latest => {
+                    if (!latest || !Date.parse(latest.finished)) return;
+                    const statuses = Object.values(latest.markets || {});
+                    const [state, icon, headline] = statuses.includes("failed")
+                        ? ["critical", "\u2715", "Some markets failed to scan"]
+                        : statuses.includes("incomplete")
+                            ? ["warning", "!", "Some scans are incomplete"]
+                            : ["good", "\u2713", "Scans running normally"];
+                    const finished = Date.parse(latest.finished);
+                    const fresh = Site.freshness(finished);
+                    pill.dataset.state = state;
+                    pill.querySelector(".status-dot").textContent = icon;
+                    pill.querySelector(".status-text").replaceChildren(
+                        el("strong", { textContent: headline }),
+                        el("span", { className: "status-detail", textContent: ` · ${fresh.detail}` })
+                    );
+                    pill.title = fresh.title;
+                    pill.hidden = false;
+                })
+                .catch(() => { /* no status yet: keep the pill hidden */ });
+        })();
+    </script>
+    <script>
+        (() => {
+            const formUid = "fdcdb5aa03";
+            let initialFields = null;
+
+            const cacheInitialFields = () => {
+                if (initialFields) return;
+                const form = document.querySelector(
+                    `form[data-uid="${formUid}"]`
+                );
+                const fields = form?.querySelector("[data-element='fields']");
+                if (!fields) return;
+
+                initialFields = fields.cloneNode(true);
+                observer.disconnect();
+            };
+
+            const observer = new MutationObserver(cacheInitialFields);
+            observer.observe(document.documentElement, {
+                childList: true,
+                subtree: true
+            });
+            cacheInitialFields();
+
+            document.addEventListener("ckjs:overlay:hide", event => {
+                if (!initialFields || !(event.target instanceof Element)) return;
+
+                const form = event.target.querySelector(
+                    `form[data-uid="${formUid}"]`
+                );
+                const success = form?.querySelector(
+                    "[data-element='success']"
+                );
+                if (!success) return;
+
+                success.removeAttribute("id");
+                success.replaceWith(initialFields.cloneNode(true));
+            });
+        })();
+    </script>
+</body>
+
+</html>

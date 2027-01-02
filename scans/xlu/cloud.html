@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XLU - Utilities Cloud Scan</title>
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" integrity="sha384-p6hY5g6BjbrEVoCLwj4gZMkotMaHdQrPkd4S0vRpErDxL9/kvjyaUIq/S9RAPQfL" crossorigin="anonymous">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../assets/site.js"></script>
+  <link rel="stylesheet" href="../../css/scan-page.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="../../screener.html">Screener</a>
+        <a href="../../breadth.html">Breadth</a>
+        <a href="../../lab/">Lab</a>
+        <a href="../../status.html">Status</a>
+      </nav>
+      <div class="masthead-end">
+        <button type="button" class="nav-button search-help-button" data-search-help-open>Filter guide</button>
+        <div data-site-controls></div>
+        <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+      </div>
+    </div>
+  </header>
+  <main class="scan-page">
+    <div class="page-head">
+      <h1>XLU - Utilities Cloud Scan</h1>
+      <p class="page-meta"><span>30 symbols</span><span>Last updated: 2027-01-02 05:29:41 [UK]</span></p>
+    </div>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case; <code>=AAPL</code> matches the whole value.</p>
+      <form method="dialog"><button type="submit" class="button">Close</button></form>
+    </dialog>
+    <div id="dataTableTabulator"></div>
+  </main>
+  <script src="../../assets/watchlist.js"></script>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
+  <script src="../../assets/scan-table.js"></script>
+  <script>
+    ScanTable.page({
+      data: [{"Symbol":"LNT","Name":"Alliant Energy","Close":69.65,"1H Cloud Score":-6,"1D Cloud Score":0,"1W Cloud Score":0,"1M Cloud Score":30,"Cloud Score Sum":24},{"Symbol":"AEE","Name":"Ameren","Close":107.3,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":0,"1M Cloud Score":29,"Cloud Score Sum":29},{"Symbol":"AEP","Name":"American Electric Power","Close":123.73,"1H Cloud Score":-4,"1D Cloud Score":0,"1W Cloud Score":0,"1M Cloud Score":38,"Cloud Score Sum":34},{"Symbol":"AWK","Name":"American Water Works","Close":151.31,"1H Cloud Score":-14,"1D Cloud Score":49,"1W Cloud Score":12,"1M Cloud Score":3,"Cloud Score Sum":50},{"Symbol":"ATO","Name":"Atmos Energy","Close":163.6,"1H Cloud Score":-6,"1D Cloud Score":-14,"1W Cloud Score":-4,"1M Cloud Score":61,"Cloud Score Sum":37},{"Symbol":"CNP","Name":"CenterPoint Energy","Close":39.55,"1H Cloud Score":-6,"1D Cloud Score":0,"1W Cloud Score":0,"1M Cloud Score":61,"Cloud Score Sum":55},{"Symbol":"CMS","Name":"CMS Energy","Close":69.375,"1H Cloud Score":-2,"1D Cloud Score":0,"1W Cloud Score":-20,"1M Cloud Score":39,"Cloud Score Sum":17},{"Symbol":"ED","Name":"Consolidated Edison","Close":115.82,"1H Cloud Score":-2,"1D Cloud Score":0,"1W Cloud Score":12,"1M Cloud Score":63,"Cloud Score Sum":73},{"Symbol":"CEG","Name":"Constellation Energy","Close":267.18,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":-17,"1M Cloud Score":0,"Cloud Score Sum":-17},{"Symbol":"D","Name":"Dominion Energy","Close":65.645,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":14,"1M Cloud Score":14,"Cloud Score Sum":28},{"Symbol":"DTE","Name":"DTE Energy","Close":134.21,"1H Cloud Score":-5,"1D Cloud Score":0,"1W Cloud Score":-1,"1M Cloud Score":205,"Cloud Score Sum":199},{"Symbol":"DUK","Name":"Duke Energy","Close":127.05,"1H Cloud Score":0,"1D Cloud Score":7,"1W Cloud Score":11,"1M Cloud Score":206,"Cloud Score Sum":224},{"Symbol":"EIX","Name":"Edison International","Close":63.985,"1H Cloud Score":0,"1D Cloud Score":13,"1W Cloud Score":0,"1M Cloud Score":0,"Cloud Score Sum":13},{"Symbol":"ETR","Name":"Entergy","Close":104.51,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":0,"1M Cloud Score":153,"Cloud Score Sum":153},{"Symbol":"EVRG","Name":"Evergy","Close":82.56,"1H Cloud Score":-2,"1D Cloud Score":-1,"1W Cloud Score":130,"1M Cloud Score":30,"Cloud Score Sum":157},{"Symbol":"ES","Name":"Eversource Energy","Close":68.735,"1H Cloud Score":-6,"1D Cloud Score":0,"1W Cloud Score":9,"1M Cloud Score":16,"Cloud Score Sum":19},{"Symbol":"EXC","Name":"Exelon","Close":43.165,"1H Cloud Score":-4,"1D Cloud Score":0,"1W Cloud Score":-4,"1M Cloud Score":30,"Cloud Score Sum":22},{"Symbol":"FE","Name":"FirstEnergy","Close":44.92,"1H Cloud Score":0,"1D Cloud Score":-1,"1W Cloud Score":0,"1M Cloud Score":71,"Cloud Score Sum":70},{"Symbol":"NEE","Name":"NextEra Energy","Close":82.24,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":0,"1M Cloud Score":16,"Cloud Score Sum":16},{"Symbol":"NI","Name":"NiSource","Close":42.64,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":-1,"1M Cloud Score":61,"Cloud Score Sum":60},{"Symbol":"NRG","Name":"NRG Energy","Close":104.86,"1H Cloud Score":-1,"1D Cloud Score":12,"1W Cloud Score":-22,"1M Cloud Score":110,"Cloud Score Sum":99},{"Symbol":"PCG","Name":"PG&E Corporation","Close":14.465,"1H Cloud Score":-7,"1D Cloud Score":9,"1W Cloud Score":-18,"1M Cloud Score":0,"Cloud Score Sum":-16},{"Symbol":"PNW","Name":"Pinnacle West Capital","Close":98.25,"1H Cloud Score":-7,"1D Cloud Score":-2,"1W Cloud Score":0,"1M Cloud Score":34,"Cloud Score Sum":25},{"Symbol":"PPL","Name":"PPL Corporation","Close":32.63,"1H Cloud Score":-7,"1D Cloud Score":-14,"1W Cloud Score":-4,"1M Cloud Score":39,"Cloud Score Sum":14},{"Symbol":"PEG","Name":"Public Service Enterprise Group","Close":73.6,"1H Cloud Score":0,"1D Cloud Score":10,"1W Cloud Score":-35,"1M Cloud Score":169,"Cloud Score Sum":144},{"Symbol":"SRE","Name":"Sempra","Close":76.55,"1H Cloud Score":-8,"1D Cloud Score":-15,"1W Cloud Score":-9,"1M Cloud Score":197,"Cloud Score Sum":165},{"Symbol":"SO","Name":"Southern Company","Close":92.62,"1H Cloud Score":-2,"1D Cloud Score":49,"1W Cloud Score":11,"1M Cloud Score":208,"Cloud Score Sum":266},{"Symbol":"VST","Name":"Vistra Corp.","Close":138.63,"1H Cloud Score":-5,"1D Cloud Score":0,"1W Cloud Score":-12,"1M Cloud Score":46,"Cloud Score Sum":29},{"Symbol":"WEC","Name":"WEC Energy Group","Close":115.98,"1H Cloud Score":0,"1D Cloud Score":49,"1W Cloud Score":10,"1M Cloud Score":29,"Cloud Score Sum":88},{"Symbol":"XEL","Name":"Xcel Energy","Close":78.57,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":3,"1M Cloud Score":28,"Cloud Score Sum":31}],
+      columns: [{"title": "Symbol<br>&nbsp;", "field": "Symbol"}, {"title": "Name<br>&nbsp;", "field": "Name"}, {"title": "Close<br>&nbsp;", "field": "Close", "sorter": "number"}, {"title": "1H<br>Cloud Score", "field": "1H Cloud Score", "sorter": "number"}, {"title": "1D<br>Cloud Score", "field": "1D Cloud Score", "sorter": "number"}, {"title": "1W<br>Cloud Score", "field": "1W Cloud Score", "sorter": "number"}, {"title": "1M<br>Cloud Score", "field": "1M Cloud Score", "sorter": "number"}, {"title": "Cloud<br>Score Sum", "field": "Cloud Score Sum", "sorter": "number"}],
+      sectorScan: null,
+      sectorSymbols: []
+    });
+  </script>
+</body>
+</html>

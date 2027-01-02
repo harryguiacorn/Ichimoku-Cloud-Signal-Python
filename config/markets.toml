@@ -1,0 +1,194 @@
+# Market scans: one [[market]] entry per market, run by cloud_signal.pipeline.
+#
+#   name           registry name, used by `python -m cloud_signal.runners.run_market --market <name>`
+#   provider       yahoo | oanda | kraken
+#   asset_list     CSV with `symbol` and `name` columns
+#   data_dir       working folder; one subfolder per timeframe
+#   file_prefix    prefix of output files, e.g. output/sum/<prefix>-sum-cloud-tkx-merged.csv
+#   chikou_prefix  prefix of Chikou output files (defaults to file_prefix)
+#   cloud_title    page title of the Cloud and TK Cross scans
+#   chikou_title   page title of the Chikou scans
+#   symbols        optional GetSymbol* controller that refreshes the asset list
+#   timeframes     subset of the provider's timeframes (1h, 4h, d, w, m)
+#   lookback       optional per-timeframe override of the provider's lookback
+#   extras         optional extra steps run after the merges
+#   enabled        run by `cloud_signal.runners.main` when true
+#   session_timezone  optional exchange time zone, e.g. "America/New_York"
+#   session_ends      optional local times a session ends (lunch breaks too);
+#                     an intraday bar that runs into one closes there, so the
+#                     alerts know the 15:30 bar of a US stock closes at 16:00
+
+[[market]]
+name = "Russell1000"
+provider = "yahoo"
+asset_list = "asset_list/Russell1000.csv"
+data_dir = "data/russell1000"
+file_prefix = "Russell1000"
+cloud_title = "Russell 1000 Cloud Scan"
+chikou_title = "Russell 1000 Chikou Scan"
+symbols = "GetSymbolRussell1000"
+timeframes = ["1h", "d", "w", "m"]
+session_timezone = "America/New_York"
+session_ends = ["16:00"]
+enabled = true
+
+[[market]]
+name = "DJ30"
+provider = "yahoo"
+asset_list = "asset_list/DowJones30.csv"
+data_dir = "data/dowjones30"
+file_prefix = "DowJones30"
+cloud_title = "Dow Jones 30 Cloud Scan"
+chikou_title = "Dow Jones 30 Chikou Scan"
+symbols = "GetSymbolDowJones30"
+timeframes = ["1h", "d", "w", "m"]
+session_timezone = "America/New_York"
+session_ends = ["16:00"]
+enabled = true
+
+[[market]]
+name = "SPX500"
+provider = "yahoo"
+asset_list = "asset_list/SPX500.csv"
+data_dir = "data/spx500"
+file_prefix = "SPX500"
+cloud_title = "S&P 500 Cloud Scan"
+chikou_title = "S&P 500 Chikou Scan"
+symbols = "GetSymbolSPX500"
+timeframes = ["1h", "d", "w", "m"]
+session_timezone = "America/New_York"
+session_ends = ["16:00"]
+enabled = true
+
+[[market]]
+name = "Nas100"
+provider = "yahoo"
+asset_list = "asset_list/Nasdaq100.csv"
+data_dir = "data/nasdaq100"
+file_prefix = "Nasdaq100"
+cloud_title = "Nasdaq 100 Cloud Scan"
+chikou_title = "Nasdaq 100 Chikou Scan"
+symbols = "GetSymbolNAS100"
+timeframes = ["1h", "d", "w", "m"]
+session_timezone = "America/New_York"
+session_ends = ["16:00"]
+enabled = true
+
+[[market]]
+name = "SPDR_ETFs"
+provider = "yahoo"
+asset_list = "asset_list/SPDR_ETFs.csv"
+data_dir = "data/spdr_etfs"
+file_prefix = "SPDR_ETFS"
+chikou_prefix = "SPDR_ETFs"
+cloud_title = "All Sector SPDR ETFs Cloud Scan"
+chikou_title = "SPDR_ETFs Chikou Scan"
+timeframes = ["1h", "d", "w", "m"]
+session_timezone = "America/New_York"
+session_ends = ["16:00"]
+# Sector pages filter the S&P 500 results, so run this after SPX500.
+extras = ["spdr_sector_pages"]
+enabled = true
+
+[[market]]
+name = "MajorETFs"
+provider = "yahoo"
+asset_list = "asset_list/MajorETFs.csv"
+data_dir = "data/major_etfs"
+file_prefix = "MajorETFs"
+cloud_title = "Major ETFs Cloud Scan"
+chikou_title = "Major ETFs Chikou Scan"
+timeframes = ["1h", "d", "w", "m"]
+session_timezone = "America/New_York"
+session_ends = ["16:00"]
+enabled = true
+
+[[market]]
+name = "Futures"
+provider = "yahoo"
+asset_list = "asset_list/Futures.csv"
+data_dir = "data/futures"
+file_prefix = "Futures"
+cloud_title = "Futures Cloud Scan"
+chikou_title = "Futures Chikou Scan"
+symbols = "GetSymbolFutures"
+timeframes = ["1h", "d", "w", "m"]
+enabled = true
+
+[[market]]
+name = "CurrencyFutures"
+provider = "yahoo"
+asset_list = "asset_list/FuturesCurrency.csv"
+data_dir = "data/futurescurrency"
+file_prefix = "FuturesCurrency"
+cloud_title = "Futures Currency Cloud Scan"
+chikou_title = "Futures Currency Chikou Scan"
+timeframes = ["1h", "d", "w", "m"]
+enabled = true
+
+[[market]]
+name = "FTSE100"
+provider = "yahoo"
+asset_list = "asset_list/FTSE100.csv"
+data_dir = "data/ftse100"
+file_prefix = "FTSE100"
+cloud_title = "FTSE 100 Cloud Scan"
+chikou_title = "FTSE 100 Chikou Scan"
+symbols = "GetSymbolFTSE100"
+timeframes = ["1h", "d", "w", "m"]
+session_timezone = "Europe/London"
+session_ends = ["16:30"]
+enabled = true
+
+[[market]]
+name = "FTSE250"
+provider = "yahoo"
+asset_list = "asset_list/FTSE250.csv"
+data_dir = "data/ftse250"
+file_prefix = "FTSE250"
+cloud_title = "FTSE 250 Cloud Scan"
+chikou_title = "FTSE 250 Chikou Scan"
+symbols = "GetSymbolFTSE250"
+timeframes = ["1h", "d", "w", "m"]
+session_timezone = "Europe/London"
+session_ends = ["16:30"]
+enabled = true
+
+[[market]]
+name = "HSI"
+provider = "yahoo"
+asset_list = "asset_list/HSI.csv"
+data_dir = "data/hsi"
+file_prefix = "HSI"
+cloud_title = "Hang Seng Cloud Scan"
+chikou_title = "Hang Seng Index Chikou Scan"
+symbols = "GetSymbolHSI"
+timeframes = ["1h", "d", "w", "m"]
+session_timezone = "Asia/Hong_Kong"
+session_ends = ["12:00", "16:00"]
+enabled = true
+
+[[market]]
+name = "Oanda"
+provider = "oanda"
+asset_list = "asset_list/Oanda.csv"
+data_dir = "data/oanda"
+file_prefix = "Oanda"
+cloud_title = "Oanda Cloud Scan"
+chikou_title = "Oanda Chikou Scan"
+timeframes = ["1h", "4h", "d", "w", "m"]
+enabled = true
+
+[[market]]
+name = "Kraken"
+provider = "kraken"
+asset_list = "asset_list/Kraken.csv"
+data_dir = "data/kraken"
+file_prefix = "Kraken"
+cloud_title = "Kraken Cloud Scan"
+chikou_title = "Kraken Cryptocurrency Chikou Scan"
+# Top 50 coins by market cap that Kraken trades in USD, plus the pairs the
+# backtester reads (KEPT_COINS), refreshed before each full scan (see cloud_signal/mvc/controllers/GetSymbolKraken.py).
+symbols = "GetSymbolKraken"
+timeframes = ["1h", "4h", "d", "w", "m"]
+enabled = true

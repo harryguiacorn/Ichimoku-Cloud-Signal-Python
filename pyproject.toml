@@ -1,0 +1,78 @@
+[tool.poetry]
+name = "cloud-signal-python"
+version = "0.1.0"
+description = "Multi-timeframe Ichimoku market signal generation"
+authors = ["Cloud Signal contributors"]
+license = "AGPL-3.0-only"
+packages = [{ include = "cloud_signal" }]
+
+[tool.poetry.dependencies]
+python = ">=3.14.8,<4.0"
+numpy = "^2.5.4"
+urllib3 = "^2.6.0"
+python-dotenv = "^1.0"
+requests = ">=2.32,<3"
+pandas = ">=2.2,<4"
+tapy = "*"
+yfinance = "*"
+pytz = "*"
+lxml = "*"
+# Parquet engine for the data cache in .cache/cloud_signal.
+pyarrow = ">=20"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=9.0.3,<10"
+ruff = "*"
+mypy = "*"
+pandas-stubs = "*"
+types-requests = "*"
+# Only the scripts in playground/ plot charts.
+matplotlib = "*"
+
+[tool.poetry.scripts]
+cloud-signal = "cloud_signal.runners.main:cli"
+cloud-signal-market = "cloud_signal.runners.run_market:main"
+cloud-signal-dj30-from-russell = "cloud_signal.runners.runDJ30_source_russell:main"
+cloud-signal-validate-assets = "cloud_signal.runners.validate_asset_lists:main"
+cloud-signal-email-digest = "cloud_signal.runners.send_email_digest:main"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["playground", "lab"]
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle errors, import sorting, bugbear, pyupgrade.
+select = ["F", "E", "W", "I", "B", "UP"]
+ignore = [
+    "E501",  # long lines: the HTML/JS templates in html_creator.py
+    "B008",
+    "B905",  # zip(strict=...) adds noise for same-length pandas columns
+    "B028",
+    "UP047",
+    "UP031", # %-format log messages are intentional (lazy logging)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Legacy MVC modules use name-mangled double-underscore locals and camelCase.
+"cloud_signal/mvc/**" = ["B006", "B007", "B904"]
+
+[tool.mypy]
+python_version = "3.14"
+ignore_missing_imports = true
+# Start with the new, typed modules; widen as the legacy MVC code is typed.
+files = [
+    "cloud_signal/pipeline.py",
+    "cloud_signal/providers.py",
+    "cloud_signal/sector_pages.py",
+    "cloud_signal/cache.py",
+    "cloud_signal/mvc/core/_signal_base.py",
+    "cloud_signal/mvc/core/_aggregator.py",
+    "cloud_signal/mvc/core/_timeframe_merger.py",
+    "cloud_signal/mvc/core/_csv_utils.py",
+    "cloud_signal/runners/run_market.py",
+]

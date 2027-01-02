@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Set a new password | Apex Investor System</title>
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/x-icon" href="../favicon/favicon.ico">
+    <script src="../assets/site.js"></script>
+    <link rel="stylesheet" href="account.css">
+    <link rel="stylesheet" href="../assets/site.css">
+</head>
+
+<body>
+    <header class="masthead">
+        <div class="wrap">
+            <a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+            <nav class="site-nav" aria-label="Site">
+                <a href="../screener.html">Screener</a>
+                <a href="../breadth.html">Breadth</a>
+                <a href="../lab/">Lab</a>
+                <a href="../status.html">Status</a>
+            </nav>
+            <div class="masthead-end">
+                <div data-site-controls></div>
+                <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="card" aria-labelledby="reset-title">
+            <h1 id="reset-title">Set a new password</h1>
+            <p class="sub" id="reset-sub">Choose a new password for your account.</p>
+            <form id="form-reset" novalidate hidden>
+                <input type="email" name="username" autocomplete="username" hidden aria-hidden="true" tabindex="-1">
+                <label>New password
+                    <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+                </label>
+                <label>Repeat it
+                    <input type="password" name="confirm" autocomplete="new-password" minlength="8" required>
+                </label>
+                <p class="message" role="alert" hidden></p>
+                <button type="submit" class="primary">Save password</button>
+            </form>
+            <p class="message info" id="reset-wait">Checking your reset link…</p>
+            <a class="secondary" id="reset-back" href="index.html" hidden style="display:inline-block;text-decoration:none">Go to your account</a>
+        </section>
+    </main>
+
+    <footer>For research only, not investment advice.</footer>
+
+    <script src="../assets/auth.js"></script>
+    <script>
+        (() => {
+            const $ = id => document.getElementById(id);
+            const form = $("form-reset"), wait = $("reset-wait"), back = $("reset-back");
+            back.href = window.Site ? Site.page("account/") : "index.html";
+            const say = (text, kind = "error") => {
+                const box = form.querySelector(".message");
+                box.textContent = text;
+                box.className = `message ${kind}`;
+                box.hidden = !text;
+            };
+            const fail = text => {
+                wait.textContent = text;
+                wait.className = "message error";
+                back.hidden = false;
+            };
+
+            if (!Auth.configured) { fail("Accounts are not switched on yet."); return; }
+
+            // The email link signs the user in for this one purpose; supabase-js reads it from the URL.
+            let ready = false;
+            const open = () => { if (ready) return; ready = true; wait.hidden = true; form.hidden = false; form.password.focus(); };
+            Auth.session().then(session => { if (session && session.user) form.username.value = session.user.email || ""; });
+            Auth.onChange(event => { if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") open(); });
+            Auth.ready.then(() => Auth.session()).then(session => {
+                if (session) open();
+                else setTimeout(() => { if (!ready) fail("This reset link has expired or was already used. Ask for a new one from the log-in page."); }, 1500);
+            }).catch(error => fail(error.message));
+
+            form.addEventListener("submit", async event => {
+                event.preventDefault();
+                const password = form.password.value;
+                if (password.length < 8) { say("Use a password of at least 8 characters."); return; }
+                if (password !== form.confirm.value) { say("The two passwords don't match."); return; }
+                form.querySelector("[type=submit]").disabled = true;
+                const { error } = await Auth.updatePassword(password);
+                form.querySelector("[type=submit]").disabled = false;
+                if (error) { say(error.message); return; }
+                form.reset();
+                form.hidden = true;
+                wait.hidden = false;
+                wait.className = "message ok";
+                wait.textContent = "Password saved. You're signed in.";
+                back.hidden = false;
+            });
+        })();
+    </script>
+</body>
+
+</html>

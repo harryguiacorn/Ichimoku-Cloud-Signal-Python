@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XLC - Communication Services Cloud Scan</title>
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" integrity="sha384-p6hY5g6BjbrEVoCLwj4gZMkotMaHdQrPkd4S0vRpErDxL9/kvjyaUIq/S9RAPQfL" crossorigin="anonymous">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../assets/site.js"></script>
+  <link rel="stylesheet" href="../../css/scan-page.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="../../screener.html">Screener</a>
+        <a href="../../breadth.html">Breadth</a>
+        <a href="../../lab/">Lab</a>
+        <a href="../../status.html">Status</a>
+      </nav>
+      <div class="masthead-end">
+        <button type="button" class="nav-button search-help-button" data-search-help-open>Filter guide</button>
+        <div data-site-controls></div>
+        <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+      </div>
+    </div>
+  </header>
+  <main class="scan-page">
+    <div class="page-head">
+      <h1>XLC - Communication Services Cloud Scan</h1>
+      <p class="page-meta"><span>22 symbols</span><span>Last updated: 2027-01-02 05:29:34 [UK]</span></p>
+    </div>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case; <code>=AAPL</code> matches the whole value.</p>
+      <form method="dialog"><button type="submit" class="button">Close</button></form>
+    </dialog>
+    <div id="dataTableTabulator"></div>
+  </main>
+  <script src="../../assets/watchlist.js"></script>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
+  <script src="../../assets/scan-table.js"></script>
+  <script>
+    ScanTable.page({
+      data: [{"Symbol":"GOOGL","Name":"Alphabet Inc. (Class A)","Close":281.04,"1H Cloud Score":0,"1D Cloud Score":-51,"1W Cloud Score":-1,"1M Cloud Score":192,"Cloud Score Sum":140},{"Symbol":"GOOG","Name":"Alphabet Inc. (Class C)","Close":277.545,"1H Cloud Score":0,"1D Cloud Score":-51,"1W Cloud Score":-1,"1M Cloud Score":192,"Cloud Score Sum":140},{"Symbol":"APP","Name":"AppLovin","Close":493.04,"1H Cloud Score":0,"1D Cloud Score":27,"1W Cloud Score":-25,"1M Cloud Score":0,"Cloud Score Sum":2},{"Symbol":"T","Name":"AT&T","Close":24.295,"1H Cloud Score":1,"1D Cloud Score":7,"1W Cloud Score":1,"1M Cloud Score":32,"Cloud Score Sum":41},{"Symbol":"CHTR","Name":"Charter Communications","Close":177.75,"1H Cloud Score":0,"1D Cloud Score":26,"1W Cloud Score":0,"1M Cloud Score":-52,"Cloud Score Sum":-26},{"Symbol":"CMCSA","Name":"Comcast","Close":27.28,"1H Cloud Score":59,"1D Cloud Score":40,"1W Cloud Score":2,"1M Cloud Score":-25,"Cloud Score Sum":76},{"Symbol":"ECHO","Name":"EchoStar","Close":98.87,"1H Cloud Score":0,"1D Cloud Score":12,"1W Cloud Score":-3,"1M Cloud Score":18,"Cloud Score Sum":27},{"Symbol":"FOXA","Name":"Fox Corporation (Class A)","Close":73.54,"1H Cloud Score":52,"1D Cloud Score":24,"1W Cloud Score":6,"1M Cloud Score":17,"Cloud Score Sum":99},{"Symbol":"FOX","Name":"Fox Corporation (Class B)","Close":65.58,"1H Cloud Score":52,"1D Cloud Score":24,"1W Cloud Score":6,"1M Cloud Score":17,"Cloud Score Sum":99},{"Symbol":"LYV","Name":"Live Nation Entertainment","Close":186.73,"1H Cloud Score":-6,"1D Cloud Score":27,"1W Cloud Score":36,"1M Cloud Score":163,"Cloud Score Sum":220},{"Symbol":"META","Name":"Meta Platforms","Close":703.04,"1H Cloud Score":0,"1D Cloud Score":11,"1W Cloud Score":4,"1M Cloud Score":45,"Cloud Score Sum":60},{"Symbol":"NFLX","Name":"Netflix","Close":62.33,"1H Cloud Score":0,"1D Cloud Score":0,"1W Cloud Score":-38,"1M Cloud Score":36,"Cloud Score Sum":-2},{"Symbol":"NWSA","Name":"News Corp (Class A)","Close":26.14,"1H Cloud Score":-6,"1D Cloud Score":-39,"1W Cloud Score":0,"1M Cloud Score":74,"Cloud Score Sum":29},{"Symbol":"NWS","Name":"News Corp (Class B)","Close":29.62,"1H Cloud Score":0,"1D Cloud Score":-1,"1W Cloud Score":0,"1M Cloud Score":74,"Cloud Score Sum":73},{"Symbol":"OMC","Name":"Omnicom Group","Close":89.82,"1H Cloud Score":32,"1D Cloud Score":42,"1W Cloud Score":13,"1M Cloud Score":3,"Cloud Score Sum":90},{"Symbol":"RDDT","Name":"Reddit","Close":104.9,"1H Cloud Score":-3,"1D Cloud Score":-4,"1W Cloud Score":-25,"1M Cloud Score":0,"Cloud Score Sum":-32},{"Symbol":"SKYD","Name":"Skydance","Close":8.035,"1H Cloud Score":-10,"1D Cloud Score":0,"1W Cloud Score":-49,"1M Cloud Score":-55,"Cloud Score Sum":-114},{"Symbol":"TMUS","Name":"T-Mobile US","Close":168.8,"1H Cloud Score":0,"1D Cloud Score":8,"1W Cloud Score":-62,"1M Cloud Score":0,"Cloud Score Sum":-54},{"Symbol":"TTWO","Name":"Take-Two Interactive","Close":204.85,"1H Cloud Score":-21,"1D Cloud Score":-4,"1W Cloud Score":-3,"1M Cloud Score":29,"Cloud Score Sum":1},{"Symbol":"TKO","Name":"TKO Group Holdings","Close":220.14,"1H Cloud Score":0,"1D Cloud Score":26,"1W Cloud Score":5,"1M Cloud Score":56,"Cloud Score Sum":87},{"Symbol":"VZ","Name":"Verizon","Close":51.14,"1H Cloud Score":61,"1D Cloud Score":28,"1W Cloud Score":12,"1M Cloud Score":28,"Cloud Score Sum":129},{"Symbol":"DIS","Name":"Walt Disney Company (The)","Close":133.07,"1H Cloud Score":0,"1D Cloud Score":59,"1W Cloud Score":15,"1M Cloud Score":0,"Cloud Score Sum":74}],
+      columns: [{"title": "Symbol<br>&nbsp;", "field": "Symbol"}, {"title": "Name<br>&nbsp;", "field": "Name"}, {"title": "Close<br>&nbsp;", "field": "Close", "sorter": "number"}, {"title": "1H<br>Cloud Score", "field": "1H Cloud Score", "sorter": "number"}, {"title": "1D<br>Cloud Score", "field": "1D Cloud Score", "sorter": "number"}, {"title": "1W<br>Cloud Score", "field": "1W Cloud Score", "sorter": "number"}, {"title": "1M<br>Cloud Score", "field": "1M Cloud Score", "sorter": "number"}, {"title": "Cloud<br>Score Sum", "field": "Cloud Score Sum", "sorter": "number"}],
+      sectorScan: null,
+      sectorSymbols: []
+    });
+  </script>
+</body>
+</html>

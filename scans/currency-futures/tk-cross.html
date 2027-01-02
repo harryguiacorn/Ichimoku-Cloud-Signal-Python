@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Futures Currency TK Cross Scan</title>
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" integrity="sha384-p6hY5g6BjbrEVoCLwj4gZMkotMaHdQrPkd4S0vRpErDxL9/kvjyaUIq/S9RAPQfL" crossorigin="anonymous">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../assets/site.js"></script>
+  <link rel="stylesheet" href="../../css/scan-page.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/x-icon" href="../../favicon/favicon.ico">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#2a9d8f" /><path d="M5 18 L10.5 11.5 L14.5 15 L21 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg> <span class="brand-name">Apex Investor System</span></a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="../../screener.html">Screener</a>
+        <a href="../../breadth.html">Breadth</a>
+        <a href="../../lab/">Lab</a>
+        <a href="../../status.html">Status</a>
+      </nav>
+      <div class="masthead-end">
+        <button type="button" class="nav-button search-help-button" data-search-help-open>Filter guide</button>
+        <div data-site-controls></div>
+        <a class="subscribe-link" href="https://apex-investor-system.kit.com/3f49b45822">Subscribe</a>
+      </div>
+    </div>
+  </header>
+  <main class="scan-page">
+    <div class="page-head">
+      <h1>Futures Currency TK Cross Scan</h1>
+      <p class="page-meta"><span>7 symbols</span><span>Last updated: 2027-01-02 05:34:12 [UK]</span></p>
+    </div>
+    <dialog class="search-help-dialog" data-search-help-dialog aria-labelledby="search-help-title">
+      <h2 id="search-help-title">Filter guide</h2>
+      <p>For numeric columns:</p>
+      <ul>
+        <li><code>1</code> matches exactly 1</li>
+        <li><code>&gt;1</code> or <code>1+</code> matches values greater than 1</li>
+        <li><code>0+</code> matches positive values; <code>0-</code> matches negative values</li>
+        <li><code>0-3</code> matches values from 0 through 3, inclusive</li>
+      </ul>
+      <p>Comparisons such as <code>&gt;=1</code>, <code>&lt;1</code>, and <code>&lt;=1</code> are also supported. Text searches match partial values, ignoring case; <code>=AAPL</code> matches the whole value.</p>
+      <form method="dialog"><button type="submit" class="button">Close</button></form>
+    </dialog>
+    <div id="dataTableTabulator"></div>
+  </main>
+  <script src="../../assets/watchlist.js"></script>
+  <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js" integrity="sha384-SKSq3cuuVWdfrjtLz9wNlqE0bMc903yMS5zGnFtwvfddplgxa1hywtiLyw1CbSHO" crossorigin="anonymous"></script>
+  <script src="../../assets/scan-table.js"></script>
+  <script>
+    ScanTable.page({
+      data: [{"Symbol":"6B=F","Name":"British Pound Futures","Close":1.2673,"1H TK Cross Score":-2,"1D TK Cross Score":-30,"1W TK Cross Score":-10,"1M TK Cross Score":33,"TK Cross Score Sum":-9},{"Symbol":"6A=F","Name":"Australian Dollar Futures","Close":0.6466,"1H TK Cross Score":16,"1D TK Cross Score":-36,"1W TK Cross Score":-8,"1M TK Cross Score":8,"TK Cross Score Sum":-20},{"Symbol":"6J=F","Name":"Japanese Yen Futures","Close":0.006171,"1H TK Cross Score":-14,"1D TK Cross Score":-39,"1W TK Cross Score":-4,"1M TK Cross Score":-8,"TK Cross Score Sum":-65},{"Symbol":"6C=F","Name":"Canadian Dollar Futures","Close":0.6935,"1H TK Cross Score":-20,"1D TK Cross Score":-31,"1W TK Cross Score":-31,"1M TK Cross Score":8,"TK Cross Score Sum":-74},{"Symbol":"6S=F","Name":"Swiss Franc Futures","Close":1.1537,"1H TK Cross Score":-81,"1D TK Cross Score":-31,"1W TK Cross Score":-36,"1M TK Cross Score":33,"TK Cross Score Sum":-115},{"Symbol":"6N=F","Name":"New Zealand Dollar Futures","Close":0.5334,"1H TK Cross Score":-50,"1D TK Cross Score":-38,"1W TK Cross Score":-13,"1M TK Cross Score":-20,"TK Cross Score Sum":-121},{"Symbol":"6E=F","Name":"Euro FX Futures","Close":1.0574,"1H TK Cross Score":-83,"1D TK Cross Score":-78,"1W TK Cross Score":-39,"1M TK Cross Score":31,"TK Cross Score Sum":-169}],
+      columns: [{"title": "Symbol<br>&nbsp;", "field": "Symbol"}, {"title": "Name<br>&nbsp;", "field": "Name"}, {"title": "Close<br>&nbsp;", "field": "Close", "sorter": "number"}, {"title": "1H<br>TK Cross Score", "field": "1H TK Cross Score", "sorter": "number"}, {"title": "1D<br>TK Cross Score", "field": "1D TK Cross Score", "sorter": "number"}, {"title": "1W<br>TK Cross Score", "field": "1W TK Cross Score", "sorter": "number"}, {"title": "1M<br>TK Cross Score", "field": "1M TK Cross Score", "sorter": "number"}, {"title": "TK<br>Cross Score Sum", "field": "TK Cross Score Sum", "sorter": "number"}],
+      sectorScan: null,
+      sectorSymbols: []
+    });
+  </script>
+</body>
+</html>
